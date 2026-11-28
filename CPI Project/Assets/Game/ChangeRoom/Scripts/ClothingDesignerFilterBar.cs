@@ -76,6 +76,10 @@ namespace ClubPenguin.ClothingDesigner
 		private bool collapseOnMobile = true;
 
 		[SerializeField]
+		[Tooltip("On standalone (Windows, Mac, Linux) and WebGL the bar collapses into a single search button that expands it on click.")]
+		private bool collapseOnStandalone = false;
+
+		[SerializeField]
 		[Tooltip("Button shown instead of the bar on mobile. Kept inactive in the prefab; only turned on for mobile.")]
 		private Button searchToggle;
 
@@ -193,7 +197,8 @@ namespace ClubPenguin.ClothingDesigner
 				tagListScrollRect = tagList.GetComponentInChildren<ScrollRect>(true);
 			}
 			hideTagListImmediate();
-			bool mobile = collapseOnMobile && PlatformUtils.GetPlatformType() == PlatformType.Mobile;
+			bool isMobilePlatform = PlatformUtils.GetPlatformType() == PlatformType.Mobile;
+			bool mobile = isMobilePlatform ? collapseOnMobile : collapseOnStandalone;
 			if (searchToggle == null)
 			{
 				Transform toggleTransform = transform.Find("SearchToggle");
