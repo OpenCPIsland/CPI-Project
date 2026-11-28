@@ -183,6 +183,10 @@ namespace ClubPenguin.UI
 		private void OnDestroy()
 		{
 			onDestroy();
+			if (layoutElementPool == null)
+			{
+				return;
+			}
 			HorizontalScrollingLayoutElementPool horizontalScrollingLayoutElementPool = layoutElementPool;
 			horizontalScrollingLayoutElementPool.OnPoolReady = (System.Action)Delegate.Remove(horizontalScrollingLayoutElementPool.OnPoolReady, new System.Action(onPoolReady));
 			HorizontalScrollingLayoutElementPool horizontalScrollingLayoutElementPool2 = layoutElementPool;
