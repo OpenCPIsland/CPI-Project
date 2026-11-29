@@ -36,6 +36,10 @@ namespace ClubPenguin.Net.Client
 
 		private bool pendingSwitch;
 
+		private SignedResponse<PlayerOutfitDetails> lastOutfit;
+
+		private SignedResponse<Profile> lastProfile;
+
 		private readonly List<KeyValuePair<GameServerEvent, GameServerEventListener>> listeners = new List<KeyValuePair<GameServerEvent, GameServerEventListener>>();
 
 		public static LanGameServerClient Instance
@@ -76,12 +80,29 @@ namespace ClubPenguin.Net.Client
 			if (lan == null)
 			{
 				lan = new SmartFoxGameServerClient(clubPenguinClient, gameZone, gameEncryption, gameDebugging, lagMonitoring);
+				lan.AddEventListener(GameServerEvent.ROOM_JOIN, onLanRoomJoin);
 				foreach (KeyValuePair<GameServerEvent, GameServerEventListener> entry in listeners)
 				{
 					lan.AddEventListener(entry.Key, entry.Value);
 				}
 			}
 			return lan;
+		}
+
+		private void onLanRoomJoin(GameServerEvent gameServerEvent, object data)
+		{
+			if (active != lan)
+			{
+				return;
+			}
+			if (lastOutfit != null)
+			{
+				lan.SetOutfit(lastOutfit);
+			}
+			if (lastProfile != null)
+			{
+				lan.SetProfile(lastProfile);
+			}
 		}
 
 		private void applyPendingSwitch()
@@ -182,11 +203,13 @@ namespace ClubPenguin.Net.Client
 
 		public void SetOutfit(SignedResponse<PlayerOutfitDetails> outfit)
 		{
+			lastOutfit = outfit;
 			active.SetOutfit(outfit);
 		}
 
 		public void SetProfile(SignedResponse<Profile> profile)
 		{
+			lastProfile = profile;
 			active.SetProfile(profile);
 		}
 
