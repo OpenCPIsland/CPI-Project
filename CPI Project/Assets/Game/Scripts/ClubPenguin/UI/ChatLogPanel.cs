@@ -114,6 +114,57 @@ namespace ClubPenguin.UI
 		[SerializeField]
 		private string inputBarEmoteState = "EmoteInstant";
 
+		[SerializeField]
+		private bool showInChatMenu;
+
+		[SerializeField]
+		private string chatMenuContainerName = "ChatInstantContent";
+
+		[SerializeField]
+		private string chatMenuContentName = "Content";
+
+		[SerializeField]
+		private string chatMenuBackgroundName = "BGImage";
+
+		[SerializeField]
+		private string openChatMenuTarget = "Root";
+
+		[SerializeField]
+		private string openChatMenuEvent = "chat_instant";
+
+		private static bool pendingChatMenuOpen;
+
+		[SerializeField]
+		private string inputBarTypingState = "Default";
+
+		[SerializeField]
+		private string inputBarEmoteTypingState = "EmoteInput";
+
+		[SerializeField]
+		private string keyboardOpenEvent = "keyboardOpen";
+
+		private bool buttonHiddenForTyping;
+
+		private float raisedScrollAreaAmount;
+
+		private bool openInChatMenu;
+
+		private RectTransform chatMenuContent;
+
+		private Transform originalPanelParent;
+
+		private int originalPanelSiblingIndex;
+
+		private Vector2 originalAnchorMin;
+
+		private Vector2 originalAnchorMax;
+
+		private Vector2 originalPivot;
+
+		private Vector2 originalAnchoredPosition;
+
+		private Vector2 originalSizeDelta;
+
 		private RectTransform matchSizeTarget;
 
 		private ChatBarController chatBarController;
@@ -308,17 +359,31 @@ namespace ClubPenguin.UI
 		private void LateUpdate()
 		{
 			string state = getChatPanelState();
-			if (isOpen && isChatMenuState(state) && !isChatMenuState(lastChatPanelState))
+			if (isOpen && openInChatMenu)
+			{
+				if (state != lastChatPanelState)
+				{
+					setOpen(false);
+				}
+			}
+			else if (isOpen && isChatMenuState(state) && !isChatMenuState(lastChatPanelState))
 			{
 				setOpen(false);
 			}
+			if (showInChatMenu && isTypingBar && pendingChatMenuOpen && !isOpen && isChatMenuState(state))
+			{
+				pendingChatMenuOpen = false;
+				openInsideChatMenu();
+			}
 			lastChatPanelState = state;
+			updateTypingVisibility();
 			syncQuickButtonSprites(state);
 			updateExitVisibility();
 		}
 
 		private void OnEnable()
 		{
+			restorePanelParent();
 			isTypingBar = GetComponentInParent<ChatBarController>(true) != null;
 			if (isTypingBar && !countedAsTypingBar)
 			{
@@ -379,6 +444,79 @@ namespace ClubPenguin.UI
 			}
 		}
 
+		private void updateTypingVisibility()
+		{
+			if (!showInChatMenu || !isTypingBar || toggleButton == null)
+			{
+				return;
+			}
+			if (chatBarController == null)
+			{
+				chatBarController = GetComponentInParent<ChatBarController>();
+			}
+			string inputState = chatBarController != null ? chatBarController.CurrentState.ToString() : getInputBarState();
+			if ((inputState == inputBarInstantState || inputState == inputBarEmoteState) && isInputFieldSelected())
+			{
+				sendEvent(inputBarStateMachine, keyboardOpenEvent);
+				return;
+			}
+			bool typing = inputState == inputBarTypingState || inputState == inputBarEmoteTypingState;
+			if (typing == buttonHiddenForTyping)
+			{
+				return;
+			}
+			buttonHiddenForTyping = typing;
+			if (typing && isOpen)
+			{
+				setOpen(false);
+			}
+			LayoutElement layoutElement = toggleButton.GetComponent<LayoutElement>();
+			if (layoutElement != null)
+			{
+				layoutElement.ignoreLayout = typing;
+			}
+			Graphic[] graphics = toggleButton.GetComponentsInChildren<Graphic>(true);
+			for (int i = 0; i < graphics.Length; i++)
+			{
+				graphics[i].enabled = !typing;
+			}
+			toggleButton.interactable = !typing;
+		}
+
+		private void sendOnEnterKey()
+		{
+			if (!showInChatMenu || !isTypingBar || chatBarController == null || chatBarController.InputBarField == null)
+			{
+				return;
+			}
+			Keyboard keyboard = Keyboard.current;
+			if (keyboard == null || (!keyboard.enterKey.wasPressedThisFrame && !keyboard.numpadEnterKey.wasPressedThisFrame))
+			{
+				return;
+			}
+			string state = chatBarController.CurrentState.ToString();
+			if (state != inputBarTypingState && state != inputBarEmoteTypingState)
+			{
+				return;
+			}
+			string text = chatBarController.InputBarField.Text;
+			if (string.IsNullOrEmpty(text) || text.Trim().Length == 0)
+			{
+				return;
+			}
+			chatBarController.OnSendButtonClicked();
+		}
+
+		private bool isInputFieldSelected()
+		{
+			if (chatBarController == null || chatBarController.InputBarField == null || EventSystem.current == null)
+			{
+				return false;
+			}
+			GameObject selected = EventSystem.current.currentSelectedGameObject;
+			return selected != null && selected.transform.IsChildOf(chatBarController.InputBarField.transform);
+		}
+
 		private void updateExitVisibility()
 		{
 			updateTypingBarOverlap();
@@ -409,8 +547,8 @@ namespace ClubPenguin.UI
 					return;
 				}
 			}
-			bool instantOn = state == chatPanelInstantState;
-			bool emoteOn = state == chatPanelEmoteState;
+			bool instantOn = state == chatPanelInstantState && !(isOpen && openInChatMenu);
+			bool emoteOn = state == chatPanelEmoteState && !(isOpen && openInChatMenu);
 			if (chatBarController.InstantButton != null && chatBarController.InstantButton.IsOn != instantOn)
 			{
 				chatBarController.InstantButton.IsOn = instantOn;
@@ -442,6 +580,7 @@ namespace ClubPenguin.UI
 
 		private void Update()
 		{
+			sendOnEnterKey();
 			closeOnOutsidePress();
 			deactivateWhenClosed();
 			settleScroll();
@@ -454,12 +593,21 @@ namespace ClubPenguin.UI
 				countedAsTypingBar = false;
 				activeTypingBarCount--;
 			}
-			hideImmediate();
+			isOpen = false;
+			settling = false;
+			if (panel != null)
+			{
+				panel.SetActive(false);
+			}
 		}
 
 		private void OnDestroy()
 		{
 			recordAdded -= onRecordAdded;
+			if (panel != null && openInChatMenu && panel.transform.parent != originalPanelParent)
+			{
+				Destroy(panel);
+			}
 			if (toggleButton != null)
 			{
 				toggleButton.onClick.RemoveListener(togglePanel);
@@ -509,6 +657,14 @@ namespace ClubPenguin.UI
 
 		private void onQuickChatClicked()
 		{
+			if (isOpen && openInChatMenu)
+			{
+				if (lastChatPanelState == chatPanelInstantState)
+				{
+					setOpen(false);
+				}
+				return;
+			}
 			if (lastChatPanelState == chatPanelInstantState)
 			{
 				StartCoroutine(sendEventNextFrame(closeChatTarget, closeChatEvent));
@@ -521,6 +677,14 @@ namespace ClubPenguin.UI
 
 		private void onQuickEmoteClicked()
 		{
+			if (isOpen && openInChatMenu)
+			{
+				if (lastChatPanelState == chatPanelEmoteState)
+				{
+					setOpen(false);
+				}
+				return;
+			}
 			if (lastChatPanelState == chatPanelEmoteState)
 			{
 				StartCoroutine(sendEventNextFrame(closeChatTarget, closeChatEvent));
@@ -660,7 +824,178 @@ namespace ClubPenguin.UI
 
 		private void togglePanel()
 		{
-			setOpen(!isOpen);
+			if (!showInChatMenu)
+			{
+				setOpen(!isOpen);
+				return;
+			}
+			if (isOpen)
+			{
+				setOpen(false);
+				sendEvent(chatPanelStateMachine, chatPanelNoneEvent);
+				return;
+			}
+			if (isTypingBar && isChatMenuState(lastChatPanelState))
+			{
+				openInsideChatMenu();
+				return;
+			}
+			pendingChatMenuOpen = true;
+			if (isTypingBar)
+			{
+				sendEvent(chatPanelStateMachine, chatPanelInstantEvent);
+			}
+			else
+			{
+				sendEvent(openChatMenuTarget, openChatMenuEvent);
+			}
+		}
+
+		private RectTransform findChatMenuContent()
+		{
+			if (chatMenuContent != null)
+			{
+				return chatMenuContent;
+			}
+			RectTransform[] rects = FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+			for (int i = 0; i < rects.Length; i++)
+			{
+				if (rects[i].name == chatMenuContentName && rects[i].parent != null && rects[i].parent.name == chatMenuContainerName && rects[i].gameObject.scene.IsValid())
+				{
+					chatMenuContent = rects[i];
+					break;
+				}
+			}
+			return chatMenuContent;
+		}
+
+		private void openInsideChatMenu()
+		{
+			RectTransform content = findChatMenuContent();
+			RectTransform panelRect = panel != null ? panel.transform as RectTransform : null;
+			if (content == null || panelRect == null)
+			{
+				return;
+			}
+			if (!openInChatMenu)
+			{
+				originalPanelParent = panelRect.parent;
+				originalPanelSiblingIndex = panelRect.GetSiblingIndex();
+				originalAnchorMin = panelRect.anchorMin;
+				originalAnchorMax = panelRect.anchorMax;
+				originalPivot = panelRect.pivot;
+				originalAnchoredPosition = panelRect.anchoredPosition;
+				originalSizeDelta = panelRect.sizeDelta;
+			}
+			openInChatMenu = true;
+			panelRect.SetParent(content, false);
+			panelRect.SetAsLastSibling();
+			panelRect.anchorMin = Vector2.zero;
+			panelRect.anchorMax = Vector2.one;
+			panelRect.pivot = new Vector2(0.5f, 0.5f);
+			panelRect.anchoredPosition = Vector2.zero;
+			panelRect.sizeDelta = Vector2.zero;
+			panelRect.localScale = Vector3.one;
+			fitToChatMenuBackground(content, panelRect);
+			Transform pointer = panel.transform.Find(pointerName);
+			if (pointer != null)
+			{
+				pointer.gameObject.SetActive(false);
+			}
+			setOpen(true);
+		}
+
+		private void fitToChatMenuBackground(RectTransform content, RectTransform panelRect)
+		{
+			if (content.parent == null || string.IsNullOrEmpty(chatMenuBackgroundName))
+			{
+				return;
+			}
+			RectTransform background = content.parent.Find(chatMenuBackgroundName) as RectTransform;
+			if (background == null)
+			{
+				return;
+			}
+			Canvas.ForceUpdateCanvases();
+			Vector3[] corners = new Vector3[4];
+			background.GetWorldCorners(corners);
+			Vector2 min = content.InverseTransformPoint(corners[0]);
+			Vector2 max = content.InverseTransformPoint(corners[2]);
+			Canvas canvas = content.GetComponentInParent<Canvas>();
+			if (canvas != null && canvas.rootCanvas != null)
+			{
+				Vector3[] canvasCorners = new Vector3[4];
+				(canvas.rootCanvas.transform as RectTransform).GetWorldCorners(canvasCorners);
+				min.y = Mathf.Min(min.y, content.InverseTransformPoint(canvasCorners[0]).y);
+			}
+			Rect rect = content.rect;
+			if (max.x - min.x < 1f || max.y - min.y < 1f)
+			{
+				return;
+			}
+			panelRect.offsetMin = min - rect.min;
+			panelRect.offsetMax = max - rect.max;
+			raiseScrollArea(Mathf.Max(0f, rect.min.y - min.y));
+		}
+
+		private void raiseScrollArea(float amount)
+		{
+			restoreScrollArea();
+			if (amount <= 0f)
+			{
+				return;
+			}
+			raisedScrollAreaAmount = amount;
+			raiseRect(scrollRect != null ? scrollRect.viewport : null, amount);
+			raiseRect(scrollRect != null && scrollRect.verticalScrollbar != null ? scrollRect.verticalScrollbar.transform as RectTransform : null, amount);
+		}
+
+		private void restoreScrollArea()
+		{
+			if (raisedScrollAreaAmount <= 0f)
+			{
+				return;
+			}
+			raiseRect(scrollRect != null ? scrollRect.viewport : null, -raisedScrollAreaAmount);
+			raiseRect(scrollRect != null && scrollRect.verticalScrollbar != null ? scrollRect.verticalScrollbar.transform as RectTransform : null, -raisedScrollAreaAmount);
+			raisedScrollAreaAmount = 0f;
+		}
+
+		private static void raiseRect(RectTransform rect, float amount)
+		{
+			if (rect == null)
+			{
+				return;
+			}
+			Vector2 offsetMin = rect.offsetMin;
+			offsetMin.y += amount;
+			rect.offsetMin = offsetMin;
+		}
+
+		private void restorePanelParent()
+		{
+			if (!openInChatMenu || panel == null)
+			{
+				return;
+			}
+			openInChatMenu = false;
+			restoreScrollArea();
+			RectTransform panelRect = panel.transform as RectTransform;
+			if (originalPanelParent != null)
+			{
+				panelRect.SetParent(originalPanelParent, false);
+				panelRect.SetSiblingIndex(originalPanelSiblingIndex);
+			}
+			panelRect.anchorMin = originalAnchorMin;
+			panelRect.anchorMax = originalAnchorMax;
+			panelRect.pivot = originalPivot;
+			panelRect.anchoredPosition = originalAnchoredPosition;
+			panelRect.sizeDelta = originalSizeDelta;
+			Transform pointer = panel.transform.Find(pointerName);
+			if (pointer != null)
+			{
+				pointer.gameObject.SetActive(true);
+			}
 		}
 
 		private RectTransform findMatchSizeTarget()
@@ -762,14 +1097,17 @@ namespace ClubPenguin.UI
 			{
 				toggleSprite.IsOn = open;
 			}
-			if (open && isChatMenuState(lastChatPanelState))
+			if (open && !openInChatMenu && isChatMenuState(lastChatPanelState))
 			{
 				sendEvent(chatPanelStateMachine, chatPanelNoneEvent);
 				clearSelection();
 			}
 			if (open)
 			{
-				matchMenuSize();
+				if (!openInChatMenu)
+				{
+					matchMenuSize();
+				}
 				if (!panel.activeSelf)
 				{
 					panel.SetActive(true);
@@ -786,6 +1124,10 @@ namespace ClubPenguin.UI
 			if (panelAnimator == null)
 			{
 				panel.SetActive(open);
+				if (!open)
+				{
+					restorePanelParent();
+				}
 				return;
 			}
 			if (panel.activeInHierarchy)
@@ -793,16 +1135,6 @@ namespace ClubPenguin.UI
 				panelAnimator.SetBool(openParameter, open);
 			}
 			else if (!open)
-			{
-				panel.SetActive(false);
-			}
-		}
-
-		private void hideImmediate()
-		{
-			isOpen = false;
-			settling = false;
-			if (panel != null)
 			{
 				panel.SetActive(false);
 			}
@@ -890,7 +1222,7 @@ namespace ClubPenguin.UI
 
 		private void closeOnOutsidePress()
 		{
-			if (!isOpen || panel == null)
+			if (!isOpen || panel == null || openInChatMenu)
 			{
 				return;
 			}
