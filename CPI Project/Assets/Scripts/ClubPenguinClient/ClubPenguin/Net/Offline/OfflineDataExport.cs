@@ -43,6 +43,8 @@ namespace ClubPenguin.Net.Offline
 
 		public CustomEquipmentCollection Equipment;
 
+		public SavedOutfitCollection SavedOutfits;
+
 		public DailySpinData DailySpinData;
 
 		public IglooEntity IglooData;
@@ -94,6 +96,7 @@ namespace ClubPenguin.Net.Offline
 			offlineDataExport.DailyTaskProgress = OfflineDatabase.Read<DailyTaskProgress>(token);
 			offlineDataExport.ClothingCatalog = OfflineDatabase.Read<ClothingCatalogOfflineData>("clothing_catalog_offline");
 			offlineDataExport.Equipment = OfflineDatabase.Read<CustomEquipmentCollection>(token);
+			offlineDataExport.SavedOutfits = OfflineDatabase.Read<SavedOutfitCollection>(token);
 			offlineDataExport.DailySpinData = OfflineDatabase.Read<DailySpinData>(token);
 			offlineDataExport.IglooData = OfflineDatabase.Read<IglooEntity>(token);
 			offlineDataExport.RoomRewards = OfflineDatabase.Read<InRoomRewards>(token);
@@ -210,6 +213,10 @@ namespace ClubPenguin.Net.Offline
 			OfflineDatabase.Write(offlineDataExport.ClaimableRewards, token);
 			OfflineDatabase.Write(offlineDataExport.ConsumableInventory, token);
 			OfflineDatabase.Write(offlineDataExport.Equipment, token);
+			if (offlineDataExport.SavedOutfits.Outfits != null)
+			{
+				OfflineDatabase.Write(offlineDataExport.SavedOutfits, token);
+			}
 			OfflineDatabase.Write(offlineDataExport.DailySpinData, token);
 			OfflineDatabase.Write(offlineDataExport.IglooData, token);
 			OfflineDatabase.Write(offlineDataExport.RoomRewards, token);

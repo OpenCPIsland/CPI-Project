@@ -1,8 +1,8 @@
 using ClubPenguin.Net.Client.Mappers;
 using ClubPenguin.Net.Domain;
+using ClubPenguin.Net.Offline;
 using hg.ApiWebKit.core.attributes;
 using hg.ApiWebKit.mappers;
-using System;
 
 namespace ClubPenguin.Net.Client
 {
@@ -26,7 +26,36 @@ namespace ClubPenguin.Net.Client
 
 		protected override void PerformOfflineAction(OfflineDatabase offlineDatabase, IOfflineDefinitionLoader offlineDefinitions)
 		{
-			throw new NotImplementedException();
+			SavedOutfitCollection value = offlineDatabase.Read<SavedOutfitCollection>();
+			for (int i = 0; i < value.Outfits.Count; i++)
+			{
+				if (value.Outfits[i].outfitSlot == RequestBody.outfitSlot)
+				{
+					value.Outfits.RemoveAt(i);
+					break;
+				}
+			}
+			value.Outfits.Add(RequestBody);
+			offlineDatabase.Write(value);
+			ResponseBody = new SavedOutfitResponse
+			{
+				outfitSlot = RequestBody.outfitSlot
+			};
+		}
+
+		protected override void SetOfflineData(OfflineDatabase offlineDatabase, IOfflineDefinitionLoader offlineDefinitions)
+		{
+			SavedOutfitCollection value = offlineDatabase.Read<SavedOutfitCollection>();
+			for (int i = 0; i < value.Outfits.Count; i++)
+			{
+				if (value.Outfits[i].outfitSlot == RequestBody.outfitSlot)
+				{
+					value.Outfits.RemoveAt(i);
+					break;
+				}
+			}
+			value.Outfits.Add(RequestBody);
+			offlineDatabase.Write(value);
 		}
 	}
 }

@@ -1,8 +1,8 @@
 using ClubPenguin.Net.Client.Mappers;
 using ClubPenguin.Net.Domain;
+using ClubPenguin.Net.Offline;
 using hg.ApiWebKit.core.attributes;
 using hg.ApiWebKit.mappers;
-using System;
 using System.Collections.Generic;
 
 namespace ClubPenguin.Net.Client
@@ -18,7 +18,8 @@ namespace ClubPenguin.Net.Client
 
 		protected override void PerformOfflineAction(OfflineDatabase offlineDatabase, IOfflineDefinitionLoader offlineDefinitions)
 		{
-			throw new NotImplementedException();
+			SavedOutfitCollection value = offlineDatabase.Read<SavedOutfitCollection>();
+			ResponseBody = new List<SavedOutfit>(value.Outfits);
 		}
 	}
 }

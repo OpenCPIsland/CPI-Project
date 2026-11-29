@@ -51,6 +51,9 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 		[SerializeField]
 		private ClothingDesignerFilterBar filterBar;
 
+		[SerializeField]
+		private SavedOutfitsPanel savedOutfitsPanel;
+
 		private TagsManager tagsManager = new TagsManager();
 
 		public bool IsInitialized
@@ -74,6 +77,10 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 			categoryController = new InventoryCategoryController();
 			categoryController.Init(model, categoryManager);
 			setupFilterBar();
+			if (savedOutfitsPanel != null)
+			{
+				savedOutfitsPanel.Init(model);
+			}
 			InventoryContext.EventBus.DispatchEvent(default(ClothingDesignerUIEvents.ShowAllTemplates));
 			setupListeners();
 			editableItemController.gameObject.SetActive(true);

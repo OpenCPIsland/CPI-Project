@@ -8,5 +8,9 @@ namespace ClubPenguin.Net.Domain
 		public int outfitSlot;
 
 		public long[] parts;
+
+		public int colour;
+
+		public bool hasColour;
 	}
 }

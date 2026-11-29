@@ -236,7 +236,9 @@ namespace ClubPenguin
 					return i;
 				}
 			}
-			throw new InvalidOperationException("No model renderers available. Consider increasing the size");
+			int nextIndex = modelRenderers.Length;
+			Array.Resize(ref modelRenderers, modelRenderers.Length * 2);
+			return nextIndex;
 		}
 
 		private void createModelRendererParent()
