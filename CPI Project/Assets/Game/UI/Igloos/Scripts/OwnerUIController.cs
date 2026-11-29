@@ -42,6 +42,7 @@ namespace Game.UI.Igloos
 			friendAvatarRenderer = GetComponent<AvatarImageComponent>();
 			AvatarImageComponent avatarImageComponent = friendAvatarRenderer;
 			avatarImageComponent.OnImageReady = (Action<DataEntityHandle, Texture2D>)Delegate.Combine(avatarImageComponent.OnImageReady, new Action<DataEntityHandle, Texture2D>(onImageReady));
+			avatarImageComponent.OnLiveImageReady = (Action<DataEntityHandle, Texture>)Delegate.Combine(avatarImageComponent.OnLiveImageReady, new Action<DataEntityHandle, Texture>(onLiveImageReady));
 			ownerDataLoader = dataEntityCollection.When<SceneOwnerData>("ActiveSceneData", showOwner);
 		}
 
@@ -66,6 +67,7 @@ namespace Game.UI.Igloos
 			{
 				AvatarImageComponent avatarImageComponent = friendAvatarRenderer;
 				avatarImageComponent.OnImageReady = (Action<DataEntityHandle, Texture2D>)Delegate.Remove(avatarImageComponent.OnImageReady, new Action<DataEntityHandle, Texture2D>(onImageReady));
+				avatarImageComponent.OnLiveImageReady = (Action<DataEntityHandle, Texture>)Delegate.Remove(avatarImageComponent.OnLiveImageReady, new Action<DataEntityHandle, Texture>(onLiveImageReady));
 			}
 			if (ownerDataLoader != null)
 			{
@@ -109,15 +111,16 @@ namespace Game.UI.Igloos
 				{
 					friendAvatarRenderer.CancelRender(displayName);
 				}
+				friendAvatarRenderer.ReleaseLiveImage(displayName);
 				if (isOnline)
 				{
 					AvatarAnimationFrame avatarAnimationFrame = new AvatarAnimationFrame(IdlePenguinState, 0.5f);
-					friendAvatarRenderer.RequestImage(handle, avatarAnimationFrame, "FriendsListIdle");
+					friendAvatarRenderer.RequestImage(handle, avatarAnimationFrame, "FriendsListIdle_" + IdlePenguinState);
 				}
 				else
 				{
 					AvatarAnimationFrame avatarAnimationFrame = new AvatarAnimationFrame(SleepingPenguinState, 0.75f);
-					friendAvatarRenderer.RequestImage(handle, avatarAnimationFrame, "FriendsListSleeping");
+					friendAvatarRenderer.RequestImage(handle, avatarAnimationFrame, "FriendsListSleeping_" + SleepingPenguinState, true);
 				}
 			}
 		}
@@ -175,6 +178,16 @@ namespace Game.UI.Igloos
 		}
 
 		private void onImageReady(DataEntityHandle handle, Texture2D icon)
+		{
+			showAvatarIcon(icon);
+		}
+
+		private void onLiveImageReady(DataEntityHandle handle, Texture icon)
+		{
+			showAvatarIcon(icon);
+		}
+
+		private void showAvatarIcon(Texture icon)
 		{
 			ownerDisplay.SetPreloaderActive(false);
 			ownerDisplay.SetAvatarIcon(icon);

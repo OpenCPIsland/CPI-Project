@@ -73,6 +73,7 @@ namespace ClubPenguin.UI
 			playerAvatarRenderer = GetComponent<AvatarImageComponent>();
 			AvatarImageComponent avatarImageComponent = playerAvatarRenderer;
 			avatarImageComponent.OnImageReady = (Action<DataEntityHandle, Texture2D>)Delegate.Combine(avatarImageComponent.OnImageReady, new Action<DataEntityHandle, Texture2D>(onImageReady));
+			avatarImageComponent.OnLiveImageReady = (Action<DataEntityHandle, Texture>)Delegate.Combine(avatarImageComponent.OnLiveImageReady, new Action<DataEntityHandle, Texture>(onLiveImageReady));
 			initPlayersList();
 			dataEntityCollection.EventDispatcher.AddListener<DataEntityEvents.ComponentAddedEvent<ProfileData>>(onProfileDataAdded);
 			dataEntityCollection.EventDispatcher.AddListener<DataEntityEvents.ComponentAddedEvent<MembershipData>>(onMembershipDataAdded);
@@ -110,6 +111,7 @@ namespace ClubPenguin.UI
 			{
 				AvatarImageComponent avatarImageComponent = playerAvatarRenderer;
 				avatarImageComponent.OnImageReady = (Action<DataEntityHandle, Texture2D>)Delegate.Remove(avatarImageComponent.OnImageReady, new Action<DataEntityHandle, Texture2D>(onImageReady));
+				avatarImageComponent.OnLiveImageReady = (Action<DataEntityHandle, Texture>)Delegate.Remove(avatarImageComponent.OnLiveImageReady, new Action<DataEntityHandle, Texture>(onLiveImageReady));
 			}
 			if (dataEntityCollection != null)
 			{
@@ -337,15 +339,16 @@ namespace ClubPenguin.UI
 				{
 					playerAvatarRenderer.CancelRender(displayName);
 				}
+				playerAvatarRenderer.ReleaseLiveImage(displayName);
 				if (isOnline)
 				{
 					AvatarAnimationFrame avatarAnimationFrame = new AvatarAnimationFrame(IdlePenguinState, 0.5f);
-					playerAvatarRenderer.RequestImage(handle, avatarAnimationFrame, "FriendsListIdle");
+					playerAvatarRenderer.RequestImage(handle, avatarAnimationFrame, "FriendsListIdle_" + IdlePenguinState);
 				}
 				else
 				{
 					AvatarAnimationFrame avatarAnimationFrame = new AvatarAnimationFrame(SleepingPenguinState, 0.75f);
-					playerAvatarRenderer.RequestImage(handle, avatarAnimationFrame, "FriendsListSleeping");
+					playerAvatarRenderer.RequestImage(handle, avatarAnimationFrame, "FriendsListSleeping_" + SleepingPenguinState, true);
 				}
 			}
 		}
@@ -362,6 +365,7 @@ namespace ClubPenguin.UI
 				{
 					playerAvatarRenderer.CancelRender(displayName);
 				}
+				playerAvatarRenderer.ReleaseLiveImage(displayName);
 			}
 		}
 
@@ -375,6 +379,16 @@ namespace ClubPenguin.UI
 		}
 
 		private void onImageReady(DataEntityHandle handle, Texture2D icon)
+		{
+			showAvatarIcon(handle, icon);
+		}
+
+		private void onLiveImageReady(DataEntityHandle handle, Texture icon)
+		{
+			showAvatarIcon(handle, icon);
+		}
+
+		private void showAvatarIcon(DataEntityHandle handle, Texture icon)
 		{
 			int poolIndexFromHandle = getPoolIndexFromHandle(handle);
 			if (poolIndexFromHandle >= 0 && pooledScrollRect.IsIndexCellVisible(poolIndexFromHandle))

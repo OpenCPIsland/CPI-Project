@@ -30,7 +30,9 @@ namespace ClubPenguin
 			{
 				Animator component = avatarGO.GetComponent<Animator>();
                 Debug.Log("StateName: "+ Convert.ToString(animationFrame.StateName) + " Layer: " + Convert.ToString(animationFrame.Layer) + " Time: " + Convert.ToString(animationFrame.Time));
+				component.Rebind();
 				component.Play(animationFrame.StateName, animationFrame.Layer, animationFrame.Time);
+				component.Update(0f);
 			}
 			do
 			{

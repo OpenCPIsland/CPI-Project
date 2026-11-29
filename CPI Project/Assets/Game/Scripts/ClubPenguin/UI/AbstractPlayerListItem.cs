@@ -108,7 +108,7 @@ namespace ClubPenguin.UI
 			}
 		}
 
-		public void SetAvatarIcon(Texture2D icon)
+		public void SetAvatarIcon(Texture icon)
 		{
 			FriendAvatarIcon.texture = icon;
 		}

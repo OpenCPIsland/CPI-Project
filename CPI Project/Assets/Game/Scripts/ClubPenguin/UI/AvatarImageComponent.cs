@@ -24,12 +24,28 @@ namespace ClubPenguin.UI
 
 			public AvatarAnimationFrame AvatarAnimationFrame;
 
+			public bool IsLive;
+
 			public RenderRequest(DataEntityHandle handle)
 			{
 				Handle = handle;
 				AvatarDetailsData = null;
 				Context = null;
 				AvatarAnimationFrame = null;
+				IsLive = false;
+			}
+		}
+
+		private struct LiveRender
+		{
+			public ModelRenderer Renderer;
+
+			public GameObject Avatar;
+
+			public LiveRender(ModelRenderer renderer, GameObject avatar)
+			{
+				Renderer = renderer;
+				Avatar = avatar;
 			}
 		}
 
@@ -42,6 +58,10 @@ namespace ClubPenguin.UI
 		private bool isRenderingActive = true;
 
 		public Action<DataEntityHandle, Texture2D> OnImageReady;
+
+		public Action<DataEntityHandle, Texture> OnLiveImageReady;
+
+		private Dictionary<string, LiveRender> liveRenders = new Dictionary<string, LiveRender>();
 
 		private DataEntityCollection dataEntityCollection;
 
@@ -88,9 +108,9 @@ namespace ClubPenguin.UI
 			}
 		}
 
-		public void RequestImage(DataEntityHandle handle, AvatarAnimationFrame avatarAnimationFrame = null, string context = null)
+		public void RequestImage(DataEntityHandle handle, AvatarAnimationFrame avatarAnimationFrame = null, string context = null, bool isLive = false)
 		{
-			if (UseCache && string.IsNullOrEmpty(context))
+			if (UseCache && !isLive && string.IsNullOrEmpty(context))
 			{
 				throw new ArgumentException("If using the cache, the context string must not be null");
 			}
@@ -100,6 +120,7 @@ namespace ClubPenguin.UI
 				RenderRequest renderRequest = new RenderRequest(handle);
 				renderRequest.AvatarAnimationFrame = avatarAnimationFrame;
 				renderRequest.Context = context;
+				renderRequest.IsLive = isLive;
 				pendingRenderRequests.Add(displayName, renderRequest);
 				AvatarDetailsData component;
 				if (!dataEntityCollection.TryGetComponent(handle, out component))
@@ -120,6 +141,29 @@ namespace ClubPenguin.UI
 		public bool CancelRender(string displayName)
 		{
 			return pendingRenderRequests.Remove(displayName);
+		}
+
+		public void ReleaseLiveImage(string displayName)
+		{
+			LiveRender liveRender;
+			if (liveRenders.TryGetValue(displayName, out liveRender))
+			{
+				liveRenders.Remove(displayName);
+				destroyLiveRender(liveRender);
+			}
+		}
+
+		private void destroyLiveRender(LiveRender liveRender)
+		{
+			if (liveRender.Renderer != null)
+			{
+				liveRender.Renderer.Destroy();
+			}
+			if (liveRender.Avatar != null)
+			{
+				UnityEngine.Object.Destroy(liveRender.Avatar);
+			}
+			IconRenderLightingRig.Release();
 		}
 
 		public bool ContainsCachedImage(DataEntityHandle handle, string context = null)
@@ -152,7 +196,7 @@ namespace ClubPenguin.UI
 
 		private void getImage(string displayName, RenderRequest renderRequest)
 		{
-			if (UseCache)
+			if (UseCache && !renderRequest.IsLive)
 			{
 				if (!string.IsNullOrEmpty(renderRequest.Context))
 				{
@@ -245,8 +289,16 @@ namespace ClubPenguin.UI
 				DCustomOutfit avatarOutfit = default(DCustomOutfit);
 				avatarOutfit.Equipment = outfit;
 				AvatarModel avatarModel = avatarInstance.GetComponent<AvatarModel>();
-				yield return AvatarRenderer.RenderOutfit(avatarOutfit, avatarModel.BeakColor, bodyColor, avatarModel.BellyColor, imageBuilderCameraData, avatarInstance, (ModelRenderer modelRenderer) => onProcessAnimationFrame(modelRenderer, renderRequest.Handle, avatarInstance), avatarFrame);
-				IconRenderLightingRig.Release();
+				bool keptAlive = false;
+				yield return AvatarRenderer.RenderOutfit(avatarOutfit, avatarModel.BeakColor, bodyColor, avatarModel.BellyColor, imageBuilderCameraData, avatarInstance, delegate(ModelRenderer modelRenderer)
+				{
+					keptAlive = onProcessAnimationFrame(modelRenderer, renderRequest.Handle, avatarInstance);
+					return false;
+				}, avatarFrame);
+				if (!keptAlive)
+				{
+					IconRenderLightingRig.Release();
+				}
 			}
 			else
 			{
@@ -257,6 +309,17 @@ namespace ClubPenguin.UI
 		private bool onProcessAnimationFrame(ModelRenderer modelRenderer, DataEntityHandle handle, GameObject avatarInstance)
 		{
 			string displayName = dataEntityCollection.GetComponent<DisplayNameData>(handle).DisplayName;
+			if (pendingRenderRequests.ContainsKey(displayName) && pendingRenderRequests[displayName].IsLive)
+			{
+				pendingRenderRequests.Remove(displayName);
+				ReleaseLiveImage(displayName);
+				liveRenders[displayName] = new LiveRender(modelRenderer, avatarInstance);
+				if (OnLiveImageReady != null)
+				{
+					OnLiveImageReady.InvokeSafe(handle, modelRenderer.RenderTexture);
+				}
+				return true;
+			}
 			if (pendingRenderRequests.ContainsKey(displayName))
 			{
 				Texture2D image = modelRenderer.Image;
@@ -290,7 +353,13 @@ namespace ClubPenguin.UI
 		private void OnDestroy()
 		{
 			OnImageReady = null;
+			OnLiveImageReady = null;
 			CoroutineRunner.StopAllForOwner(this);
+			foreach (LiveRender value in liveRenders.Values)
+			{
+				destroyLiveRender(value);
+			}
+			liveRenders.Clear();
 			if (avatarImageCacher != null)
 			{
 				avatarImageCacher.ClearCache();
