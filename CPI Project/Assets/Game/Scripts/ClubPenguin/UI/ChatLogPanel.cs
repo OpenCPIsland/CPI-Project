@@ -762,15 +762,13 @@ namespace ClubPenguin.UI
 				if (nameButton != null)
 				{
 					nameButton.onClick.RemoveAllListeners();
-					nameButton.interactable = !isLocal;
-					if (!isLocal)
+					nameButton.interactable = true;
+					long senderId = sessionId;
+					bool senderIsLocal = isLocal;
+					nameButton.onClick.AddListener(delegate
 					{
-						long senderId = sessionId;
-						nameButton.onClick.AddListener(delegate
-						{
-							openPlayerCard(senderId);
-						});
-					}
+						openPlayerCard(senderId, senderIsLocal);
+					});
 				}
 			}
 			Transform friendIcon = entry.transform.Find(friendIconName);
@@ -785,13 +783,13 @@ namespace ClubPenguin.UI
 			}
 		}
 
-		private void openPlayerCard(long sessionId)
+		private void openPlayerCard(long sessionId, bool isLocal)
 		{
 			if (dataEntityCollection == null)
 			{
 				return;
 			}
-			DataEntityHandle handle = dataEntityCollection.FindEntity<SessionIdData, long>(sessionId);
+			DataEntityHandle handle = isLocal ? dataEntityCollection.LocalPlayerHandle : dataEntityCollection.FindEntity<SessionIdData, long>(sessionId);
 			if (handle.IsNull)
 			{
 				return;
