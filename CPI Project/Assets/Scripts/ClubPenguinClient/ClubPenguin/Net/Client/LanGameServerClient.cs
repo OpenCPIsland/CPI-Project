@@ -36,12 +36,6 @@ namespace ClubPenguin.Net.Client
 
 		private bool pendingSwitch;
 
-		private SignedResponse<PlayerOutfitDetails> lastOutfit;
-
-		private SignedResponse<Profile> lastProfile;
-
-		private bool looksPending;
-
 		private readonly List<KeyValuePair<GameServerEvent, GameServerEventListener>> listeners = new List<KeyValuePair<GameServerEvent, GameServerEventListener>>();
 
 		public static LanGameServerClient Instance
@@ -82,43 +76,12 @@ namespace ClubPenguin.Net.Client
 			if (lan == null)
 			{
 				lan = new SmartFoxGameServerClient(clubPenguinClient, gameZone, gameEncryption, gameDebugging, lagMonitoring);
-				lan.AddEventListener(GameServerEvent.ROOM_JOIN, onLanRoomJoin);
 				foreach (KeyValuePair<GameServerEvent, GameServerEventListener> entry in listeners)
 				{
 					lan.AddEventListener(entry.Key, entry.Value);
 				}
 			}
 			return lan;
-		}
-
-		private void onLanRoomJoin(GameServerEvent gameServerEvent, object data)
-		{
-			if (active != lan)
-			{
-				return;
-			}
-			resendLooks();
-		}
-
-		private void resendLooks()
-		{
-			looksPending = false;
-			if (lastOutfit != null)
-			{
-				lan.SetOutfit(lastOutfit);
-			}
-			if (lastProfile != null)
-			{
-				lan.SetProfile(lastProfile);
-			}
-		}
-
-		private void resendLooksIfPending()
-		{
-			if (looksPending && lan != null && active == lan && lan.CurrentRoom() != null)
-			{
-				resendLooks();
-			}
 		}
 
 		private void applyPendingSwitch()
@@ -195,13 +158,11 @@ namespace ClubPenguin.Net.Client
 		public void TriggerLocomotionAction(LocomotionActionEvent action, bool droppable)
 		{
 			active.TriggerLocomotionAction(action, droppable);
-			resendLooksIfPending();
 		}
 
 		public void SetLocomotionState(LocomotionState state)
 		{
 			active.SetLocomotionState(state);
-			resendLooksIfPending();
 		}
 
 		public void SendChatActivity()
@@ -221,15 +182,11 @@ namespace ClubPenguin.Net.Client
 
 		public void SetOutfit(SignedResponse<PlayerOutfitDetails> outfit)
 		{
-			lastOutfit = outfit;
-			looksPending = true;
 			active.SetOutfit(outfit);
 		}
 
 		public void SetProfile(SignedResponse<Profile> profile)
 		{
-			lastProfile = profile;
-			looksPending = true;
 			active.SetProfile(profile);
 		}
 
@@ -336,7 +293,6 @@ namespace ClubPenguin.Net.Client
 		public void SetAwayFromKeyboard(int value)
 		{
 			active.SetAwayFromKeyboard(value);
-			resendLooksIfPending();
 		}
 
 		public void SetTemporaryHeadStatus(int value)

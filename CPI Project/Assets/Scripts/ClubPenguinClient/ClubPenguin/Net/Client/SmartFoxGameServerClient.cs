@@ -393,6 +393,11 @@ namespace ClubPenguin.Net.Client
 
 		public void SetOutfit(SignedResponse<PlayerOutfitDetails> outfit)
 		{
+			if (LanGameServerHost.Address != null)
+			{
+				sendLanVariable("lan.outfit", mt.JsonService.Serialize(outfit));
+				return;
+			}
 			updateUserVars(new Dictionary<SocketUserVars, object>
 			{
 				{
@@ -404,6 +409,11 @@ namespace ClubPenguin.Net.Client
 
 		public void SetProfile(SignedResponse<Profile> profile)
 		{
+			if (LanGameServerHost.Address != null)
+			{
+				sendLanVariable("lan.colour", mt.JsonService.Serialize(profile));
+				return;
+			}
 			updateUserVars(new Dictionary<SocketUserVars, object>
 			{
 				{
@@ -683,6 +693,18 @@ namespace ClubPenguin.Net.Client
 					SmartFoxGameServerClientShared.serialize(mt.JsonService.Serialize(signedIglooData), true)
 				}
 			});
+		}
+
+		private void sendLanVariable(string command, string value)
+		{
+			Room currentRoom = mt.getCurrentRoom();
+			if (currentRoom == null || value == null)
+			{
+				return;
+			}
+			ISFSObject parameters = Sfs3.Client.Entities.Data.SFSObject.NewInstance();
+			parameters.PutText("v", value);
+			mt.send(new ExtensionRequest(command, parameters, currentRoom, Sfs3.Client.BitSwarm.TransportType.TCP));
 		}
 
 		private void updateUserVars(IDictionary<SocketUserVars, object> userVars)

@@ -76,6 +76,16 @@ namespace ClubPenguin.Net.Lan
 			{ 147, P("SilverAcousticGuitar", "dispns") }
 		};
 
+		private void HandleLanVariable(LanPlayer player, string name, SfsObject p)
+		{
+			string value = (p != null) ? p.GetString("v") : null;
+			if (value == null)
+			{
+				return;
+			}
+			HandleSetUserVariables(player, new SfsObject().PutArray("vl", new SfsArray().AddArray(StringVar(name, value))));
+		}
+
 		private static KeyValuePair<string, string> P(string name, string kind)
 		{
 			return new KeyValuePair<string, string>(name, kind);
@@ -93,6 +103,12 @@ namespace ClubPenguin.Net.Lan
 				break;
 			case "chat.msg":
 				HandleChatMsg(player, p);
+				break;
+			case "lan.outfit":
+				HandleLanVariable(player, "outfit", p);
+				break;
+			case "lan.colour":
+				HandleLanVariable(player, "colour", p);
 				break;
 			case "chat.activity":
 			case "chat.activity_cancel":

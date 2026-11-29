@@ -967,15 +967,13 @@ namespace ClubPenguin.Net.Lan
 				return false;
 			}
 			byte kind = (byte)a[1].Value;
-			SfsValue value = a[2];
-			if (kind == SfsVar.Null || value.Type == SfsType.Null)
+			if (kind != SfsVar.Null && kind != expected)
 			{
-				if (kind != SfsVar.Null || value.Type != SfsType.Null)
-				{
-					return false;
-				}
+				return false;
 			}
-			else if (!KindMatches(expected, kind, value.Type))
+			SfsValue value = a[2];
+			SfsType wanted = (kind == SfsVar.Null) ? SfsType.Null : ((kind == SfsVar.Int) ? SfsType.Int : ((kind == SfsVar.String) ? SfsType.UtfString : SfsType.SfsObject));
+			if (value.Type != wanted)
 			{
 				return false;
 			}
@@ -1006,21 +1004,6 @@ namespace ClubPenguin.Net.Lan
 				}
 			}
 			return true;
-		}
-
-		private static bool KindMatches(byte expected, byte kind, SfsType valueType)
-		{
-			switch (expected)
-			{
-			case SfsVar.String:
-				return valueType == SfsType.UtfString && (kind == SfsVar.String || kind == 4);
-			case SfsVar.Int:
-				return valueType == SfsType.Int && (kind == SfsVar.Int || kind == 2);
-			case SfsVar.Object:
-				return valueType == SfsType.SfsObject && (kind == SfsVar.Object || kind == 5);
-			default:
-				return false;
-			}
 		}
 
 		private static string VariableName(SfsValue v)
@@ -1067,24 +1050,7 @@ namespace ClubPenguin.Net.Lan
 				{
 					return null;
 				}
-				object data = LanJson.Get(parsed, "data");
-				string outfit;
-				if (data is Dictionary<string, object>)
-				{
-					outfit = LanJson.ExtractRaw(json, "data");
-					if (!IsOutfitJson(outfit))
-					{
-						outfit = LanJson.Serialize(data);
-					}
-				}
-				else if (LanJson.Get(parsed, "parts") != null)
-				{
-					outfit = json;
-				}
-				else
-				{
-					return null;
-				}
+				string outfit = LanJson.ExtractRaw(json, "data");
 				if (!IsOutfitJson(outfit))
 				{
 					return null;
