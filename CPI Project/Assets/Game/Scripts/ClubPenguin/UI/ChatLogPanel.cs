@@ -352,6 +352,10 @@ namespace ClubPenguin.UI
 			{
 				return false;
 			}
+			if (message[0] == WorldSpeechBubble.SystemMessagePrefix)
+			{
+				return false;
+			}
 			string trimmed = message.TrimStart();
 			return trimmed.Length > 0 && trimmed[0] != ':' && trimmed[0] != '/' && trimmed[0] != '!';
 		}
