@@ -294,7 +294,7 @@ namespace ClubPenguin.UI
 				for (int i = 0; i < messages.Count; i++)
 				{
 					var message = messages[i];
-					if (string.IsNullOrEmpty(message.Message) || ChatMessageSender.IsHiddenAdminCommand(message.Message))
+					if (!isLoggable(message.Message))
 					{
 						continue;
 					}
@@ -315,7 +315,7 @@ namespace ClubPenguin.UI
 
 		private static bool onSharedMessageReceived(ChatServiceEvents.ChatMessageReceived evt)
 		{
-			if (string.IsNullOrEmpty(evt.Message) || ChatMessageSender.IsHiddenAdminCommand(evt.Message))
+			if (!isLoggable(evt.Message))
 			{
 				return false;
 			}
@@ -339,6 +339,16 @@ namespace ClubPenguin.UI
 				recordAdded(record);
 			}
 			return false;
+		}
+
+		private static bool isLoggable(string message)
+		{
+			if (string.IsNullOrEmpty(message) || ChatMessageSender.IsHiddenAdminCommand(message))
+			{
+				return false;
+			}
+			string trimmed = message.TrimStart();
+			return trimmed.Length > 0 && trimmed[0] != ':' && trimmed[0] != '/';
 		}
 
 		private static string lookupDisplayName(CPDataEntityCollection collection, long sessionId)
