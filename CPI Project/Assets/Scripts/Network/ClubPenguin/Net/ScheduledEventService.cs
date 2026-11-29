@@ -1,4 +1,5 @@
 using ClubPenguin.Net.Client;
+using ClubPenguin.Net.Domain;
 using ClubPenguin.Net.Domain.ScheduledEvent;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
@@ -23,6 +24,10 @@ namespace ClubPenguin.Net
 		private void onPostCFCDonation(PostCFCDonationOperation operation, HttpResponse httpResponse)
 		{
 			DonationResult responseBody = operation.ResponseBody;
+			if (responseBody != null && responseBody.reward != null)
+			{
+				Service.Get<EventDispatcher>().DispatchEvent(new RewardServiceEvents.MyRewardEarned(RewardSource.SERVER_OBJECT, "CFCDonation", responseBody.reward.ToReward()));
+			}
 			Service.Get<EventDispatcher>().DispatchEvent(new ScheduledEventServiceEvents.CFCDonationPosted(responseBody, operation.Coins));
 		}
 
