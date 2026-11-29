@@ -393,34 +393,12 @@ namespace ClubPenguin.Net.Client
 
 		public void SetOutfit(SignedResponse<PlayerOutfitDetails> outfit)
 		{
-			if (LanGameServerHost.Address != null)
-			{
-				sendLanVariable("lan.outfit", mt.JsonService.Serialize(outfit));
-				return;
-			}
-			updateUserVars(new Dictionary<SocketUserVars, object>
-			{
-				{
-					SocketUserVars.OUTFIT,
-					mt.JsonService.Serialize(outfit)
-				}
-			});
+			sendVariableCommand("player.outfit", mt.JsonService.Serialize(outfit));
 		}
 
 		public void SetProfile(SignedResponse<Profile> profile)
 		{
-			if (LanGameServerHost.Address != null)
-			{
-				sendLanVariable("lan.colour", mt.JsonService.Serialize(profile));
-				return;
-			}
-			updateUserVars(new Dictionary<SocketUserVars, object>
-			{
-				{
-					SocketUserVars.PROFILE,
-					mt.JsonService.Serialize(profile)
-				}
-			});
+			sendVariableCommand("player.colour", mt.JsonService.Serialize(profile));
 		}
 
 		public void SetLocomotionState(LocomotionState state)
@@ -695,7 +673,7 @@ namespace ClubPenguin.Net.Client
 			});
 		}
 
-		private void sendLanVariable(string command, string value)
+		private void sendVariableCommand(string command, string value)
 		{
 			Room currentRoom = mt.getCurrentRoom();
 			if (currentRoom == null || value == null)

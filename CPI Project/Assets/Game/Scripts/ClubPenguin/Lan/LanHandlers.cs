@@ -104,10 +104,10 @@ namespace ClubPenguin.Net.Lan
 			case "chat.msg":
 				HandleChatMsg(player, p);
 				break;
-			case "lan.outfit":
+			case "player.outfit":
 				HandleLanVariable(player, "outfit", p);
 				break;
-			case "lan.colour":
+			case "player.colour":
 				HandleLanVariable(player, "colour", p);
 				break;
 			case "chat.activity":
