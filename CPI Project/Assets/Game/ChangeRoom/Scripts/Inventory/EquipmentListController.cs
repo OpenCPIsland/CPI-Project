@@ -2,6 +2,7 @@ using ClubPenguin.Analytics;
 using ClubPenguin.Avatar;
 using ClubPenguin.Core;
 using ClubPenguin.Net;
+using ClubPenguin.Tags;
 using ClubPenguin.UI;
 using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
@@ -50,6 +51,8 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 		[SerializeField]
 		private ClothingDesignerFilterBar filterBar;
 
+		private TagsManager tagsManager = new TagsManager();
+
 		public bool IsInitialized
 		{
 			get;
@@ -85,16 +88,19 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 			{
 				return;
 			}
-			List<TemplateDefinition> definitions = new List<TemplateDefinition>();
+			HashSet<string> tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			foreach (KeyValuePair<long, InventoryIconModel<DCustomEquipment>> item in model.InventoryData.Inventory)
 			{
-				TemplateDefinition definition;
-				if (templateDefinitions.TryGetValue(item.Value.Data.DefinitionId, out definition))
+				TagDefinition[] equipmentTags = tagsManager.GetEquipmentTags(item.Value.Data);
+				for (int i = 0; i < equipmentTags.Length; i++)
 				{
-					definitions.Add(definition);
+					if (equipmentTags[i] != null && !string.IsNullOrEmpty(equipmentTags[i].Tag))
+					{
+						tags.Add(equipmentTags[i].Tag);
+					}
 				}
 			}
-			filterBar.SetAvailableTags(ClothingDesignerFilterBar.CollectTags(definitions));
+			filterBar.SetAvailableTags(tags);
 			filterBar.FilterChanged += onFilterChanged;
 		}
 
@@ -112,7 +118,7 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 			{
 				return false;
 			}
-			return filterBar.Matches(definition);
+			return filterBar.Matches(definition, tagsManager.GetEquipmentTags(iconModel.Data));
 		}
 
 		private void OnDisable()

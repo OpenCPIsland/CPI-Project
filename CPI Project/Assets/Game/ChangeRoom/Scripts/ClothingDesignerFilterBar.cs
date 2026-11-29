@@ -755,6 +755,11 @@ namespace ClubPenguin.ClothingDesigner
 
 		public bool Matches(TemplateDefinition definition)
 		{
+			return Matches(definition, null);
+		}
+
+		public bool Matches(TemplateDefinition definition, IList<TagDefinition> extraTags)
+		{
 			if (!IsActive)
 			{
 				return true;
@@ -763,7 +768,7 @@ namespace ClubPenguin.ClothingDesigner
 			{
 				return false;
 			}
-			if (!string.IsNullOrEmpty(SelectedTag) && !hasTag(definition, SelectedTag))
+			if (!string.IsNullOrEmpty(SelectedTag) && !hasTag(definition, SelectedTag) && !hasTag(extraTags, SelectedTag))
 			{
 				return false;
 			}
@@ -787,6 +792,22 @@ namespace ClubPenguin.ClothingDesigner
 					{
 						return true;
 					}
+				}
+			}
+			return false;
+		}
+
+		private static bool hasTag(IList<TagDefinition> tags, string tag)
+		{
+			if (tags == null)
+			{
+				return false;
+			}
+			for (int i = 0; i < tags.Count; i++)
+			{
+				if (tags[i] != null && string.Equals(tags[i].Tag, tag, StringComparison.OrdinalIgnoreCase))
+				{
+					return true;
 				}
 			}
 			return false;
