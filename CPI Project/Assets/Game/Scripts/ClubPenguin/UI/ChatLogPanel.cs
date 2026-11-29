@@ -195,9 +195,7 @@ namespace ClubPenguin.UI
 
 		private static EventDispatcher sharedDispatcher;
 
-		private static string sharedLastLocalMessage;
-
-		private static float sharedLastLocalTime;
+		private static readonly List<KeyValuePair<string, float>> pendingLocalEchoes = new List<KeyValuePair<string, float>>();
 
 		private static float sharedEchoWindow = 3f;
 
@@ -286,7 +284,7 @@ namespace ClubPenguin.UI
 			}
 			sharedDispatcher = dispatcher;
 			sharedRecords.Clear();
-			sharedLastLocalMessage = null;
+			pendingLocalEchoes.Clear();
 			ChatHistoryData history;
 			if (collection != null && collection.TryGetComponent(collection.LocalPlayerHandle, out history) && history.MessageHistory != null)
 			{
@@ -324,13 +322,20 @@ namespace ClubPenguin.UI
 			if (isLocal)
 			{
 				float now = Time.unscaledTime;
-				if (evt.Message == sharedLastLocalMessage && now - sharedLastLocalTime <= sharedEchoWindow)
+				pendingLocalEchoes.RemoveAll((KeyValuePair<string, float> pending) => now - pending.Value > sharedEchoWindow);
+				if (ChatService.DispatchingVerifiedMessage)
 				{
-					sharedLastLocalMessage = null;
-					return false;
+					pendingLocalEchoes.Add(new KeyValuePair<string, float>(evt.Message, now));
 				}
-				sharedLastLocalMessage = evt.Message;
-				sharedLastLocalTime = now;
+				else
+				{
+					int echoIndex = pendingLocalEchoes.FindIndex((KeyValuePair<string, float> pending) => pending.Key == evt.Message);
+					if (echoIndex >= 0)
+					{
+						pendingLocalEchoes.RemoveAt(echoIndex);
+						return false;
+					}
+				}
 			}
 			LogRecord record = new LogRecord(evt.SessionId, evt.Message, lookupDisplayName(collection, evt.SessionId), isLocal);
 			sharedRecords.Add(record);
@@ -348,7 +353,7 @@ namespace ClubPenguin.UI
 				return false;
 			}
 			string trimmed = message.TrimStart();
-			return trimmed.Length > 0 && trimmed[0] != ':' && trimmed[0] != '/';
+			return trimmed.Length > 0 && trimmed[0] != ':' && trimmed[0] != '/' && trimmed[0] != '!';
 		}
 
 		private static string lookupDisplayName(CPDataEntityCollection collection, long sessionId)

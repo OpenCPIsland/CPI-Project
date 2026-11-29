@@ -25,6 +25,12 @@ namespace ClubPenguin.Net
 			clubPenguinClient.GameServer.SendChatActivityCancel();
 		}
 
+		public static bool DispatchingVerifiedMessage
+		{
+			get;
+			private set;
+		}
+
 		public void SendMessage(string message, int sizzleClipID, string questId = null, string objective = null)
 		{
 			ChatMessage chatMessage = default(ChatMessage);
@@ -50,7 +56,15 @@ namespace ClubPenguin.Net
 			}
 			else
 			{
-				Service.Get<EventDispatcher>().DispatchEvent(new ChatServiceEvents.ChatMessageReceived(signedChatMessage.Data.senderSessionId, signedChatMessage.Data.message, signedChatMessage.Data.emotion));
+				DispatchingVerifiedMessage = true;
+				try
+				{
+					Service.Get<EventDispatcher>().DispatchEvent(new ChatServiceEvents.ChatMessageReceived(signedChatMessage.Data.senderSessionId, signedChatMessage.Data.message, signedChatMessage.Data.emotion));
+				}
+				finally
+				{
+					DispatchingVerifiedMessage = false;
+				}
 			}
 			clubPenguinClient.GameServer.SendChatMessage(signedChatMessage);
 		}
