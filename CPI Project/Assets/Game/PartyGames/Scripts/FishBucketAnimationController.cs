@@ -152,7 +152,11 @@ namespace ClubPenguin.Game.PartyGames
 			PropUser component = playerIdToAnimator[playerId].gameObject.GetComponent<PropUser>();
 			component.EPropRetrieved += delegate
 			{
-				playerIdToAnimator[playerId].SetInteger(ANIMATOR_HASH_PENGUIN_PROPMODE, 3);
+				Animator animator;
+				if (playerIdToAnimator != null && playerIdToAnimator.TryGetValue(playerId, out animator) && animator != null)
+				{
+					animator.SetInteger(ANIMATOR_HASH_PENGUIN_PROPMODE, 3);
+				}
 			};
 		}
 

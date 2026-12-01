@@ -52,7 +52,12 @@ namespace ClubPenguin.Game.PartyGames
 
 		public void Init(FishBucket.FishBucketPlayerData playerData)
 		{
-			BucketSpriteSelector.SelectSprite(playerData.PlayerNum);
+			int bucketIndex = playerData.PlayerNum;
+			if (BucketSpriteSelector.Sprites != null && BucketSpriteSelector.Sprites.Length > 0)
+			{
+				bucketIndex %= BucketSpriteSelector.Sprites.Length;
+			}
+			BucketSpriteSelector.SelectSprite(bucketIndex);
 			PlayerNameText.text = playerData.DisplayName;
 			isLocalPlayer = playerData.IsLocalPlayer;
 			if (isLocalPlayer)

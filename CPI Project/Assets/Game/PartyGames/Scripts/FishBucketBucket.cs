@@ -22,6 +22,10 @@ namespace ClubPenguin.Game.PartyGames
 
 		public void SetBucketColor(int index)
 		{
+			if (bucketSelector.GameObjects != null && bucketSelector.GameObjects.Length > 0)
+			{
+				index %= bucketSelector.GameObjects.Length;
+			}
 			bucketSelector.SelectGameObject(index);
 		}
 
