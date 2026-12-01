@@ -591,6 +591,11 @@ namespace ClubPenguin.Net.Client
 			});
 		}
 
+		public void SendHolidayTargetHit()
+		{
+			mt.send(SmartfoxCommand.HOLIDAY_TARGET_HIT);
+		}
+
 		public void SendRewardNotification(SignedResponse<RewardedUserCollectionJsonHelper> rewardCollection)
 		{
 			mt.send(SmartfoxCommand.SEND_EARNED_REWARDS, new Dictionary<string, SFSDataWrapper>

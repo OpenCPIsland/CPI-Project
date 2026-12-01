@@ -685,6 +685,21 @@ namespace ClubPenguin.Net.Client
 		{
 		}
 
+		public void SendHolidayTargetHit()
+		{
+			JsonService jsonService = Service.Get<JsonService>();
+			Dictionary<string, RewardJsonReader> dictionary = new Dictionary<string, RewardJsonReader>();
+			dictionary.Add(clubPenguinClient.PlayerSessionId.ToString(), jsonService.Deserialize<RewardJsonReader>("{\"coins\":5}"));
+			SignedResponse<RewardedUserCollectionJsonHelper> signedResponse = new SignedResponse<RewardedUserCollectionJsonHelper>();
+			signedResponse.Data = new RewardedUserCollectionJsonHelper
+			{
+				rewards = dictionary,
+				source = RewardSource.WORLD_OBJECT,
+				sourceId = "HolidayTargets"
+			};
+			processEvent(GameServerEvent.RECEIVED_REWARDS, signedResponse);
+		}
+
 		public void SendWebServiceEvent(SignedResponse<WebServiceEvent> wsEvent)
 		{
 		}

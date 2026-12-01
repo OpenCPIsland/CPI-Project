@@ -77,6 +77,8 @@ namespace ClubPenguin.Net.Client
 
 		void SendLevelUp(int level);
 
+		void SendHolidayTargetHit();
+
 		void SendWebServiceEvent(SignedResponse<WebServiceEvent> wsEvent);
 
 		void GetPlayerLocation(string swid);

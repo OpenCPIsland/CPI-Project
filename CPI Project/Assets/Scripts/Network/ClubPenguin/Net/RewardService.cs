@@ -216,6 +216,11 @@ namespace ClubPenguin.Net
 			clubPenguinClient.GameServer.SendLevelUp(level);
 		}
 
+		public void SendHolidayTargetHit()
+		{
+			clubPenguinClient.GameServer.SendHolidayTargetHit();
+		}
+
 		public void QA_SetReward(Reward reward)
 		{
 			APICall<QASetRewardOperation> aPICall = clubPenguinClient.RewardApi.QA_SetReward(reward);

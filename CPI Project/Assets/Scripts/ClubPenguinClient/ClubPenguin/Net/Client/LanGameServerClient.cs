@@ -275,6 +275,11 @@ namespace ClubPenguin.Net.Client
 			active.SendLevelUp(level);
 		}
 
+		public void SendHolidayTargetHit()
+		{
+			active.SendHolidayTargetHit();
+		}
+
 		public void SendWebServiceEvent(SignedResponse<WebServiceEvent> wsEvent)
 		{
 			active.SendWebServiceEvent(wsEvent);

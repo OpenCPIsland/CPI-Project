@@ -1,5 +1,6 @@
 using ClubPenguin.Net;
 using Disney.LaunchPadFramework;
+using Disney.MobileNetwork;
 using UnityEngine;
 
 namespace ClubPenguin.Holiday
@@ -23,9 +24,12 @@ namespace ClubPenguin.Holiday
             }
         }
 
-        public void OnTargetHit()
+        public void OnTargetHit(bool byLocalPlayer)
         {
-            QARewards.AddCoinsToAccount(5);
+            if (byLocalPlayer)
+            {
+                Service.Get<INetworkServicesManager>().RewardService.SendHolidayTargetHit();
+            }
 
             Transform child = base.transform.GetChild(groupIndex);
             InteractiveDecorationGroup component = child.GetComponent<InteractiveDecorationGroup>();

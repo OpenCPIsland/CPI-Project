@@ -81,7 +81,8 @@ namespace ClubPenguin.Holiday
 			{
 				if (DecorationController != null)
 				{
-					DecorationController.OnTargetHit();
+					SnowballController snowball = coll.gameObject.GetComponent<SnowballController>();
+					DecorationController.OnTargetHit(snowball != null && snowball.OwnerId != 0);
 				}
 				if (TargetAnimator != null && !string.IsNullOrEmpty(HitAnimName))
 				{
