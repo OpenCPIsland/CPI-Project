@@ -1,3 +1,4 @@
+using ClubPenguin.Progression;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using System.Collections.Generic;
@@ -30,7 +31,13 @@ namespace ClubPenguin.Chat
 
 		public List<EmoteDefinition> GetEmoteDefinitionsList()
 		{
-			return new List<EmoteDefinition>(emoteDefinitionsList);
+			List<EmoteDefinition> list = new List<EmoteDefinition>(emoteDefinitionsList);
+			ProgressionService progressionService = Service.Get<ProgressionService>();
+			if (progressionService != null)
+			{
+				list.RemoveAll((EmoteDefinition emote) => !progressionService.IsUnlocked(emote, ProgressionUnlockCategory.emotePacks));
+			}
+			return list;
 		}
 
 		private bool onLocalPlayerDataReadyEvent(NetworkControllerEvents.LocalPlayerDataReadyEvent evt)
