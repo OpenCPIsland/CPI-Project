@@ -34,6 +34,11 @@ namespace ClubPenguin.UI
 
 		public void Update()
 		{
+			if (localPlayer == null)
+			{
+				getAvatar(localSessionId);
+			}
+			List<KeyValuePair<long, GameObject>> unshowable = null;
 			foreach (KeyValuePair<long, List<GameObject>> item in playerScoresDictionary)
 			{
 				List<GameObject> value;
@@ -60,11 +65,26 @@ namespace ClubPenguin.UI
 								gameObject.SetActive(false);
 							}
 						}
+						else if (avatar != null && !gameObject.GetComponentsInChildren<PlayerScoreComponent>(true)[0].IsShown)
+						{
+							if (unshowable == null)
+							{
+								unshowable = new List<KeyValuePair<long, GameObject>>();
+							}
+							unshowable.Add(new KeyValuePair<long, GameObject>(item.Key, gameObject));
+						}
 						else if (gameObject.activeSelf)
 						{
 							gameObject.SetActive(false);
 						}
 					}
+				}
+			}
+			if (unshowable != null)
+			{
+				for (int i = 0; i < unshowable.Count; i++)
+				{
+					removePlayerScore(unshowable[i].Key, unshowable[i].Value);
 				}
 			}
 		}

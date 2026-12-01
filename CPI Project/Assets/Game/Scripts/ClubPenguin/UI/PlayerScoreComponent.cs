@@ -33,6 +33,14 @@ namespace ClubPenguin.UI
 
 		private bool scoreShown = false;
 
+		public bool IsShown
+		{
+			get
+			{
+				return scoreShown;
+			}
+		}
+
 		private void Start()
 		{
 			rectTransform = (base.transform as RectTransform);
