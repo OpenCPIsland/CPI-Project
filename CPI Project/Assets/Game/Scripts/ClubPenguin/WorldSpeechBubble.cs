@@ -193,6 +193,10 @@ namespace ClubPenguin
                             hideMessage();
                         }
                     }
+                    else if (currentState == SpeechBubbleState.TypingPending)
+                    {
+                        currentState = SpeechBubbleState.Message;
+                    }
                     break;
             }
         }
