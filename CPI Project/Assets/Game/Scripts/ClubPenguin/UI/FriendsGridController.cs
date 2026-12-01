@@ -124,19 +124,6 @@ namespace ClubPenguin.UI
 		{
 			AbstractPlayerListItem component = item.GetComponent<AbstractPlayerListItem>();
 			component.Reset();
-			if (isAddFriendButtonVisible && poolIndex <= 0)
-			{
-				return;
-			}
-			DataEntityHandle handleFromPoolIndex = getHandleFromPoolIndex(poolIndex);
-			if (!handleFromPoolIndex.IsNull)
-			{
-				string displayName = dataEntityCollection.GetComponent<DisplayNameData>(handleFromPoolIndex).DisplayName;
-				if (playerAvatarRenderer.IsRenderInProgress(displayName))
-				{
-					playerAvatarRenderer.CancelRender(displayName);
-				}
-			}
 		}
 
 		private void setFriendCount(int friendCount)
