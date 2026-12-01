@@ -148,17 +148,28 @@ namespace ClubPenguin.UI
 
 		public void LearnMoreButtonPressed()
 		{
-			setState(CoinsForChangePopupState.MoreInfo);
+			setStateNextFrame(CoinsForChangePopupState.MoreInfo);
 		}
 
 		public void LeanMoreOkButtonPressed()
 		{
-			setState(CoinsForChangePopupState.Donate);
+			setStateNextFrame(CoinsForChangePopupState.Donate);
 		}
 
 		public void DonateMoreButtonPressed()
 		{
-			setState(CoinsForChangePopupState.Donate);
+			setStateNextFrame(CoinsForChangePopupState.Donate);
+		}
+
+		private void setStateNextFrame(CoinsForChangePopupState newState)
+		{
+			CoroutineRunner.Start(setStateAfterFrame(newState), this, "CFCSetState");
+		}
+
+		private IEnumerator setStateAfterFrame(CoinsForChangePopupState newState)
+		{
+			yield return null;
+			setState(newState);
 		}
 
 		private void setState(CoinsForChangePopupState newState)
