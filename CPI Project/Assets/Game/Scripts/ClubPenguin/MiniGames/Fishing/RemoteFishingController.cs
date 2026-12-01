@@ -24,7 +24,10 @@ namespace ClubPenguin.MiniGames.Fishing
 
 		private void init()
 		{
-			getReferences();
+			if (!getReferences())
+			{
+				return;
+			}
 			base.transform.SetParent(player.transform, false);
 			base.transform.localPosition = Vector3.zero;
 			player.transform.eulerAngles = config.PlayerRotationTowardsWater;
@@ -34,12 +37,18 @@ namespace ClubPenguin.MiniGames.Fishing
 			}
 		}
 
-		private void getReferences()
+		private bool getReferences()
 		{
-			player = base.gameObject.GetComponentInParent<AvatarDataHandle>().gameObject;
+			AvatarDataHandle avatarDataHandle = base.gameObject.GetComponentInParent<AvatarDataHandle>();
+			if (avatarDataHandle == null)
+			{
+				return false;
+			}
+			player = avatarDataHandle.gameObject;
 			playerAnimator = player.GetComponent<Animator>();
 			GameObject childByName = getChildByName(player, "FishingRodProp(Clone)");
-			fishingRodAnimator = childByName.GetComponent<Animator>();
+			fishingRodAnimator = (childByName != null) ? childByName.GetComponent<Animator>() : null;
+			return true;
 		}
 
 		private IEnumerator castingAnimation()

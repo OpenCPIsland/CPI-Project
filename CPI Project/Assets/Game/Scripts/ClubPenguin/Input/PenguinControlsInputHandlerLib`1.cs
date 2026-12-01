@@ -22,13 +22,23 @@ namespace ClubPenguin.Input
 		{
 			eventDispatcher = Service.Get<EventDispatcher>();
 			disablerManager = Service.Get<UIElementDisablerManager>();
+			ensureLocalPlayer();
+			base.Awake();
+		}
+
+		protected bool ensureLocalPlayer()
+		{
+			if (locomotionTracker != null)
+			{
+				return true;
+			}
 			CPDataEntityCollection cPDataEntityCollection = Service.Get<CPDataEntityCollection>();
 			GameObjectReferenceData component;
-			if (cPDataEntityCollection.TryGetComponent(cPDataEntityCollection.LocalPlayerHandle, out component) && component.GameObject != null)
+			if (cPDataEntityCollection != null && cPDataEntityCollection.TryGetComponent(cPDataEntityCollection.LocalPlayerHandle, out component) && component.GameObject != null)
 			{
 				identifiedLocalPlayer(component.GameObject);
 			}
-			base.Awake();
+			return locomotionTracker != null;
 		}
 
 		protected virtual void identifiedLocalPlayer(GameObject localPlayer)
@@ -50,7 +60,10 @@ namespace ClubPenguin.Input
 
 		protected override void OnDisable()
 		{
-			exitStateHandler.OnExitTriggered -= onControlsExiting;
+			if (exitStateHandler != null)
+			{
+				exitStateHandler.OnExitTriggered -= onControlsExiting;
+			}
 			base.OnDisable();
 		}
 
@@ -58,6 +71,7 @@ namespace ClubPenguin.Input
 		{
 			if (exitStateHandler != null)
 			{
+				exitStateHandler.OnExitTriggered -= onControlsExiting;
 				exitStateHandler.OnExitTriggered += onControlsExiting;
 			}
 		}
@@ -83,6 +97,10 @@ namespace ClubPenguin.Input
 
 		private void logLocomotionAction(string locomotionType)
 		{
+			if (!ensureLocalPlayer())
+			{
+				return;
+			}
 			LocomotionController currentController = locomotionTracker.GetCurrentController();
 			string tier = (currentController != null) ? currentController.GetType().Name.Replace("Controller", "") : "undefined";
 			string callID = string.Format("locomotion_{0}", locomotionType);

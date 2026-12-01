@@ -50,14 +50,22 @@ namespace ClubPenguin.Input
 
 		protected override void OnEnable()
 		{
-			locomotionEventBroadcaster.OnControllerChangedEvent += onControllerChanged;
+			ensureLocalPlayer();
+			if (locomotionEventBroadcaster != null)
+			{
+				locomotionEventBroadcaster.OnControllerChangedEvent -= onControllerChanged;
+				locomotionEventBroadcaster.OnControllerChangedEvent += onControllerChanged;
+			}
 			eventDispatcher.AddListener<InputEvents.ActionEvent>(onAction);
 			base.OnEnable();
 		}
 
 		protected override void OnDisable()
 		{
-			locomotionEventBroadcaster.OnControllerChangedEvent -= onControllerChanged;
+			if (locomotionEventBroadcaster != null)
+			{
+				locomotionEventBroadcaster.OnControllerChangedEvent -= onControllerChanged;
+			}
 			eventDispatcher.RemoveListener<InputEvents.ActionEvent>(onAction);
 			base.OnDisable();
 		}
