@@ -30,6 +30,7 @@ namespace ClubPenguin
         private const string DPadLeft = "DPadLeft";
         private const string DPadRight = "DPadRight";
         private const string DPadUp = "DPadUp";
+        private const string DPadDown = "DPadDown";
         private const float defaultFOV = 60f;
 
         private const float InputDeadzone = 0.1f;
@@ -45,6 +46,7 @@ namespace ClubPenguin
         private const string YSpeedModifierFOVPlayerPrefsKey = "FreeCamera.YSpeedModifierFOV";
         private const string ZSpeedModifierFOVPlayerPrefsKey = "FreeCamera.ZSpeedModifierFOV";
         private const string BumperRotationSensitivityPlayerPrefsKey = "FreeCamera.ControllerSensitivity";
+        private const string HideWorldChatPlayerPrefsKey = "FreeCamera.HideWorldChat";
 
         public Transform Target;
         public Camera Camera;
@@ -72,6 +74,7 @@ namespace ClubPenguin
         private Camera mainCamera;
         private int localPlayerMask;
         private bool isLocalPlayerActive;
+        private bool isWorldChatVisible = true;
 
         private float ApplyDeadzone(float value)
         {
@@ -164,6 +167,7 @@ namespace ClubPenguin
                     worldChatCanvas.worldCamera = Camera;
             }
             setLocalPlayerActive(false);
+            setWorldChatVisible(PlayerPrefs.GetInt(HideWorldChatPlayerPrefsKey, 0) == 0);
         }
 
         private void Update()
@@ -247,6 +251,21 @@ namespace ClubPenguin
                 WorldRelativeZMotion = !WorldRelativeZMotion;
             if (GetButtonDown(YButton))
                 setLocalPlayerActive(!isLocalPlayerActive);
+            if (GetButtonDown(DPadDown) || (hasKeyboard && keyboard.hKey.wasPressedThisFrame && !isTweakerConsoleOpen()))
+                toggleWorldChat();
+        }
+
+        private bool isTweakerConsoleOpen()
+        {
+            TweakerConsoleController console = Service.Get<TweakerConsoleController>();
+            return console != null && console.gameObject.activeInHierarchy;
+        }
+
+        private void toggleWorldChat()
+        {
+            setWorldChatVisible(!isWorldChatVisible);
+            PlayerPrefs.SetInt(HideWorldChatPlayerPrefsKey, isWorldChatVisible ? 0 : 1);
+            PlayerPrefs.Save();
         }
 
         private float GetCombinedAxis(string control, float keyboardValue)
@@ -304,6 +323,7 @@ namespace ClubPenguin
             switch (control)
             {
                 case DPadUp: return gamepad.dpad.up.wasPressedThisFrame;
+                case DPadDown: return gamepad.dpad.down.wasPressedThisFrame;
                 case StartButton: return gamepad.startButton.wasPressedThisFrame;
                 case BButton: return gamepad.buttonEast.wasPressedThisFrame;
                 case XButton: return gamepad.buttonWest.wasPressedThisFrame;
@@ -421,6 +441,40 @@ namespace ClubPenguin
             }
         }
 
+        [Invokable("FreeCamera.ShowWorldChat", Description = "Shows world speech bubbles, chat text and emotes while in free camera mode.")]
+        [PublicTweak]
+        public static void ShowWorldChat()
+        {
+            setWorldChatVisibleOnActiveCamera(true);
+        }
+
+        [Invokable("FreeCamera.HideWorldChat", Description = "Hides world speech bubbles, chat text and emotes while in free camera mode.")]
+        [PublicTweak]
+        public static void HideWorldChat()
+        {
+            setWorldChatVisibleOnActiveCamera(false);
+        }
+
+        private static void setWorldChatVisibleOnActiveCamera(bool isVisible)
+        {
+            PlayerPrefs.SetInt(HideWorldChatPlayerPrefsKey, isVisible ? 0 : 1);
+            PlayerPrefs.Save();
+            Transform transform = Service.Get<GameObject>().transform.Find("FreeCameraTarget");
+            if (transform != null)
+            {
+                FreeCameraController controller = transform.GetComponent<FreeCameraController>();
+                if (controller != null)
+                    controller.setWorldChatVisible(isVisible);
+            }
+        }
+
+        private void setWorldChatVisible(bool isVisible)
+        {
+            isWorldChatVisible = isVisible;
+            if (worldChatCanvas != null)
+                worldChatCanvas.enabled = isVisible;
+        }
+
         private void setLocalPlayerActive(bool isActive)
         {
             isLocalPlayerActive = isActive;
@@ -443,7 +497,10 @@ namespace ClubPenguin
             Service.Get<EventDispatcher>().DispatchEvent(default(PlayerNameEvents.ShowPlayerNames));
 
             if (worldChatCanvas != null)
+            {
                 worldChatCanvas.worldCamera = mainCamera;
+                worldChatCanvas.enabled = true;
+            }
 
             if (groupCulling != null)
                 groupCulling.enabled = true;
