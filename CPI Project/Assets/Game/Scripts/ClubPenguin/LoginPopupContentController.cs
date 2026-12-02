@@ -201,7 +201,7 @@ namespace ClubPenguin
 				errorMessage = Service.Get<Localizer>().GetTokenTranslation("Account.Create.Validation.UnknownError");
 				showGeneralError(errorMessage);
 				MonoSingleton<NativeAccessibilityManager>.Instance.Native.HandleError(GeneralErrorText.GetInstanceID());
-				if (Service.Get<MixLoginCreateService>().RegistrationConfig == null || Service.Get<MixLoginCreateService>().RegistrationAgeBand == null || Service.Get<MixLoginCreateService>().UpdateAgeBand == null)
+				if (Service.Get<MixLoginCreateService>().RegistrationConfig == null || Service.Get<MixLoginCreateService>().RegistrationAgeBand == null)
 				{
 					string step = (Service.Get<MixLoginCreateService>().RegistrationConfig == null) ? "config" : "ageband";
 					string type = "Account.Create.Error.OneID.Title";

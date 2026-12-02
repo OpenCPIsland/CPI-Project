@@ -1,4 +1,5 @@
 using ClubPenguin.Mix;
+using Disney.Kelowna.Common.SEDFSM;
 using Disney.Mix.SDK;
 using Disney.MobileNetwork;
 
@@ -30,6 +31,10 @@ namespace ClubPenguin
 
 		public void OnStateChanged(string state)
 		{
+			if (rootStateMachine == null)
+			{
+				rootStateMachine = GetComponent<StateMachine>();
+			}
 			if (state == HandledState && rootStateMachine != null)
 			{
 				active = true;

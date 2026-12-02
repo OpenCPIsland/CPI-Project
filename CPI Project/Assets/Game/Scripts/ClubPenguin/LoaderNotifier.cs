@@ -22,6 +22,10 @@ namespace ClubPenguin
 			while (smContext == null)
 			{
 				yield return null;
+				if (this == null)
+				{
+					yield break;
+				}
 				smContext = GetComponentInParent<StateMachineContext>();
 			}
 			smContext.SendEvent(new ExternalEvent(fsmTarget, "loaded"));
@@ -29,6 +33,7 @@ namespace ClubPenguin
 
 		private void OnDisable()
 		{
+			CoroutineRunner.StopAllForOwner(this);
 			if (smContext != null)
 			{
 				smContext.SendEvent(new ExternalEvent(fsmTarget, "unloaded"));

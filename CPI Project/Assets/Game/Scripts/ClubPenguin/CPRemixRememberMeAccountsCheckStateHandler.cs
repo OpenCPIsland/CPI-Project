@@ -1,3 +1,4 @@
+using ClubPenguin.Mix;
 using Disney.Kelowna.Common.SEDFSM;
 using Disney.MobileNetwork;
 
@@ -18,7 +19,7 @@ namespace ClubPenguin
 			string result = LoginAccountEvent;
 			RememberMeService rememberMeService = Service.Get<RememberMeService>();
 			int count = rememberMeService.Usernames.Count;
-			if (!string.IsNullOrEmpty(rememberMeService.CurrentUsername) && !Service.Get<MembershipService>().LoginViaMembership)
+			if (!string.IsNullOrEmpty(rememberMeService.CurrentUsername) && !Service.Get<MembershipService>().LoginViaMembership && Service.Get<MixLoginCreateService>().IsSoftLoginInProgress)
 			{
 				result = SoftLoginEvent;
 			}

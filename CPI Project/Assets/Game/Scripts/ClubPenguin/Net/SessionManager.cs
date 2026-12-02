@@ -55,7 +55,12 @@ namespace ClubPenguin.Net
 			}
 			if (this.mixSession != null)
 			{
+				ISession previousSession = this.mixSession;
 				clearSession();
+				if (previousSession != mixSession && !previousSession.IsDisposed)
+				{
+					previousSession.Dispose();
+				}
 			}
 			this.mixSession = mixSession;
 			accessToken = mixSession.GuestControllerAccessToken;
@@ -169,6 +174,19 @@ namespace ClubPenguin.Net
 						asynchOnFinishedManifold.AsynchFinished();
 					}
 				});
+			}
+		}
+
+		public virtual void ReleaseSessionForLogin()
+		{
+			if (mixSession != null)
+			{
+				ISession previousSession = mixSession;
+				clearSession();
+				if (!previousSession.IsDisposed)
+				{
+					previousSession.Dispose();
+				}
 			}
 		}
 

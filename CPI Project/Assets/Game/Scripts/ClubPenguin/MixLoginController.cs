@@ -54,10 +54,12 @@ namespace ClubPenguin
 			loginService.OnRecoverySuccess -= onRecoverySuccess;
 			loginService.OnMissingInfoLoginSuccess -= onMissingInfo;
 			loginService.OnRequiresLegalMarketingUpdateLoginSuccess -= onLegalUpdate;
+			loginService.OnParentalConsentRequiredLoginSuccess -= onParentalConsentRequired;
 		}
 
 		public override void Login(DLoginPayload payload)
 		{
+			Service.Get<SessionManager>().ReleaseSessionForLogin();
 			loginService.Login(payload.Username, payload.Password);
 		}
 

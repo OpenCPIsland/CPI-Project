@@ -97,6 +97,12 @@ namespace ClubPenguin.Mix
 			protected set;
 		}
 
+		public bool IsSoftLoginInProgress
+		{
+			get;
+			private set;
+		}
+
 		public bool IsFetchingRegConfig
 		{
 			get;
@@ -550,8 +556,10 @@ namespace ClubPenguin.Mix
 			{
 				this.OnSoftLoginStart();
 			}
+			IsSoftLoginInProgress = true;
 			sessionStarter.RestoreLastSession(config.GuestControllerHostUrl, SpoofedGeoIP, config.MixAPIHostUrl, config.DisneyIdClientId, config.MixClientToken, config.ClientVersion, coroutineManager, keychainData, logger, storageDir, languageString, delegate(IRestoreLastSessionResult result)
 			{
+				IsSoftLoginInProgress = false;
 				if (result.Success)
 				{
 					if (this.OnSoftLoginCompleteSuccess != null)
