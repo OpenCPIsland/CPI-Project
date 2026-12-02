@@ -215,6 +215,10 @@ namespace ClubPenguin.World.Activities.Diving
         private void OnDestroy()
         {
             CoroutineRunner.StopAllForOwner(this);
+            if (mutableData != null)
+            {
+                playAudioEvent(mutableData.AirCriticalAudioEvent, EventAction.StopSound);
+            }
             UnityEngine.Object.Destroy(bubble);
             UnityEngine.Object.Destroy(bubbleMaterial);
             bubble = null;
@@ -302,7 +306,12 @@ namespace ClubPenguin.World.Activities.Diving
                 AirBubbleData component = dataEntityCollection.GetComponent<AirBubbleData>(handle);
                 if (component != null)
                 {
-                    dataEntityCollection.GetComponent<AirBubbleData>(handle).AirBubbleChanged += OnRemotePlayerAirBubbleChanged;
+                    component.AirBubbleChanged += OnRemotePlayerAirBubbleChanged;
+                    if (component.AirBubble != null)
+                    {
+                        OnRemotePlayerAirBubbleChanged(component.AirBubble);
+                    }
+                    CoroutineRunner.Start(UpdateRemotePlayerBubbleCoRoutine(), this, "UpdateRemotePlayerBubbleCoRoutine");
                 }
                 else
                 {
@@ -331,7 +340,7 @@ namespace ClubPenguin.World.Activities.Diving
 
         private BubbleState getStartingBubbleState(float airSupply)
         {
-            if (DivingUnlimitedAir)
+            if (DivingUnlimitedAir && isLocalPlayer)
             {
                 return BubbleState.TransitionToPlentifulAir;
             }
@@ -352,6 +361,15 @@ namespace ClubPenguin.World.Activities.Diving
             {
                 updateAirSupplyLocalPlayer();
                 updateDepth();
+                yield return new WaitForSeconds(0.01f);
+            }
+        }
+
+        private IEnumerator UpdateRemotePlayerBubbleCoRoutine()
+        {
+            while (bubble != null && !base.gameObject.IsDestroyed() && base.isActiveAndEnabled)
+            {
+                updateColor();
                 yield return new WaitForSeconds(0.01f);
             }
         }
@@ -467,7 +485,7 @@ namespace ClubPenguin.World.Activities.Diving
 
         private void updateBubbleState()
         {
-            if (DivingUnlimitedAir)
+            if (DivingUnlimitedAir && isLocalPlayer)
             {
                 bubbleState = BubbleState.TransitionToPlentifulAir;
                 setBubbleColor(PLENTIFUL_AIR_BUBBLE_COLOR);
@@ -509,6 +527,7 @@ namespace ClubPenguin.World.Activities.Diving
                     setBubbleColor(new Color32(byte.MaxValue, 162, 0, byte.MaxValue));
                     pulseBubble(0f);
                     bubbleState = BubbleState.Warning;
+                    playAudioEvent(mutableData.AirCriticalAudioEvent, EventAction.StopSound);
                     playAudioEvent(mutableData.AirWarningAudioEvent);
                     break;
                 case BubbleState.Danger:
@@ -524,7 +543,10 @@ namespace ClubPenguin.World.Activities.Diving
                     playAudioEvent(mutableData.AirCriticalAudioEvent);
                     break;
                 case BubbleState.TransitionToHidden:
-                    dispatcher.DispatchEvent(new DivingEvents.AirBubbleBurstEffects(base.gameObject.tag));
+                    if (isLocalPlayer)
+                    {
+                        dispatcher.DispatchEvent(new DivingEvents.AirBubbleBurstEffects(base.gameObject.tag));
+                    }
                     setBubbleColor(new Color32(0, 0, 0, 0));
                     bubbleState = BubbleState.Hidden;
                     playAudioEvent(mutableData.AirCriticalAudioEvent, EventAction.StopSound);
@@ -600,13 +622,50 @@ namespace ClubPenguin.World.Activities.Diving
             DivingState diveState = (DivingState)airBubble.diveState;
             if (diveState != 0)
             {
+                if (bubbleState != BubbleState.Hidden)
+                {
+                    if (diveState == DivingState.PlentifulAir && State != DivingState.PlentifulAir)
+                    {
+                        bubbleState = BubbleState.TransitionToPlentifulAir;
+                    }
+                    else if (diveState == DivingState.HoldingBreath && State == DivingState.PlentifulAir)
+                    {
+                        bubbleState = getRemoteBubbleStateForAir(AirSupply);
+                    }
+                }
                 State = diveState;
             }
             float num = AirSupply / 10f;
             if (bubble != null)
             {
                 bubble.transform.localScale = new Vector3(num, num, num);
+                if (AirSupply < AirThreshold && bubbleState != BubbleState.Hidden && bubbleState != BubbleState.None)
+                {
+                    bubbleState = BubbleState.TransitionToHidden;
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    BubbleState previousState = bubbleState;
+                    updateBubbleState();
+                    if (bubbleState == previousState)
+                    {
+                        break;
+                    }
+                }
             }
+        }
+
+        private BubbleState getRemoteBubbleStateForAir(float airSupply)
+        {
+            if (airSupply < dangerThreshold)
+            {
+                return BubbleState.TransitionToDanger;
+            }
+            if (airSupply < warningThreshold)
+            {
+                return BubbleState.TransitionToWarning;
+            }
+            return BubbleState.TransitionToGood;
         }
 
         private void updateDepth()
