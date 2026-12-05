@@ -209,7 +209,7 @@ namespace ClubPenguin
 			{
 				return;
 			}
-			bool flag = isMatchingProp(0L);
+			bool flag = isMatchingProp(sessionId);
 			GameObject playerGameObj = getPlayerGameObj(sessionId);
 			float num = float.MaxValue;
 			if (playerGameObj != null)
@@ -233,16 +233,13 @@ namespace ClubPenguin
 				num2 = 0;
 				break;
 			}
-			if (num2 == 0 && currentHitPoints > 0)
+			if (num2 == 0 && currentHitPoints > 0 && flag && flag2)
 			{
 				CoroutineRunner.StopAllForOwner(this);
 				CancelInvoke();
-				if (flag && flag2)
-				{
-					CoroutineRunner.Start(delayedDamageItemStart(0.2f, playerGameObj), this, "delayedDamageItemStart");
-					resetAnimTrigger(AnimAnticipationStart);
-					setAnimTrigger(AnimAnticipationStart);
-				}
+				CoroutineRunner.Start(delayedDamageItemStart(0.2f, playerGameObj), this, "delayedDamageItemStart");
+				resetAnimTrigger(AnimAnticipationStart);
+				setAnimTrigger(AnimAnticipationStart);
 			}
 		}
 
