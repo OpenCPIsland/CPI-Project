@@ -1,5 +1,6 @@
 using ClubPenguin.Adventure;
 using ClubPenguin.Breadcrumbs;
+using ClubPenguin.Cinematography;
 using ClubPenguin.Core;
 using ClubPenguin.DailyChallenge;
 using ClubPenguin.Net.Domain;
@@ -116,6 +117,8 @@ namespace ClubPenguin.UI
 
 		private bool hidControlsButtons;
 
+		private bool disabledElasticGlancer;
+
 		private bool hasShownMemberNotification;
 
 		private bool themesRequested;
@@ -229,6 +232,11 @@ namespace ClubPenguin.UI
 			}
 			UIElementDisablerManager disablerManager = Service.IsSet<UIElementDisablerManager>() ? Service.Get<UIElementDisablerManager>() : null;
 			EventDispatcher eventDispatcher = Service.Get<EventDispatcher>();
+			if (!disabledElasticGlancer)
+			{
+				disabledElasticGlancer = true;
+				eventDispatcher.DispatchEvent(default(CinematographyEvents.DisableElasticGlancer));
+			}
 			if (!hidJoystick && (disablerManager == null || !disablerManager.IsUIElementDisabled(JOYSTICK_ELEMENT_ID)))
 			{
 				hidJoystick = true;
@@ -243,7 +251,7 @@ namespace ClubPenguin.UI
 
 		private void restoreMobileControls()
 		{
-			if (!hidJoystick && !hidControlsButtons)
+			if (!hidJoystick && !hidControlsButtons && !disabledElasticGlancer)
 			{
 				return;
 			}
@@ -258,9 +266,14 @@ namespace ClubPenguin.UI
 				{
 					eventDispatcher.DispatchEvent(new UIDisablerEvents.EnableUIElementGroup(CONTROLS_BUTTONS_GROUP_ID));
 				}
+				if (disabledElasticGlancer)
+				{
+					eventDispatcher.DispatchEvent(default(CinematographyEvents.EnableElasticGlancer));
+				}
 			}
 			hidJoystick = false;
 			hidControlsButtons = false;
+			disabledElasticGlancer = false;
 		}
 
 		private void updateRootScale()
