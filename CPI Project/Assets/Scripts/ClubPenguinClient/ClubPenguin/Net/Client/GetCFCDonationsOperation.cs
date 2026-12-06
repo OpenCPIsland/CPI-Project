@@ -20,9 +20,8 @@ namespace ClubPenguin.Net.Client
 
 		protected override void PerformOfflineAction(OfflineDatabase offlineDatabase, IOfflineDefinitionLoader offlineDefinitions)
 		{
-			long globalCfcTotal = LanCfc.Active ? LanCfc.Total : GetDeviceWideCFCTotal();
-			
 			CFCDonationData cfcData = offlineDatabase.Read<CFCDonationData>();
+			long globalCfcTotal = LanGameServerHost.Address != null ? LanCfc.Total : GetOfflineCFCTotal();
 			
 			ResponseBody = new CFCDonations
 			{
@@ -31,14 +30,10 @@ namespace ClubPenguin.Net.Client
 			};
 		}
 
-		private static long GetDeviceWideCFCTotal()
+		private static long GetOfflineCFCTotal()
 		{
-			string storedValue = PlayerPrefs.GetString(GetPlatformKey("ol.CFCDonationTotal.device"), "0");
-			if (long.TryParse(storedValue, out long total))
-			{
-				return total;
-			}
-			return 0;
+			string value = PlayerPrefs.GetString(GetPlatformKey("ol.CFCDonationTotal.offline.device"), "0");
+			return long.TryParse(value, out long total) ? Math.Max(0L, total) : 0L;
 		}
 
 		private static string GetPlatformKey(string key)

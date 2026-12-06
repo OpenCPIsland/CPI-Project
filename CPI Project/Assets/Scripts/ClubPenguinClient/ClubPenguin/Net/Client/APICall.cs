@@ -33,7 +33,9 @@ namespace ClubPenguin.Net.Client
 		public void Execute()
 		{
 			ICommonGameSettings commonGameSettings = Service.Get<ICommonGameSettings>();
-			if (clubPenguinClient.OfflineMode && string.IsNullOrEmpty(commonGameSettings.CPAPIServicehost))
+			bool isCfcOperation = operation is GetCFCDonationsOperation || operation is PostCFCDonationOperation;
+			bool useLanCfc = isCfcOperation && LanGameServerHost.Address != null;
+			if (useLanCfc || (clubPenguinClient.OfflineMode && string.IsNullOrEmpty(commonGameSettings.CPAPIServicehost)))
 			{
 				CoroutineRunner.StartPersistent(runOffline(), this, "execute");
 				return;

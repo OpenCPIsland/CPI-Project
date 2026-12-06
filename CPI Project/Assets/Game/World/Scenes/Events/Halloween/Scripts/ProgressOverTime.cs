@@ -1,5 +1,7 @@
 using ClubPenguin.Core;
 using ClubPenguin.Net;
+using ClubPenguin.Net.Client;
+using Disney.Kelowna.Common;
 using DevonLocalization.Core;
 using Disney.Manimal.Common.Util;
 using Disney.LaunchPadFramework;
@@ -66,11 +68,17 @@ namespace ClubPenguin.Halloween
 
 		private const string ProcessedDeviceDonationTotalPlayerPrefsKey = "ol.CFCProgressProcessedTotal.device";
 
+		private static readonly string[] DonationProgressModes = { "online", "offline", "lan" };
+
 		private static EventDispatcher DonationProgressDispatcher;
 
 		private static bool DonationTotalRequestStarted;
 
 		private static long PendingDeviceDonationTotal = -1L;
+
+		private static string DonationProgressMode;
+
+		private static bool RefreshDonationProgressFromTotal;
 
 		private ScheduledEventDateDefinition DateDefinition;
 
@@ -227,6 +235,7 @@ namespace ClubPenguin.Halloween
 			{
 				DonationProgressBars.Add(this);
 			}
+			switchDonationProgressMode(getDonationProgressMode());
 			donationProgress = Mathf.Clamp01(PlayerPrefs.GetFloat(getDonationProgressPlayerPrefsKey(DonationProgressId), 0f));
 			registerDonationProgressId(DonationProgressId);
 			if (DonationProgressDispatcher == null)
@@ -234,6 +243,7 @@ namespace ClubPenguin.Halloween
 				DonationProgressDispatcher = Service.Get<EventDispatcher>();
 				DonationProgressDispatcher.AddListener<ScheduledEventServiceEvents.CFCDonationPosted>(onDonationPosted);
 				DonationProgressDispatcher.AddListener<ScheduledEventServiceEvents.CFCDonationsLoaded>(onDonationsLoaded);
+				DonationProgressDispatcher.AddListener<ZoneTransitionEvents.ZoneTransition>(onZoneTransition);
 			}
 			updateDonationProgress(false);
 			if (!DonationTotalRequestStarted)
@@ -251,10 +261,24 @@ namespace ClubPenguin.Halloween
 			{
 				DonationProgressDispatcher.RemoveListener<ScheduledEventServiceEvents.CFCDonationPosted>(onDonationPosted);
 				DonationProgressDispatcher.RemoveListener<ScheduledEventServiceEvents.CFCDonationsLoaded>(onDonationsLoaded);
+				DonationProgressDispatcher.RemoveListener<ZoneTransitionEvents.ZoneTransition>(onZoneTransition);
 				DonationProgressDispatcher = null;
 				DonationTotalRequestStarted = false;
 				DonationProgressSelectionBag.Clear();
+				DonationProgressMode = null;
+				RefreshDonationProgressFromTotal = false;
 			}
+		}
+
+		private static bool onZoneTransition(ZoneTransitionEvents.ZoneTransition evt)
+		{
+			if (evt.State == ZoneTransitionEvents.ZoneTransition.States.Done)
+			{
+				switchDonationProgressMode(getDonationProgressMode());
+				RefreshDonationProgressFromTotal = true;
+				Service.Get<INetworkServicesManager>().ScheduledEventService.GetCFCDonations();
+			}
+			return false;
 		}
 
 		private static bool onDonationPosted(ScheduledEventServiceEvents.CFCDonationPosted evt)
@@ -264,8 +288,9 @@ namespace ClubPenguin.Halloween
 				Debug.LogError("CFC donation response is missing its result.");
 				return false;
 			}
+			switchDonationProgressMode(getDonationProgressMode());
 			long deviceTotal = Math.Max(0L, evt.DonationResult.cfcTotal);
-			if (!PlayerPrefs.HasKey(getPlatformKey(ProcessedDeviceDonationTotalPlayerPrefsKey)))
+			if (!PlayerPrefs.HasKey(getPlatformKey(getProcessedDeviceDonationTotalPlayerPrefsKey(DonationProgressMode))))
 			{
 				processHistoricalDonations(Math.Max(0L, deviceTotal - evt.DonationAmount));
 			}
@@ -284,6 +309,7 @@ namespace ClubPenguin.Halloween
 				Debug.LogError("Loaded CFC donations response is missing its data.");
 				return false;
 			}
+			switchDonationProgressMode(getDonationProgressMode());
 			PendingDeviceDonationTotal = Math.Max(0L, evt.CFCDonations.cfcTotal);
 			if (DonationProgressBars.Count > 0)
 			{
@@ -302,8 +328,24 @@ namespace ClubPenguin.Halloween
 			}
 			long deviceTotal = PendingDeviceDonationTotal;
 			PendingDeviceDonationTotal = -1L;
-			bool hasProcessedTotal = PlayerPrefs.HasKey(getPlatformKey(ProcessedDeviceDonationTotalPlayerPrefsKey));
 			long previousTotal = getProcessedDeviceDonationTotal();
+			if (RefreshDonationProgressFromTotal || deviceTotal < previousTotal)
+			{
+				RefreshDonationProgressFromTotal = false;
+				DonationProgressSelectionBag.Clear();
+				foreach (ProgressOverTime bar in DonationProgressBars)
+				{
+					if (bar != null)
+					{
+						bar.donationProgress = 0f;
+						bar.updateDonationProgress(false);
+						saveDonationProgress(bar);
+					}
+				}
+				setProcessedDeviceDonationTotal(0L);
+				previousTotal = 0L;
+			}
+			bool hasProcessedTotal = PlayerPrefs.HasKey(getPlatformKey(getProcessedDeviceDonationTotalPlayerPrefsKey(DonationProgressMode)));
 			long donationDelta = hasProcessedTotal ? Math.Max(0L, deviceTotal - previousTotal) : deviceTotal;
 			processHistoricalDonations(donationDelta);
 			setProcessedDeviceDonationTotal(Math.Max(deviceTotal, previousTotal));
@@ -372,7 +414,7 @@ namespace ClubPenguin.Halloween
 
 		private static long getProcessedDeviceDonationTotal()
 		{
-			string value = PlayerPrefs.GetString(getPlatformKey(ProcessedDeviceDonationTotalPlayerPrefsKey), "0");
+			string value = PlayerPrefs.GetString(getPlatformKey(getProcessedDeviceDonationTotalPlayerPrefsKey(DonationProgressMode)), "0");
 			if (long.TryParse(value, out long total))
 			{
 				return Math.Max(0L, total);
@@ -383,7 +425,7 @@ namespace ClubPenguin.Halloween
 
 		private static void setProcessedDeviceDonationTotal(long total)
 		{
-			PlayerPrefs.SetString(getPlatformKey(ProcessedDeviceDonationTotalPlayerPrefsKey), Math.Max(0L, total).ToString());
+			PlayerPrefs.SetString(getPlatformKey(getProcessedDeviceDonationTotalPlayerPrefsKey(DonationProgressMode)), Math.Max(0L, total).ToString());
 			PlayerPrefs.Save();
 		}
 
@@ -395,15 +437,20 @@ namespace ClubPenguin.Halloween
 
 		public static void ResetDeviceDonationProgress()
 		{
-			string[] donationProgressIds = PlayerPrefs.GetString(getPlatformKey(DonationProgressIdsPlayerPrefsKey), string.Empty).Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
-			foreach (string donationProgressId in donationProgressIds)
+			foreach (string mode in DonationProgressModes)
 			{
-				PlayerPrefs.DeleteKey(getDonationProgressPlayerPrefsKey(donationProgressId));
+				string[] donationProgressIds = PlayerPrefs.GetString(getPlatformKey(getDonationProgressIdsPlayerPrefsKey(mode)), string.Empty).Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+				foreach (string donationProgressId in donationProgressIds)
+				{
+					PlayerPrefs.DeleteKey(getDonationProgressPlayerPrefsKey(mode, donationProgressId));
+				}
+				PlayerPrefs.DeleteKey(getPlatformKey(getDonationProgressIdsPlayerPrefsKey(mode)));
+				PlayerPrefs.DeleteKey(getPlatformKey(getProcessedDeviceDonationTotalPlayerPrefsKey(mode)));
 			}
-			PlayerPrefs.DeleteKey(getPlatformKey(DonationProgressIdsPlayerPrefsKey));
-			PlayerPrefs.DeleteKey(getPlatformKey(ProcessedDeviceDonationTotalPlayerPrefsKey));
 			PlayerPrefs.DeleteKey(getPlatformKey("ol.CFCProgressPendingDonations.device"));
 			DonationProgressSelectionBag.Clear();
+			PendingDeviceDonationTotal = -1L;
+			DonationProgressMode = getDonationProgressMode();
 			foreach (ProgressOverTime bar in DonationProgressBars)
 			{
 				if (bar != null)
@@ -418,19 +465,65 @@ namespace ClubPenguin.Halloween
 
 		private static void registerDonationProgressId(string donationProgressId)
 		{
-			string storedIds = PlayerPrefs.GetString(getPlatformKey(DonationProgressIdsPlayerPrefsKey), string.Empty);
+			string idsKey = getPlatformKey(getDonationProgressIdsPlayerPrefsKey(DonationProgressMode));
+			string storedIds = PlayerPrefs.GetString(idsKey, string.Empty);
 			List<string> donationProgressIds = new List<string>(storedIds.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries));
 			if (!donationProgressIds.Contains(donationProgressId))
 			{
 				donationProgressIds.Add(donationProgressId);
-				PlayerPrefs.SetString(getPlatformKey(DonationProgressIdsPlayerPrefsKey), string.Join("|", donationProgressIds.ToArray()));
+				PlayerPrefs.SetString(idsKey, string.Join("|", donationProgressIds.ToArray()));
 				PlayerPrefs.Save();
 			}
 		}
 
 		private static string getDonationProgressPlayerPrefsKey(string donationProgressId)
 		{
-			return getPlatformKey(DonationProgressPlayerPrefsPrefix + donationProgressId);
+			return getDonationProgressPlayerPrefsKey(DonationProgressMode, donationProgressId);
+		}
+
+		private static string getDonationProgressPlayerPrefsKey(string mode, string donationProgressId)
+		{
+			string key = (mode == "online") ? DonationProgressPlayerPrefsPrefix + donationProgressId : "ol.CFCProgress." + mode + ".device." + donationProgressId;
+			return getPlatformKey(key);
+		}
+
+		private static string getDonationProgressIdsPlayerPrefsKey(string mode)
+		{
+			return (mode == "online") ? DonationProgressIdsPlayerPrefsKey : "ol.CFCProgressIds." + mode + ".device";
+		}
+
+		private static string getProcessedDeviceDonationTotalPlayerPrefsKey(string mode)
+		{
+			return (mode == "online") ? ProcessedDeviceDonationTotalPlayerPrefsKey : "ol.CFCProgressProcessedTotal." + mode + ".device";
+		}
+
+		private static string getDonationProgressMode()
+		{
+			if (LanGameServerHost.Address != null)
+			{
+				return "lan";
+			}
+			return string.IsNullOrEmpty(Service.Get<ICommonGameSettings>().CPAPIServicehost) ? "offline" : "online";
+		}
+
+		private static void switchDonationProgressMode(string mode)
+		{
+			if (DonationProgressMode == mode)
+			{
+				return;
+			}
+			DonationProgressMode = mode;
+			DonationProgressSelectionBag.Clear();
+			PendingDeviceDonationTotal = -1L;
+			foreach (ProgressOverTime bar in DonationProgressBars)
+			{
+				if (bar != null)
+				{
+					bar.donationProgress = Mathf.Clamp01(PlayerPrefs.GetFloat(getDonationProgressPlayerPrefsKey(bar.DonationProgressId), 0f));
+					registerDonationProgressId(bar.DonationProgressId);
+					bar.updateDonationProgress(false);
+				}
+			}
 		}
 
 		private static string getPlatformKey(string key)
