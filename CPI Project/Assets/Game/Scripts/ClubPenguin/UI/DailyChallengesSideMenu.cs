@@ -108,6 +108,14 @@ namespace ClubPenguin.UI
 
 		private bool tabVisible = true;
 
+		private const string JOYSTICK_ELEMENT_ID = "Joystick";
+
+		private const string CONTROLS_BUTTONS_GROUP_ID = "ControlsButtons";
+
+		private bool hidJoystick;
+
+		private bool hidControlsButtons;
+
 		private bool hasShownMemberNotification;
 
 		private bool themesRequested;
@@ -157,6 +165,7 @@ namespace ClubPenguin.UI
 
 		private void OnDestroy()
 		{
+			restoreMobileControls();
 			if (tweener != null)
 			{
 				tweener.OnComplete -= onTweenerComplete;
@@ -211,6 +220,48 @@ namespace ClubPenguin.UI
 		}
 
 		private int lastHideFrame = -1;
+
+		private void hideMobileControls()
+		{
+			if (!Application.isMobilePlatform || !Service.IsSet<EventDispatcher>())
+			{
+				return;
+			}
+			UIElementDisablerManager disablerManager = Service.IsSet<UIElementDisablerManager>() ? Service.Get<UIElementDisablerManager>() : null;
+			EventDispatcher eventDispatcher = Service.Get<EventDispatcher>();
+			if (!hidJoystick && (disablerManager == null || !disablerManager.IsUIElementDisabled(JOYSTICK_ELEMENT_ID)))
+			{
+				hidJoystick = true;
+				eventDispatcher.DispatchEvent(new UIDisablerEvents.DisableUIElement(JOYSTICK_ELEMENT_ID, true));
+			}
+			if (!hidControlsButtons && (disablerManager == null || !disablerManager.IsUIElementGroupDisabled(CONTROLS_BUTTONS_GROUP_ID)))
+			{
+				hidControlsButtons = true;
+				eventDispatcher.DispatchEvent(new UIDisablerEvents.DisableUIElementGroup(CONTROLS_BUTTONS_GROUP_ID, true));
+			}
+		}
+
+		private void restoreMobileControls()
+		{
+			if (!hidJoystick && !hidControlsButtons)
+			{
+				return;
+			}
+			if (Service.IsSet<EventDispatcher>())
+			{
+				EventDispatcher eventDispatcher = Service.Get<EventDispatcher>();
+				if (hidJoystick)
+				{
+					eventDispatcher.DispatchEvent(new UIDisablerEvents.EnableUIElement(JOYSTICK_ELEMENT_ID));
+				}
+				if (hidControlsButtons)
+				{
+					eventDispatcher.DispatchEvent(new UIDisablerEvents.EnableUIElementGroup(CONTROLS_BUTTONS_GROUP_ID));
+				}
+			}
+			hidJoystick = false;
+			hidControlsButtons = false;
+		}
 
 		private void updateRootScale()
 		{
@@ -358,6 +409,7 @@ namespace ClubPenguin.UI
 			updateCloseButtonArea();
 			playSound(OPEN_SOUND);
 			playSound(OPEN_CLICK_SOUND);
+			hideMobileControls();
 		}
 
 		private void hideDailies()
@@ -367,6 +419,7 @@ namespace ClubPenguin.UI
 			CloseButton.gameObject.SetActive(false);
 			playSound(CLOSE_SOUND);
 			playSound(CLOSE_CLICK_SOUND);
+			restoreMobileControls();
 			if (Service.IsSet<BackButtonController>())
 			{
 				Service.Get<BackButtonController>().Remove(onBackButtonClicked);
