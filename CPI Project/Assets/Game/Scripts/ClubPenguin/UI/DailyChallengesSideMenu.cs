@@ -113,11 +113,21 @@ namespace ClubPenguin.UI
 
 		private const string CONTROLS_BUTTONS_GROUP_ID = "ControlsButtons";
 
+		private const string SNOWBALL_BUTTON_ID = "ControlsButton1";
+
+		private const string JUMP_BUTTON_ID = "JumpButton";
+
+		private const string TUBE_BUTTON_ID = "ControlsButton2";
+
+		private const string SPRINT_BUTTON_ID = "sprButton";
+
 		private bool hidJoystick;
 
 		private bool hidControlsButtons;
 
 		private bool disabledElasticGlancer;
+
+		private readonly List<string> disabledControlButtonIds = new List<string>();
 
 		private bool hasShownMemberNotification;
 
@@ -232,6 +242,7 @@ namespace ClubPenguin.UI
 			}
 			UIElementDisablerManager disablerManager = Service.IsSet<UIElementDisablerManager>() ? Service.Get<UIElementDisablerManager>() : null;
 			EventDispatcher eventDispatcher = Service.Get<EventDispatcher>();
+			bool controlsButtonsGroupWasDisabled = disablerManager != null && disablerManager.IsUIElementGroupDisabled(CONTROLS_BUTTONS_GROUP_ID);
 			if (!disabledElasticGlancer)
 			{
 				disabledElasticGlancer = true;
@@ -247,11 +258,18 @@ namespace ClubPenguin.UI
 				hidControlsButtons = true;
 				eventDispatcher.DispatchEvent(new UIDisablerEvents.DisableUIElementGroup(CONTROLS_BUTTONS_GROUP_ID, true));
 			}
+			if (!controlsButtonsGroupWasDisabled || hidControlsButtons)
+			{
+				disableControlButton(SNOWBALL_BUTTON_ID, disablerManager, eventDispatcher);
+				disableControlButton(JUMP_BUTTON_ID, disablerManager, eventDispatcher);
+				disableControlButton(TUBE_BUTTON_ID, disablerManager, eventDispatcher);
+				disableControlButton(SPRINT_BUTTON_ID, disablerManager, eventDispatcher);
+			}
 		}
 
 		private void restoreMobileControls()
 		{
-			if (!hidJoystick && !hidControlsButtons && !disabledElasticGlancer)
+			if (!hidJoystick && !hidControlsButtons && !disabledElasticGlancer && disabledControlButtonIds.Count == 0)
 			{
 				return;
 			}
@@ -270,10 +288,25 @@ namespace ClubPenguin.UI
 				{
 					eventDispatcher.DispatchEvent(default(CinematographyEvents.EnableElasticGlancer));
 				}
+				for (int i = 0; i < disabledControlButtonIds.Count; i++)
+				{
+					eventDispatcher.DispatchEvent(new UIDisablerEvents.EnableUIElement(disabledControlButtonIds[i]));
+				}
 			}
 			hidJoystick = false;
 			hidControlsButtons = false;
 			disabledElasticGlancer = false;
+			disabledControlButtonIds.Clear();
+		}
+
+		private void disableControlButton(string elementId, UIElementDisablerManager disablerManager, EventDispatcher eventDispatcher)
+		{
+			if (disablerManager != null && disablerManager.IsUIElementDisabled(elementId))
+			{
+				return;
+			}
+			disabledControlButtonIds.Add(elementId);
+			eventDispatcher.DispatchEvent(new UIDisablerEvents.DisableUIElement(elementId, true));
 		}
 
 		private void updateRootScale()
