@@ -8,17 +8,135 @@ namespace ClubPenguin.UI
 {
 	public class KeyboardController : MonoBehaviour, INativeKeyboardEvents
 	{
+		private const float POLL_INTERVAL = 0.1f;
+
+		private const float MIN_KEYBOARD_SCREEN_FRACTION = 0.15f;
+
+		private static KeyboardController activeController;
+
 		private NativeKeyboardManager nativeKeyboardManager;
+
+		private bool isTrackingKeyboard;
+
+		private bool isKeyboardShown;
+
+		private int lastKeyboardHeight;
+
+		private float nextPollTime;
 
 		private void Awake()
 		{
 			nativeKeyboardManager = Service.Get<NativeKeyboardManager>();
 		}
 
+		private void OnDisable()
+		{
+			stopTracking();
+		}
+
 		private void OnDestroy()
 		{
 			HideKeyboard();
+			if (activeController == this)
+			{
+				activeController = null;
+			}
 		}
+
+		private void Update()
+		{
+			if (!isTrackingKeyboard || activeController != this || Time.unscaledTime < nextPollTime)
+			{
+				return;
+			}
+			nextPollTime = Time.unscaledTime + POLL_INTERVAL;
+			int keyboardHeight = getKeyboardHeight();
+			if (keyboardHeight > 0)
+			{
+				if (!isKeyboardShown || Mathf.Abs(keyboardHeight - lastKeyboardHeight) > 2)
+				{
+					isKeyboardShown = true;
+					lastKeyboardHeight = keyboardHeight;
+					OnNativeKeyboardShown(keyboardHeight);
+				}
+			}
+			else if (isKeyboardShown && !TouchScreenKeyboard.visible)
+			{
+				stopTracking();
+			}
+		}
+
+		private void startTracking()
+		{
+			if (!Application.isMobilePlatform)
+			{
+				return;
+			}
+			if (activeController != null && activeController != this)
+			{
+				activeController.stopTracking();
+			}
+			activeController = this;
+			isTrackingKeyboard = true;
+			nextPollTime = 0f;
+		}
+
+		private void stopTracking()
+		{
+			bool wasShown = isKeyboardShown;
+			isTrackingKeyboard = false;
+			isKeyboardShown = false;
+			lastKeyboardHeight = 0;
+			if (activeController == this)
+			{
+				activeController = null;
+			}
+			if (wasShown && Service.IsSet<EventDispatcher>())
+			{
+				OnNativeKeyboardHidden();
+			}
+		}
+
+		private int getKeyboardHeight()
+		{
+			int systemHeight = (Display.main != null && Display.main.systemHeight > 0) ? Display.main.systemHeight : Screen.height;
+			int minHeight = Mathf.RoundToInt(systemHeight * MIN_KEYBOARD_SCREEN_FRACTION);
+			int height = 0;
+			if (TouchScreenKeyboard.visible && Screen.height > 0)
+			{
+				height = Mathf.RoundToInt(TouchScreenKeyboard.area.height * systemHeight / Screen.height);
+			}
+#if UNITY_ANDROID && !UNITY_EDITOR
+			if (height < minHeight)
+			{
+				height = getAndroidKeyboardHeight();
+			}
+#endif
+			return (height >= minHeight) ? height : 0;
+		}
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+		private int getAndroidKeyboardHeight()
+		{
+			try
+			{
+				using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+				using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+				using (AndroidJavaObject window = activity.Call<AndroidJavaObject>("getWindow"))
+				using (AndroidJavaObject decorView = window.Call<AndroidJavaObject>("getDecorView"))
+				using (AndroidJavaObject rootView = decorView.Call<AndroidJavaObject>("getRootView"))
+				using (AndroidJavaObject rect = new AndroidJavaObject("android.graphics.Rect"))
+				{
+					decorView.Call("getWindowVisibleDisplayFrame", rect);
+					return Mathf.Max(0, rootView.Call<int>("getHeight") - rect.Get<int>("bottom"));
+				}
+			}
+			catch (System.Exception)
+			{
+				return 0;
+			}
+		}
+#endif
 
 		public void ShowInput(string text)
 		{
@@ -30,6 +148,7 @@ namespace ClubPenguin.UI
 		public void ShowKeyboard(int characterLimit, NativeKeyboardReturnKey returnKeyType, bool showSuggestions)
 		{
 			nativeKeyboardManager.Keyboard.ShowKeyboard(this, NativeKeyboardAlignment.Left, NativeKeyboardEntryType.Default, returnKeyType, characterLimit, showSuggestions);
+			startTracking();
 		}
 
 		public void SetText(string text)
@@ -39,7 +158,11 @@ namespace ClubPenguin.UI
 
 		public void HideKeyboard()
 		{
-			nativeKeyboardManager.Keyboard.Hide();
+			if (nativeKeyboardManager != null && nativeKeyboardManager.Keyboard != null)
+			{
+				nativeKeyboardManager.Keyboard.Hide();
+			}
+			stopTracking();
 		}
 
 		public void OnNativeKeyboardHiding()
