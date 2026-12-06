@@ -6,6 +6,7 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,7 +27,7 @@ namespace ClubPenguin
 
 		public Button LogoutButton;
 
-		public Text LogoutButtonText;
+		public TMP_Text LogoutButtonText;
 
 		public GameObject LogoutButtonSpinner;
 
@@ -128,11 +129,23 @@ namespace ClubPenguin
 
 		private void onLogoutClicked()
 		{
-			Service.Get<SessionManager>().Logout();
+			SessionManager sessionManager = Service.Get<SessionManager>();
+			if (!sessionManager.HasSession)
+			{
+				Service.Get<RememberMeService>().ResetCurrentUsername();
+				LogoutButton.gameObject.SetActive(false);
+				return;
+			}
+			sessionManager.Logout();
 			Service.Get<GameStateController>().ResetStateMachine();
 			LogoutButtonSpinner.SetActive(true);
 			LogoutButtonText.gameObject.SetActive(false);
 			LogoutButton.interactable = false;
+		}
+
+		private bool hasRememberedAccount()
+		{
+			return Service.IsSet<RememberMeService>() && !string.IsNullOrEmpty(Service.Get<RememberMeService>().CurrentUsername);
 		}
 
 		private IEnumerator precacheBundles()
@@ -183,7 +196,7 @@ namespace ClubPenguin
 			PlayButton.gameObject.SetActive(true);
 			ReplayIntroButton.gameObject.SetActive(true);
 			ContinuePlayButton.gameObject.SetActive(false);
-			LogoutButton.gameObject.SetActive(false);
+			LogoutButton.gameObject.SetActive(hasRememberedAccount());
 		}
 
 		protected override void showContinueFlow()

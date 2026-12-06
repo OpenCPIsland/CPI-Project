@@ -25,10 +25,23 @@ namespace ClubPenguin.UI
 
             nameText = GetComponent<TextMeshProUGUI>();
 
+            string text = null;
             DisplayNameData component;
-            if (cPDataEntityCollection.TryGetComponent(cPDataEntityCollection.LocalPlayerHandle, out component))
+            if (!cPDataEntityCollection.LocalPlayerHandle.IsNull && cPDataEntityCollection.TryGetComponent(cPDataEntityCollection.LocalPlayerHandle, out component))
             {
-                string text = component.DisplayName;
+                text = component.DisplayName;
+            }
+            if (string.IsNullOrEmpty(text) && Service.IsSet<RememberMeService>())
+            {
+                RememberMeService rememberMeService = Service.Get<RememberMeService>();
+                if (!string.IsNullOrEmpty(rememberMeService.CurrentUsername))
+                {
+                    RememberMeAccountData accountData = rememberMeService.LoadAccountData(rememberMeService.CurrentUsername);
+                    text = string.IsNullOrEmpty(accountData.DisplayName) ? rememberMeService.CurrentUsername : accountData.DisplayName;
+                }
+            }
+            if (!string.IsNullOrEmpty(text))
+            {
 
                 if (MaxNameLength > 0 && text.Length > MaxNameLength)
                 {
