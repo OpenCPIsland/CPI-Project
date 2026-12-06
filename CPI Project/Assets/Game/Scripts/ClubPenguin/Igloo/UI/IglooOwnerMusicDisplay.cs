@@ -92,11 +92,17 @@ namespace ClubPenguin.Igloo.UI
 			if (isTooltipOpen)
 			{
 				Vector2 pressPosition;
-				if (tryGetPressPosition(out pressPosition) && !isOverTrackOrTooltip(pressPosition))
+				if (wasAnyKeyPressed() || (tryGetPressPosition(out pressPosition) && !isOverTrackOrTooltip(pressPosition)))
 				{
 					setTooltipVisible(false);
 				}
 			}
+		}
+
+		private bool wasAnyKeyPressed()
+		{
+			Keyboard keyboard = Keyboard.current;
+			return keyboard != null && keyboard.anyKey.wasPressedThisFrame;
 		}
 
 		private bool tryGetPressPosition(out Vector2 position)
