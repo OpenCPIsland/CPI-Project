@@ -117,9 +117,18 @@ namespace ClubPenguin.Net
 		{
 			public readonly IList<string> Swids;
 
+			public readonly IList<string> RequestedSwids;
+
 			public OnlinePlayerSwidListReceived(IList<string> swids)
 			{
 				Swids = swids;
+				RequestedSwids = null;
+			}
+
+			public OnlinePlayerSwidListReceived(IList<string> swids, IList<string> requestedSwids)
+			{
+				Swids = swids;
+				RequestedSwids = requestedSwids;
 			}
 		}
 

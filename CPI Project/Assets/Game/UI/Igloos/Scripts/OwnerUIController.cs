@@ -1,9 +1,12 @@
 using ClubPenguin;
 using ClubPenguin.Core;
+using ClubPenguin.Net;
 using ClubPenguin.UI;
 using Disney.Kelowna.Common.DataModel;
+using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game.UI.Igloos
@@ -23,6 +26,14 @@ namespace Game.UI.Igloos
 		public string IdlePenguinState;
 
 		public string SleepingPenguinState;
+
+		public float OnlineStatusRefreshSeconds = 5f;
+
+		private float nextOnlineStatusRefreshTime;
+
+		private bool hasRenderedOnlineState;
+
+		private bool renderedOnlineState;
 
 		private DataEntityHandle ownerHandle;
 
@@ -44,6 +55,54 @@ namespace Game.UI.Igloos
 			avatarImageComponent.OnImageReady = (Action<DataEntityHandle, Texture2D>)Delegate.Combine(avatarImageComponent.OnImageReady, new Action<DataEntityHandle, Texture2D>(onImageReady));
 			avatarImageComponent.OnLiveImageReady = (Action<DataEntityHandle, Texture>)Delegate.Combine(avatarImageComponent.OnLiveImageReady, new Action<DataEntityHandle, Texture>(onLiveImageReady));
 			ownerDataLoader = dataEntityCollection.When<SceneOwnerData>("ActiveSceneData", showOwner);
+			Service.Get<EventDispatcher>().AddListener<PlayerStateServiceEvents.OnlinePlayerSwidListReceived>(onOnlinePlayerSwidListReceived);
+		}
+
+		private void Update()
+		{
+			if (OnlineStatusRefreshSeconds <= 0f || dataEntityCollection == null || DataEntityHandle.IsNullValue(ownerHandle) || Time.unscaledTime < nextOnlineStatusRefreshTime)
+			{
+				return;
+			}
+			nextOnlineStatusRefreshTime = Time.unscaledTime + OnlineStatusRefreshSeconds;
+			SwidData swidData;
+			if (dataEntityCollection.TryGetComponent(ownerHandle, out swidData) && swidData != null && !string.IsNullOrEmpty(swidData.Swid))
+			{
+				Service.Get<INetworkServicesManager>().PlayerStateService.GetOnlinePlayersBySwids(new List<string> { swidData.Swid });
+			}
+		}
+
+		private bool onOnlinePlayerSwidListReceived(PlayerStateServiceEvents.OnlinePlayerSwidListReceived evt)
+		{
+			SwidData swidData;
+			ProfileData profileData;
+			if (DataEntityHandle.IsNullValue(ownerHandle) || !dataEntityCollection.TryGetComponent(ownerHandle, out swidData) || swidData == null || string.IsNullOrEmpty(swidData.Swid))
+			{
+				return false;
+			}
+			if (evt.RequestedSwids == null || !evt.RequestedSwids.Contains(swidData.Swid))
+			{
+				return false;
+			}
+			if (!dataEntityCollection.TryGetComponent(ownerHandle, out profileData))
+			{
+				return false;
+			}
+			bool isOnline = evt.Swids != null && evt.Swids.Contains(swidData.Swid);
+			if (profileData.IsOnline != isOnline)
+			{
+				profileData.IsOnline = isOnline;
+			}
+			if (!hasRenderedOnlineState || renderedOnlineState != isOnline)
+			{
+				DisplayNameData displayNameData;
+				if (dataEntityCollection.TryGetComponent(ownerHandle, out displayNameData))
+				{
+					ownerDisplay.SetOnlineStatus(isOnline);
+					renderOwner(ownerDisplay, ownerHandle, displayNameData.DisplayName, isOnline);
+				}
+			}
+			return false;
 		}
 
 		private void OnEnable()
@@ -58,6 +117,10 @@ namespace Game.UI.Igloos
 
 		private void OnDestroy()
 		{
+			if (Service.IsSet<EventDispatcher>())
+			{
+				Service.Get<EventDispatcher>().RemoveListener<PlayerStateServiceEvents.OnlinePlayerSwidListReceived>(onOnlinePlayerSwidListReceived);
+			}
 			if (dataEntityCollection != null)
 			{
 				dataEntityCollection.EventDispatcher.RemoveListener<DataEntityEvents.ComponentAddedEvent<ProfileData>>(onProfileDataAdded);
@@ -82,6 +145,8 @@ namespace Game.UI.Igloos
 		private void showOwner(SceneOwnerData ownerData)
 		{
 			ownerHandle = PlayerDataEntityFactory.CreateRemotePlayerEntity(dataEntityCollection, ownerData.Name);
+			hasRenderedOnlineState = false;
+			nextOnlineStatusRefreshTime = 0f;
 			ownerDisplay.SetPlayer(ownerHandle);
 			ProfileData component;
 			bool flag = dataEntityCollection.TryGetComponent(ownerHandle, out component);
@@ -102,9 +167,11 @@ namespace Game.UI.Igloos
 
 		private void renderOwner(FriendListItem friendListItem, DataEntityHandle handle, string displayName, bool isOnline)
 		{
-			if (!friendListItem.IsRendered || (friendListItem.IsOnlineSet && isOnline != friendListItem.IsOnline))
+			if (!friendListItem.IsRendered || !hasRenderedOnlineState || renderedOnlineState != isOnline)
 			{
 				friendListItem.IsRendered = true;
+				hasRenderedOnlineState = true;
+				renderedOnlineState = isOnline;
 				friendListItem.SetPreloaderActive(true);
 				friendListItem.SetAvatarIconActive(false);
 				if (friendAvatarRenderer.IsRenderInProgress(displayName))

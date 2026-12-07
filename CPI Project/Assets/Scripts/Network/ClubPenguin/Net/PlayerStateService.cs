@@ -136,8 +136,12 @@ namespace ClubPenguin.Net
 
 		public void GetOnlinePlayersBySwids(IList<string> swids)
 		{
+			List<string> requestedSwids = new List<string>(swids);
 			APICall<GetOnlinePlayersBySwidsOperation> onlinePlayersBySwids = clubPenguinClient.PlayerApi.GetOnlinePlayersBySwids(swids);
-			onlinePlayersBySwids.OnResponse += onlinePlayerSwidsReturned;
+			onlinePlayersBySwids.OnResponse += delegate(GetOnlinePlayersBySwidsOperation operation, HttpResponse response)
+			{
+				Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.OnlinePlayerSwidListReceived(operation.ResponseBody, requestedSwids));
+			};
 			onlinePlayersBySwids.OnError += handleCPResponseError;
 			onlinePlayersBySwids.Execute();
 		}
@@ -290,12 +294,6 @@ namespace ClubPenguin.Net
 		{
 			List<OtherPlayerData> responseBody = operation.ResponseBody;
 			Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.OtherPlayerDataListReceived(responseBody));
-		}
-
-		private void onlinePlayerSwidsReturned(GetOnlinePlayersBySwidsOperation operation, HttpResponse response)
-		{
-			List<string> responseBody = operation.ResponseBody;
-			Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.OnlinePlayerSwidListReceived(responseBody));
 		}
 
 		private void onHeldObjectDequipped(GameServerEvent gameServerEvent, object data)
