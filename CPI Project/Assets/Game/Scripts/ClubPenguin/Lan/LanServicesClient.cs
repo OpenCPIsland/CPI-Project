@@ -195,6 +195,16 @@ namespace ClubPenguin.Net.Lan
 
 		private static float nextLayoutCheck;
 
+		private static float nextPartyCheck;
+
+		private static string sentParty;
+
+		private static bool partySent;
+
+		private static string hostParty;
+
+		private static bool hostPartyApplied;
+
 		private static float nextConnect;
 
 		public static void Ensure()
@@ -296,6 +306,15 @@ namespace ClubPenguin.Net.Lan
 				nextLayoutCheck = Time.realtimeSinceStartup + LayoutCheckSeconds;
 				SendLayout(database);
 			}
+			if (Time.realtimeSinceStartup >= nextPartyCheck)
+			{
+				nextPartyCheck = Time.realtimeSinceStartup + 1f;
+				SendParty();
+				if (!hostPartyApplied)
+				{
+					ApplyHostParty(hostParty);
+				}
+			}
 			ExpireRequests();
 		}
 
@@ -307,6 +326,9 @@ namespace ClubPenguin.Net.Lan
 			sentVisibility = null;
 			sentIglooName = null;
 			nextLayoutCheck = 0f;
+			sentParty = null;
+			partySent = false;
+			nextPartyCheck = 0f;
 			ZoneId igloo = OwnIgloo(database);
 			Dictionary<string, object> iglooJson = new Dictionary<string, object>();
 			iglooJson["name"] = igloo.name;
@@ -410,6 +432,12 @@ namespace ClubPenguin.Net.Lan
 			LanCatalog.Reset();
 			LanCfc.Reset();
 			LanDirectory.SetConnected(false, null);
+			hostParty = null;
+			hostPartyApplied = true;
+			if (AnnualEventsController3000.Instance != null)
+			{
+				AnnualEventsController3000.Instance.SetLanParty(null);
+			}
 			List<Pending> failed = new List<Pending>(pending.Values);
 			pending.Clear();
 			foreach (Pending p in failed)
@@ -448,6 +476,11 @@ namespace ClubPenguin.Net.Lan
 				break;
 			case "dir":
 				HandleDirectory(msg);
+				break;
+			case "party":
+				hostParty = LanJson.Get(msg, "state") as string;
+				hostPartyApplied = false;
+				ApplyHostParty(hostParty);
 				break;
 			case "layout":
 				LanDirectory.SetLayout(LanJson.Get(msg, "swid") as string, LanJson.Get(msg, "json") as string);
@@ -1065,6 +1098,58 @@ namespace ClubPenguin.Net.Lan
 				return null;
 			}
 			return igloo.Data.visibility.Value.ToString();
+		}
+
+		private static void SendParty()
+		{
+			if (link == null || !link.Welcomed)
+			{
+				return;
+			}
+			string state = (LanTweaks.Host && LanTweaks.HostParty && AnnualEventsController3000.Instance != null) ? AnnualEventsController3000.Instance.LocalPartyState : null;
+			if (partySent && state == sentParty)
+			{
+				return;
+			}
+			partySent = true;
+			sentParty = state;
+			Dictionary<string, object> m = new Dictionary<string, object>();
+			m["cmd"] = "party";
+			m["state"] = state;
+			Write(LanJson.Serialize(m));
+		}
+
+		private static void ApplyHostParty(string state)
+		{
+			AnnualEventsController3000 events = AnnualEventsController3000.Instance;
+			if (events == null)
+			{
+				return;
+			}
+			if (LanTweaks.Host)
+			{
+				hostPartyApplied = true;
+				events.SetLanParty(null);
+				return;
+			}
+			if (IsSceneBusy())
+			{
+				return;
+			}
+			hostPartyApplied = true;
+			if (events.SetLanParty(state))
+			{
+				events.ReloadScene();
+			}
+		}
+
+		private static bool IsSceneBusy()
+		{
+			if (Service.IsSet<SceneTransitionService>() && Service.Get<SceneTransitionService>().IsTransitioning)
+			{
+				return true;
+			}
+			return Service.IsSet<ZoneTransitionService>() && Service.Get<ZoneTransitionService>().IsTransitioning;
 		}
 
 		private static void SendLayout(OfflineDatabase database)

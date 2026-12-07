@@ -30,6 +30,89 @@ public class AnnualEventsController3000 : MonoBehaviour
     [UnityEngine.Scripting.Preserve]
     private OverrideMode overrideMode = OverrideMode.Automatic;
     private string forcedEventKey = null;
+    private bool lanPartyActive;
+    private OverrideMode lanPartyMode = OverrideMode.Automatic;
+    private string lanPartyKey = null;
+
+    public string LocalPartyState
+    {
+        get { return (int)overrideMode + ":" + (forcedEventKey ?? ""); }
+    }
+
+    private string EffectivePartyState()
+    {
+        return lanPartyActive ? (int)lanPartyMode + ":" + (lanPartyKey ?? "") : LocalPartyState;
+    }
+
+    private bool reloadPending;
+
+    public void ReloadScene()
+    {
+        reloadPending = true;
+        TryReloadScene();
+    }
+
+    private void TryReloadScene()
+    {
+        if (!reloadPending)
+        {
+            return;
+        }
+        if (Service.IsSet<ClubPenguin.SceneTransitionService>() && Service.Get<ClubPenguin.SceneTransitionService>().IsTransitioning)
+        {
+            return;
+        }
+        if (Service.IsSet<ClubPenguin.ZoneTransitionService>() && Service.Get<ClubPenguin.ZoneTransitionService>().IsTransitioning)
+        {
+            return;
+        }
+        reloadPending = false;
+        string active = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (active == "Home")
+        {
+            if (Service.IsSet<ClubPenguin.SceneTransitionService>())
+            {
+                Service.Get<ClubPenguin.SceneTransitionService>().LoadScene("Home", "Loading");
+            }
+            return;
+        }
+        if (!Service.IsSet<ClubPenguin.ZoneTransitionService>())
+        {
+            return;
+        }
+        ClubPenguin.ZoneTransitionService zones = Service.Get<ClubPenguin.ZoneTransitionService>();
+        if (zones.IsInIgloo || zones.CurrentZone == null || string.IsNullOrEmpty(zones.CurrentZone.SceneName) || active != zones.CurrentZone.SceneName)
+        {
+            return;
+        }
+        zones.LoadZone(zones.CurrentZone);
+    }
+
+    public bool SetLanParty(string state)
+    {
+        string before = EffectivePartyState();
+        lanPartyActive = false;
+        lanPartyMode = OverrideMode.Automatic;
+        lanPartyKey = null;
+        if (!string.IsNullOrEmpty(state))
+        {
+            int split = state.IndexOf(':');
+            int mode;
+            if (split > 0 && int.TryParse(state.Substring(0, split), out mode) && mode >= 0 && mode <= 2)
+            {
+                lanPartyActive = true;
+                lanPartyMode = (OverrideMode)mode;
+                string key = state.Substring(split + 1);
+                lanPartyKey = string.IsNullOrEmpty(key) ? null : key;
+            }
+        }
+        if (events == null || events.Length == 0)
+        {
+            return false;
+        }
+        ApplyEvents();
+        return before != EffectivePartyState();
+    }
 
     private static string GetPlatformKey(string key)
     {
@@ -147,12 +230,14 @@ public class AnnualEventsController3000 : MonoBehaviour
     {
         get
         {
-            if (overrideMode != OverrideMode.ForceEvent)
+            OverrideMode mode = lanPartyActive ? lanPartyMode : overrideMode;
+            string forcedKey = lanPartyActive ? lanPartyKey : forcedEventKey;
+            if (mode != OverrideMode.ForceEvent)
             {
                 return false;
             }
 
-            if (string.IsNullOrEmpty(forcedEventKey))
+            if (string.IsNullOrEmpty(forcedKey))
             {
                 return false;
             }
@@ -176,7 +261,7 @@ public class AnnualEventsController3000 : MonoBehaviour
                 }
 
                 string key = BuildEventKey(e);
-                if (forcedEventKey == key || forcedEventKey == e.eventName || forcedEventKey == e.eventID)
+                if (forcedKey == key || forcedKey == e.eventName || forcedKey == e.eventID)
                 {
                     return true;
                 }
@@ -216,6 +301,7 @@ public class AnnualEventsController3000 : MonoBehaviour
 
     private void Update()
     {
+        TryReloadScene();
         bool reapply = false;
         if (!settingsSeen && Service.IsSet<ClubPenguin.GameSettings>())
         {
@@ -456,6 +542,7 @@ public class AnnualEventsController3000 : MonoBehaviour
 
         SaveOverrideState();
         ApplyEvents();
+        ReloadScene();
     }
 
     public void ForceEndParty()
@@ -463,6 +550,7 @@ public class AnnualEventsController3000 : MonoBehaviour
         overrideMode = OverrideMode.ForceRegular;
         SaveOverrideState();
         ApplyEvents();
+        ReloadScene();
     }
 
     public void SetDefaultMode()
@@ -470,6 +558,7 @@ public class AnnualEventsController3000 : MonoBehaviour
         overrideMode = OverrideMode.Automatic;
         SaveOverrideState();
         ApplyEvents();
+        ReloadScene();
     }
 
     public void ForceParty(string eventID, string eventName)
@@ -478,6 +567,7 @@ public class AnnualEventsController3000 : MonoBehaviour
         forcedEventKey = (eventID ?? "") + "|" + (eventName ?? "");
         SaveOverrideState();
         ApplyEvents();
+        ReloadScene();
     }
 
     public void ForcePartyKey(string partyKey)
@@ -524,6 +614,7 @@ public class AnnualEventsController3000 : MonoBehaviour
         forcedEventKey = targetKey;
         SaveOverrideState();
         ApplyEvents();
+        ReloadScene();
     }
 
     private void LoadOverrideState()
@@ -619,9 +710,9 @@ public class AnnualEventsController3000 : MonoBehaviour
         activeSceneKeys.Clear();
         seenScenes.Clear();
 
-        bool server = ServerControlsParties;
-        OverrideMode mode = overrideMode;
-        string forced = forcedEventKey;
+        bool server = ServerControlsParties && !lanPartyActive;
+        OverrideMode mode = lanPartyActive ? lanPartyMode : overrideMode;
+        string forced = lanPartyActive ? lanPartyKey : forcedEventKey;
         if (server)
         {
             mode = serverSchedule.mode == "party" ? OverrideMode.ForceEvent : serverSchedule.mode == "none" ? OverrideMode.ForceRegular : OverrideMode.Automatic;
@@ -636,7 +727,22 @@ public class AnnualEventsController3000 : MonoBehaviour
             lastApplied = applied;
         }
 
-        if (!server && mode == OverrideMode.ForceEvent && string.IsNullOrEmpty(forced) && events != null && events.Length > 0)
+        if (lanPartyActive && mode == OverrideMode.ForceEvent && string.IsNullOrEmpty(forced) && events != null && events.Length > 0)
+        {
+            foreach (var e in events)
+            {
+                if (e != null && !e.excludeFromDateSystem)
+                {
+                    forced = BuildEventKey(e);
+                    break;
+                }
+            }
+            if (string.IsNullOrEmpty(forced))
+            {
+                forced = BuildEventKey(events[0]);
+            }
+        }
+        else if (!server && mode == OverrideMode.ForceEvent && string.IsNullOrEmpty(forced) && events != null && events.Length > 0)
         {
             foreach (var e in events)
             {

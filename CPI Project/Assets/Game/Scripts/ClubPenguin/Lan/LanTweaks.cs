@@ -42,6 +42,8 @@ namespace ClubPenguin.Net.Lan
 
 		private const string BotActivitiesPref = "LAN.BotActivities";
 
+		private const string HostPartyPref = "LAN.HostParty";
+
 		private const double HostClothesChance = 0.5;
 
 		private const int MaxBots = 99;
@@ -131,6 +133,21 @@ namespace ClubPenguin.Net.Lan
 					PlayerPrefs.DeleteKey(JoinPref);
 					PlayerPrefs.Save();
 				}
+			}
+		}
+
+		[Tweakable("LAN.HostParty", Description = "When hosting, everyone who joins gets the party you set with the force party options. Their home screen or room reloads when the party changes. Turn off to let everyone use their own party settings.")]
+		[PublicTweak]
+		public static bool HostParty
+		{
+			get
+			{
+				return PlayerPrefs.GetInt(HostPartyPref, 0) != 0;
+			}
+			set
+			{
+				PlayerPrefs.SetInt(HostPartyPref, value ? 1 : 0);
+				PlayerPrefs.Save();
 			}
 		}
 

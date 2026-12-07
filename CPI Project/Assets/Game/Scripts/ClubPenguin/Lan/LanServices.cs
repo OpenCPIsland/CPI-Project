@@ -137,6 +137,8 @@ namespace ClubPenguin.Net.Lan
 
 		private readonly HashSet<string> localSwids = new HashSet<string>();
 
+		private string partyState;
+
 		private long sequence;
 
 		private readonly LanCatalogStore catalog;
@@ -464,6 +466,9 @@ namespace ClubPenguin.Net.Lan
 			case "layout":
 				HandleLayout(conn, msg);
 				break;
+			case "party":
+				HandleParty(conn, msg);
+				break;
 			case "sync":
 				HandleSync(conn, msg);
 				break;
@@ -542,11 +547,27 @@ namespace ClubPenguin.Net.Lan
 					conn.Send(Message("layout", "swid", saved.Key, "json", saved.Value));
 				}
 			}
+			conn.Send(Message("party", "state", partyState));
 			catalog.SendState(conn);
 			if (cfcTotal >= 0)
 			{
 				conn.Send(Message("cfc_total", "total", cfcTotal));
 			}
+		}
+
+		private void HandleParty(LanServiceConnection conn, object msg)
+		{
+			if (!IsLocal(conn))
+			{
+				return;
+			}
+			string state = Text(msg, "state", 512);
+			if (state == partyState)
+			{
+				return;
+			}
+			partyState = state;
+			Broadcast(Message("party", "state", partyState), null);
 		}
 
 		private void HandleCfcSeed(LanServiceConnection conn, object msg)

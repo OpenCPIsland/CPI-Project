@@ -122,7 +122,7 @@ namespace ClubPenguin.UI
 
 		private void onInteractIndicatorLoaded(string path, GameObject interactIndicatorPrefab)
 		{
-			if (!(base.gameObject == null) && indicatorRequest != null)
+			if (this != null && indicatorRequest != null)
 			{
 				GameObject gameObject = Object.Instantiate(interactIndicatorPrefab, base.transform);
 				indicatorTransform = (gameObject.transform as RectTransform);
