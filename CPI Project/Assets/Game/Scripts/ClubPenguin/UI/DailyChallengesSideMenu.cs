@@ -65,6 +65,8 @@ namespace ClubPenguin.UI
 
 		public GameObject[] DisableWhenAllTasksComplete = new GameObject[0];
 
+		public GameObject[] DisableWhenClaimAvailable = new GameObject[0];
+
 		public List<MascotItemPrefab> ItemPrefabs = new List<MascotItemPrefab>();
 
 		public List<TaskDefinition.TaskCategory> IgnoredTaskCategories = new List<TaskDefinition.TaskCategory>();
@@ -954,6 +956,7 @@ namespace ClubPenguin.UI
 
 		private void updateAllTasksCompleteObjects()
 		{
+			updateClaimAvailableObjects();
 			if (DisableWhenAllTasksComplete == null || DisableWhenAllTasksComplete.Length == 0 || !Service.IsSet<TaskService>() || !Service.Get<TaskService>().HasLoadedTasks)
 			{
 				return;
@@ -1021,8 +1024,41 @@ namespace ClubPenguin.UI
 			return false;
 		}
 
+		private void updateClaimAvailableObjects()
+		{
+			if (DisableWhenClaimAvailable == null || DisableWhenClaimAvailable.Length == 0 || !Service.IsSet<TaskService>() || !Service.Get<TaskService>().HasLoadedTasks)
+			{
+				return;
+			}
+			TaskService taskService = Service.Get<TaskService>();
+			TaskDefinition catalogDefinition = taskService.ClothingCatalogChallenge;
+			bool claimAvailable = false;
+			foreach (ClubPenguin.Task.Task task in taskService.Tasks)
+			{
+				if (themesResolved && !hasCatalogTheme && catalogDefinition != null && task.Definition == catalogDefinition)
+				{
+					continue;
+				}
+				if (task.IsComplete && !task.IsRewardClaimed)
+				{
+					claimAvailable = true;
+					break;
+				}
+			}
+			bool active = !claimAvailable;
+			for (int i = 0; i < DisableWhenClaimAvailable.Length; i++)
+			{
+				GameObject target = DisableWhenClaimAvailable[i];
+				if (target != null && target.activeSelf != active)
+				{
+					target.SetActive(active);
+				}
+			}
+		}
+
 		private bool onTaskRewardClaimed(TaskEvents.TaskRewardClaimed evt)
 		{
+			updateClaimAvailableObjects();
 			if (tweener.IsOpen)
 			{
 				refreshCompletionTask();
