@@ -68,7 +68,7 @@ namespace ClubPenguin.UI
 
 		private void startTracking()
 		{
-			if (!Application.isMobilePlatform)
+			if (!isMobileBuild())
 			{
 				return;
 			}
@@ -116,7 +116,7 @@ namespace ClubPenguin.UI
 		}
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-		private int getAndroidKeyboardHeight()
+		private static int getAndroidKeyboardHeight()
 		{
 			try
 			{
@@ -137,6 +137,28 @@ namespace ClubPenguin.UI
 			}
 		}
 #endif
+
+		public static float GetKeyboardScreenHeight()
+		{
+			if (!isMobileBuild() || Screen.height <= 0)
+			{
+				return 0f;
+			}
+			float minHeight = Screen.height * MIN_KEYBOARD_SCREEN_FRACTION;
+			float height = 0f;
+			if (TouchScreenKeyboard.visible)
+			{
+				height = TouchScreenKeyboard.area.height;
+			}
+#if UNITY_ANDROID && !UNITY_EDITOR
+			if (height < minHeight)
+			{
+				int systemHeight = (Display.main != null && Display.main.systemHeight > 0) ? Display.main.systemHeight : Screen.height;
+				height = getAndroidKeyboardHeight() * (float)Screen.height / systemHeight;
+			}
+#endif
+			return (height >= minHeight) ? height : 0f;
+		}
 
 		public void ShowInput(string text)
 		{
@@ -200,6 +222,15 @@ namespace ClubPenguin.UI
 
 		public void OnNativeKeyboardTypeChanged(NativeKeyboardType aNativeKeyboardType)
 		{
+		}
+
+		private static bool isMobileBuild()
+		{
+#if UNITY_ANDROID || UNITY_IOS
+			return true;
+#else
+			return Application.isMobilePlatform;
+#endif
 		}
 	}
 }

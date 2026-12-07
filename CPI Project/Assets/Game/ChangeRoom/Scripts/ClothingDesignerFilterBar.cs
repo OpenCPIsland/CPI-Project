@@ -91,6 +91,18 @@ namespace ClubPenguin.ClothingDesigner
 		[Tooltip("Space kept free on the right of the expanded bar on mobile (for the edit button).")]
 		private float expandedRightInset = 100f;
 
+		[SerializeField]
+		[Tooltip("Gap kept between the top of the on screen keyboard and the bottom of the bar while typing on mobile.")]
+		private float keyboardMargin = 22f;
+
+		private const float KEYBOARD_POLL_INTERVAL = 0.1f;
+
+		private float keyboardShift;
+
+		private float nextKeyboardPollTime;
+
+		private readonly Vector3[] worldCorners = new Vector3[4];
+
 		public event System.Action FilterChanged;
 
 		private bool compactMode;
@@ -176,6 +188,10 @@ namespace ClubPenguin.ClothingDesigner
 			if (searchInput != null)
 			{
 				searchInput.characterLimit = characterLimit;
+				if (isMobileBuild())
+				{
+					searchInput.shouldHideMobileInput = true;
+				}
 				TMP_Text placeholder = searchInput.placeholder as TMP_Text;
 				if (placeholder != null)
 				{
@@ -268,6 +284,7 @@ namespace ClubPenguin.ClothingDesigner
 				return;
 			}
 			compactExpanded = expanded;
+			clearKeyboardShift();
 			if (!expanded)
 			{
 				hideTagListImmediate();
@@ -380,6 +397,83 @@ namespace ClubPenguin.ClothingDesigner
 				suppressSearchFocusSound = false;
 			}
 			searchWasFocused = focused;
+			updateKeyboardShift(focused);
+		}
+
+		private void updateKeyboardShift(bool focused)
+		{
+			if (!isMobileBuild())
+			{
+				return;
+			}
+			if (!focused)
+			{
+				clearKeyboardShift();
+				return;
+			}
+			if (Time.unscaledTime < nextKeyboardPollTime)
+			{
+				return;
+			}
+			nextKeyboardPollTime = Time.unscaledTime + KEYBOARD_POLL_INTERVAL;
+			applyKeyboardShift(ClubPenguin.UI.KeyboardController.GetKeyboardScreenHeight());
+		}
+
+		private void applyKeyboardShift(float keyboardHeight)
+		{
+			RectTransform rect = transform as RectTransform;
+			RectTransform parent = (rect != null) ? rect.parent as RectTransform : null;
+			if (parent == null || keyboardHeight <= 0f)
+			{
+				clearKeyboardShift();
+				return;
+			}
+			Camera eventCamera = getEventCamera(rect);
+			rect.GetWorldCorners(worldCorners);
+			Vector2 bottomScreen = RectTransformUtility.WorldToScreenPoint(eventCamera, worldCorners[0]);
+			Vector2 localBottom;
+			Vector2 localKeyboardTop;
+			if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, bottomScreen, eventCamera, out localBottom) || !RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, new Vector2(bottomScreen.x, keyboardHeight), eventCamera, out localKeyboardTop))
+			{
+				return;
+			}
+			float restingBottom = localBottom.y - keyboardShift;
+			setKeyboardShift(Mathf.Max(0f, localKeyboardTop.y + keyboardMargin - restingBottom));
+		}
+
+		private void setKeyboardShift(float shift)
+		{
+			if (Mathf.Abs(shift - keyboardShift) < 0.5f)
+			{
+				return;
+			}
+			RectTransform rect = transform as RectTransform;
+			if (rect == null)
+			{
+				keyboardShift = 0f;
+				return;
+			}
+			rect.anchoredPosition += new Vector2(0f, shift - keyboardShift);
+			keyboardShift = shift;
+		}
+
+		private void clearKeyboardShift()
+		{
+			nextKeyboardPollTime = 0f;
+			if (keyboardShift != 0f)
+			{
+				setKeyboardShift(0f);
+			}
+		}
+
+		private static Camera getEventCamera(RectTransform rect)
+		{
+			Canvas canvas = rect.GetComponentInParent<Canvas>();
+			if (canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+			{
+				return canvas.rootCanvas.worldCamera;
+			}
+			return null;
 		}
 
 		private void closeTagListOnOutsidePress()
@@ -592,6 +686,7 @@ namespace ClubPenguin.ClothingDesigner
 		private void OnDisable()
 		{
 			searchWasFocused = false;
+			clearKeyboardShift();
 			hideTagListImmediate();
 			if (compactExpanded)
 			{
@@ -899,6 +994,15 @@ namespace ClubPenguin.ClothingDesigner
 				searchToggle.onClick.RemoveListener(toggleCompactExpanded);
 			}
 			FilterChanged = null;
+		}
+
+		private static bool isMobileBuild()
+		{
+#if UNITY_ANDROID || UNITY_IOS
+			return true;
+#else
+			return Application.isMobilePlatform;
+#endif
 		}
 	}
 }

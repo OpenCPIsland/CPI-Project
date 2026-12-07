@@ -34,6 +34,10 @@ namespace ClubPenguin.UI
 
 		public float DEFAULT_HEIGHT = 0.34f;
 
+		[SerializeField]
+		[Tooltip("Gap kept between the top of the on screen keyboard and the chat bar.")]
+		private float keyboardMargin = 16f;
+
 		[Tweakable("UI.ScreenContainer.ShouldAnimate")]
 		public static bool ShouldAnimate = false;
 
@@ -175,7 +179,12 @@ namespace ClubPenguin.UI
 
 		private void setScreenContainerHeight(float normalizedHeight)
 		{
-			layoutElementTweener.Resize(canvasRectTransform.rect.height * normalizedHeight);
+			setScreenContainerHeight(normalizedHeight, 0f);
+		}
+
+		private void setScreenContainerHeight(float normalizedHeight, float margin)
+		{
+			layoutElementTweener.Resize(canvasRectTransform.rect.height * normalizedHeight + margin);
 		}
 
 		private bool onKeyboardShown(KeyboardEvents.KeyboardShown evt)
@@ -184,7 +193,7 @@ namespace ClubPenguin.UI
 			if (evt.Height > 0)
 			{
 				float screenContainerHeight = (float)evt.Height / getScreenHeight();
-				setScreenContainerHeight(screenContainerHeight);
+				setScreenContainerHeight(screenContainerHeight, keyboardMargin);
 				if (ShouldAnimate)
 				{
 					layoutElementTweener.Open();

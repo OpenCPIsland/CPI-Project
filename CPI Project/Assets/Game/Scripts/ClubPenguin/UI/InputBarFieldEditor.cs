@@ -19,7 +19,7 @@ namespace ClubPenguin.UI
 		{
 			keyboardController = base.gameObject.AddComponent<KeyboardController>();
 			Input.caretWidth = 3;
-			if (Application.isMobilePlatform)
+			if (isMobileBuild())
 			{
 				Input.shouldHideMobileInput = true;
 			}
@@ -82,7 +82,7 @@ namespace ClubPenguin.UI
 
 		public override void HideKeyboard()
 		{
-			if (Application.isMobilePlatform)
+			if (isMobileBuild())
 			{
 				Input.DeactivateInputField();
 			}
@@ -122,6 +122,15 @@ namespace ClubPenguin.UI
 			yield return new WaitForEndOfFrame();
 			Input.textComponent.enabled = true;
 			Input.MoveTextEnd(false);
+		}
+
+		private static bool isMobileBuild()
+		{
+#if UNITY_ANDROID || UNITY_IOS
+			return true;
+#else
+			return Application.isMobilePlatform;
+#endif
 		}
 	}
 }
