@@ -87,6 +87,14 @@ namespace ClubPenguin.UI
 
 		private const string HAS_SHOWN_MEMBER_NOTIFICATION_KEY = "HasShownDailiesMemberNotification";
 
+		private const string SEEN_DATE_KEY_PREFIX = "DailyChallengesSeenDate_";
+
+		private const string DAY_FORMAT = "yyyy-MM-dd";
+
+		private string seenDatePlayerId;
+
+		private string seenDate;
+
 		private const string MEMBER_NOTIFICATION_TOKEN = "MemberNotification.DailyChallenges.Text";
 
 		private const string OPEN_SOUND = "SFX/UI/DailyChallenge/Open";
@@ -232,7 +240,7 @@ namespace ClubPenguin.UI
 			updateRootScale();
 			updateCloseButtonArea();
 			updateTabVisibility(false);
-			bool hasUpdates = Service.IsSet<DailyChallengeService>() && Service.Get<DailyChallengeService>().HasUpdates;
+			bool hasUpdates = shouldShowNotification();
 			if (Notification != null && Notification.activeSelf != hasUpdates)
 			{
 				Notification.SetActive(hasUpdates);
@@ -501,6 +509,7 @@ namespace ClubPenguin.UI
 			{
 				Service.Get<DailyChallengeService>().RecordShown();
 			}
+			markTasksSeen();
 			if (Service.IsSet<NotificationBreadcrumbController>() && !string.IsNullOrEmpty(BreadcrumbId))
 			{
 				Service.Get<NotificationBreadcrumbController>().RemoveBreadcrumb(BreadcrumbId);
@@ -516,9 +525,73 @@ namespace ClubPenguin.UI
 			hideMobileControls();
 		}
 
+		private bool shouldShowNotification()
+		{
+			if (tweener.IsOpen || !Service.IsSet<TaskService>() || !Service.Get<TaskService>().HasLoadedTasks)
+			{
+				return false;
+			}
+			string playerId = getLocalPlayerId();
+			if (string.IsNullOrEmpty(playerId))
+			{
+				return false;
+			}
+			if (playerId != seenDatePlayerId)
+			{
+				seenDatePlayerId = playerId;
+				seenDate = PlayerPrefs.GetString(SEEN_DATE_KEY_PREFIX + playerId, string.Empty);
+			}
+			return seenDate != getCurrentDay();
+		}
+
+		private void markTasksSeen()
+		{
+			string playerId = getLocalPlayerId();
+			if (string.IsNullOrEmpty(playerId))
+			{
+				return;
+			}
+			seenDatePlayerId = playerId;
+			seenDate = getCurrentDay();
+			PlayerPrefs.SetString(SEEN_DATE_KEY_PREFIX + playerId, seenDate);
+			PlayerPrefs.Save();
+		}
+
+		private string getCurrentDay()
+		{
+			DateTime now = Service.IsSet<ContentSchedulerService>() ? Service.Get<ContentSchedulerService>().PresentTime() : DateTime.UtcNow;
+			return now.ToString(DAY_FORMAT);
+		}
+
+		private string getLocalPlayerId()
+		{
+			if (Service.IsSet<CPDataEntityCollection>())
+			{
+				CPDataEntityCollection dataEntityCollection = Service.Get<CPDataEntityCollection>();
+				DisplayNameData displayNameData;
+				if (!dataEntityCollection.LocalPlayerHandle.IsNull && dataEntityCollection.TryGetComponent(dataEntityCollection.LocalPlayerHandle, out displayNameData) && !string.IsNullOrEmpty(displayNameData.DisplayName))
+				{
+					return displayNameData.DisplayName.ToLowerInvariant();
+				}
+			}
+			if (Service.IsSet<RememberMeService>())
+			{
+				string username = Service.Get<RememberMeService>().CurrentUsername;
+				if (!string.IsNullOrEmpty(username))
+				{
+					return username.ToLowerInvariant();
+				}
+			}
+			return null;
+		}
+
 		private void hideDailies()
 		{
 			lastHideFrame = Time.frameCount;
+			if (tweener.IsOpen)
+			{
+				markTasksSeen();
+			}
 			tweener.Close();
 			CloseButton.gameObject.SetActive(false);
 			playSound(CLOSE_SOUND);
