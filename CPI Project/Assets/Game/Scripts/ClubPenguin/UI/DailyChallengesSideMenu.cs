@@ -121,10 +121,6 @@ namespace ClubPenguin.UI
 
 		private bool tabVisible = true;
 
-		private TrayNotificationManager trayNotificationManager;
-
-		private bool cellPhoneMovedDown;
-
 		private const string JOYSTICK_ELEMENT_ID = "Joystick";
 
 		private const string CONTROLS_BUTTONS_GROUP_ID = "ControlsButtons";
@@ -204,13 +200,6 @@ namespace ClubPenguin.UI
 			dispatcher.AddListener<TaskEvents.TaskRewardClaimed>(onTaskRewardClaimed, EventDispatcher.Priority.LAST);
 			dispatcher.AddListener<CatalogServiceProxyEvents.ChallengesReponse>(onThemesRetrieved);
 			hasShownMemberNotification = PlayerPrefs.GetInt(HAS_SHOWN_MEMBER_NOTIFICATION_KEY, 0) == 1;
-			if (Service.IsSet<TrayNotificationManager>())
-			{
-				trayNotificationManager = Service.Get<TrayNotificationManager>();
-				trayNotificationManager.NotificationStart = (Action<DNotification>)Delegate.Combine(trayNotificationManager.NotificationStart, new Action<DNotification>(onTrayNotificationStart));
-				trayNotificationManager.NotificationDismissed = (Action<NotificationCompleteEnum, DNotification>)Delegate.Combine(trayNotificationManager.NotificationDismissed, new Action<NotificationCompleteEnum, DNotification>(onTrayNotificationDismissed));
-				cellPhoneMovedDown = trayNotificationManager.IsShowingNotification && movesCellPhoneDown(trayNotificationManager.DisplayingNotificationData);
-			}
 			CloseButton.gameObject.SetActive(false);
 			updateCountdownTimer();
 			updateTabVisibility(true);
@@ -221,11 +210,6 @@ namespace ClubPenguin.UI
 		private void OnDestroy()
 		{
 			restoreMobileControls();
-			if (trayNotificationManager != null)
-			{
-				trayNotificationManager.NotificationStart = (Action<DNotification>)Delegate.Remove(trayNotificationManager.NotificationStart, new Action<DNotification>(onTrayNotificationStart));
-				trayNotificationManager.NotificationDismissed = (Action<NotificationCompleteEnum, DNotification>)Delegate.Remove(trayNotificationManager.NotificationDismissed, new Action<NotificationCompleteEnum, DNotification>(onTrayNotificationDismissed));
-			}
 			if (tweener != null)
 			{
 				tweener.OnComplete -= onTweenerComplete;
@@ -446,32 +430,9 @@ namespace ClubPenguin.UI
 			}
 		}
 
-		private static bool movesCellPhoneDown(DNotification notificationData)
-		{
-			return notificationData != null && notificationData.AdjustRectPositionForNotification && notificationData.Type != DNotification.NotificationType.DailyComplete && notificationData.Type != DNotification.NotificationType.ActivityTracker;
-		}
-
-		private void onTrayNotificationStart(DNotification notificationData)
-		{
-			if (movesCellPhoneDown(notificationData))
-			{
-				cellPhoneMovedDown = true;
-				updateTabVisibility(false);
-			}
-		}
-
-		private void onTrayNotificationDismissed(NotificationCompleteEnum complete, DNotification notificationData)
-		{
-			if (movesCellPhoneDown(notificationData))
-			{
-				cellPhoneMovedDown = false;
-				updateTabVisibility(false);
-			}
-		}
-
 		private void updateTabVisibility(bool force)
 		{
-			bool show = (!Service.IsSet<QuestService>() || Service.Get<QuestService>().ActiveQuest == null) && !isInHiddenScene() && !cellPhoneMovedDown;
+			bool show = (!Service.IsSet<QuestService>() || Service.Get<QuestService>().ActiveQuest == null) && !isInHiddenScene();
 			if (!force && show == tabVisible)
 			{
 				return;

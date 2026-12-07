@@ -57,6 +57,8 @@ namespace ClubPenguin.UI
 
 		private readonly Dictionary<string, bool> requestedOnlineState = new Dictionary<string, bool>();
 
+		private readonly HashSet<string> onlineStatusRequestedSwids = new HashSet<string>();
+
 		private void Awake()
 		{
 			dataEntityCollection = Service.Get<CPDataEntityCollection>();
@@ -86,6 +88,7 @@ namespace ClubPenguin.UI
 			List<string> playerSwids = getPlayerSwids();
 			if (playerSwids.Count > 0)
 			{
+				onlineStatusRequestedSwids.UnionWith(playerSwids);
 				Service.Get<INetworkServicesManager>().PlayerStateService.GetOnlinePlayersBySwids(playerSwids);
 			}
 			else
@@ -206,6 +209,23 @@ namespace ClubPenguin.UI
 				}
 			}
 			return list;
+		}
+
+		protected void requestOnlineStatusForNewPlayers()
+		{
+			List<string> playerSwids = getPlayerSwids();
+			bool hasNewPlayer = false;
+			for (int i = 0; i < playerSwids.Count; i++)
+			{
+				if (onlineStatusRequestedSwids.Add(playerSwids[i]))
+				{
+					hasNewPlayer = true;
+				}
+			}
+			if (hasNewPlayer)
+			{
+				Service.Get<INetworkServicesManager>().PlayerStateService.GetOnlinePlayersBySwids(playerSwids);
+			}
 		}
 
 		private bool onOnlinePlayerSwidListReceived(PlayerStateServiceEvents.OnlinePlayerSwidListReceived evt)

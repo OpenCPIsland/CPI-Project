@@ -147,6 +147,21 @@ namespace ClubPenguin.UI
 			tempVisibleFriendsList = getVisiblePlayersList(allPlayersList);
 			pooledScrollRect.RefreshList(getPoolCount(tempVisibleFriendsList, visibleOutgoingInvitationsList));
 			setFriendCount(allPlayersList.Count);
+			requestOnlineStatusForNewPlayers();
+		}
+
+		protected override void initializePool()
+		{
+			if (pooledScrollRect.IsInitialized)
+			{
+				sortPlayers(allPlayersList);
+				tempVisibleFriendsList = getVisiblePlayersList(allPlayersList);
+				pooledScrollRect.RefreshList(getPoolCount(tempVisibleFriendsList, visibleOutgoingInvitationsList));
+			}
+			else
+			{
+				base.initializePool();
+			}
 		}
 
 		private bool onOutgoingInvitationsListUpdated(FriendsServiceEvents.OutgoingInvitationsListUpdated evt)
