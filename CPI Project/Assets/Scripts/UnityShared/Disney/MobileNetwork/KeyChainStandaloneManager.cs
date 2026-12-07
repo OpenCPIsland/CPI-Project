@@ -29,7 +29,7 @@ namespace Disney.MobileNetwork
 
 		private string GetPlatformKey(string key)
 		{
-#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX || UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
 			if (UnityEngine.Application.isEditor)
 			{
 				return "Editor_" + key;
