@@ -83,6 +83,8 @@ namespace ClubPenguin.UI
 
 		public string[] HiddenInScenes = new string[1] { "ClothingDesigner" };
 
+		public int MobileExtraBottomPadding = 40;
+
 		private const string HAS_SHOWN_MEMBER_NOTIFICATION_KEY = "HasShownDailiesMemberNotification";
 
 		private const string MEMBER_NOTIFICATION_TOKEN = "MemberNotification.DailyChallenges.Text";
@@ -113,21 +115,26 @@ namespace ClubPenguin.UI
 
 		private const string CONTROLS_BUTTONS_GROUP_ID = "ControlsButtons";
 
-		private const string SNOWBALL_BUTTON_ID = "ControlsButton1";
-
-		private const string JUMP_BUTTON_ID = "JumpButton";
-
-		private const string TUBE_BUTTON_ID = "ControlsButton2";
-
-		private const string SPRINT_BUTTON_ID = "sprButton";
-
 		private bool hidJoystick;
 
 		private bool hidControlsButtons;
 
 		private bool disabledElasticGlancer;
 
-		private readonly List<string> disabledControlButtonIds = new List<string>();
+		private struct HiddenControlsContainer
+		{
+			public CanvasGroup Group;
+
+			public bool AddedGroup;
+
+			public float Alpha;
+
+			public bool BlocksRaycasts;
+
+			public bool Interactable;
+		}
+
+		private readonly List<HiddenControlsContainer> hiddenControlsContainers = new List<HiddenControlsContainer>();
 
 		private bool hasShownMemberNotification;
 
@@ -155,6 +162,20 @@ namespace ClubPenguin.UI
 			if (CompletionTaskTemplate != null)
 			{
 				CompletionTaskTemplate.SetActive(false);
+			}
+			applyMobileBottomPadding();
+		}
+
+		private void applyMobileBottomPadding()
+		{
+			if (!isMobileBuild() || panel == null || MobileExtraBottomPadding == 0)
+			{
+				return;
+			}
+			VerticalLayoutGroup layoutGroup = panel.GetComponent<VerticalLayoutGroup>();
+			if (layoutGroup != null)
+			{
+				layoutGroup.padding.bottom += MobileExtraBottomPadding;
 			}
 		}
 
@@ -236,13 +257,12 @@ namespace ClubPenguin.UI
 
 		private void hideMobileControls()
 		{
-			if (!Application.isMobilePlatform || !Service.IsSet<EventDispatcher>())
+			if (!isMobileBuild() || !Service.IsSet<EventDispatcher>())
 			{
 				return;
 			}
 			UIElementDisablerManager disablerManager = Service.IsSet<UIElementDisablerManager>() ? Service.Get<UIElementDisablerManager>() : null;
 			EventDispatcher eventDispatcher = Service.Get<EventDispatcher>();
-			bool controlsButtonsGroupWasDisabled = disablerManager != null && disablerManager.IsUIElementGroupDisabled(CONTROLS_BUTTONS_GROUP_ID);
 			if (!disabledElasticGlancer)
 			{
 				disabledElasticGlancer = true;
@@ -258,18 +278,71 @@ namespace ClubPenguin.UI
 				hidControlsButtons = true;
 				eventDispatcher.DispatchEvent(new UIDisablerEvents.DisableUIElementGroup(CONTROLS_BUTTONS_GROUP_ID, true));
 			}
-			if (!controlsButtonsGroupWasDisabled || hidControlsButtons)
+			hideControlsContainers();
+		}
+
+		private void hideControlsContainers()
+		{
+			if (hiddenControlsContainers.Count > 0)
 			{
-				disableControlButton(SNOWBALL_BUTTON_ID, disablerManager, eventDispatcher);
-				disableControlButton(JUMP_BUTTON_ID, disablerManager, eventDispatcher);
-				disableControlButton(TUBE_BUTTON_ID, disablerManager, eventDispatcher);
-				disableControlButton(SPRINT_BUTTON_ID, disablerManager, eventDispatcher);
+				return;
 			}
+			ControlsController controlsController = UnityEngine.Object.FindFirstObjectByType<ControlsController>();
+			if (controlsController == null)
+			{
+				return;
+			}
+			hideControlsContainer(controlsController.LeftContainer);
+			hideControlsContainer(controlsController.RightContainer);
+		}
+
+		private void hideControlsContainer(RectTransform container)
+		{
+			if (container == null)
+			{
+				return;
+			}
+			HiddenControlsContainer hidden = default(HiddenControlsContainer);
+			hidden.Group = container.GetComponent<CanvasGroup>();
+			if (hidden.Group == null)
+			{
+				hidden.Group = container.gameObject.AddComponent<CanvasGroup>();
+				hidden.AddedGroup = true;
+			}
+			hidden.Alpha = hidden.Group.alpha;
+			hidden.BlocksRaycasts = hidden.Group.blocksRaycasts;
+			hidden.Interactable = hidden.Group.interactable;
+			hidden.Group.alpha = 0f;
+			hidden.Group.blocksRaycasts = false;
+			hidden.Group.interactable = false;
+			hiddenControlsContainers.Add(hidden);
+		}
+
+		private void restoreControlsContainers()
+		{
+			for (int i = 0; i < hiddenControlsContainers.Count; i++)
+			{
+				HiddenControlsContainer hidden = hiddenControlsContainers[i];
+				if (hidden.Group == null)
+				{
+					continue;
+				}
+				if (hidden.AddedGroup)
+				{
+					UnityEngine.Object.Destroy(hidden.Group);
+					continue;
+				}
+				hidden.Group.alpha = hidden.Alpha;
+				hidden.Group.blocksRaycasts = hidden.BlocksRaycasts;
+				hidden.Group.interactable = hidden.Interactable;
+			}
+			hiddenControlsContainers.Clear();
 		}
 
 		private void restoreMobileControls()
 		{
-			if (!hidJoystick && !hidControlsButtons && !disabledElasticGlancer && disabledControlButtonIds.Count == 0)
+			restoreControlsContainers();
+			if (!hidJoystick && !hidControlsButtons && !disabledElasticGlancer)
 			{
 				return;
 			}
@@ -288,25 +361,10 @@ namespace ClubPenguin.UI
 				{
 					eventDispatcher.DispatchEvent(default(CinematographyEvents.EnableElasticGlancer));
 				}
-				for (int i = 0; i < disabledControlButtonIds.Count; i++)
-				{
-					eventDispatcher.DispatchEvent(new UIDisablerEvents.EnableUIElement(disabledControlButtonIds[i]));
-				}
 			}
 			hidJoystick = false;
 			hidControlsButtons = false;
 			disabledElasticGlancer = false;
-			disabledControlButtonIds.Clear();
-		}
-
-		private void disableControlButton(string elementId, UIElementDisablerManager disablerManager, EventDispatcher eventDispatcher)
-		{
-			if (disablerManager != null && disablerManager.IsUIElementDisabled(elementId))
-			{
-				return;
-			}
-			disabledControlButtonIds.Add(elementId);
-			eventDispatcher.DispatchEvent(new UIDisablerEvents.DisableUIElement(elementId, true));
 		}
 
 		private void updateRootScale()
@@ -927,6 +985,15 @@ namespace ClubPenguin.UI
 			clothingCatalogChallenge.Title = theme.Title;
 			clothingCatalogChallenge.CompletionMessage = theme.CompleteMessage;
 			clothingCatalogChallenge.Description = theme.Description;
+		}
+
+		private static bool isMobileBuild()
+		{
+#if UNITY_ANDROID || UNITY_IOS
+			return true;
+#else
+			return Application.isMobilePlatform;
+#endif
 		}
 	}
 }
