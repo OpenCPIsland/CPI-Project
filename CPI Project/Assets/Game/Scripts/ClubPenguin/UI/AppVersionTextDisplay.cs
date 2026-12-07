@@ -18,7 +18,7 @@ namespace ClubPenguin.UI
 			}
 			else
 			{
-				GetComponent<TextMeshProUGUI>().text = "v1.20.1";
+				GetComponent<TextMeshProUGUI>().text = "v1.21.0";
 			}
 		}
 	}
