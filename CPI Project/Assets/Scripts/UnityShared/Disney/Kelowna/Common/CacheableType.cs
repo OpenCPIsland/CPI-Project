@@ -27,7 +27,7 @@ namespace Disney.Kelowna.Common
 
 		protected string GetPlatformKey(string keyName)
 		{
-#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX || UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 			if (UnityEngine.Application.isEditor)
 			{
 				return "Editor_" + keyName;
