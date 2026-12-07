@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using UnityEditor;
+using UnityEditor.AddressableAssets.Settings;
+using UnityEditor.Build.Pipeline.Utilities;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -621,6 +623,7 @@ public static class ClientPlatformBuilder
         BuildTarget target = GetTarget(platform);
         string outputPath = GetOutputPath(platform);
         Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+        DeletePreviousBuild(platform, outputPath);
 
         BuildPlayerOptions options = new BuildPlayerOptions
         {
@@ -628,7 +631,7 @@ public static class ClientPlatformBuilder
             locationPathName = outputPath,
             target = target,
             targetGroup = BuildPipeline.GetBuildTargetGroup(target),
-            options = BuildOptions.None
+            options = BuildOptions.CleanBuildCache
         };
 
         BuildReport report = BuildPipeline.BuildPlayer(options);
@@ -638,8 +641,63 @@ public static class ClientPlatformBuilder
         }
     }
 
+    private static void DeletePreviousBuild(ClientBuildPlatform platform, string outputPath)
+    {
+        string folder = Path.GetDirectoryName(outputPath);
+        string name = Path.GetFileNameWithoutExtension(outputPath);
+        List<string> paths = new List<string> { outputPath };
+        switch (platform)
+        {
+            case ClientBuildPlatform.Windows:
+                paths.Add(Path.Combine(folder, name + "_Data"));
+                paths.Add(Path.Combine(folder, name + "_BurstDebugInformation_DoNotShip"));
+                paths.Add(Path.Combine(folder, name + "_BackUpThisFolder_ButDontShipItWithYourGame"));
+                paths.Add(Path.Combine(folder, "MonoBleedingEdge"));
+                paths.Add(Path.Combine(folder, "D3D12"));
+                paths.Add(Path.Combine(folder, "UnityPlayer.dll"));
+                paths.Add(Path.Combine(folder, "UnityCrashHandler64.exe"));
+                paths.Add(Path.Combine(folder, "GameAssembly.dll"));
+                paths.Add(Path.Combine(folder, "baselib.dll"));
+                break;
+            case ClientBuildPlatform.Linux:
+                paths.Add(Path.Combine(folder, name + "_Data"));
+                paths.Add(Path.Combine(folder, name + "_BurstDebugInformation_DoNotShip"));
+                paths.Add(Path.Combine(folder, name + "_BackUpThisFolder_ButDontShipItWithYourGame"));
+                paths.Add(Path.Combine(folder, "UnityPlayer.so"));
+                paths.Add(Path.Combine(folder, "GameAssembly.so"));
+                break;
+            case ClientBuildPlatform.Android:
+                paths.Add(Path.Combine(folder, name + "_BurstDebugInformation_DoNotShip"));
+                paths.Add(Path.Combine(folder, name + "_BackUpThisFolder_ButDontShipItWithYourGame"));
+                paths.Add(Path.Combine(folder, name + ".symbols.zip"));
+                break;
+            case ClientBuildPlatform.macOS:
+                paths.Add(Path.Combine(folder, name + "_BurstDebugInformation_DoNotShip"));
+                paths.Add(Path.Combine(folder, name + "_BackUpThisFolder_ButDontShipItWithYourGame"));
+                break;
+        }
+        foreach (string path in paths)
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, true);
+            }
+            else if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+    }
+
+    private static void CleanAddressablesCache()
+    {
+        AddressableAssetSettings.CleanPlayerContent(null);
+        BuildCache.PurgeCache(false);
+    }
+
     private static void GenerateClientBundles()
     {
+        CleanAddressablesCache();
         MethodInfo method = typeof(GenerateAddressables).GetMethod("BuildAllAddressables", BindingFlags.NonPublic | BindingFlags.Static);
         if (method == null)
         {
