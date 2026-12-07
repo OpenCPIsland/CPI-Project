@@ -12,6 +12,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
@@ -443,12 +444,14 @@ namespace ClubPenguin.Net.Lan
 			case "welcome":
 				link.Welcomed = true;
 				LanDirectory.SetConnected(true, link.Swid);
+				LoadIglooCache(link.Swid);
 				break;
 			case "dir":
 				HandleDirectory(msg);
 				break;
 			case "layout":
 				LanDirectory.SetLayout(LanJson.Get(msg, "swid") as string, LanJson.Get(msg, "json") as string);
+				SaveIglooCache();
 				break;
 			case "note":
 				HandleNote(LanJson.Get(msg, "kind") as string, LanJson.Get(msg, "json") as string);
@@ -546,13 +549,189 @@ namespace ClubPenguin.Net.Lan
 			LanCatalog.AddItem(id, challenge, LanJson.Get(msg, "swid") as string, sold, created, json);
 		}
 
+		private static LanDirectory.Entry ParseEntry(object p)
+		{
+			LanDirectory.Entry e = new LanDirectory.Entry();
+			e.Swid = LanJson.Get(p, "swid") as string;
+			e.Name = LanJson.Get(p, "name") as string;
+			if (e.Swid == null || e.Name == null)
+			{
+				return null;
+			}
+			e.Room = LanJson.Get(p, "room") as string;
+			long session;
+			if (long.TryParse(LanJson.Get(p, "session") as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out session))
+			{
+				e.SessionId = session;
+			}
+			e.OutfitJson = LanJson.Get(p, "outfit") as string;
+			int colour;
+			if (LanJson.TryInt(LanJson.Get(p, "colour"), out colour))
+			{
+				e.Colour = colour;
+			}
+			e.IglooName = LanJson.Get(p, "iglooName") as string;
+			e.IglooInstance = LanJson.Get(p, "iglooInstance") as string;
+			e.Visibility = LanJson.Get(p, "visibility") as string;
+			int daysOld;
+			if (LanJson.TryInt(LanJson.Get(p, "daysOld"), out daysOld))
+			{
+				e.DaysOld = daysOld;
+			}
+			Dictionary<string, object> xp = LanJson.Get(p, "mascotXP") as Dictionary<string, object>;
+			if (xp != null)
+			{
+				e.MascotXP = new Dictionary<string, long>();
+				foreach (KeyValuePair<string, object> kv in xp)
+				{
+					long value;
+					if (LanJson.TryLong(kv.Value, out value))
+					{
+						e.MascotXP[kv.Key] = value;
+					}
+				}
+			}
+			return e;
+		}
+
+		private const string IglooCacheKeyPrefix = "LAN.Igloos.";
+
+		private const string IglooCacheIndexKey = "LAN.Igloos.Index";
+
+		private static string savedIglooCache;
+
+		public static void ClearIglooCache()
+		{
+			HashSet<string> swids = new HashSet<string>(PlayerPrefs.GetString(IglooCacheIndexKey, "").Split(new char[1] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+			if (link != null && !string.IsNullOrEmpty(link.Swid))
+			{
+				swids.Add(link.Swid);
+			}
+			foreach (string swid in swids)
+			{
+				PlayerPrefs.DeleteKey(IglooCacheKeyPrefix + swid);
+			}
+			PlayerPrefs.DeleteKey(IglooCacheIndexKey);
+			PlayerPrefs.Save();
+			savedIglooCache = null;
+			LanDirectory.ClearDeparted();
+		}
+
+		private static void AddIglooCacheIndex(string swid)
+		{
+			string index = PlayerPrefs.GetString(IglooCacheIndexKey, "");
+			if (Array.IndexOf(index.Split(','), swid) >= 0)
+			{
+				return;
+			}
+			PlayerPrefs.SetString(IglooCacheIndexKey, string.IsNullOrEmpty(index) ? swid : (index + "," + swid));
+		}
+
+		private static void LoadIglooCache(string swid)
+		{
+			savedIglooCache = null;
+			if (string.IsNullOrEmpty(swid))
+			{
+				return;
+			}
+			string text = PlayerPrefs.GetString(IglooCacheKeyPrefix + swid, null);
+			object root;
+			if (string.IsNullOrEmpty(text) || !LanJson.TryParse(text, out root))
+			{
+				return;
+			}
+			savedIglooCache = text;
+			List<LanDirectory.Entry> cached = new List<LanDirectory.Entry>();
+			List<object> players = LanJson.Get(root, "players") as List<object>;
+			if (players != null)
+			{
+				foreach (object p in players)
+				{
+					LanDirectory.Entry e = ParseEntry(p);
+					if (e != null && e.Swid != swid)
+					{
+						cached.Add(e);
+					}
+				}
+			}
+			LanDirectory.AddDeparted(cached);
+			Dictionary<string, object> layouts = LanJson.Get(root, "layouts") as Dictionary<string, object>;
+			if (layouts != null)
+			{
+				foreach (KeyValuePair<string, object> kv in layouts)
+				{
+					string json = kv.Value as string;
+					if (kv.Key != swid && json != null)
+					{
+						LanDirectory.SetLayout(kv.Key, json);
+					}
+				}
+			}
+		}
+
+		private static void SaveIglooCache()
+		{
+			if (link == null || string.IsNullOrEmpty(link.Swid) || !link.Welcomed)
+			{
+				return;
+			}
+			List<object> players = new List<object>();
+			HashSet<string> skipped = new HashSet<string>();
+			foreach (LanDirectory.Entry e in LanDirectory.KnownEntries().Where((LanDirectory.Entry x) => x.Swid != null && LanDirectory.IsLocalPlayer(x.Swid, x.Name)))
+			{
+				skipped.Add(e.Swid);
+			}
+			skipped.Add(link.Swid);
+			foreach (LanDirectory.Entry e in LanDirectory.KnownEntries().OrderBy((LanDirectory.Entry x) => x.Swid, StringComparer.Ordinal))
+			{
+				if (e.Swid == null || LanDirectory.IsLocalPlayer(e.Swid, e.Name))
+				{
+					continue;
+				}
+				Dictionary<string, object> d = new Dictionary<string, object>();
+				d["swid"] = e.Swid;
+				d["name"] = e.Name;
+				d["outfit"] = e.OutfitJson;
+				d["colour"] = e.Colour.HasValue ? (object)e.Colour.Value : null;
+				d["iglooName"] = e.IglooName;
+				d["iglooInstance"] = e.IglooInstance;
+				d["visibility"] = e.Visibility;
+				d["daysOld"] = e.DaysOld.HasValue ? (object)e.DaysOld.Value : null;
+				d["mascotXP"] = (e.MascotXP != null) ? e.MascotXP.ToDictionary((KeyValuePair<string, long> kv) => kv.Key, (KeyValuePair<string, long> kv) => (object)kv.Value) : null;
+				players.Add(d);
+			}
+			Dictionary<string, object> layouts = new Dictionary<string, object>();
+			foreach (KeyValuePair<string, string> kv in LanDirectory.Layouts().OrderBy((KeyValuePair<string, string> x) => x.Key, StringComparer.Ordinal))
+			{
+				if (!skipped.Contains(kv.Key))
+				{
+					layouts[kv.Key] = kv.Value;
+				}
+			}
+			Dictionary<string, object> root = new Dictionary<string, object>();
+			root["players"] = players;
+			root["layouts"] = layouts;
+			string text = LanJson.Serialize(root);
+			if (text == savedIglooCache)
+			{
+				return;
+			}
+			savedIglooCache = text;
+			PlayerPrefs.SetString(IglooCacheKeyPrefix + link.Swid, text);
+			AddIglooCacheIndex(link.Swid);
+			PlayerPrefs.Save();
+		}
+
 		private static void HandleDirectory(object msg)
 		{
 			List<object> players = LanJson.Get(msg, "players") as List<object>;
 			List<LanDirectory.Entry> entries = new List<LanDirectory.Entry>();
 			List<LanDirectory.Entry> botEntries = new List<LanDirectory.Entry>();
+			List<LanDirectory.Entry> departedEntries = new List<LanDirectory.Entry>();
 			List<object> botProfiles = LanJson.Get(msg, "botProfiles") as List<object>;
+			List<object> departedProfiles = LanJson.Get(msg, "departed") as List<object>;
 			int playerCount = (players != null) ? players.Count : 0;
+			int liveCount = playerCount + ((botProfiles != null) ? botProfiles.Count : 0);
 			List<object> profiles = new List<object>();
 			if (players != null)
 			{
@@ -562,52 +741,27 @@ namespace ClubPenguin.Net.Lan
 			{
 				profiles.AddRange(botProfiles);
 			}
+			if (departedProfiles != null)
+			{
+				profiles.AddRange(departedProfiles);
+			}
 			int index = 0;
 			{
 				foreach (object p in profiles)
 				{
-					bool isBot = index++ >= playerCount;
-					LanDirectory.Entry e = new LanDirectory.Entry();
-					e.Swid = LanJson.Get(p, "swid") as string;
-					e.Name = LanJson.Get(p, "name") as string;
-					if (e.Swid == null || e.Name == null)
+					bool isDeparted = index >= liveCount;
+					bool isBot = !isDeparted && index >= playerCount;
+					index++;
+					LanDirectory.Entry e = ParseEntry(p);
+					if (e == null)
 					{
 						continue;
 					}
-					e.Room = LanJson.Get(p, "room") as string;
-					long session;
-					if (long.TryParse(LanJson.Get(p, "session") as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out session))
+					if (isDeparted)
 					{
-						e.SessionId = session;
+						departedEntries.Add(e);
 					}
-					e.OutfitJson = LanJson.Get(p, "outfit") as string;
-					int colour;
-					if (LanJson.TryInt(LanJson.Get(p, "colour"), out colour))
-					{
-						e.Colour = colour;
-					}
-					e.IglooName = LanJson.Get(p, "iglooName") as string;
-					e.IglooInstance = LanJson.Get(p, "iglooInstance") as string;
-					e.Visibility = LanJson.Get(p, "visibility") as string;
-					int daysOld;
-					if (LanJson.TryInt(LanJson.Get(p, "daysOld"), out daysOld))
-					{
-						e.DaysOld = daysOld;
-					}
-					Dictionary<string, object> xp = LanJson.Get(p, "mascotXP") as Dictionary<string, object>;
-					if (xp != null)
-					{
-						e.MascotXP = new Dictionary<string, long>();
-						foreach (KeyValuePair<string, object> kv in xp)
-						{
-							long value;
-							if (LanJson.TryLong(kv.Value, out value))
-							{
-								e.MascotXP[kv.Key] = value;
-							}
-						}
-					}
-					if (isBot)
+					else if (isBot)
 					{
 						botEntries.Add(e);
 					}
@@ -633,6 +787,8 @@ namespace ClubPenguin.Net.Lan
 			}
 			LanDirectory.SetBotRooms(botRooms);
 			LanDirectory.Replace(entries);
+			LanDirectory.AddDeparted(departedEntries);
+			SaveIglooCache();
 			CacheFriendProfiles(entries);
 			RefreshFriends();
 		}

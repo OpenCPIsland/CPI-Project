@@ -336,8 +336,10 @@ namespace ClubPenguin.Net.Lan
 			data.WorldObjects = LoadText("Lan/world-objects");
 			LanStore.Prime(LanStore.CatalogKey, "LanCatalog.json");
 			LanStore.Prime(LanStore.BotsKey, "LanBots.json");
+			LanStore.Prime(LanStore.IgloosKey, null);
 			data.CatalogPath = LanStore.CatalogKey;
 			data.BotsPath = LanStore.BotsKey;
+			data.IgloosPath = LanStore.IgloosKey;
 			LanServer created = new LanServer(data);
 			if (!created.Start())
 			{
@@ -764,6 +766,21 @@ namespace ClubPenguin.Net.Lan
 				LanStore.Flush();
 			}
 			storeFlushing = false;
+		}
+
+		[PublicTweak]
+		[Invokable("LAN.ClearSavedIgloos", Description = "Deletes the igloos and profiles this device saved for LAN players who are offline. On the host it also deletes the ones it shares with everyone.")]
+		public static void ClearSavedIgloos()
+		{
+			if (server != null)
+			{
+				server.Services.ClearIgloos();
+			}
+			else
+			{
+				LanStore.Clear(LanStore.IgloosKey);
+			}
+			LanServicesClient.ClearIglooCache();
 		}
 
 		[PublicTweak]

@@ -20,6 +20,8 @@ namespace ClubPenguin.Net.Lan
 		public string CatalogPath;
 
 		public string BotsPath;
+
+		public string IgloosPath;
 	}
 
 	public sealed partial class LanServer
@@ -137,7 +139,7 @@ namespace ClubPenguin.Net.Lan
 			PartyGames = new LanPartyGames(this, new LanPartyGameDefinitions(data.PartyGames, data.TubeRaces));
 			Lobbies = new LanLobbies(this);
 			Transient = new LanTransientData(this);
-			Services = new LanServices(this, data.CatalogPath);
+			Services = new LanServices(this, data.CatalogPath, data.IgloosPath);
 			Bots = new LanBots(this, data.BotsPath);
 		}
 

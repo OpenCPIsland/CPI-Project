@@ -127,6 +127,16 @@ namespace ClubPenguin.Net.Lan
 
 		private string lastDirectory = "";
 
+		private readonly Dictionary<string, string> savedLayouts = new Dictionary<string, string>();
+
+		private readonly Dictionary<string, Dictionary<string, object>> lastEntries = new Dictionary<string, Dictionary<string, object>>();
+
+		private readonly string igloosPath;
+
+		private string savedIgloos;
+
+		private readonly HashSet<string> localSwids = new HashSet<string>();
+
 		private long sequence;
 
 		private readonly LanCatalogStore catalog;
@@ -135,10 +145,125 @@ namespace ClubPenguin.Net.Lan
 
 		private long cfcTotal = -1L;
 
-		public LanServices(LanServer server, string catalogPath)
+		public LanServices(LanServer server, string catalogPath, string igloosPath)
 		{
 			this.server = server;
 			catalog = new LanCatalogStore(server, catalogPath);
+			this.igloosPath = igloosPath;
+			LoadIgloos();
+		}
+
+		private void LoadIgloos()
+		{
+			string text = string.IsNullOrEmpty(igloosPath) ? null : LanStore.Read(igloosPath);
+			object root;
+			if (string.IsNullOrEmpty(text) || !LanJson.TryParse(text, out root))
+			{
+				return;
+			}
+			Dictionary<string, object> players = LanJson.Get(root, "players") as Dictionary<string, object>;
+			if (players != null)
+			{
+				foreach (KeyValuePair<string, object> kv in players)
+				{
+					Dictionary<string, object> e = kv.Value as Dictionary<string, object>;
+					if (e != null)
+					{
+						lastEntries[kv.Key] = e;
+					}
+				}
+			}
+			Dictionary<string, object> layouts = LanJson.Get(root, "layouts") as Dictionary<string, object>;
+			if (layouts != null)
+			{
+				foreach (KeyValuePair<string, object> kv in layouts)
+				{
+					string json = kv.Value as string;
+					if (json != null)
+					{
+						savedLayouts[kv.Key] = json;
+					}
+				}
+			}
+			savedIgloos = text;
+		}
+
+		private void ForgetSaved(string swid, string name)
+		{
+			List<string> stale = lastEntries.Where((KeyValuePair<string, Dictionary<string, object>> kv) => kv.Key == swid || string.Equals(kv.Value.ContainsKey("name") ? (kv.Value["name"] as string) : null, name, StringComparison.OrdinalIgnoreCase)).Select((KeyValuePair<string, Dictionary<string, object>> kv) => kv.Key).ToList();
+			if (!stale.Contains(swid))
+			{
+				stale.Add(swid);
+			}
+			foreach (string old in stale)
+			{
+				if (old != swid && clients.Any((LanServiceConnection c) => c.Swid == old))
+				{
+					continue;
+				}
+				lastEntries.Remove(old);
+				savedLayouts.Remove(old);
+			}
+			SaveIgloos();
+		}
+
+		public void ClearIgloos()
+		{
+			server.Loop.Post(delegate
+			{
+				HashSet<string> live = new HashSet<string>(from c in clients
+					where c.Swid != null
+					select c.Swid);
+				foreach (string swid in lastEntries.Keys.Where((string x) => !live.Contains(x)).ToList())
+				{
+					lastEntries.Remove(swid);
+				}
+				foreach (string swid in savedLayouts.Keys.Where((string x) => !live.Contains(x)).ToList())
+				{
+					savedLayouts.Remove(swid);
+				}
+				SaveIgloos();
+				lastDirectory = "";
+			});
+		}
+
+		private void SaveIgloos()
+		{
+			if (string.IsNullOrEmpty(igloosPath))
+			{
+				return;
+			}
+			Dictionary<string, object> players = new Dictionary<string, object>();
+			foreach (KeyValuePair<string, Dictionary<string, object>> kv in lastEntries.OrderBy((KeyValuePair<string, Dictionary<string, object>> x) => x.Key, StringComparer.Ordinal))
+			{
+				if (localSwids.Contains(kv.Key))
+				{
+					continue;
+				}
+				Dictionary<string, object> e = new Dictionary<string, object>(kv.Value);
+				e["room"] = null;
+				e["session"] = null;
+				players[kv.Key] = e;
+			}
+			Dictionary<string, object> layouts = new Dictionary<string, object>();
+			foreach (KeyValuePair<string, string> kv in savedLayouts.OrderBy((KeyValuePair<string, string> x) => x.Key, StringComparer.Ordinal))
+			{
+				if (localSwids.Contains(kv.Key))
+				{
+					continue;
+				}
+				layouts[kv.Key] = kv.Value;
+			}
+			Dictionary<string, object> root = new Dictionary<string, object>();
+			root["players"] = players;
+			root["layouts"] = layouts;
+			string text = LanJson.Serialize(root);
+			if (text == savedIgloos)
+			{
+				return;
+			}
+			savedIgloos = text;
+			LanStore.Write(igloosPath, text);
 		}
 
 		public bool Start()
@@ -309,10 +434,6 @@ namespace ClubPenguin.Net.Lan
 		{
 			conn.Close();
 			clients.Remove(conn);
-			if (conn.Swid != null && conn.Layout != null && !clients.Any((LanServiceConnection c) => c.Swid == conn.Swid))
-			{
-				Broadcast(Message("layout", "swid", conn.Swid, "json", null), null);
-			}
 		}
 
 		private void Handle(LanServiceConnection conn, string text)
@@ -406,14 +527,19 @@ namespace ClubPenguin.Net.Lan
 			conn.IglooName = Text(LanJson.Get(msg, "igloo"), "name", 255);
 			conn.IglooInstance = Text(LanJson.Get(msg, "igloo"), "instanceId", 255);
 			conn.IglooVisibility = Text(msg, "visibility", 64);
+			if (IsLocal(conn))
+			{
+				localSwids.Add(swid);
+			}
+			ForgetSaved(swid, name);
 			conn.Send(Message("welcome"));
 			lastDirectory = "";
 			SendDirectory(conn);
-			foreach (LanServiceConnection other in clients)
+			foreach (KeyValuePair<string, string> saved in savedLayouts)
 			{
-				if (other != conn && other.Swid != null && other.Layout != null)
+				if (saved.Key != swid)
 				{
-					conn.Send(Message("layout", "swid", other.Swid, "json", other.Layout));
+					conn.Send(Message("layout", "swid", saved.Key, "json", saved.Value));
 				}
 			}
 			catalog.SendState(conn);
@@ -476,6 +602,8 @@ namespace ClubPenguin.Net.Lan
 				return;
 			}
 			conn.Layout = json;
+			savedLayouts[conn.Swid] = json;
+			SaveIgloos();
 			Broadcast(Message("layout", "swid", conn.Swid, "json", json), conn);
 		}
 
@@ -489,6 +617,7 @@ namespace ClubPenguin.Net.Lan
 			if (dir != lastDirectory)
 			{
 				lastDirectory = dir;
+				SaveIgloos();
 				foreach (LanServiceConnection c in clients)
 				{
 					if (c.Swid != null)
@@ -528,7 +657,31 @@ namespace ClubPenguin.Net.Lan
 				e["visibility"] = c.IglooVisibility;
 				e["daysOld"] = (p != null && p.DaysOld.HasValue) ? (object)p.DaysOld.Value : null;
 				e["mascotXP"] = (p != null && p.MascotXP != null) ? p.MascotXP.ToDictionary((KeyValuePair<string, long> kv) => kv.Key, (KeyValuePair<string, long> kv) => (object)kv.Value) : null;
+				Dictionary<string, object> previous;
+				if (lastEntries.TryGetValue(c.Swid, out previous))
+				{
+					foreach (string key in new string[4] { "outfit", "colour", "daysOld", "mascotXP" })
+					{
+						if (e[key] == null && previous.ContainsKey(key))
+						{
+							e[key] = previous[key];
+						}
+					}
+				}
+				lastEntries[c.Swid] = e;
 				list.Add(e);
+			}
+			List<object> departed = new List<object>();
+			foreach (KeyValuePair<string, Dictionary<string, object>> kv in lastEntries.OrderBy((KeyValuePair<string, Dictionary<string, object>> x) => x.Key, StringComparer.Ordinal))
+			{
+				if (seen.Contains(kv.Key))
+				{
+					continue;
+				}
+				Dictionary<string, object> e = new Dictionary<string, object>(kv.Value);
+				e["room"] = null;
+				e["session"] = null;
+				departed.Add(e);
 			}
 			List<object> bots = server.All().Where((LanPlayer b) => b.IsBot && b.Registered && b.RoomName != null && b.RoomName.Split(':').Length >= 5).Select((LanPlayer b) => (object)b.RoomName).ToList();
 			List<object> botProfiles = new List<object>();
@@ -545,7 +698,7 @@ namespace ClubPenguin.Net.Lan
 				e["mascotXP"] = (b.MascotXP != null) ? b.MascotXP.ToDictionary((KeyValuePair<string, long> kv) => kv.Key, (KeyValuePair<string, long> kv) => (object)kv.Value) : null;
 				botProfiles.Add(e);
 			}
-			return Message("dir", "players", list, "bots", bots, "botProfiles", botProfiles);
+			return Message("dir", "players", list, "bots", bots, "botProfiles", botProfiles, "departed", departed);
 		}
 
 		internal static string Message(string cmd, params object[] pairs)

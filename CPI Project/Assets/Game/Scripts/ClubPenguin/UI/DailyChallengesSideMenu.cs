@@ -69,6 +69,8 @@ namespace ClubPenguin.UI
 
 		public List<MascotItemPrefab> ItemPrefabs = new List<MascotItemPrefab>();
 
+		public List<MascotItemPrefab> CardPrefabs = new List<MascotItemPrefab>();
+
 		public List<TaskDefinition.TaskCategory> IgnoredTaskCategories = new List<TaskDefinition.TaskCategory>();
 
 		public float FallbackItemWidth = 500f;
@@ -731,7 +733,8 @@ namespace ClubPenguin.UI
 				string subGroup = taskService.GetSubGroupByTaskName(task.Id);
 				PrefabContentKey customKey = task.Definition.DailyChallengeItemContentKey;
 				bool hasCustomKey = customKey != null && !string.IsNullOrEmpty(customKey.Key);
-				GameObject prefab = hasCustomKey ? null : getItemPrefab(subGroup);
+				GameObject prefab = hasCustomKey ? null : getItemPrefab(ItemPrefabs, subGroup);
+				GameObject cardPrefab = (hasCustomKey || prefab != null) ? null : getItemPrefab(CardPrefabs, subGroup);
 				GameObject item;
 				if (prefab != null)
 				{
@@ -739,18 +742,22 @@ namespace ClubPenguin.UI
 				}
 				else
 				{
-					AssetRequest<GameObject> request = hasCustomKey ? Content.LoadAsync(customKey) : Content.LoadAsync(fallbackItemContentKey, subGroup);
-					yield return request;
-					if (version != populateVersion)
+					if (cardPrefab == null)
 					{
-						yield break;
+						AssetRequest<GameObject> request = hasCustomKey ? Content.LoadAsync(customKey) : Content.LoadAsync(fallbackItemContentKey, subGroup);
+						yield return request;
+						if (version != populateVersion)
+						{
+							yield break;
+						}
+						cardPrefab = request.Asset;
 					}
-					if (request.Asset == null)
+					if (cardPrefab == null)
 					{
 						continue;
 					}
 					item = createFallbackHolder(task.Id, listTransform);
-					GameObject card = UnityEngine.Object.Instantiate(request.Asset, item.transform, false);
+					GameObject card = UnityEngine.Object.Instantiate(cardPrefab, item.transform, false);
 					RectTransform cardTransform = card.transform as RectTransform;
 					if (cardTransform != null)
 					{
@@ -852,13 +859,17 @@ namespace ClubPenguin.UI
 			return task.IsTaskAvailable(isMember, level, highestCompletedQuest) ? ItemRank.Available : ItemRank.Locked;
 		}
 
-		private GameObject getItemPrefab(string subGroup)
+		private static GameObject getItemPrefab(List<MascotItemPrefab> prefabs, string subGroup)
 		{
-			for (int i = 0; i < ItemPrefabs.Count; i++)
+			if (prefabs == null)
 			{
-				if (ItemPrefabs[i] != null && ItemPrefabs[i].Prefab != null && string.Equals(ItemPrefabs[i].SubGroup, subGroup, StringComparison.OrdinalIgnoreCase))
+				return null;
+			}
+			for (int i = 0; i < prefabs.Count; i++)
+			{
+				if (prefabs[i] != null && prefabs[i].Prefab != null && string.Equals(prefabs[i].SubGroup, subGroup, StringComparison.OrdinalIgnoreCase))
 				{
-					return ItemPrefabs[i].Prefab;
+					return prefabs[i].Prefab;
 				}
 			}
 			return null;

@@ -129,6 +129,9 @@ namespace ClubPenguin.Net.Client
 			lock (sync)
 			{
 				entries = list ?? new List<Entry>();
+				HashSet<string> live = new HashSet<string>(from x in entries
+					where x.Swid != null
+					select x.Swid);
 				foreach (Entry e in entries)
 				{
 					Entry old;
@@ -136,6 +139,49 @@ namespace ClubPenguin.Net.Client
 					{
 						Fill(e, old);
 					}
+					known[e.Swid] = e;
+					if (string.IsNullOrEmpty(e.Name))
+					{
+						continue;
+					}
+					foreach (string stale in known.Values.Where((Entry x) => x.Swid != e.Swid && !live.Contains(x.Swid) && string.Equals(x.Name, e.Name, StringComparison.OrdinalIgnoreCase)).Select((Entry x) => x.Swid).ToList())
+					{
+						known.Remove(stale);
+						layouts.Remove(stale);
+					}
+				}
+			}
+		}
+
+		public static void AddDeparted(List<Entry> list)
+		{
+			if (list == null)
+			{
+				return;
+			}
+			lock (sync)
+			{
+				HashSet<string> live = new HashSet<string>(from x in entries
+					where x.Swid != null
+					select x.Swid);
+				string ownName = LocalName();
+				foreach (Entry e in list)
+				{
+					if (e.Swid == localSwid || (ownName != null && string.Equals(e.Name, ownName, StringComparison.OrdinalIgnoreCase)))
+					{
+						continue;
+					}
+					if (e.Swid == null || live.Contains(e.Swid) || entries.Any((Entry x) => !string.IsNullOrEmpty(x.Name) && string.Equals(x.Name, e.Name, StringComparison.OrdinalIgnoreCase)))
+					{
+						continue;
+					}
+					Entry old;
+					if (known.TryGetValue(e.Swid, out old))
+					{
+						Fill(e, old);
+					}
+					e.Room = null;
+					e.SessionId = 0L;
 					known[e.Swid] = e;
 				}
 			}
@@ -157,6 +203,55 @@ namespace ClubPenguin.Net.Client
 				{
 					layouts[swid] = json;
 				}
+			}
+		}
+
+		public static void ClearDeparted()
+		{
+			lock (sync)
+			{
+				HashSet<string> live = new HashSet<string>(from x in entries
+					where x.Swid != null
+					select x.Swid);
+				foreach (string swid in known.Keys.Where((string x) => !live.Contains(x)).ToList())
+				{
+					known.Remove(swid);
+				}
+				foreach (string swid in layouts.Keys.Where((string x) => !live.Contains(x)).ToList())
+				{
+					layouts.Remove(swid);
+				}
+			}
+		}
+
+		private static string LocalName()
+		{
+			Entry own = entries.FirstOrDefault((Entry x) => x.Swid != null && x.Swid == localSwid);
+			if (own == null)
+			{
+				known.TryGetValue(localSwid ?? "", out own);
+			}
+			return (own != null && !string.IsNullOrEmpty(own.Name)) ? own.Name : null;
+		}
+
+		public static bool IsLocalPlayer(string swid, string name)
+		{
+			lock (sync)
+			{
+				if (swid != null && swid == localSwid)
+				{
+					return true;
+				}
+				string ownName = LocalName();
+				return ownName != null && string.Equals(name, ownName, StringComparison.OrdinalIgnoreCase);
+			}
+		}
+
+		public static Dictionary<string, string> Layouts()
+		{
+			lock (sync)
+			{
+				return new Dictionary<string, string>(layouts);
 			}
 		}
 
@@ -456,7 +551,15 @@ namespace ClubPenguin.Net.Client
 			{
 				return null;
 			}
-			return Find((Entry x) => x.IglooInstance == igloo.instanceId);
+			Entry e = Find((Entry x) => x.IglooInstance == igloo.instanceId);
+			if (e != null)
+			{
+				return e;
+			}
+			lock (sync)
+			{
+				return known.Values.FirstOrDefault((Entry x) => x.IglooInstance == igloo.instanceId);
+			}
 		}
 
 		public static string OwnerName(ZoneId igloo)
@@ -555,7 +658,24 @@ namespace ClubPenguin.Net.Client
 			List<Entry> all = Snapshot();
 			List<string> bots = BotRooms();
 			List<IglooListItem> result = new List<IglooListItem>();
-			foreach (Entry e in all)
+			List<Entry> owners = all.ToList();
+			HashSet<string> liveSwids = new HashSet<string>(from x in all
+				where x.Swid != null
+				select x.Swid);
+			lock (sync)
+			{
+				foreach (Entry departed in known.Values)
+				{
+					if (departed.Swid != null && !liveSwids.Contains(departed.Swid))
+					{
+						Entry offline = Copy(departed);
+						offline.Room = null;
+						offline.SessionId = 0L;
+						owners.Add(offline);
+					}
+				}
+			}
+			foreach (Entry e in owners)
 			{
 				if (e.Swid == localSwid || string.IsNullOrEmpty(e.IglooInstance) || !Visible(e, friendsOnly))
 				{

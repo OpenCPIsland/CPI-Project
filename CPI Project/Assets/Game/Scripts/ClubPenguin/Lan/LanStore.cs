@@ -13,6 +13,8 @@ namespace ClubPenguin.Net.Lan
 
 		public const string BotsKey = "LAN.Data.Bots";
 
+		public const string IgloosKey = "LAN.Data.Igloos";
+
 		private static readonly object gate = new object();
 
 		private static readonly Dictionary<string, string> cache = new Dictionary<string, string>();
