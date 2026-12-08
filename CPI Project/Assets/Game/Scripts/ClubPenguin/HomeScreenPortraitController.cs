@@ -1,5 +1,6 @@
 using ClubPenguin.Core;
 using ClubPenguin.Input;
+using ClubPenguin.Mix;
 using ClubPenguin.Net;
 using ClubPenguin.UI;
 using Disney.Kelowna.Common;
@@ -133,6 +134,7 @@ namespace ClubPenguin
 			if (!sessionManager.HasSession)
 			{
 				Service.Get<RememberMeService>().ResetCurrentUsername();
+				Service.Get<MixLoginCreateService>().LogoutLastSession();
 				LogoutButton.gameObject.SetActive(false);
 				return;
 			}

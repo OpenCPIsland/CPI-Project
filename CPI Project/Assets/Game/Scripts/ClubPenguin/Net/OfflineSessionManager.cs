@@ -89,6 +89,7 @@ namespace ClubPenguin.Net
 				mixSession.Dispose();
 			}
 			clearSession();
+			Service.Get<MixLoginCreateService>().LogoutLastSession();
 			IsLoggingOut = false;
 			eventDispatcher.DispatchEvent(default(SessionEvents.SessionEndedEvent));
 			eventDispatcher.DispatchEvent(default(SessionEvents.SessionLogoutEvent));
