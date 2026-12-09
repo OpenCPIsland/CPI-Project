@@ -47,6 +47,8 @@ namespace ClubPenguin.Props
 
 		private bool waitForModeAnimCompletion;
 
+		private PropMode currentPropMode;
+
 		private List<PropInteractionRequest> propInteractionQueue;
 
 		private PropInteractionRequest currentRequest;
@@ -326,6 +328,7 @@ namespace ClubPenguin.Props
 		private void StartUserPropMode(PropMode propMode, bool waitForModeAnimCompletion)
 		{
 			this.waitForModeAnimCompletion = waitForModeAnimCompletion;
+			currentPropMode = propMode;
 			stateTransitionComplete = false;
 			isUserModeCompleted = false;
 			isPropAnimCompleted = false;
@@ -805,7 +808,7 @@ namespace ClubPenguin.Props
 					CompleteUserPropMode(fullPathHash);
 				}
 			}
-			else if (fullPathHash != oldAnimState && !anim.IsInTransition(1))
+			else if (!anim.IsInTransition(1) && (fullPathHash != oldAnimState || fullPathHash == expectedTorsoState(currentPropMode)))
 			{
 				stateTransitionComplete = true;
 				oldAnimState = fullPathHash;
@@ -813,6 +816,25 @@ namespace ClubPenguin.Props
 				{
 					CompleteUserPropMode(fullPathHash);
 				}
+			}
+		}
+
+		private static int expectedTorsoState(PropMode propMode)
+		{
+			switch (propMode)
+			{
+			case PropMode.Idle:
+				return AnimationHashes.States.TorsoIdle;
+			case PropMode.Retrieve:
+				return AnimationHashes.States.TorsoRetrieve;
+			case PropMode.Hold:
+				return AnimationHashes.States.TorsoHold;
+			case PropMode.Use:
+				return AnimationHashes.States.TorsoUse;
+			case PropMode.Store:
+				return AnimationHashes.States.TorsoStore;
+			default:
+				return 0;
 			}
 		}
 

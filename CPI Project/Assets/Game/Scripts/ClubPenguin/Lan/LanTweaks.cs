@@ -100,29 +100,38 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Join", Description = "Looks for a LAN game on this network and connects to it automatically. Turn off to go back to Offline Mode.")]
+		[Tweakable("LAN.Join", Description = "Joins a LAN game: the host in LAN.JoinAddress when one is set, otherwise the first one found on this network. Turn off to go back to Offline Mode.")]
 		[PublicTweak]
 		public static bool Join
 		{
 			get
 			{
-				return joinEnabled;
+				return joinEnabled || directActive;
 			}
 			set
 			{
 				if (value)
 				{
-					StartJoining();
+					string address = PlayerPrefs.GetString(JoinAddressPref, "").Trim();
+					if (address.Length > 0)
+					{
+						StartDirectJoin(address);
+					}
+					else
+					{
+						StartJoining();
+					}
 				}
 				else
 				{
 					StopJoining();
+					StopDirectJoin();
 				}
 				SavePrefs();
 			}
 		}
 
-		[Tweakable("LAN.JoinAddress", Description = "Connects to a LAN host by its IP address or name instead of searching this network, for example a Tailscale or ZeroTier address. Leave empty to stop.")]
+		[Tweakable("LAN.JoinAddress", Description = "Connects to a LAN host by its IP address or name instead of searching this network, for example a Tailscale or ZeroTier address. Entering one turns LAN.Join on, clearing it disconnects.")]
 		[PublicTweak]
 		public static string JoinAddress
 		{
@@ -139,7 +148,7 @@ namespace ClubPenguin.Net.Lan
 				{
 					StartDirectJoin(address);
 				}
-				else
+				else if (directActive)
 				{
 					StopDirectJoin();
 				}
@@ -189,7 +198,6 @@ namespace ClubPenguin.Net.Lan
 				{
 					PlayerPrefs.DeleteKey(HostPref);
 					PlayerPrefs.DeleteKey(JoinPref);
-					PlayerPrefs.DeleteKey(JoinAddressPref);
 					PlayerPrefs.Save();
 				}
 			}
@@ -378,11 +386,7 @@ namespace ClubPenguin.Net.Lan
 				return;
 			}
 			PlayerPrefs.SetInt(HostPref, (server != null) ? 1 : 0);
-			PlayerPrefs.SetInt(JoinPref, joinEnabled ? 1 : 0);
-			if (!directActive)
-			{
-				PlayerPrefs.DeleteKey(JoinAddressPref);
-			}
+			PlayerPrefs.SetInt(JoinPref, (joinEnabled || directActive) ? 1 : 0);
 			PlayerPrefs.Save();
 		}
 
@@ -397,18 +401,21 @@ namespace ClubPenguin.Net.Lan
 			{
 				return true;
 			}
-			string address = PlayerPrefs.GetString(JoinAddressPref, "");
+			string address = PlayerPrefs.GetString(JoinAddressPref, "").Trim();
 			if (PlayerPrefs.GetInt(HostPref, 0) == 1)
 			{
 				StartHosting();
 			}
-			else if (address.Length > 0)
-			{
-				StartDirectJoin(address);
-			}
 			else if (PlayerPrefs.GetInt(JoinPref, 0) == 1)
 			{
-				StartJoining();
+				if (address.Length > 0)
+				{
+					StartDirectJoin(address);
+				}
+				else
+				{
+					StartJoining();
+				}
 			}
 			return true;
 		}

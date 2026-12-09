@@ -773,17 +773,18 @@ namespace ClubPenguin.UI
 					nameButton.onClick.RemoveAllListeners();
 					nameButton.interactable = true;
 					long senderId = sessionId;
+					string senderName = nameText.text;
 					bool senderIsLocal = isLocal;
 					nameButton.onClick.AddListener(delegate
 					{
-						openPlayerCard(senderId, senderIsLocal);
+						openPlayerCard(senderId, senderName, senderIsLocal);
 					});
 				}
 			}
 			Transform friendIcon = entry.transform.Find(friendIconName);
 			if (friendIcon != null)
 			{
-				friendIcon.gameObject.SetActive(!isLocal && isFriend(sessionId));
+				friendIcon.gameObject.SetActive(!isLocal && isFriend(sessionId, (nameText != null) ? nameText.text : record.DisplayName));
 			}
 			Text messageText = findText(entry, messageTextName);
 			if (messageText != null)
@@ -792,13 +793,23 @@ namespace ClubPenguin.UI
 			}
 		}
 
-		private void openPlayerCard(long sessionId, bool isLocal)
+		private DataEntityHandle findSender(long sessionId, string displayName)
+		{
+			DataEntityHandle handle = dataEntityCollection.FindEntity<SessionIdData, long>(sessionId);
+			if (handle.IsNull && !string.IsNullOrEmpty(displayName))
+			{
+				handle = dataEntityCollection.FindEntity<DisplayNameData, string>(displayName);
+			}
+			return handle;
+		}
+
+		private void openPlayerCard(long sessionId, string displayName, bool isLocal)
 		{
 			if (dataEntityCollection == null)
 			{
 				return;
 			}
-			DataEntityHandle handle = isLocal ? dataEntityCollection.LocalPlayerHandle : dataEntityCollection.FindEntity<SessionIdData, long>(sessionId);
+			DataEntityHandle handle = isLocal ? dataEntityCollection.LocalPlayerHandle : findSender(sessionId, displayName);
 			if (handle.IsNull)
 			{
 				return;
@@ -813,13 +824,13 @@ namespace ClubPenguin.UI
 			return (child != null) ? child.GetComponent<Text>() : null;
 		}
 
-		private bool isFriend(long sessionId)
+		private bool isFriend(long sessionId, string displayName)
 		{
 			if (dataEntityCollection == null)
 			{
 				return false;
 			}
-			DataEntityHandle handle = dataEntityCollection.FindEntity<SessionIdData, long>(sessionId);
+			DataEntityHandle handle = findSender(sessionId, displayName);
 			if (handle.IsNull)
 			{
 				return false;
