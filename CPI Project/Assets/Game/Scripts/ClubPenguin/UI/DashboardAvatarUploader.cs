@@ -79,6 +79,12 @@ namespace ClubPenguin.UI
 			{
 				return;
 			}
+			if (isOfflineOrLan())
+			{
+				uploadedKey = null;
+				pendingKey = null;
+				return;
+			}
 			CPDataEntityCollection collection = Service.Get<CPDataEntityCollection>();
 			DataEntityHandle handle = collection.LocalPlayerHandle;
 			if (handle.IsNull)
@@ -195,7 +201,7 @@ namespace ClubPenguin.UI
 				encoding = false;
 				yield break;
 			}
-			if (!Service.IsSet<CPDataEntityCollection>() || Service.Get<CPDataEntityCollection>().LocalPlayerHandle.IsNull)
+			if (isOfflineOrLan() || !Service.IsSet<CPDataEntityCollection>() || Service.Get<CPDataEntityCollection>().LocalPlayerHandle.IsNull)
 			{
 				encoding = false;
 				yield break;
@@ -270,6 +276,21 @@ namespace ClubPenguin.UI
 				raw[j + 3] = pixel.a;
 			}
 			return ImageConversion.EncodeArrayToPNG(raw, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm, (uint)width, (uint)height);
+		}
+
+		private static bool isOfflineOrLan()
+		{
+			if (Service.IsSet<GameSettings>() && Service.Get<GameSettings>().OfflineMode)
+			{
+				return true;
+			}
+#if !UNITY_WEBGL
+			if (ClubPenguin.Net.Lan.LanTweaks.Host || ClubPenguin.Net.Lan.LanTweaks.Join)
+			{
+				return true;
+			}
+#endif
+			return false;
 		}
 
 		private static string keyFor(string displayName, AvatarDetailsData details)
