@@ -355,10 +355,7 @@ namespace ClubPenguin.Props
 			}
 			Prop prop = Prop;
 			Prop = null;
-			if (this.EPropRemoved != null)
-			{
-				this.EPropRemoved(prop);
-			}
+			raise(this.EPropRemoved, prop);
 			StartUserPropMode(PropMode.Idle, false);
 		}
 
@@ -472,10 +469,7 @@ namespace ClubPenguin.Props
 			{
 				setInteractionButtonActive();
 			}
-			if (this.EPropSpawned != null)
-			{
-				this.EPropSpawned(Prop);
-			}
+			raise(this.EPropSpawned, Prop);
 			if (Prop.UseOnceImmediately)
 			{
 				UsePropAtDestination(immediateUseDestination);
@@ -554,10 +548,7 @@ namespace ClubPenguin.Props
 		{
 			if (Prop != null && isUserModeCompleted && isPropAnimCompleted)
 			{
-				if (this.EPropRetrieved != null)
-				{
-					this.EPropRetrieved(Prop);
-				}
+				raise(this.EPropRetrieved, Prop);
 				if (Prop.UseOnceImmediately)
 				{
 					performNextInteractionRequest();
@@ -629,10 +620,7 @@ namespace ClubPenguin.Props
 			Prop.OnUseDestination = currentRequest.OnUseDestination;
 			IsPropUseCompleted = false;
 			Prop.UseStarted(OnPropUseCompleted);
-			if (this.EPropUseStarted != null)
-			{
-				this.EPropUseStarted(Prop);
-			}
+			raise(this.EPropUseStarted, Prop);
 			if (Prop.IsOwnerLocalPlayer)
 			{
 				Service.Get<ICPSwrveService>().Action("game.consumable", "deploy", Prop.PropDef.name, SceneManager.GetActiveScene().name);
@@ -754,10 +742,7 @@ namespace ClubPenguin.Props
 		{
 			isPropAnimCompleted = true;
 			checkInteractionRequestComplete();
-			if (this.EPropStored != null)
-			{
-				this.EPropStored(Prop);
-			}
+			raise(this.EPropStored, Prop);
 			IsPropUseCompleted = true;
 			anim.ResetTrigger(AnimationHashes.Params.ExitPropAction);
 		}
@@ -779,10 +764,7 @@ namespace ClubPenguin.Props
 				{
 					anim.runtimeAnimatorController = defaultAnimatorController;
 				}
-				if (this.EPropUseCompleted != null)
-				{
-					this.EPropUseCompleted(Prop);
-				}
+				raise(this.EPropUseCompleted, Prop);
 				StartUserPropMode(PropMode.Hold, false);
 				Prop.SetAnimatorMode(PropMode.Hold, OnPropHoldCompleted, !Prop.IgnoreHoldAnimationComplete);
 			}
@@ -815,6 +797,26 @@ namespace ClubPenguin.Props
 				if (!waitForModeAnimCompletion)
 				{
 					CompleteUserPropMode(fullPathHash);
+				}
+			}
+		}
+
+		private void raise(Action<Prop> handler, Prop prop)
+		{
+			if (handler == null)
+			{
+				return;
+			}
+			Delegate[] listeners = handler.GetInvocationList();
+			for (int i = 0; i < listeners.Length; i++)
+			{
+				try
+				{
+					((Action<Prop>)listeners[i])(prop);
+				}
+				catch (Exception ex)
+				{
+					UnityEngine.Debug.LogException(ex, this);
 				}
 			}
 		}

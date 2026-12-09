@@ -91,6 +91,8 @@ namespace ClubPenguin.Game.PartyGames
 
 		private Dictionary<long, FishBucketPlayerData> playerData;
 
+		private readonly List<PropUser> bucketWatchers = new List<PropUser>();
+
 		private EventDispatcher dispatcher;
 
 		private int totalCards;
@@ -196,9 +198,14 @@ namespace ClubPenguin.Game.PartyGames
 				}
 				FishBucketPlayerData value = new FishBucketPlayerData(userSessionId, i + 1, localPlayerSessionId == userSessionId, displayName);
 				GameObjectReferenceData component2;
-				if (dataEntityCollection.TryGetComponent(handle, out component2))
+				if (dataEntityCollection.TryGetComponent(handle, out component2) && component2.GameObject != null)
 				{
-					component2.GameObject.GetComponent<PropUser>().EPropSpawned += onPropSpawned;
+					PropUser propUser = component2.GameObject.GetComponent<PropUser>();
+					if (propUser != null)
+					{
+						propUser.EPropSpawned += onPropSpawned;
+						bucketWatchers.Add(propUser);
+					}
 				}
 				playerData[userSessionId] = value;
 			}
@@ -206,16 +213,33 @@ namespace ClubPenguin.Game.PartyGames
 
 		private void onPropSpawned(Prop prop)
 		{
-			SessionIdData component;
-			if (dataEntityCollection.TryGetComponent(prop.PropUserRef.PlayerHandle, out component))
+			FishBucketBucket component2 = prop.GetComponent<FishBucketBucket>();
+			if (component2 == null)
 			{
-				FishBucketPlayerData fishBucketPlayerData = playerData[component.SessionId];
-				FishBucketBucket component2 = prop.GetComponent<FishBucketBucket>();
+				return;
+			}
+			SessionIdData component;
+			FishBucketPlayerData fishBucketPlayerData;
+			if (dataEntityCollection.TryGetComponent(prop.PropUserRef.PlayerHandle, out component) && playerData != null && playerData.TryGetValue(component.SessionId, out fishBucketPlayerData))
+			{
 				component2.SetBucketColor(fishBucketPlayerData.PlayerNum);
-				playerData[component.SessionId].BucketReference = component2;
+				fishBucketPlayerData.BucketReference = component2;
 				Service.Get<EventDispatcher>().DispatchEvent(new UIDisablerEvents.DisableUIElement("Joystick", true));
 			}
 			prop.PropUserRef.EPropSpawned -= onPropSpawned;
+			bucketWatchers.Remove(prop.PropUserRef);
+		}
+
+		private void stopWatchingBuckets()
+		{
+			for (int i = 0; i < bucketWatchers.Count; i++)
+			{
+				if (bucketWatchers[i] != null)
+				{
+					bucketWatchers[i].EPropSpawned -= onPropSpawned;
+				}
+			}
+			bucketWatchers.Clear();
 		}
 
 		private void onHudPrefabLoaded(string path, GameObject prefab)
@@ -301,6 +325,7 @@ namespace ClubPenguin.Game.PartyGames
 
 		protected override void destroy()
 		{
+			stopWatchingBuckets();
 			PartyGameUtils.RemoveParticipationFilter(localPlayerParticipationController);
 			PartyGameUtils.RemoveActionConfirmationFilter();
 			PartyGameUtils.EnableMainNavigation();
