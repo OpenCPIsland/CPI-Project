@@ -812,6 +812,10 @@ namespace ClubPenguin.Net.Lan
 			{
 				return;
 			}
+			if (directActive && (directAddress == address || joinedName == address))
+			{
+				return;
+			}
 			HookQuit();
 			ApplyPassword();
 			StopJoining();
@@ -837,25 +841,40 @@ namespace ClubPenguin.Net.Lan
 
 		private static IEnumerator directJoin(string address)
 		{
-			System.Threading.Tasks.Task<IPAddress[]> lookup = System.Threading.Tasks.Task.Run(() => Dns.GetHostAddresses(address));
-			while (!lookup.IsCompleted)
-			{
-				yield return null;
-			}
-			if (directAddress != address)
-			{
-				yield break;
-			}
+			string host = HostPart(address);
 			IPAddress resolved = null;
-			if (!lookup.IsFaulted && !lookup.IsCanceled && lookup.Result != null)
+			if (host.Length > 0 && !IPAddress.TryParse(host, out resolved))
 			{
-				resolved = lookup.Result.FirstOrDefault((IPAddress a) => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) ?? lookup.Result.FirstOrDefault();
+				for (int attempt = 0; attempt < 3 && resolved == null; attempt++)
+				{
+					if (attempt > 0)
+					{
+						yield return new WaitForSeconds(2f);
+						if (directAddress != address)
+						{
+							yield break;
+						}
+					}
+					System.Threading.Tasks.Task<IPAddress[]> lookup = System.Threading.Tasks.Task.Run(() => Dns.GetHostAddresses(host));
+					while (!lookup.IsCompleted)
+					{
+						yield return null;
+					}
+					if (directAddress != address)
+					{
+						yield break;
+					}
+					if (!lookup.IsFaulted && !lookup.IsCanceled && lookup.Result != null)
+					{
+						resolved = lookup.Result.FirstOrDefault((IPAddress a) => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) ?? lookup.Result.FirstOrDefault();
+					}
+				}
 			}
 			if (resolved == null)
 			{
 				directActive = false;
 				directAddress = null;
-				directError = "Couldn't find " + address;
+				directError = "Couldn't find " + (host.Length > 0 ? host : address) + ". Check Tailscale is connected, or use the host's 100.x.x.x address.";
 				yield break;
 			}
 			while (!CanTransition())
@@ -878,6 +897,31 @@ namespace ClubPenguin.Net.Lan
 			joinedName = address;
 			client.SetHost(joinedAddress);
 			ReloadZone();
+		}
+
+		private static string HostPart(string address)
+		{
+			string host = (address ?? "").Trim();
+			int scheme = host.IndexOf("://", System.StringComparison.Ordinal);
+			if (scheme >= 0)
+			{
+				host = host.Substring(scheme + 3);
+			}
+			int slash = host.IndexOfAny(new char[2] { '/', '\\' });
+			if (slash >= 0)
+			{
+				host = host.Substring(0, slash);
+			}
+			if (host.StartsWith("[", System.StringComparison.Ordinal))
+			{
+				int close = host.IndexOf(']');
+				host = (close > 0) ? host.Substring(1, close - 1) : host.Substring(1);
+			}
+			else if (host.IndexOf(':') == host.LastIndexOf(':') && host.IndexOf(':') >= 0)
+			{
+				host = host.Substring(0, host.IndexOf(':'));
+			}
+			return host.Trim().TrimEnd('.');
 		}
 
 		private static void Disconnect()
