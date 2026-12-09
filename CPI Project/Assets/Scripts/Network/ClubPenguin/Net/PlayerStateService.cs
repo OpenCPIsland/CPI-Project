@@ -82,6 +82,28 @@ namespace ClubPenguin.Net
 			aPICall.Execute();
 		}
 
+		public void UploadAvatarImage(byte[] png, System.Action<bool> onComplete)
+		{
+			AvatarImageUpload image = new AvatarImageUpload();
+			image.image = System.Convert.ToBase64String(png);
+			APICall<UploadAvatarImageOperation> aPICall = clubPenguinClient.PlayerApi.UploadAvatarImage(image);
+			aPICall.OnResponse += delegate
+			{
+				if (onComplete != null)
+				{
+					onComplete(true);
+				}
+			};
+			aPICall.OnError += delegate
+			{
+				if (onComplete != null)
+				{
+					onComplete(false);
+				}
+			};
+			aPICall.Execute();
+		}
+
 		public void GetLocalPlayerData(IBaseNetworkErrorHandler errorHandler)
 		{
 			APICall<GetLocalPlayerDataOperation> localPlayerData = clubPenguinClient.PlayerApi.GetLocalPlayerData();
