@@ -16,9 +16,16 @@ namespace ClubPenguin
 
 		private EventDispatcher eventDispatcher;
 
+		public bool IsInIgloo
+		{
+			get;
+			private set;
+		}
+
 		private void Awake()
 		{
 			bool flag = SceneManager.GetActiveScene().name != "ClothingDesigner" && Service.Get<ZoneTransitionService>().IsInIgloo;
+			IsInIgloo = flag;
 			bool flag2 = Service.Get<SceneLayoutDataManager>().IsInOwnIgloo();
 			for (int i = 0; i < enableInOwnIgloo.Length; i++)
 			{

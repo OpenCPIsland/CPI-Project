@@ -42,6 +42,9 @@ namespace ClubPenguin.UI
 		private bool isDisableIglooEditButton = false;
 
 		[SerializeField]
+		private bool isDisableIglooHud = false;
+
+		[SerializeField]
 		private bool isDisableQuestHud = true;
 
 		[SerializeField]
@@ -51,6 +54,10 @@ namespace ClubPenguin.UI
 		private bool resetOnDestroy = true;
 
 		private int previousCameraCullingMask;
+
+		private IglooHUDToggleController iglooHUDToggleController;
+
+		private bool wasIglooHUDActive;
 
 		public bool ResetOnDestroy
 		{
@@ -106,6 +113,10 @@ namespace ClubPenguin.UI
 			{
 				disableIglooEditButton();
 			}
+			if (isDisableIglooHud)
+			{
+				disableIglooHud();
+			}
 		}
 
 		private void OnDestroy()
@@ -153,6 +164,32 @@ namespace ClubPenguin.UI
 				{
 					enableIglooEditButton();
 				}
+				if (isDisableIglooHud)
+				{
+					enableIglooHud();
+				}
+			}
+		}
+
+		private void disableIglooHud()
+		{
+			GameObject gameObject = GameObject.FindWithTag(UIConstants.Tags.UI_HUD);
+			if (gameObject != null)
+			{
+				iglooHUDToggleController = gameObject.GetComponentInChildren<IglooHUDToggleController>(true);
+				if (iglooHUDToggleController != null && iglooHUDToggleController.IsInIgloo)
+				{
+					wasIglooHUDActive = iglooHUDToggleController.gameObject.activeSelf;
+					iglooHUDToggleController.gameObject.SetActive(false);
+				}
+			}
+		}
+
+		private void enableIglooHud()
+		{
+			if (iglooHUDToggleController != null && wasIglooHUDActive)
+			{
+				iglooHUDToggleController.gameObject.SetActive(true);
 			}
 		}
 
