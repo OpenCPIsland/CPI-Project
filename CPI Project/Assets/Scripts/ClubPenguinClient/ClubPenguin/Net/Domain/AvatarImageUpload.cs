@@ -6,5 +6,7 @@ namespace ClubPenguin.Net.Domain
 	public class AvatarImageUpload
 	{
 		public string image;
+
+		public string thumbnail;
 	}
 }

@@ -15,7 +15,7 @@ namespace ClubPenguin.Net
 
 		void SetProfile(Profile profile);
 
-		void UploadAvatarImage(byte[] png, System.Action<bool> onComplete);
+		void UploadAvatarImage(byte[] png, byte[] thumbnail, System.Action<bool> onComplete);
 
 		void SetLocomotionState(LocomotionState state);
 

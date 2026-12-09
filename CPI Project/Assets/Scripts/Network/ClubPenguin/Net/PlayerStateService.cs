@@ -82,10 +82,11 @@ namespace ClubPenguin.Net
 			aPICall.Execute();
 		}
 
-		public void UploadAvatarImage(byte[] png, System.Action<bool> onComplete)
+		public void UploadAvatarImage(byte[] png, byte[] thumbnail, System.Action<bool> onComplete)
 		{
 			AvatarImageUpload image = new AvatarImageUpload();
 			image.image = System.Convert.ToBase64String(png);
+			image.thumbnail = (thumbnail != null && thumbnail.Length > 0) ? System.Convert.ToBase64String(thumbnail) : null;
 			APICall<UploadAvatarImageOperation> aPICall = clubPenguinClient.PlayerApi.UploadAvatarImage(image);
 			aPICall.OnResponse += delegate
 			{

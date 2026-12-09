@@ -23,6 +23,8 @@ namespace ClubPenguin.UI
 
 		private const int IconSize = 4096;
 
+		private const int ThumbnailSize = 128;
+
 		private const float FieldOfView = 27f;
 
 		private const string AnimationStateName = "Base Layer.Idle";
@@ -159,22 +161,32 @@ namespace ClubPenguin.UI
 			{
 				return;
 			}
+			if (key == null)
+			{
+				Destroy(icon);
+				return;
+			}
 			int width = icon.width;
 			int height = icon.height;
 			Color32[] pixels = icon.GetPixels32();
-			Destroy(icon);
-			if (key == null)
+			Texture2D thumbnail = downscale(icon, ThumbnailSize);
+			int thumbnailWidth = thumbnail.width;
+			int thumbnailHeight = thumbnail.height;
+			Color32[] thumbnailPixels = thumbnail.GetPixels32();
+			if (thumbnail != icon)
 			{
-				return;
+				Destroy(thumbnail);
 			}
-			StartCoroutine(encodeAndUpload(key, pixels, width, height));
+			Destroy(icon);
+			StartCoroutine(encodeAndUpload(key, pixels, width, height, thumbnailPixels, thumbnailWidth, thumbnailHeight));
 		}
 
-		private IEnumerator encodeAndUpload(string key, Color32[] pixels, int width, int height)
+		private IEnumerator encodeAndUpload(string key, Color32[] pixels, int width, int height, Color32[] thumbnailPixels, int thumbnailWidth, int thumbnailHeight)
 		{
 			encoding = true;
 			System.Threading.Tasks.Task<byte[]> task = System.Threading.Tasks.Task.Run(() => encodePng(pixels, width, height));
-			while (!task.IsCompleted)
+			System.Threading.Tasks.Task<byte[]> thumbnailTask = System.Threading.Tasks.Task.Run(() => encodePng(thumbnailPixels, thumbnailWidth, thumbnailHeight));
+			while (!task.IsCompleted || !thumbnailTask.IsCompleted)
 			{
 				yield return null;
 			}
@@ -189,7 +201,8 @@ namespace ClubPenguin.UI
 				yield break;
 			}
 			int result = 0;
-			Service.Get<INetworkServicesManager>().PlayerStateService.UploadAvatarImage(task.Result, delegate(bool ok)
+			byte[] thumbnailPng = (thumbnailTask.IsFaulted || thumbnailTask.IsCanceled) ? null : thumbnailTask.Result;
+			Service.Get<INetworkServicesManager>().PlayerStateService.UploadAvatarImage(task.Result, thumbnailPng, delegate(bool ok)
 			{
 				result = ok ? 1 : -1;
 			});
@@ -208,6 +221,41 @@ namespace ClubPenguin.UI
 				retryAt = Time.realtimeSinceStartup + RetryDelaySeconds;
 			}
 			encoding = false;
+		}
+
+		private static Texture2D downscale(Texture2D source, int size)
+		{
+			int width = source.width;
+			int height = source.height;
+			if (width <= size && height <= size)
+			{
+				return source;
+			}
+			source.filterMode = FilterMode.Bilinear;
+			Texture current = source;
+			RenderTexture currentTarget = null;
+			while (width > size || height > size)
+			{
+				width = Mathf.Max(size, width / 2);
+				height = Mathf.Max(size, height / 2);
+				RenderTexture next = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32);
+				next.filterMode = FilterMode.Bilinear;
+				Graphics.Blit(current, next);
+				if (currentTarget != null)
+				{
+					RenderTexture.ReleaseTemporary(currentTarget);
+				}
+				currentTarget = next;
+				current = next;
+			}
+			RenderTexture previous = RenderTexture.active;
+			RenderTexture.active = currentTarget;
+			Texture2D result = new Texture2D(width, height, TextureFormat.RGBA32, false);
+			result.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
+			result.Apply();
+			RenderTexture.active = previous;
+			RenderTexture.ReleaseTemporary(currentTarget);
+			return result;
 		}
 
 		private static byte[] encodePng(Color32[] pixels, int width, int height)
