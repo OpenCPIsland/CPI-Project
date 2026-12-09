@@ -23,13 +23,13 @@ namespace ClubPenguin.UI
 
 		private const int IconSize = 4096;
 
-		private const float FieldOfView = 40f;
+		private const float FieldOfView = 27f;
 
 		private const string AnimationStateName = "Base Layer.Idle";
 
 		private const float AnimationNormalizedTime = 0.5f;
 
-		private static readonly Vector3 ModelOffset = new Vector3(0f, -0.86f, 2.4f);
+		private static readonly Vector3 ModelOffset = new Vector3(0f, -1f, 2.4f);
 
 		private static readonly Vector3 ModelRotation = new Vector3(0f, 180f, 0f);
 
