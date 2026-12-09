@@ -123,6 +123,10 @@ namespace ClubPenguin
 
 		private bool onClaimedReward(RewardServiceEvents.ClaimedReward evt)
 		{
+			if (rewardsToClaimById == null || rewardsToClaimById.Count == 0)
+			{
+				return false;
+			}
 			int num = rewardsToClaimById.Dequeue();
 			ClaimableRewardDefinition claimableRewardDefinition = this.claimableRewardDefinition[num];
 			ClaimableRewardData item = new ClaimableRewardData(claimableRewardDefinition.TitleToken, claimableRewardDefinition.Reward.ToReward());
@@ -139,6 +143,10 @@ namespace ClubPenguin
 
 		private bool onClaimableRewardFail(RewardServiceEvents.ClaimableRewardFail evt)
 		{
+			if (rewardsToClaimById == null || rewardsToClaimById.Count == 0)
+			{
+				return false;
+			}
 			rewardsToClaimById.Dequeue();
 			claimNextReward();
 			return false;
