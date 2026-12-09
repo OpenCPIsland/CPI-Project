@@ -9,7 +9,7 @@ namespace ClubPenguin.Net.Lan
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 		private static void Create()
 		{
-			if (PlayerPrefs.GetInt("LAN.Host", 0) != 1 && PlayerPrefs.GetInt("LAN.Join", 0) != 1)
+			if (PlayerPrefs.GetInt("LAN.Host", 0) != 1 && PlayerPrefs.GetInt("LAN.Join", 0) != 1 && string.IsNullOrEmpty(PlayerPrefs.GetString("LAN.JoinAddress", "")))
 			{
 				return;
 			}

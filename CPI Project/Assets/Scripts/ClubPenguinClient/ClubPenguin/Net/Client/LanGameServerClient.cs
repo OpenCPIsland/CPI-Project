@@ -13,6 +13,12 @@ namespace ClubPenguin.Net.Client
 			get;
 			set;
 		}
+
+		public static string Password
+		{
+			get;
+			set;
+		}
 	}
 
 #if !UNITY_WEBGL

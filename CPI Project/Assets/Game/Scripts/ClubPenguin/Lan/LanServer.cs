@@ -570,7 +570,8 @@ namespace ClubPenguin.Net.Lan
 
 		private void HandleHandshake(LanPlayer player)
 		{
-			SfsObject p = new SfsObject().PutString("tk", Guid.NewGuid().ToString()).PutInt("ct", 999999999).PutInt("ms", 1000000)
+			player.SessionToken = Guid.NewGuid().ToString();
+			SfsObject p = new SfsObject().PutString("tk", player.SessionToken).PutInt("ct", 999999999).PutInt("ms", 1000000)
 				.PutBool("ase", false);
 			player.Send(Sys(0, p));
 		}
@@ -587,6 +588,11 @@ namespace ClubPenguin.Net.Lan
 
 		private bool HandleLogin(LanPlayer player, SfsObject p)
 		{
+			if (!LanAccess.Allow(player.Connection.Address, player.SessionToken, p.GetString("pw")))
+			{
+				player.Connection.Close();
+				return false;
+			}
 			string zoneName = p.GetString("zn") ?? "ClubPenguin";
 			string loginName = p.GetString("un");
 			string joinRoomData = p.GetObject("p").GetString("joinRoomData");

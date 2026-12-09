@@ -33,6 +33,8 @@ namespace ClubPenguin.Net.Lan
 
 		public string Swid;
 
+		public string SessionToken;
+
 		public bool LoggedIn;
 
 		public bool Registered;

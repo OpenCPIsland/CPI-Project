@@ -341,6 +341,7 @@ namespace ClubPenguin.Net.Lan
 			hello["name"] = name;
 			hello["igloo"] = iglooJson;
 			hello["visibility"] = Visibility(database);
+			hello["password"] = LanGameServerHost.Password ?? "";
 			opened.Outgoing.Add(LanJson.Serialize(hello));
 			Thread thread = new Thread((ThreadStart)delegate
 			{

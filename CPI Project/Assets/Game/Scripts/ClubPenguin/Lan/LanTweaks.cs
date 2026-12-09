@@ -44,6 +44,10 @@ namespace ClubPenguin.Net.Lan
 
 		private const string HostPartyPref = "LAN.HostParty";
 
+		private const string JoinAddressPref = "LAN.JoinAddress";
+
+		private const string PasswordPref = "LAN.Password";
+
 		private const double HostClothesChance = 0.5;
 
 		private const int MaxBots = 99;
@@ -61,6 +65,12 @@ namespace ClubPenguin.Net.Lan
 		private static string joinedName;
 
 		private static bool joinEnabled;
+
+		private static string directAddress;
+
+		private static bool directActive;
+
+		private static string directError;
 
 		private static bool watching;
 
@@ -112,6 +122,54 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
+		[Tweakable("LAN.JoinAddress", Description = "Connects to a LAN host by its IP address or name instead of searching this network, for example a Tailscale or ZeroTier address. Leave empty to stop.")]
+		[PublicTweak]
+		public static string JoinAddress
+		{
+			get
+			{
+				return PlayerPrefs.GetString(JoinAddressPref, "");
+			}
+			set
+			{
+				string address = (value ?? "").Trim();
+				PlayerPrefs.SetString(JoinAddressPref, address);
+				PlayerPrefs.Save();
+				if (address.Length > 0)
+				{
+					StartDirectJoin(address);
+				}
+				else
+				{
+					StopDirectJoin();
+				}
+				SavePrefs();
+			}
+		}
+
+		[Tweakable("LAN.Password", Description = "Password for LAN. When hosting, players must use the same password to join. When joining, it is sent to the host. Leave empty for no password.")]
+		[PublicTweak]
+		public static string Password
+		{
+			get
+			{
+				return PlayerPrefs.GetString(PasswordPref, "");
+			}
+			set
+			{
+				PlayerPrefs.SetString(PasswordPref, value ?? "");
+				PlayerPrefs.Save();
+				ApplyPassword();
+			}
+		}
+
+		private static void ApplyPassword()
+		{
+			string password = PlayerPrefs.GetString(PasswordPref, "");
+			LanAccess.Password = password;
+			LanGameServerHost.Password = password;
+		}
+
 		[Tweakable("LAN.Remember", Description = "Saves LAN.Host and LAN.Join so they turn back on the next time the game starts. Turn off to start in Offline Mode every time.")]
 		[PublicTweak]
 		public static bool Remember
@@ -131,6 +189,7 @@ namespace ClubPenguin.Net.Lan
 				{
 					PlayerPrefs.DeleteKey(HostPref);
 					PlayerPrefs.DeleteKey(JoinPref);
+					PlayerPrefs.DeleteKey(JoinAddressPref);
 					PlayerPrefs.Save();
 				}
 			}
@@ -282,6 +341,14 @@ namespace ClubPenguin.Net.Lan
 				{
 					return "Connected to " + (string.IsNullOrEmpty(joinedName) ? joinedAddress : joinedName);
 				}
+				if (directAddress != null)
+				{
+					return "Connecting to " + directAddress;
+				}
+				if (directError != null)
+				{
+					return directError;
+				}
 				if (joinEnabled)
 				{
 					return "Searching for a LAN game";
@@ -312,6 +379,10 @@ namespace ClubPenguin.Net.Lan
 			}
 			PlayerPrefs.SetInt(HostPref, (server != null) ? 1 : 0);
 			PlayerPrefs.SetInt(JoinPref, joinEnabled ? 1 : 0);
+			if (!directActive)
+			{
+				PlayerPrefs.DeleteKey(JoinAddressPref);
+			}
 			PlayerPrefs.Save();
 		}
 
@@ -321,13 +392,19 @@ namespace ClubPenguin.Net.Lan
 			{
 				return false;
 			}
+			ApplyPassword();
 			if (!Remember)
 			{
 				return true;
 			}
+			string address = PlayerPrefs.GetString(JoinAddressPref, "");
 			if (PlayerPrefs.GetInt(HostPref, 0) == 1)
 			{
 				StartHosting();
+			}
+			else if (address.Length > 0)
+			{
+				StartDirectJoin(address);
 			}
 			else if (PlayerPrefs.GetInt(JoinPref, 0) == 1)
 			{
@@ -344,8 +421,10 @@ namespace ClubPenguin.Net.Lan
 				return;
 			}
 			HookQuit();
+			ApplyPassword();
 			LanServicesClient.Ensure();
 			StopJoining();
+			StopDirectJoin();
 			RequestLocalNetwork();
 			LanServerData data = new LanServerData();
 			data.PartyGames = LoadText("Lan/party-games");
@@ -691,6 +770,8 @@ namespace ClubPenguin.Net.Lan
 				return;
 			}
 			HookQuit();
+			ApplyPassword();
+			StopDirectJoin();
 			LanServicesClient.Ensure();
 			joinEnabled = true;
 			AcquireMulticast();
@@ -716,6 +797,80 @@ namespace ClubPenguin.Net.Lan
 			}
 			ReleaseMulticast();
 			Disconnect();
+		}
+
+		private static void StartDirectJoin(string address)
+		{
+			if (LanGameServerClient.Instance == null || server != null)
+			{
+				return;
+			}
+			HookQuit();
+			ApplyPassword();
+			StopJoining();
+			Disconnect();
+			LanServicesClient.Ensure();
+			directActive = true;
+			directAddress = address;
+			directError = null;
+			CoroutineRunner.StartPersistent(directJoin(address), owner, "LanDirectJoin");
+		}
+
+		private static void StopDirectJoin()
+		{
+			if (!directActive && directError == null)
+			{
+				return;
+			}
+			directActive = false;
+			directAddress = null;
+			directError = null;
+			Disconnect();
+		}
+
+		private static IEnumerator directJoin(string address)
+		{
+			System.Threading.Tasks.Task<IPAddress[]> lookup = System.Threading.Tasks.Task.Run(() => Dns.GetHostAddresses(address));
+			while (!lookup.IsCompleted)
+			{
+				yield return null;
+			}
+			if (directAddress != address)
+			{
+				yield break;
+			}
+			IPAddress resolved = null;
+			if (!lookup.IsFaulted && !lookup.IsCanceled && lookup.Result != null)
+			{
+				resolved = lookup.Result.FirstOrDefault((IPAddress a) => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) ?? lookup.Result.FirstOrDefault();
+			}
+			if (resolved == null)
+			{
+				directActive = false;
+				directAddress = null;
+				directError = "Couldn't find " + address;
+				yield break;
+			}
+			while (!CanTransition())
+			{
+				yield return new WaitForSeconds(1f);
+				if (directAddress != address)
+				{
+					yield break;
+				}
+			}
+			LanGameServerClient client = LanGameServerClient.Instance;
+			if (client == null || server != null)
+			{
+				directActive = false;
+				directAddress = null;
+				yield break;
+			}
+			directAddress = null;
+			joinedAddress = resolved.ToString();
+			joinedName = address;
+			client.SetHost(joinedAddress);
+			ReloadZone();
 		}
 
 		private static void Disconnect()

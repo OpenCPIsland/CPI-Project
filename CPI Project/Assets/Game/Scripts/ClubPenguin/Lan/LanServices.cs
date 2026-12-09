@@ -522,6 +522,12 @@ namespace ClubPenguin.Net.Lan
 			{
 				return;
 			}
+			if (!LanAccess.Allow(AddressOf(conn), null, Text(msg, "password", 1024)))
+			{
+				conn.Close();
+				clients.Remove(conn);
+				return;
+			}
 			foreach (LanServiceConnection other in clients.Where((LanServiceConnection c) => c != conn && c.Swid == swid).ToList())
 			{
 				other.Close();
@@ -590,6 +596,19 @@ namespace ClubPenguin.Net.Lan
 			}
 			cfcTotal = Math.Min(cfcTotal + Math.Min(coins, MaxCfcTotal), MaxCfcTotal);
 			Broadcast(Message("cfc_total", "total", cfcTotal), null);
+		}
+
+		private static string AddressOf(LanServiceConnection conn)
+		{
+			try
+			{
+				IPEndPoint ep = conn.Socket.RemoteEndPoint as IPEndPoint;
+				return (ep != null) ? ep.Address.ToString() : "";
+			}
+			catch (Exception)
+			{
+				return "";
+			}
 		}
 
 		private static bool IsLocal(LanServiceConnection conn)

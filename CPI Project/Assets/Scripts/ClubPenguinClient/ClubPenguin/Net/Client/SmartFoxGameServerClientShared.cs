@@ -394,7 +394,7 @@ namespace ClubPenguin.Net.Client
 		internal void login()
 		{
 			string joinRoomDataUserName = JoinRoomDataUserName;
-			string password = "";
+			string password = (LanGameServerHost.Address != null) ? (LanGameServerHost.Password ?? "") : "";
 			SFSObject sFSObject = new SFSObject();
 			string val;
 			lock (joinRoomDataLock)
@@ -1105,7 +1105,7 @@ namespace ClubPenguin.Net.Client
 		internal void login()
 		{
 			string joinRoomDataUserName = JoinRoomDataUserName;
-			string password = "";
+			string password = (LanGameServerHost.Address != null) ? (LanGameServerHost.Password ?? "") : "";
 			SFSObject sFSObject = new SFSObject();
 			string val;
 			lock (joinRoomDataLock)
