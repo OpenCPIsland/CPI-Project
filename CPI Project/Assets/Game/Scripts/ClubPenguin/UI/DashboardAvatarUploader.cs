@@ -1,5 +1,6 @@
 using ClubPenguin.Core;
 using ClubPenguin.Net;
+using Disney.Kelowna.Common;
 using Disney.Kelowna.Common.DataModel;
 using Disney.MobileNetwork;
 using System;
@@ -174,14 +175,26 @@ namespace ClubPenguin.UI
 			}
 			int width = icon.width;
 			int height = icon.height;
-			Color32[] pixels = icon.GetPixels32();
-			Texture2D thumbnail = downscale(icon, ThumbnailSize);
-			int thumbnailWidth = thumbnail.width;
-			int thumbnailHeight = thumbnail.height;
-			Color32[] thumbnailPixels = thumbnail.GetPixels32();
-			if (thumbnail != icon)
+			Color32[] pixels;
+			Color32[] thumbnailPixels;
+			int thumbnailWidth;
+			int thumbnailHeight;
+			try
 			{
-				Destroy(thumbnail);
+				pixels = icon.GetPixels32();
+				Texture2D thumbnail = downscale(icon, ThumbnailSize);
+				thumbnailWidth = thumbnail.width;
+				thumbnailHeight = thumbnail.height;
+				thumbnailPixels = thumbnail.GetPixels32();
+				if (thumbnail != icon)
+				{
+					Destroy(thumbnail);
+				}
+			}
+			catch (Exception)
+			{
+				Destroy(icon);
+				return;
 			}
 			Destroy(icon);
 			StartCoroutine(encodeAndUpload(key, pixels, width, height, thumbnailPixels, thumbnailWidth, thumbnailHeight));
@@ -208,10 +221,17 @@ namespace ClubPenguin.UI
 			}
 			int result = 0;
 			byte[] thumbnailPng = (thumbnailTask.IsFaulted || thumbnailTask.IsCanceled) ? null : thumbnailTask.Result;
-			Service.Get<INetworkServicesManager>().PlayerStateService.UploadAvatarImage(task.Result, thumbnailPng, delegate(bool ok)
+			try
 			{
-				result = ok ? 1 : -1;
-			});
+				Service.Get<INetworkServicesManager>().PlayerStateService.UploadAvatarImage(task.Result, thumbnailPng, delegate(bool ok)
+				{
+					result = ok ? 1 : -1;
+				});
+			}
+			catch (Exception)
+			{
+				result = -1;
+			}
 			float startedAt = Time.realtimeSinceStartup;
 			while (result == 0 && Time.realtimeSinceStartup - startedAt < UploadTimeoutSeconds)
 			{
@@ -278,19 +298,30 @@ namespace ClubPenguin.UI
 			return ImageConversion.EncodeArrayToPNG(raw, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm, (uint)width, (uint)height);
 		}
 
+		// Offline mode with a custom CPAPI service host still talks to a real server, so it counts as online.
+		// Until settings are registered, treat as offline so nothing uploads before we know.
+		private static bool isOffline()
+		{
+			if (!Service.IsSet<ICommonGameSettings>())
+			{
+				return true;
+			}
+			ICommonGameSettings settings = Service.Get<ICommonGameSettings>();
+			return settings.OfflineMode && string.IsNullOrEmpty(settings.CPAPIServicehost.Value);
+		}
+
+		private static bool isLan()
+		{
+#if !UNITY_WEBGL
+			return ClubPenguin.Net.Lan.LanTweaks.Host || ClubPenguin.Net.Lan.LanTweaks.Join;
+#else
+			return false;
+#endif
+		}
+
 		private static bool isOfflineOrLan()
 		{
-			if (Service.IsSet<GameSettings>() && Service.Get<GameSettings>().OfflineMode)
-			{
-				return true;
-			}
-#if !UNITY_WEBGL
-			if (ClubPenguin.Net.Lan.LanTweaks.Host || ClubPenguin.Net.Lan.LanTweaks.Join)
-			{
-				return true;
-			}
-#endif
-			return false;
+			return isOffline() || isLan();
 		}
 
 		private static string keyFor(string displayName, AvatarDetailsData details)
