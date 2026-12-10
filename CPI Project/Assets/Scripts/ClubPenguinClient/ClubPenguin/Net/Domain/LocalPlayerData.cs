@@ -1,4 +1,5 @@
 using ClubPenguin.Net.Domain.Igloo;
+using ClubPenguin.Net.Offline;
 using System.Collections.Generic;
 
 namespace ClubPenguin.Net.Domain
@@ -32,5 +33,7 @@ namespace ClubPenguin.Net.Domain
 		public bool recurring;
 
 		public DailySpinData dailySpinData;
+
+		public PlayTimeData playtime;
 	}
 }
