@@ -147,6 +147,7 @@ namespace ClubPenguin.Net.Client.Operations
 			value3.NumPunchesOnCurrentChest = ResponseBody.dailySpinData.numPunchesOnCurrentChest;
 			value3.TimeOfLastSpinInMilliseconds = ResponseBody.dailySpinData.timeOfLastSpinInMilliseconds;
 			offlineDatabase.Write(value3);
+			offlineDatabase.Write(ResponseBody.playtime);
 			ClubPenguin.Net.Offline.PlayerOutfitDetails value4 = offlineDatabase.Read<ClubPenguin.Net.Offline.PlayerOutfitDetails>();
 			value4.Parts = ResponseBody.outfit;
 			offlineDatabase.Write(value4);
