@@ -3,6 +3,7 @@ using DevonLocalization.Core;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace ClubPenguin.Launcher
 {
@@ -61,9 +62,11 @@ namespace ClubPenguin.Launcher
 
 		private IEnumerator checkInternetConnection(string url)
 		{
-			WWW www = new WWW(url);
-			yield return www;
-			isConnected = www.error == null;
+			using (UnityWebRequest request = UnityWebRequest.Get(url))
+			{
+				yield return request.SendWebRequest();
+				isConnected = request.result == UnityWebRequest.Result.Success;
+			}
 		}
 	}
 }

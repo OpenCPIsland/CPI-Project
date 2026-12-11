@@ -26,6 +26,16 @@ namespace ClubPenguin.Launcher
 
 		private bool isQuitting = false;
 
+		private void OnEnable()
+		{
+			Application.wantsToQuit += onApplicationWantsToQuit;
+		}
+
+		private void OnDisable()
+		{
+			Application.wantsToQuit -= onApplicationWantsToQuit;
+		}
+
 		private void Start()
 		{
 			Service.Get<EventDispatcher>().AddListener<AppWindowUtilEvents.WindowCloseClickedEvent>(onWindowCloseClicked);
@@ -37,13 +47,10 @@ namespace ClubPenguin.Launcher
 			return true;
 		}
 
-		private void OnApplicationQuit()
+		private bool onApplicationWantsToQuit()
 		{
 			Debug.LogWarning("AppWindowListener OnApplicationQuit()");
-			if (!QuitWithoutPrompt && (showQuitPrompt() || !isQuitting))
-			{
-				Application.CancelQuit();
-			}
+			return QuitWithoutPrompt || (!showQuitPrompt() && isQuitting);
 		}
 
 		private bool showQuitPrompt()
