@@ -100,7 +100,7 @@ namespace UnityEngine.UI.Extensions
                 return;
             }
             boxRect.anchoredPosition = origin;
-            MonoBehaviour[] array = (selectableGroup != null) ? selectableGroup : FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            MonoBehaviour[] array = (selectableGroup != null) ? selectableGroup : FindObjectsByType<MonoBehaviour>();
             List<IBoxSelectable> list = new List<IBoxSelectable>();
             foreach (MonoBehaviour monoBehaviour in array)
             {

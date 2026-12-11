@@ -86,13 +86,13 @@ namespace Fabric
 		private static void ConvertSamplesToSecs()
 		{
 			float num = 44100f;
-			SequenceComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(SequenceComponent), FindObjectsSortMode.None) as SequenceComponent[];
+			SequenceComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(SequenceComponent)) as SequenceComponent[];
 			for (int i = 0; i < array.Length; i++)
 			{
 				array[i]._transitionOffset = array[i]._transitionOffset / num;
 				array[i]._transitionOffsetRandomization = array[i]._transitionOffsetRandomization / num;
 			}
-			AudioComponent[] array2 = UnityEngine.Object.FindObjectsByType(typeof(AudioComponent), FindObjectsSortMode.None) as AudioComponent[];
+			AudioComponent[] array2 = UnityEngine.Object.FindObjectsByType(typeof(AudioComponent)) as AudioComponent[];
 			for (int j = 0; j < array2.Length; j++)
 			{
 				double delay = array2[j].Delay / (double)num;
@@ -935,7 +935,7 @@ namespace Fabric
 	{
 		private class ComponentIconType
 		{
-			public Dictionary<int, Component> components = new Dictionary<int, Component>();
+			public Dictionary<EntityId, Component> components = new Dictionary<EntityId, Component>();
 
 			public Texture2D icon;
 
@@ -962,7 +962,7 @@ namespace Fabric
 			}
 			EditorApplication.hierarchyChanged -= Update;
 			EditorApplication.hierarchyChanged += Update;
-			EditorApplication.hierarchyWindowItemOnGUI = (EditorApplication.HierarchyWindowItemCallback)Delegate.Combine(EditorApplication.hierarchyWindowItemOnGUI, new EditorApplication.HierarchyWindowItemCallback(HierarchyItem));
+			EditorApplication.hierarchyWindowItemByEntityIdOnGUI += HierarchyItem;
 		}
 
 		private static void Update()
@@ -971,21 +971,21 @@ namespace Fabric
 			{
 				return;
 			}
-			Component[] array = UnityEngine.Object.FindObjectsByType(typeof(Component), FindObjectsSortMode.None) as Component[];
+			Component[] array = UnityEngine.Object.FindObjectsByType(typeof(Component)) as Component[];
 			Component[] array2 = array;
 			foreach (Component component in array2)
 			{
 				for (int j = 0; j < componentIconTypes.Count; j++)
 				{
-					if (componentIconTypes[j].type == component.GetType() && !componentIconTypes[j].components.ContainsKey(component.gameObject.GetInstanceID()))
+					if (componentIconTypes[j].type == component.GetType() && !componentIconTypes[j].components.ContainsKey(component.gameObject.GetEntityId()))
 					{
-						componentIconTypes[j].components.Add(component.gameObject.GetInstanceID(), component);
+						componentIconTypes[j].components.Add(component.gameObject.GetEntityId(), component);
 					}
 				}
 			}
 		}
 
-		private static void HierarchyItem(int instanceID, Rect selectionRect)
+		private static void HierarchyItem(EntityId instanceID, Rect selectionRect)
 		{
 			if (FabricManager.IsInitialised() && !FabricEditorData.GetData()._enableHiearchyIcons)
 			{
@@ -1663,7 +1663,7 @@ namespace Fabric
 				GUILayout.Label("Pitch: " + component.UpdateContext._pitch);
 				GUILayout.Label("Pitch offset: " + component.PitchOffset);
 				GUILayout.Label("Pan2D offset: " + component.Pan2dOffset);
-				GUILayout.Label("InstanceID: " + component.gameObject.GetInstanceID());
+				GUILayout.Label("InstanceID: " + component.gameObject.GetEntityId());
 				if (component.GetType() != typeof(AudioComponent))
 				{
 					GUILayout.Space(5f);
@@ -2858,7 +2858,7 @@ namespace Fabric
 				audioSourcePreviewer = audioClipPreviewer.AddComponent<AudioSource>();
 				audioClipPreviewer.hideFlags = HideFlags.HideAndDontSave;
 			}
-			AudioListener audioListener = UnityEngine.Object.FindFirstObjectByType<AudioListener>();
+			AudioListener audioListener = UnityEngine.Object.FindAnyObjectByType<AudioListener>();
 			if (audioListener != null)
 			{
 				audioClipPreviewer.transform.position = audioListener.transform.position;
@@ -3101,7 +3101,7 @@ namespace Fabric
 		public static GroupComponent[] GetExternalGroupComponents()
 		{
 			List<GroupComponent> list = new List<GroupComponent>();
-			GroupComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(GroupComponent), FindObjectsSortMode.None) as GroupComponent[];
+			GroupComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(GroupComponent)) as GroupComponent[];
 			GroupComponent[] array2 = array;
 			foreach (GroupComponent groupComponent in array2)
 			{
@@ -5434,7 +5434,7 @@ namespace Fabric
 			EditorApplication.projectChanged += HierarchyChanged;
 			EditorApplication.hierarchyChanged -= HierarchyChanged;
 			EditorApplication.hierarchyChanged += HierarchyChanged;
-			EditorApplication.hierarchyWindowItemOnGUI = (EditorApplication.HierarchyWindowItemCallback)Delegate.Combine(EditorApplication.hierarchyWindowItemOnGUI, new EditorApplication.HierarchyWindowItemCallback(HierarchyChanged));
+			EditorApplication.hierarchyWindowItemByEntityIdOnGUI += HierarchyChanged;
 			EditorApplication.update = (EditorApplication.CallbackFunction)Delegate.Combine(EditorApplication.update, new EditorApplication.CallbackFunction(Update));
 		}
 
@@ -5464,7 +5464,7 @@ namespace Fabric
 			}
 		}
 
-		private static void HierarchyChanged(int instanceID, Rect selectionRect)
+		private static void HierarchyChanged(EntityId instanceID, Rect selectionRect)
 		{
 			if (EditorApplication.isPlaying && FabricManager.IsInitialised() && FabricEditorData.GetData()._playmodePersistance)
 			{
@@ -5521,14 +5521,14 @@ namespace Fabric
 	{
 		private static GameObject _gameObject;
 
-		private static Dictionary<int, List<CachedComponent>> _cachedGameObjects = new Dictionary<int, List<CachedComponent>>();
+		private static Dictionary<EntityId, List<CachedComponent>> _cachedGameObjects = new Dictionary<EntityId, List<CachedComponent>>();
 
 		public static void ApplyChanges()
 		{
-			foreach (KeyValuePair<int, List<CachedComponent>> cachedGameObject in _cachedGameObjects)
+			foreach (KeyValuePair<EntityId, List<CachedComponent>> cachedGameObject in _cachedGameObjects)
 			{
 				#pragma warning disable CS0618
-				GameObject gameObject = EditorUtility.InstanceIDToObject(cachedGameObject.Key) as GameObject;
+				GameObject gameObject = EditorUtility.EntityIdToObject(cachedGameObject.Key) as GameObject;
 				#pragma warning restore CS0618
 				if (!(gameObject != null))
 				{
@@ -5584,7 +5584,7 @@ namespace Fabric
 			{
 				return;
 			}
-			int instanceID = gameObject.GetInstanceID();
+			EntityId instanceID = gameObject.GetEntityId();
 			UnityEngine.Component[] components = gameObject.GetComponents(typeof(UnityEngine.Component));
 			if (_cachedGameObjects.ContainsKey(instanceID))
 			{
@@ -5940,7 +5940,7 @@ namespace Fabric
 				_eventEditors.Add(eventManager._eventEditor);
 				list.Add("Global (EventManager)");
 			}
-			GroupComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(GroupComponent), FindObjectsSortMode.None) as GroupComponent[];
+			GroupComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(GroupComponent)) as GroupComponent[];
 			GroupComponent[] array2 = array;
 			foreach (GroupComponent groupComponent in array2)
 			{
@@ -6168,7 +6168,7 @@ namespace Fabric
 			{
 				_eventListeners.Clear();
 				selectedEventListener = null;
-				EventListener[] array = UnityEngine.Object.FindObjectsByType(typeof(EventListener), FindObjectsSortMode.None) as EventListener[];
+				EventListener[] array = UnityEngine.Object.FindObjectsByType(typeof(EventListener)) as EventListener[];
 				EventListener[] array2 = array;
 				foreach (EventListener eventListener in array2)
 				{
@@ -7061,12 +7061,12 @@ namespace Fabric
 		public void PlaymodeCallback()
 		{
 			groupComponents.Clear();
-			GroupComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(GroupComponent), FindObjectsSortMode.None) as GroupComponent[];
+			GroupComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(GroupComponent)) as GroupComponent[];
 			for (int i = 0; i < array.Length; i++)
 			{
 				groupComponents.Add(array[i]);
 			}
-			GroupComponentProxy[] array2 = UnityEngine.Object.FindObjectsByType(typeof(GroupComponentProxy), FindObjectsSortMode.None) as GroupComponentProxy[];
+			GroupComponentProxy[] array2 = UnityEngine.Object.FindObjectsByType(typeof(GroupComponentProxy)) as GroupComponentProxy[];
 			for (int j = 0; j < array2.Length; j++)
 			{
 				groupComponents.Add(array2[j]._groupComponent);
@@ -8749,7 +8749,7 @@ namespace Fabric
 	{
 		private class DeserializeFromXmlHelper
 		{
-			private readonly Dictionary<int, UnityEngine.Object> _indexTable = new Dictionary<int, UnityEngine.Object>();
+			private readonly Dictionary<ulong, UnityEngine.Object> _indexTable = new Dictionary<ulong, UnityEngine.Object>();
 
 			public static void DeserializeGameObject(XmlDocument xml, GameObject gameObject)
 			{
@@ -8767,7 +8767,7 @@ namespace Fabric
 			private void CreateObjects(XmlElement xmlElement, GameObject gameObject)
 			{
 				string value = xmlElement.Attributes["name"].Value;
-				int key = int.Parse(xmlElement.Attributes["id"].Value);
+				ulong key = ulong.Parse(xmlElement.Attributes["id"].Value);
 				gameObject.name = value;
 				_indexTable[key] = gameObject;
 				for (int i = 0; i < xmlElement.ChildNodes.Count; i++)
@@ -8776,7 +8776,7 @@ namespace Fabric
 					{
 						XmlElement xmlElement2 = (XmlElement)xmlElement.ChildNodes[i];
 						string value2 = xmlElement2.Attributes["type"].Value;
-						int key2 = int.Parse(xmlElement2.Attributes["id"].Value);
+						ulong key2 = ulong.Parse(xmlElement2.Attributes["id"].Value);
 						UnityEngine.Component value3 = gameObject.AddComponent(FindTypeByName(value2));
 						_indexTable[key2] = value3;
 					}
@@ -8894,7 +8894,7 @@ namespace Fabric
 					if (xmlElement.ChildNodes[i].NodeType == XmlNodeType.Element && !(xmlElement.ChildNodes[i].Name != "Component"))
 					{
 						XmlElement xmlElement2 = (XmlElement)xmlElement.ChildNodes[i];
-						int key = int.Parse(xmlElement2.Attributes["id"].Value);
+						ulong key = ulong.Parse(xmlElement2.Attributes["id"].Value);
 						UnityEngine.Component component = _indexTable[key] as UnityEngine.Component;
 						DeserializeComponent(xmlElement2, component);
 					}
@@ -8979,7 +8979,7 @@ namespace Fabric
 						}
 						case "object-id":
 						{
-							UnityEngine.Object value2 = _indexTable[int.Parse(innerText)];
+							UnityEngine.Object value2 = _indexTable[ulong.Parse(innerText)];
 							item.SetValue(value2);
 							break;
 						}
@@ -9286,7 +9286,7 @@ namespace Fabric
 					}
 					else
 					{
-						xml.Add($"{indent}<{name} type=\"object-id\">{obj.GetInstanceID()}</{name}>");
+						xml.Add($"{indent}<{name} type=\"object-id\">{EntityId.ToULong(obj.GetEntityId())}</{name}>");
 					}
 				}
 				else if (value is AnimationCurve)
@@ -9366,7 +9366,7 @@ namespace Fabric
 
 		private static void SerializeGameObjectToXml(List<string> xml, GameObject gameObject, bool recurse = true, string indent = "")
 		{
-			xml.Add($"{indent}<GameObject id=\"{gameObject.GetInstanceID()}\" name=\"{gameObject.name}\">");
+			xml.Add($"{indent}<GameObject id=\"{EntityId.ToULong(gameObject.GetEntityId())}\" name=\"{gameObject.name}\">");
 			UnityEngine.Component[] components = gameObject.GetComponents<UnityEngine.Component>();
 			foreach (UnityEngine.Component component in components)
 			{
@@ -9387,7 +9387,7 @@ namespace Fabric
 
 		private static void SerializeComponentToXml(List<string> xml, UnityEngine.Component component, string indent = "")
 		{
-			xml.Add($"{indent}<Component type=\"{component.GetType()}\" id=\"{component.GetInstanceID()}\">");
+			xml.Add($"{indent}<Component type=\"{component.GetType()}\" id=\"{EntityId.ToULong(component.GetEntityId())}\">");
 			FieldDictEntry fieldDictEntry = new FieldDictEntry();
 			foreach (Serialization.IField item in Serialization.EnumerateFields(component))
 			{
@@ -10706,7 +10706,7 @@ namespace Fabric
 
 		public void OnGUI()
 		{
-			FabricManager fabricManager = (FabricManager)UnityEngine.Object.FindFirstObjectByType(typeof(FabricManager));
+			FabricManager fabricManager = (FabricManager)UnityEngine.Object.FindAnyObjectByType(typeof(FabricManager));
 			if (fabricManager == null)
 			{
 				return;
@@ -12221,7 +12221,7 @@ namespace Fabric
 		public static GameObject[] FindEventListeners(string eventName)
 		{
 			List<GameObject> list = new List<GameObject>();
-			EventListener[] array = UnityEngine.Object.FindObjectsByType(typeof(EventListener), FindObjectsSortMode.None) as EventListener[];
+			EventListener[] array = UnityEngine.Object.FindObjectsByType(typeof(EventListener)) as EventListener[];
 			for (int i = 0; i < array.Length; i++)
 			{
 				if (array[i]._eventName == eventName || (array[i]._eventName.Length == 0 && eventName == "_UnSet_"))
@@ -12235,7 +12235,7 @@ namespace Fabric
 		public static GameObject[] FindEventTriggers(string eventName)
 		{
 			List<GameObject> list = new List<GameObject>();
-			UnityEngine.Object[] array = UnityEngine.Object.FindObjectsByType(typeof(GameObject), FindObjectsSortMode.None);
+			UnityEngine.Object[] array = UnityEngine.Object.FindObjectsByType(typeof(GameObject));
 			for (int i = 0; i < array.Length; i++)
 			{
 				GameObject gameObject = (GameObject)array[i];
@@ -12392,7 +12392,7 @@ namespace Fabric
 				}
 			}
 			new List<GameObject>();
-			UnityEngine.Object[] array = UnityEngine.Object.FindObjectsByType(typeof(GameObject), FindObjectsSortMode.None);
+			UnityEngine.Object[] array = UnityEngine.Object.FindObjectsByType(typeof(GameObject));
 			for (int j = 0; j < array.Length; j++)
 			{
 				GameObject gameObject = (GameObject)array[j];
@@ -12422,7 +12422,7 @@ namespace Fabric
 				}
 			}
 			new List<GameObject>();
-			UnityEngine.Object[] array = UnityEngine.Object.FindObjectsByType(typeof(GameObject), FindObjectsSortMode.None);
+			UnityEngine.Object[] array = UnityEngine.Object.FindObjectsByType(typeof(GameObject));
 			for (int j = 0; j < array.Length; j++)
 			{
 				GameObject gameObject = (GameObject)array[j];
@@ -12474,12 +12474,12 @@ namespace Fabric
 
 		public static string DropDownEventNames(string eventName, bool collectExternalGroupComponents = false)
 		{
-			EventListComponent[] eventListComponents = UnityEngine.Object.FindObjectsByType(typeof(EventListComponent), FindObjectsSortMode.None) as EventListComponent[];
+			EventListComponent[] eventListComponents = UnityEngine.Object.FindObjectsByType(typeof(EventListComponent)) as EventListComponent[];
 			List<GroupComponent> list = null;
 			if (collectExternalGroupComponents)
 			{
 				list = new List<GroupComponent>();
-				GroupComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(GroupComponent), FindObjectsSortMode.None) as GroupComponent[];
+				GroupComponent[] array = UnityEngine.Object.FindObjectsByType(typeof(GroupComponent)) as GroupComponent[];
 				GroupComponent[] array2 = array;
 				foreach (GroupComponent groupComponent in array2)
 				{

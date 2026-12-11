@@ -25,7 +25,7 @@ namespace ClubPenguin.SceneManipulation
 			{
 				if (_attractorLocator == null)
 				{
-					_attractorLocator = Object.FindFirstObjectByType<MultiPointLineAttractorLocator>();
+					_attractorLocator = Object.FindAnyObjectByType<MultiPointLineAttractorLocator>();
 				}
 				return _attractorLocator;
 			}

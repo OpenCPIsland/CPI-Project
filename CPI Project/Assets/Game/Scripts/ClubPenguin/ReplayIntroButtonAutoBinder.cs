@@ -13,7 +13,7 @@ namespace ClubPenguin
 
         private static ReplayIntroButtonAutoBinder instance;
 
-        private readonly HashSet<int> wiredButtons = new HashSet<int>();
+        private readonly HashSet<EntityId> wiredButtons = new HashSet<EntityId>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Initialize()
@@ -61,7 +61,7 @@ namespace ClubPenguin
                     continue;
                 }
 
-                int id = button.GetInstanceID();
+                EntityId id = button.GetEntityId();
                 if (wiredButtons.Contains(id))
                 {
                     continue;

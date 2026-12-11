@@ -13,7 +13,7 @@ namespace ClubPenguin
     {
         public class State
         {
-            public readonly int OwnerInstanceId;
+            public readonly EntityId OwnerInstanceId;
             public GameObject Owner;
             public GameObject Trigger;
             public List<ClubPenguin.Actions.Action> Actions;
@@ -23,7 +23,7 @@ namespace ClubPenguin
             public State(GameObject _owner, GameObject _trigger)
             {
                 Owner = _owner;
-                OwnerInstanceId = _owner.GetInstanceID();
+                OwnerInstanceId = _owner.GetEntityId();
                 Trigger = _trigger;
                 Actions = new List<ClubPenguin.Actions.Action>();
                 Targets = new HashSet<GameObject>();
@@ -36,14 +36,14 @@ namespace ClubPenguin
             }
         }
 
-        private Dictionary<int, State> sequencerDict;
+        private Dictionary<EntityId, State> sequencerDict;
         private List<State> sequencerList;
 
         public event Action<GameObject> SequenceCompleted;
 
         private void Awake()
         {
-            sequencerDict = new Dictionary<int, State>();
+            sequencerDict = new Dictionary<EntityId, State>();
             sequencerList = new List<State>();
             SceneRefs.SetActionSequencer(this);
 
@@ -79,7 +79,7 @@ namespace ClubPenguin
             if (owner == null)
                 return null;
 
-            int id = owner.GetInstanceID();
+            EntityId id = owner.GetEntityId();
 
             if (sequencerDict.ContainsKey(id))
                 return sequencerDict[id].Trigger;
@@ -103,7 +103,7 @@ namespace ClubPenguin
                 return false;
             }
 
-            int id = owner.GetInstanceID();
+            EntityId id = owner.GetEntityId();
 
             if (sequencerDict.ContainsKey(id))
                 return false;
@@ -162,7 +162,7 @@ namespace ClubPenguin
             if (owner == null)
                 return;
 
-            int id = owner.GetInstanceID();
+            EntityId id = owner.GetEntityId();
 
             if (!sequencerDict.ContainsKey(id))
                 return;
@@ -230,7 +230,7 @@ namespace ClubPenguin
                 return;
             }
 
-            int id = owner.GetInstanceID();
+            EntityId id = owner.GetEntityId();
 
             if (!sequencerDict.ContainsKey(id))
                 return;
@@ -312,7 +312,7 @@ namespace ClubPenguin
 
             if (owner != null)
             {
-                int id = owner.GetInstanceID();
+                EntityId id = owner.GetEntityId();
 
                 if (sequencerDict.ContainsKey(id))
                     state = sequencerDict[id];
@@ -391,7 +391,7 @@ namespace ClubPenguin
             if (owner == null)
                 return;
 
-            int id = owner.GetInstanceID();
+            EntityId id = owner.GetEntityId();
 
             if (!sequencerDict.ContainsKey(id))
                 return;

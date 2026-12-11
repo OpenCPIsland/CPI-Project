@@ -236,7 +236,7 @@ namespace UnityTest
 			int num = base.gameObject.name.CompareTo(obj.gameObject.name);
 			if (num == 0)
 			{
-				num = base.gameObject.GetInstanceID().CompareTo(obj.gameObject.GetInstanceID());
+				num = EntityId.ToULong(base.gameObject.GetEntityId()).CompareTo(EntityId.ToULong(obj.gameObject.GetEntityId()));
 			}
 			return num;
 		}

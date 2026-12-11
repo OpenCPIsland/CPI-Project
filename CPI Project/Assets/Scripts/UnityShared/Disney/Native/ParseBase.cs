@@ -5,6 +5,25 @@ using UnityEngine.UI;
 
 namespace Disney.Native
 {
+	public static class NativeAccessibilityIds
+	{
+		private static readonly Dictionary<EntityId, int> ids = new Dictionary<EntityId, int>();
+
+		private static int nextId = 1;
+
+		public static int Get(Object obj)
+		{
+			EntityId entityId = obj.GetEntityId();
+			int value;
+			if (!ids.TryGetValue(entityId, out value))
+			{
+				value = nextId++;
+				ids.Add(entityId, value);
+			}
+			return value;
+		}
+	}
+
 	public class ParseBase<T>
 	{
 		protected IAccessibilityLocalization localization;
@@ -108,7 +127,7 @@ namespace Disney.Native
 					{
 						continue;
 					}
-					int instanceID = GetGameobject(val).GetInstanceID();
+					int instanceID = NativeAccessibilityIds.Get(GetGameobject(val));
 					if (MonoSingleton<NativeAccessibilityManager>.Instance.HiddenScrollItemIds.IndexOf(component) <= -1)
 					{
 						list.Add(instanceID);
@@ -181,11 +200,11 @@ namespace Disney.Native
 			Rect rectInPhysicalScreenSpace = Util.GetRectInPhysicalScreenSpace((component.ReferenceRect != null) ? component.ReferenceRect : GetGameobject(aItem).GetComponent<RectTransform>());
 			if (rectInPhysicalScreenSpace.width <= 0f || rectInPhysicalScreenSpace.height <= 0f)
 			{
-				items.Remove(GetGameobject(aItem).GetInstanceID());
+				items.Remove(NativeAccessibilityIds.Get(GetGameobject(aItem)));
 			}
 			else
 			{
-				MonoSingleton<NativeAccessibilityManager>.Instance.Native.UpdateView(GetGameobject(aItem).GetInstanceID(), rectInPhysicalScreenSpace, GetTokenText(component));
+				MonoSingleton<NativeAccessibilityManager>.Instance.Native.UpdateView(NativeAccessibilityIds.Get(GetGameobject(aItem)), rectInPhysicalScreenSpace, GetTokenText(component));
 			}
 		}
 
