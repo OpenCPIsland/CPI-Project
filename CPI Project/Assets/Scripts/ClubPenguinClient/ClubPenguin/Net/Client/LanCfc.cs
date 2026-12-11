@@ -8,7 +8,7 @@ namespace ClubPenguin.Net.Client
 	{
 		private const string DeviceTotalKey = "ol.CFCDonationTotal.device";
 
-		private const long MaxTotal = 999999999L;
+		public const long MaxTotal = 999999999L;
 
 		private static readonly object sync = new object();
 

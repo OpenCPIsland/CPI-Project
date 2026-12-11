@@ -1,5 +1,6 @@
 #if !UNITY_WEBGL
 using ClubPenguin.Chat;
+using ClubPenguin.Halloween;
 using ClubPenguin.Net.Client;
 using ClubPenguin.Tubes;
 using ClubPenguin.UI;
@@ -131,7 +132,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.JoinAddress", Description = "Connects to a LAN host by its IP address or name instead of searching this network, for example a Tailscale or ZeroTier address. Entering one turns LAN.Join on, clearing it disconnects.")]
+		[Tweakable("LAN.RemoteTailscaleSettings.JoinAddress", Description = "Connects to a LAN host by its IP address or name instead of searching this network, for example a Tailscale or ZeroTier address. Entering one turns LAN.Join on, clearing it disconnects.")]
 		[PublicTweak]
 		public static string JoinAddress
 		{
@@ -156,7 +157,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Password", Description = "Password for LAN. When hosting, players must use the same password to join. When joining, it is sent to the host. Leave empty for no password.")]
+		[Tweakable("LAN.RemoteTailscaleSettings.Password", Description = "Password for LAN. When hosting, players must use the same password to join. When joining, it is sent to the host. Leave empty for no password.")]
 		[PublicTweak]
 		public static string Password
 		{
@@ -203,7 +204,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.HostParty", Description = "When hosting, everyone who joins gets the party you set with the force party options. Their home screen or room reloads when the party changes. Turn off to let everyone use their own party settings.")]
+		[Tweakable("LAN.Settings.HostParty", Description = "When hosting, everyone who joins gets the party you set with the force party options. Their home screen or room reloads when the party changes. Turn off to let everyone use their own party settings.")]
 		[PublicTweak]
 		public static bool HostParty
 		{
@@ -218,7 +219,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Experimental.Bots", Description = "EXPERIMENTAL (more bots there are, the buggier they are): Number of bot penguins the LAN host adds. Bots play Crate Co, dance battles and party games. Only the device with LAN.Host on runs them. It's not recommended to use this experimental feature.")]
+		[Tweakable("LAN.Settings.Experimental.Bots", Description = "EXPERIMENTAL (more bots there are, the buggier they are): Number of bot penguins the LAN host adds. Bots play Crate Co, dance battles and party games. Only the device with LAN.Host on runs them. It's not recommended to use this experimental feature.")]
 		[TweakerRange(0, MaxBots)]
 		[PublicTweak]
 		public static int Bots
@@ -235,7 +236,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Experimental.BotChat", Description = "Lets LAN bots use the chat service.")]
+		[Tweakable("LAN.Settings.Experimental.BotChat", Description = "Lets LAN bots use the chat service.")]
 		[PublicTweak]
 		public static bool BotChat
 		{
@@ -251,7 +252,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Experimental.BotEmotes", Description = "Lets LAN bots send emotes and sizzle clips.")]
+		[Tweakable("LAN.Settings.Experimental.BotEmotes", Description = "Lets LAN bots send emotes and sizzle clips.")]
 		[PublicTweak]
 		public static bool BotEmotes
 		{
@@ -267,7 +268,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Experimental.BotTubes", Description = "Lets LAN bots ride tubes.")]
+		[Tweakable("LAN.Settings.Experimental.BotTubes", Description = "Lets LAN bots ride tubes.")]
 		[PublicTweak]
 		public static bool BotTubesEnabled
 		{
@@ -283,7 +284,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Experimental.BotProps", Description = "Lets LAN bots pick up props and gear and eat food.")]
+		[Tweakable("LAN.Settings.Experimental.BotProps", Description = "Lets LAN bots pick up props and gear and eat food.")]
 		[PublicTweak]
 		public static bool BotPropsEnabled
 		{
@@ -299,7 +300,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Experimental.BotFollow", Description = "Makes LAN bots follow your penguin around the room and into other rooms.")]
+		[Tweakable("LAN.Settings.Experimental.BotFollow", Description = "Makes LAN bots follow your penguin around the room and into other rooms.")]
 		[PublicTweak]
 		public static bool BotFollow
 		{
@@ -315,7 +316,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Experimental.BotActivities", Description = "Lets LAN bots play Crate Co and join dance battles.")]
+		[Tweakable("LAN.Settings.Experimental.BotActivities", Description = "Lets LAN bots play Crate Co and join dance battles.")]
 		[PublicTweak]
 		public static bool BotActivitiesEnabled
 		{
@@ -368,7 +369,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Invokable("LAN.Help", Description = "Lists the chat commands that start with ! that are in the game.")]
+		[Invokable("LAN.Settings.Help", Description = "Lists the chat commands that start with ! that are in the game.")]
 		[PublicTweak]
 		public static void Help()
 		{
@@ -992,7 +993,7 @@ namespace ClubPenguin.Net.Lan
 		}
 
 		[PublicTweak]
-		[Invokable("LAN.ClearSavedIgloos", Description = "Deletes the igloos and profiles this device saved for LAN players who are offline. On the host it also deletes the ones it shares with everyone.")]
+		[Invokable("LAN.Settings.ClearSavedIgloos", Description = "Deletes the igloos and profiles this device saved for LAN players who are offline. On the host it also deletes the ones it shares with everyone.")]
 		public static void ClearSavedIgloos()
 		{
 			if (server != null)
@@ -1007,7 +1008,7 @@ namespace ClubPenguin.Net.Lan
 		}
 
 		[PublicTweak]
-		[Invokable("LAN.Experimental.ResetSavedData", Description = "Deletes what LAN bots have learned (zones, chair points, rides and props) and the LAN clothing catalog. Hosting restarts by itself if it was on.")]
+		[Invokable("LAN.Settings.Experimental.ResetSavedData", Description = "Deletes what LAN bots have learned (zones, chair points, rides and props) and the LAN clothing catalog. Hosting restarts by itself if it was on.")]
 		public static void ResetSavedData()
 		{
 			bool wasHosting = server != null;
@@ -1021,6 +1022,47 @@ namespace ClubPenguin.Net.Lan
 			{
 				CoroutineRunner.StartPersistent(restartHostingLater(), owner, "LanRestartHosting");
 			}
+		}
+
+		[PublicTweak]
+		[Invokable("LAN.Settings.CFC.ResetTotal", Description = "Resets the Coins for Change total to 0 for everyone on this LAN. This can only be used while hosting.")]
+		public static void ResetCFCTotal()
+		{
+			if (server == null)
+			{
+				Debug.LogWarning("[LAN] Resetting the CFC total requires LAN.Host.");
+				return;
+			}
+			ProgressOverTime.ResetDeviceDonationProgress();
+			CoinsForChangeTracker cfc = Object.FindFirstObjectByType<CoinsForChangeTracker>();
+			if (cfc != null)
+			{
+				cfc.ResetCoinCount();
+			}
+			SetCFCTotal(0L);
+		}
+
+		[PublicTweak]
+		[Invokable("LAN.Settings.CFC.SetMaxTotal", Description = "Sets the Coins for Change total to 999999999 for everyone on this LAN. This can only be used while hosting.")]
+		public static void SetCFCTotalToMax()
+		{
+			if (server == null)
+			{
+				Debug.LogWarning("[LAN] Setting the CFC total to max requires LAN.Host.");
+				return;
+			}
+			CoinsForChangeTracker cfc = Object.FindFirstObjectByType<CoinsForChangeTracker>();
+			if (cfc != null)
+			{
+				cfc.SetCoinCount(LanCfc.MaxTotal);
+			}
+			SetCFCTotal(LanCfc.MaxTotal);
+		}
+
+		private static void SetCFCTotal(long total)
+		{
+			LanCfc.SetTotal(total, true);
+			server.Services.SetCfcTotal(total);
 		}
 
 		private static IEnumerator restartHostingLater()

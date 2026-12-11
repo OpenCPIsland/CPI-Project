@@ -155,6 +155,16 @@ namespace ClubPenguin.Net.Lan
 			LoadIgloos();
 		}
 
+		public void SetCfcTotal(long total)
+		{
+			total = Math.Max(0L, Math.Min(total, MaxCfcTotal));
+			server.Loop.Post(delegate
+			{
+				cfcTotal = total;
+				Broadcast(Message("cfc_total", "total", cfcTotal), null);
+			});
+		}
+
 		private void LoadIgloos()
 		{
 			string text = string.IsNullOrEmpty(igloosPath) ? null : LanStore.Read(igloosPath);
