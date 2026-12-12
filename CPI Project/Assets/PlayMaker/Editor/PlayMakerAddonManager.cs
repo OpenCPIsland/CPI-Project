@@ -262,7 +262,7 @@ namespace HutongGames.PlayMakerEditor
 
 	    private static void ImportAddon(string GUID, bool interactive = true)
 	    {
-	        AssetDatabase.ImportPackage(AssetDatabase.GUIDToAssetPath(GUID), interactive);
+	        UnityEditor.AssetPackage.Package.Import(AssetDatabase.GUIDToAssetPath(GUID), interactive);
 	    }
 
 	    private static void PhotonSetupWizard(string name, string tooltip, Texture image = null)

@@ -47,7 +47,7 @@ namespace ClubPenguin
             sequencerList = new List<State>();
             SceneRefs.SetActionSequencer(this);
 
-            ActionSequencer[] array = UnityEngine.Object.FindObjectsByType<ActionSequencer>(FindObjectsSortMode.None);
+            ActionSequencer[] array = UnityEngine.Object.FindObjectsByType<ActionSequencer>();
             if (array.Length > 1)
             {
                 Log.LogError(this, "There are " + array.Length + " instances of ActionSequencer. Only 1 instance should exist at any given time.");

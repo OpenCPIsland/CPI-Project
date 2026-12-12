@@ -393,7 +393,7 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 			{
 				avatarDetailsData.BodyColor = color;
 			}
-			InventoryAvatarController avatarController = Object.FindFirstObjectByType<InventoryAvatarController>();
+			InventoryAvatarController avatarController = Object.FindAnyObjectByType<InventoryAvatarController>();
 			if (avatarController != null)
 			{
 				avatarController.Model.BodyColor = color;

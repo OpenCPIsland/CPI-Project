@@ -47,7 +47,7 @@ namespace ClubPenguin
         private IEnumerator WireButtonsNextFrame()
         {
             yield return null;
-            Button[] buttons = Object.FindObjectsByType<Button>(FindObjectsSortMode.None);
+            Button[] buttons = Object.FindObjectsByType<Button>();
             for (int i = 0; i < buttons.Length; i++)
             {
                 Button button = buttons[i];

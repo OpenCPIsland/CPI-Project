@@ -351,7 +351,7 @@ namespace ClubPenguin
 		{
 			bool result = false;
 			GameObject gameObject = null;
-			ZoneTransition[] array = Object.FindObjectsByType<ZoneTransition>(FindObjectsSortMode.None);
+			ZoneTransition[] array = Object.FindObjectsByType<ZoneTransition>();
 			foreach (ZoneTransition zoneTransition in array)
 			{
 				if (zoneTransition.Zone == null)
@@ -379,7 +379,7 @@ namespace ClubPenguin
 			}
 			else
 			{
-				MapTransition mapTransition = Object.FindFirstObjectByType<MapTransition>();
+				MapTransition mapTransition = Object.FindAnyObjectByType<MapTransition>();
 				if (mapTransition != null)
 				{
 					SpawnPointSelector component = mapTransition.GetComponent<SpawnPointSelector>();
@@ -396,7 +396,7 @@ namespace ClubPenguin
 		private bool spawnNearDefaultLocation()
 		{
 			bool result = false;
-			SpawnPointSelector spawnPointSelector = Object.FindFirstObjectByType<DefaultSpawnPointSelector>();
+			SpawnPointSelector spawnPointSelector = Object.FindAnyObjectByType<DefaultSpawnPointSelector>();
 			if (spawnPointSelector != null)
 			{
 				result = true;

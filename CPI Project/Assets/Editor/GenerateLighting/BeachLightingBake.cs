@@ -73,7 +73,7 @@ public class BeachLightingBake : MonoBehaviour
 
         temporarilyStaticObjects.Clear();
 
-        GameObject[] allGameObjects = Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        GameObject[] allGameObjects = Object.FindObjectsByType<GameObject>();
 
         foreach (GameObject go in allGameObjects)
         {

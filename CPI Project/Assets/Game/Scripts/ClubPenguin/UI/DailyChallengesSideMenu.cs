@@ -299,7 +299,7 @@ namespace ClubPenguin.UI
 			{
 				return;
 			}
-			ControlsController controlsController = UnityEngine.Object.FindFirstObjectByType<ControlsController>();
+			ControlsController controlsController = UnityEngine.Object.FindAnyObjectByType<ControlsController>();
 			if (controlsController == null)
 			{
 				return;

@@ -44,7 +44,7 @@ namespace ClubPenguin
 
 		private void Start()
 		{
-			if (UnityEngine.Object.FindObjectsByType<SceneRaycaster>(FindObjectsSortMode.None).Length > 1)
+			if (UnityEngine.Object.FindObjectsByType<SceneRaycaster>().Length > 1)
 			{
 				throw new Exception("Scene should only contain 1 SceneRaycaster.");
 			}

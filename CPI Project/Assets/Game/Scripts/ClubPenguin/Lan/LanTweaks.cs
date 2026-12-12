@@ -1034,7 +1034,7 @@ namespace ClubPenguin.Net.Lan
 				return;
 			}
 			ProgressOverTime.ResetDeviceDonationProgress();
-			CoinsForChangeTracker cfc = Object.FindFirstObjectByType<CoinsForChangeTracker>();
+			CoinsForChangeTracker cfc = Object.FindAnyObjectByType<CoinsForChangeTracker>();
 			if (cfc != null)
 			{
 				cfc.ResetCoinCount();
@@ -1051,7 +1051,7 @@ namespace ClubPenguin.Net.Lan
 				Debug.LogWarning("[LAN] Setting the CFC total to max requires LAN.Host.");
 				return;
 			}
-			CoinsForChangeTracker cfc = Object.FindFirstObjectByType<CoinsForChangeTracker>();
+			CoinsForChangeTracker cfc = Object.FindAnyObjectByType<CoinsForChangeTracker>();
 			if (cfc != null)
 			{
 				cfc.SetCoinCount(LanCfc.MaxTotal);
