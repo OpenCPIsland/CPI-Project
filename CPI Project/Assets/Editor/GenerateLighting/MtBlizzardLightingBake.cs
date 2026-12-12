@@ -82,15 +82,6 @@ public class MtBlizzardLightingBake : MonoBehaviour
                 Gol.StaticObject2.isStatic = false;
                 SetStaticRecursively(Gol.StaticObject2, false);
 
-                Gol.StaticObject3.isStatic = false;
-                SetStaticRecursively(Gol.StaticObject3, false);
-
-                Gol.StaticObject4.isStatic = false;
-                SetStaticRecursively(Gol.StaticObject4, false);
-
-                Gol.StaticObject5.isStatic = false;
-                SetStaticRecursively(Gol.StaticObject5, false);
-
                 Gol.StaticObject6.isStatic = false;
                 SetStaticRecursively(Gol.StaticObject6, false);
 
@@ -131,15 +122,6 @@ public class MtBlizzardLightingBake : MonoBehaviour
 
                     Gol.Animated2.isStatic = false;
                     SetStaticRecursively(Gol.Animated2, false);
-
-                    Gol.Animated3.isStatic = false;
-                    SetStaticRecursively(Gol.Animated3, false);
-
-                    Gol.Animated4.isStatic = false;
-                    SetStaticRecursively(Gol.Animated4, false);
-
-                    Gol.Animated5.isStatic = false;
-                    SetStaticRecursively(Gol.Animated5, false);
 
                     Gol.Animated6.isStatic = false;
                     SetStaticRecursively(Gol.Animated6, false);
