@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEngine;
 
 public static class ForceAssetReserialization
 {
@@ -50,6 +51,9 @@ public static class ForceAssetReserialization
             {
                 List<string> typeAssets = type.Value;
 
+                if (type.Key == ".prefab")
+                    SortPrefabsByNestingDepth(typeAssets);
+
                 for (int i = 0; i < typeAssets.Count; i++)
                 {
                     string path = typeAssets[i];
@@ -70,9 +74,12 @@ public static class ForceAssetReserialization
                         return;
                     }
 
-                    AssetDatabase.ForceReserializeAssets(
-                        new[] { path },
-                        ForceReserializeAssetsOptions.ReserializeAssets);
+                    if (type.Key == ".prefab")
+                        ReserializePrefab(path);
+                    else
+                        AssetDatabase.ForceReserializeAssets(
+                            new[] { path },
+                            ForceReserializeAssetsOptions.ReserializeAssets);
 
                     processed++;
                 }
@@ -85,6 +92,52 @@ public static class ForceAssetReserialization
         {
             EditorUtility.ClearProgressBar();
         }
+    }
+
+    private static void ReserializePrefab(string path)
+    {
+        GameObject root = null;
+        try
+        {
+            root = PrefabUtility.LoadPrefabContents(path);
+            if (root == null)
+                return;
+
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                EditorUtility.SetDirty(t.gameObject);
+                foreach (Component c in t.GetComponents<Component>())
+                    if (c != null)
+                        EditorUtility.SetDirty(c);
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(root, path, out bool success);
+            if (!success)
+                Debug.LogWarning($"Force Asset Reserialization: failed to save prefab {path}");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"Force Asset Reserialization: {path}\n{e}");
+        }
+        finally
+        {
+            if (root != null)
+                PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    private static void SortPrefabsByNestingDepth(List<string> prefabs)
+    {
+        Dictionary<string, int> depth = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < prefabs.Count; i++)
+        {
+            int count = 0;
+            foreach (string dep in AssetDatabase.GetDependencies(prefabs[i], true))
+                if (dep != prefabs[i] && dep.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
+                    count++;
+            depth[prefabs[i]] = count;
+        }
+        prefabs.Sort((a, b) => depth[a].CompareTo(depth[b]));
     }
 
     private static void AddPaths(HashSet<string> paths, string[] candidates)
