@@ -93,10 +93,29 @@ public static class LightVolumeGizmos
     {
         if (!idCache.TryGetValue(light, out string id))
         {
-            id = GlobalObjectId.GetGlobalObjectIdSlow(light).ToString();
+            GlobalObjectId gid = GlobalObjectId.GetGlobalObjectIdSlow(light);
+            if (gid.identifierType != 0 && (gid.targetObjectId != 0 || gid.targetPrefabId != 0))
+                id = gid.ToString();
+            else
+                id = GetPathId(light);
             idCache[light] = id;
         }
         return id;
+    }
+
+    static string GetPathId(Light light)
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        Transform tr = light.transform;
+        while (tr != null)
+        {
+            sb.Insert(0, "/" + tr.name + "#" + tr.GetSiblingIndex());
+            tr = tr.parent;
+        }
+        string scene = light.gameObject.scene.path;
+        if (string.IsNullOrEmpty(scene))
+            scene = light.gameObject.scene.name;
+        return ("Path:" + scene + ":" + sb).Replace('|', '_');
     }
 
     static Mode GetMode(Light light)
