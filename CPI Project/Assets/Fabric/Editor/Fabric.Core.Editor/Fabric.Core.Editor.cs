@@ -10397,14 +10397,11 @@ namespace Fabric
 
 		public static bool IsGameObjectPrefab(GameObject go)
 		{
-			#pragma warning disable CS0618
-			PrefabType prefabType = PrefabUtility.GetPrefabType(go);
-			if (prefabType != PrefabType.Prefab)
+			if (!PrefabUtility.IsPartOfPrefabAsset(go) || PrefabUtility.GetPrefabAssetType(go) == PrefabAssetType.Model)
 			{
 				return false;
 			}
 			return true;
-			#pragma warning restore CS0618
 		}
 
 		private static void Update()
@@ -10514,8 +10511,7 @@ namespace Fabric
 
 		public static void ApplyChangesToPrefab(GameObject gameObject)
 		{
-			#pragma warning disable CS0618
-			UnityEngine.Object prefabParent = PrefabUtility.GetPrefabParent(gameObject);
+			GameObject prefabParent = PrefabUtility.GetCorrespondingObjectFromSource(gameObject);
 			if (!(prefabParent != null))
 			{
 				return;
@@ -10525,23 +10521,18 @@ namespace Fabric
 			{
 				UnityEngine.Object.DestroyImmediate(componentInChildren.gameObject);
 			}
-			switch (PrefabUtility.GetPrefabType(gameObject))
+			if (PrefabUtility.IsPartOfPrefabAsset(gameObject))
 			{
-			case PrefabType.Prefab:
-				PrefabUtility.ReplacePrefab(prefabParent as GameObject, gameObject, ReplacePrefabOptions.ConnectToPrefab);
-				break;
-			case PrefabType.PrefabInstance:
-			case PrefabType.DisconnectedPrefabInstance:
+				PrefabUtility.SavePrefabAsset(gameObject.transform.root.gameObject);
+			}
+			else if (PrefabUtility.IsPartOfPrefabInstance(gameObject))
 			{
-				GameObject gameObject2 = PrefabUtility.FindRootGameObjectWithSameParentPrefab(gameObject);
+				GameObject gameObject2 = PrefabUtility.GetOutermostPrefabInstanceRoot(gameObject);
 				if (gameObject2 != null)
 				{
-					PrefabUtility.ReplacePrefab(gameObject2, prefabParent, ReplacePrefabOptions.ConnectToPrefab);
+					PrefabUtility.ApplyPrefabInstance(gameObject2, InteractionMode.AutomatedAction);
 				}
-				break;
 			}
-			}
-			#pragma warning restore CS0618
 			EditorUtility.SetDirty(gameObject);
 			AssetDatabase.SaveAssets();
 		}
@@ -11059,9 +11050,7 @@ namespace Fabric
 			{
 				FabricManager result = null;
 				GameObject activeGameObject = Selection.activeGameObject;
-				#pragma warning disable CS0618
-				PrefabType prefabType = PrefabUtility.GetPrefabType(activeGameObject);
-				if (prefabType == PrefabType.Prefab)
+				if (PrefabUtility.IsPartOfPrefabAsset(activeGameObject) && PrefabUtility.GetPrefabAssetType(activeGameObject) != PrefabAssetType.Model)
 				{
 					GameObject gameObject = activeGameObject.transform.root.gameObject;
 					if (gameObject != null)
@@ -11623,7 +11612,7 @@ namespace Fabric
 
 		private void OnEnable()
 		{
-			eventManager = (EventManager)UnityEngine.Object.FindObjectOfType(typeof(EventManager));
+			eventManager = UnityEngine.Object.FindAnyObjectByType<EventManager>();
 			presetComponent = base.target as Preset;
 			isPersistent = base.serializedObject.FindProperty("_isPersistent");
 			allowAutoGroupComponentUpdates = base.serializedObject.FindProperty("_allowAutoGroupComponentUpdates");
@@ -11752,7 +11741,7 @@ namespace Fabric
 	{
 		static DynamicMixerHierarchyChangeDetector()
 		{
-			EditorApplication.hierarchyWindowChanged = (EditorApplication.CallbackFunction)Delegate.Combine(EditorApplication.hierarchyWindowChanged, new EditorApplication.CallbackFunction(HierarchyChangedCallback));
+			EditorApplication.hierarchyChanged += HierarchyChangedCallback;
 		}
 
 		private static void HierarchyChangedCallback()
@@ -11968,7 +11957,7 @@ namespace Fabric
 		{
 			eventListener = base.target as EventListener;
 			eventManager = EventManager.Instance;
-			eventListComponents = UnityEngine.Object.FindObjectsOfType(typeof(EventListComponent)) as EventListComponent[];
+			eventListComponents = UnityEngine.Object.FindObjectsByType<EventListComponent>();
 		}
 
 		public override void OnInspectorGUI()
@@ -12832,7 +12821,7 @@ namespace Fabric
 		private void OnEnable()
 		{
 			eventTrigger = base.target as EventTrigger;
-			eventManager = (EventManager)UnityEngine.Object.FindObjectOfType(typeof(EventManager));
+			eventManager = UnityEngine.Object.FindAnyObjectByType<EventManager>();
 			eventTriggerName = base.serializedObject.FindProperty("_eventName");
 			eventTriggerType = base.serializedObject.FindProperty("_eventTriggerType");
 			eventTriggerAction = base.serializedObject.FindProperty("_eventAction");
@@ -12859,8 +12848,8 @@ namespace Fabric
 				SerializedObject serializedObject = new SerializedObject(eventManager);
 				eventTriggerEventList = serializedObject.FindProperty("_eventList");
 			}
-			eventListComponents = UnityEngine.Object.FindObjectsOfType(typeof(EventListComponent)) as EventListComponent[];
-			externalGroupComponents = UnityEngine.Object.FindObjectsOfType(typeof(GroupComponent)) as GroupComponent[];
+			eventListComponents = UnityEngine.Object.FindObjectsByType<EventListComponent>();
+			externalGroupComponents = UnityEngine.Object.FindObjectsByType<GroupComponent>();
 			for (int i = 0; i < externalGroupComponents.Length; i++)
 			{
 				if (!externalGroupComponents[i].IsInstance && externalGroupComponents[i].IsFabricHierarchyPresent())
@@ -13757,7 +13746,7 @@ namespace Fabric
 			delayOnFirstPlay = base.serializedObject.FindProperty("_delayOnFirstPlay");
 			randomComponent.GetChildComponents();
 			randomComponent.InitialiseWeights();
-			EditorApplication.hierarchyWindowChanged = (EditorApplication.CallbackFunction)Delegate.Combine(EditorApplication.hierarchyWindowChanged, new EditorApplication.CallbackFunction(OnHierarchyChange));
+			EditorApplication.hierarchyChanged += OnHierarchyChange;
 			GUIHelpers.RegisterEditorUpdate(base.Repaint);
 		}
 
@@ -13908,12 +13897,13 @@ namespace Fabric
 		public static void init()
 		{
 			RTPManagerWidnow rTPManagerWidnow = (RTPManagerWidnow)EditorWindow.GetWindow(typeof(RTPManagerWidnow));
-			rTPManagerWidnow.title = "RTP Window";
+			rTPManagerWidnow.titleContent = new GUIContent("RTP Window");
 		}
 
 		private void OnEnable()
 		{
-			EditorApplication.playmodeStateChanged = (EditorApplication.CallbackFunction)Delegate.Combine(EditorApplication.playmodeStateChanged, new EditorApplication.CallbackFunction(OnSelectionChange));
+			EditorApplication.playModeStateChanged += _ => OnSelectionChange();
+			EditorApplication.pauseStateChanged += _ => OnSelectionChange();
 			OnSelectionChange();
 			Repaint();
 			GUIHelpers.RegisterEditorUpdate(base.Repaint);
@@ -15108,7 +15098,8 @@ namespace Fabric
 		static EventViewerHandlerRegisration()
 		{
 			EventManager.OnLogEvent += OnLogEvent;
-			EditorApplication.playmodeStateChanged = (EditorApplication.CallbackFunction)Delegate.Combine(EditorApplication.playmodeStateChanged, new EditorApplication.CallbackFunction(PlayModeChanged));
+			EditorApplication.playModeStateChanged += _ => PlayModeChanged();
+			EditorApplication.pauseStateChanged += _ => PlayModeChanged();
 		}
 
 		private static void PlayModeChanged()
@@ -15252,7 +15243,7 @@ namespace Fabric
 		private static void Init()
 		{
 			EventViewerEditor eventViewerEditor = (EventViewerEditor)EditorWindow.GetWindow(typeof(EventViewerEditor));
-			eventViewerEditor.title = "EventLog";
+			eventViewerEditor.titleContent = new GUIContent("EventLog");
 		}
 
 		private bool WriteHeaderText(string text, float width = 125f)
@@ -15745,7 +15736,7 @@ namespace Fabric
 		private static void init()
 		{
 			GraphViewer graphViewer = (GraphViewer)EditorWindow.GetWindow(typeof(GraphViewer));
-			graphViewer.title = "GraphView";
+			graphViewer.titleContent = new GUIContent("GraphView");
 		}
 
 		private void doWindow(int id)
@@ -15944,18 +15935,18 @@ namespace Fabric
 		private static void init()
 		{
 			Mixer mixer = (Mixer)EditorWindow.GetWindow(typeof(Mixer));
-			mixer.title = "Mixer";
+			mixer.titleContent = new GUIContent("Mixer");
 		}
 
 		public void PlaymodeCallback()
 		{
 			groupComponents.Clear();
-			GroupComponent[] array = UnityEngine.Object.FindObjectsOfType(typeof(GroupComponent)) as GroupComponent[];
+			GroupComponent[] array = UnityEngine.Object.FindObjectsByType<GroupComponent>();
 			for (int i = 0; i < array.Length; i++)
 			{
 				groupComponents.Add(array[i]);
 			}
-			GroupComponentProxy[] array2 = UnityEngine.Object.FindObjectsOfType(typeof(GroupComponentProxy)) as GroupComponentProxy[];
+			GroupComponentProxy[] array2 = UnityEngine.Object.FindObjectsByType<GroupComponentProxy>();
 			for (int j = 0; j < array2.Length; j++)
 			{
 				groupComponents.Add(array2[j]._groupComponent);
@@ -15965,8 +15956,9 @@ namespace Fabric
 
 		private void OnEnable()
 		{
-			EditorApplication.playmodeStateChanged = (EditorApplication.CallbackFunction)Delegate.Combine(EditorApplication.playmodeStateChanged, new EditorApplication.CallbackFunction(PlaymodeCallback));
-			EditorApplication.hierarchyWindowChanged = (EditorApplication.CallbackFunction)Delegate.Combine(EditorApplication.hierarchyWindowChanged, new EditorApplication.CallbackFunction(PlaymodeCallback));
+			EditorApplication.playModeStateChanged += _ => PlaymodeCallback();
+			EditorApplication.pauseStateChanged += _ => PlaymodeCallback();
+			EditorApplication.hierarchyChanged += PlaymodeCallback;
 			PlaymodeCallback();
 		}
 
@@ -17340,7 +17332,7 @@ namespace Fabric
 		{
 			window = null;
 			window = (TimelineUIEditor)EditorWindow.GetWindow(typeof(TimelineUIEditor));
-			window.title = "Timeline";
+			window.titleContent = new GUIContent("Timeline");
 		}
 
 		private void OnEnable()
