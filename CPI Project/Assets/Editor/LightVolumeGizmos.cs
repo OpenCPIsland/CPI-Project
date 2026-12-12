@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -18,6 +19,7 @@ public static class LightVolumeGizmos
     static readonly Dictionary<string, Mode> modes = new Dictionary<string, Mode>();
     static readonly Dictionary<string, Color> colors = new Dictionary<string, Color>();
     static readonly Dictionary<Light, string> idCache = new Dictionary<Light, string>();
+    static readonly Dictionary<Light, List<string>> chainCache = new Dictionary<Light, List<string>>();
     static readonly List<Light> headerLights = new List<Light>();
 
     static Material opaqueMaterial;
@@ -66,6 +68,8 @@ public static class LightVolumeGizmos
         Editor.finishedDefaultHeaderGUI += OnHeaderGUI;
         EditorApplication.hierarchyChanged -= idCache.Clear;
         EditorApplication.hierarchyChanged += idCache.Clear;
+        EditorApplication.hierarchyChanged -= chainCache.Clear;
+        EditorApplication.hierarchyChanged += chainCache.Clear;
         AssemblyReloadEvents.beforeAssemblyReload -= Cleanup;
         AssemblyReloadEvents.beforeAssemblyReload += Cleanup;
     }
@@ -93,6 +97,14 @@ public static class LightVolumeGizmos
     {
         if (!idCache.TryGetValue(light, out string id))
         {
+            PrefabStage stage = PrefabStageUtility.GetPrefabStage(light.gameObject);
+            if (stage != null && stage.prefabContentsRoot != null)
+            {
+                id = PrefabKey(stage.assetPath, stage.prefabContentsRoot.transform, light.transform);
+                idCache[light] = id;
+                return id;
+            }
+
             GlobalObjectId gid = GlobalObjectId.GetGlobalObjectIdSlow(light);
             if (gid.identifierType != 0 && (gid.targetObjectId != 0 || gid.targetPrefabId != 0))
                 id = gid.ToString();
@@ -101,6 +113,46 @@ public static class LightVolumeGizmos
             idCache[light] = id;
         }
         return id;
+    }
+
+    static string PrefabKey(string assetPath, Transform root, Transform target)
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        Transform tr = target;
+        while (tr != null && tr != root)
+        {
+            sb.Insert(0, "/" + tr.name + "#" + tr.GetSiblingIndex());
+            tr = tr.parent;
+        }
+        return ("Prefab:" + AssetDatabase.AssetPathToGUID(assetPath) + ":" + sb).Replace('|', '_');
+    }
+
+    static List<string> GetKeys(Light light)
+    {
+        if (chainCache.TryGetValue(light, out List<string> keys))
+            return keys;
+
+        keys = new List<string>();
+        List<string> inherited = new List<string>();
+        GameObject current = light.gameObject;
+        while (current != null)
+        {
+            GameObject instanceRoot = PrefabUtility.GetNearestPrefabInstanceRoot(current);
+            if (instanceRoot == null)
+                break;
+            string assetPath = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(instanceRoot);
+            if (!string.IsNullOrEmpty(assetPath))
+                inherited.Add(PrefabKey(assetPath, instanceRoot.transform, light.transform));
+            current = instanceRoot.transform.parent != null ? instanceRoot.transform.parent.gameObject : null;
+        }
+
+        keys.Add(GetId(light));
+        for (int i = inherited.Count - 1; i >= 0; i--)
+            if (!keys.Contains(inherited[i]))
+                keys.Add(inherited[i]);
+
+        chainCache[light] = keys;
+        return keys;
     }
 
     static string GetPathId(Light light)
@@ -120,16 +172,16 @@ public static class LightVolumeGizmos
 
     static Mode GetMode(Light light)
     {
-        return modes.Count > 0 && modes.TryGetValue(GetId(light), out Mode m) ? m : DefaultMode;
+        if (modes.Count > 0)
+            foreach (string key in GetKeys(light))
+                if (modes.TryGetValue(key, out Mode m))
+                    return m;
+        return DefaultMode;
     }
 
     static void SetMode(Light light, Mode mode)
     {
-        string id = GetId(light);
-        if (mode == DefaultMode)
-            modes.Remove(id);
-        else
-            modes[id] = mode;
+        modes[GetId(light)] = mode;
     }
 
     static void SaveModes()
@@ -143,7 +195,11 @@ public static class LightVolumeGizmos
 
     static Color GetColor(Light light)
     {
-        return colors.Count > 0 && colors.TryGetValue(GetId(light), out Color c) ? c : light.color;
+        if (colors.Count > 0)
+            foreach (string key in GetKeys(light))
+                if (colors.TryGetValue(key, out Color c))
+                    return c;
+        return light.color;
     }
 
     static bool HasCustomColor(Light light)
