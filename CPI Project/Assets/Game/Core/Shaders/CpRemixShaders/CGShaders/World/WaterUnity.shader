@@ -47,6 +47,7 @@ Shader "CpRemix/World/Water"
 			#pragma vertex vert
 			#pragma fragment frag
 			#pragma multi_compile_fog
+			#pragma multi_compile_instancing
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -95,10 +96,14 @@ Shader "CpRemix/World/Water"
 			float4 _glesColor : COLOR,
 			float3 _glesNormal : NORMAL,
 			float4 _glesMultiTexCoord0 : TEXCOORD0,
+			uint instanceID : SV_InstanceID,
 			out float4 gl_Position : SV_POSITION
 			)
 			{
 			  v2f o;
+			  #if UNITY_ANY_INSTANCING_ENABLED
+			  UnitySetupInstanceID(instanceID);
+			  #endif
 
 			  float diffuseWaveBounce = 1.0 + (_SinTime.w * _DiffuseWavesBounce);
 			  float specWaveBounce = 1.0 + (_SinTime.w * _SpecWavesBounce);
