@@ -12,7 +12,7 @@ public static class LightVolumeGizmos
     const string SolidKey = "LightVolumeGizmos.Solid";
     const string ModesKey = "LightVolumeGizmos.Modes";
     const string ColorsKey = "LightVolumeGizmos.Colors";
-    const Mode DefaultMode = Mode.Wire;
+    const Mode DefaultMode = Mode.Hidden;
 
     static readonly string[] modeLabels = { "Hidden", "Wire", "Solid", "Opaque" };
     static readonly Dictionary<string, Mode> modes = new Dictionary<string, Mode>();
