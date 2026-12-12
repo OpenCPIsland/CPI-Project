@@ -23,6 +23,9 @@ public static class LightVolumeGizmos
     static Material opaqueMaterial;
     static Mesh cubeMesh;
     static Mesh sphereMesh;
+    static Mesh coneMesh;
+    static Mesh shadedConeMesh;
+    const int ConeSegments = 32;
 
     static LightVolumeGizmos()
     {
@@ -75,11 +78,15 @@ public static class LightVolumeGizmos
             Object.DestroyImmediate(cubeMesh);
         if (sphereMesh != null)
             Object.DestroyImmediate(sphereMesh);
+        if (coneMesh != null)
+            Object.DestroyImmediate(coneMesh);
+        if (shadedConeMesh != null)
+            Object.DestroyImmediate(shadedConeMesh);
     }
 
     static bool Supported(Light light)
     {
-        return light != null && (light.type == LightType.Rectangle || light.type == LightType.Disc || light.type == LightType.Point);
+        return light != null && (light.type == LightType.Rectangle || light.type == LightType.Disc || light.type == LightType.Point || light.type == LightType.Spot);
     }
 
     static string GetId(Light light)
@@ -253,6 +260,12 @@ public static class LightVolumeGizmos
                 DrawSphere(t, light.range, mode, baseColor, selected);
                 break;
             }
+
+            case LightType.Spot:
+            {
+                DrawCone(t, light.range, light.spotAngle, mode, baseColor, selected);
+                break;
+            }
         }
 
         Gizmos.matrix = oldMatrix;
@@ -313,6 +326,94 @@ public static class LightVolumeGizmos
         Gizmos.DrawWireSphere(Vector3.zero, radius);
     }
 
+    static void DrawCone(Transform t, float range, float angle, Mode mode, Color baseColor, bool selected)
+    {
+        float radius = range * Mathf.Tan(Mathf.Clamp(angle, 1f, 179f) * 0.5f * Mathf.Deg2Rad);
+        Matrix4x4 matrix = Matrix4x4.TRS(t.position, t.rotation, Vector3.one);
+        Vector3 scale = new Vector3(radius, radius, range);
+        Gizmos.matrix = matrix;
+
+        if (mode == Mode.Solid)
+        {
+            Gizmos.color = FillColor(baseColor, selected);
+            Gizmos.DrawMesh(GetConeMesh(), Vector3.zero, Quaternion.identity, scale);
+        }
+        else if (mode == Mode.Opaque)
+        {
+            if (shadedConeMesh == null)
+            {
+                shadedConeMesh = Object.Instantiate(GetConeMesh());
+                shadedConeMesh.hideFlags = HideFlags.HideAndDontSave;
+                Shade(shadedConeMesh);
+            }
+            DrawOpaque(shadedConeMesh, matrix * Matrix4x4.Scale(scale), baseColor);
+            Gizmos.color = Color.clear;
+            Gizmos.DrawMesh(GetConeMesh(), Vector3.zero, Quaternion.identity, scale);
+        }
+
+        Gizmos.color = WireColor(baseColor, selected);
+        Vector3 prev = new Vector3(radius, 0f, range);
+        for (int i = 1; i <= ConeSegments; i++)
+        {
+            float a = i * Mathf.PI * 2f / ConeSegments;
+            Vector3 next = new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, range);
+            Gizmos.DrawLine(prev, next);
+            prev = next;
+        }
+        Gizmos.DrawLine(Vector3.zero, new Vector3(radius, 0f, range));
+        Gizmos.DrawLine(Vector3.zero, new Vector3(-radius, 0f, range));
+        Gizmos.DrawLine(Vector3.zero, new Vector3(0f, radius, range));
+        Gizmos.DrawLine(Vector3.zero, new Vector3(0f, -radius, range));
+    }
+
+    static Mesh GetConeMesh()
+    {
+        if (coneMesh != null)
+            return coneMesh;
+
+        List<Vector3> vertices = new List<Vector3>();
+        List<Vector3> normals = new List<Vector3>();
+        List<int> triangles = new List<int>();
+
+        for (int i = 0; i < ConeSegments; i++)
+        {
+            float a0 = i * Mathf.PI * 2f / ConeSegments;
+            float a1 = (i + 1) * Mathf.PI * 2f / ConeSegments;
+            float am = (a0 + a1) * 0.5f;
+            Vector3 p0 = new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 1f);
+            Vector3 p1 = new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 1f);
+
+            int b = vertices.Count;
+            vertices.Add(Vector3.zero);
+            vertices.Add(p1);
+            vertices.Add(p0);
+            normals.Add(new Vector3(Mathf.Cos(am), Mathf.Sin(am), -1f).normalized);
+            normals.Add(new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), -1f).normalized);
+            normals.Add(new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), -1f).normalized);
+            triangles.Add(b);
+            triangles.Add(b + 1);
+            triangles.Add(b + 2);
+
+            b = vertices.Count;
+            vertices.Add(new Vector3(0f, 0f, 1f));
+            vertices.Add(p0);
+            vertices.Add(p1);
+            normals.Add(Vector3.forward);
+            normals.Add(Vector3.forward);
+            normals.Add(Vector3.forward);
+            triangles.Add(b);
+            triangles.Add(b + 1);
+            triangles.Add(b + 2);
+        }
+
+        coneMesh = new Mesh { name = "LightVolumeCone", hideFlags = HideFlags.HideAndDontSave };
+        coneMesh.SetVertices(vertices);
+        coneMesh.SetNormals(normals);
+        coneMesh.SetTriangles(triangles, 0);
+        coneMesh.RecalculateBounds();
+        return coneMesh;
+    }
+
     static Material OpaqueMaterial
     {
         get
@@ -336,18 +437,22 @@ public static class LightVolumeGizmos
         {
             cache = Object.Instantiate(Resources.GetBuiltinResource<Mesh>(builtinName));
             cache.hideFlags = HideFlags.HideAndDontSave;
-
-            Vector3[] normals = cache.normals;
-            Color[] shade = new Color[normals.Length];
-            Vector3 dir = new Vector3(0.4f, 0.8f, -0.45f).normalized;
-            for (int i = 0; i < normals.Length; i++)
-            {
-                float l = 0.45f + 0.55f * Mathf.Clamp01(Vector3.Dot(normals[i], dir));
-                shade[i] = new Color(l, l, l, 1f);
-            }
-            cache.colors = shade;
+            Shade(cache);
         }
         return cache;
+    }
+
+    static void Shade(Mesh mesh)
+    {
+        Vector3[] normals = mesh.normals;
+        Color[] shade = new Color[normals.Length];
+        Vector3 dir = new Vector3(0.4f, 0.8f, -0.45f).normalized;
+        for (int i = 0; i < normals.Length; i++)
+        {
+            float l = 0.45f + 0.55f * Mathf.Clamp01(Vector3.Dot(normals[i], dir));
+            shade[i] = new Color(l, l, l, 1f);
+        }
+        mesh.colors = shade;
     }
 
     static void DrawOpaque(Mesh mesh, Matrix4x4 matrix, Color color)
