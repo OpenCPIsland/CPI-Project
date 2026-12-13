@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
 
 namespace Disney.MobileNetwork
 {
@@ -47,6 +48,12 @@ namespace Disney.MobileNetwork
 		public static bool IsSet<T>()
 		{
 			return ServiceWrapper<T>.instance != null;
+		}
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetOnPlayModeStart()
+		{
+			ResetAll();
 		}
 
 		public static void ResetAll()
