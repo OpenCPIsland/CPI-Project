@@ -504,6 +504,7 @@ namespace HutongGames.PlayMakerEditor
 
             var searchDirectory = new DirectoryInfo(Application.dataPath);
             var prefabFiles = searchDirectory.GetFiles("*.prefab", SearchOption.AllDirectories);
+            var fsmScriptPath = Files.GetFsmComponentScriptPath();
 
             foreach (var file in prefabFiles)
             {
@@ -513,7 +514,7 @@ namespace HutongGames.PlayMakerEditor
                 var dependencies = AssetDatabase.GetDependencies(new[] { filePath });
                 foreach (var dependency in dependencies)
                 {
-                    if (dependency.Contains("/PlayMaker.dll"))
+                    if (dependency == fsmScriptPath)
                     {
                         Debug.Log("Found Prefab with FSM: " + filePath);
                         AssetDatabase.LoadAssetAtPath(filePath, typeof(GameObject));
