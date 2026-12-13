@@ -19,6 +19,14 @@ namespace ClubPenguin.Net.Lan
 
 		private const int BTPROTO_L2CAP = 0;
 
+		private const int BTPROTO_HCI = 1;
+
+		private const int SOCK_RAW = 3;
+
+		private const uint HCIGETDEVINFO = 0x800448D3u;
+
+		private const int HciDevInfoSize = 92;
+
 		private const int BTPROTO_RFCOMM = 3;
 
 		private const int SOL_SOCKET = 1;
@@ -59,6 +67,9 @@ namespace ClubPenguin.Net.Lan
 		private static extern int shutdown(int fd, int how);
 
 		[DllImport("libc.so.6", SetLastError = true)]
+		private static extern int ioctl(int fd, UIntPtr request, [In, Out] byte[] arg);
+
+		[DllImport("libc.so.6", SetLastError = true)]
 		private static extern int setsockopt(int fd, int level, int name, [In] byte[] value, int len);
 
 		public string Unsupported
@@ -79,7 +90,33 @@ namespace ClubPenguin.Net.Lan
 					return "No Bluetooth adapter found, or Bluetooth is turned off";
 				}
 				close(fd);
-				return null;
+				return AdapterUp() ? null : "Bluetooth is turned off";
+			}
+		}
+
+		private static bool AdapterUp()
+		{
+			int fd = socket(AF_BLUETOOTH, SOCK_RAW, BTPROTO_HCI);
+			if (fd < 0)
+			{
+				return false;
+			}
+			try
+			{
+				for (int dev = 0; dev < 4; dev++)
+				{
+					byte[] info = new byte[HciDevInfoSize];
+					info[0] = (byte)dev;
+					if (ioctl(fd, new UIntPtr(HCIGETDEVINFO), info) == 0 && (BitConverter.ToUInt32(info, 16) & 1u) != 0)
+					{
+						return true;
+					}
+				}
+				return false;
+			}
+			finally
+			{
+				close(fd);
 			}
 		}
 

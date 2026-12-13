@@ -29,6 +29,12 @@ namespace ClubPenguin.Net.Lan
 		private static readonly IntPtr InvalidSocket = new IntPtr(-1);
 
 		[StructLayout(LayoutKind.Sequential)]
+		private struct RadioParams
+		{
+			public int dwSize;
+		}
+
+		[StructLayout(LayoutKind.Sequential)]
 		private struct SearchParams
 		{
 			public int dwSize;
@@ -176,6 +182,15 @@ namespace ClubPenguin.Net.Lan
 		private static extern bool BluetoothFindDeviceClose(IntPtr find);
 
 		[DllImport("bthprops.cpl", SetLastError = true)]
+		private static extern IntPtr BluetoothFindFirstRadio(ref RadioParams search, out IntPtr radio);
+
+		[DllImport("bthprops.cpl", SetLastError = true)]
+		private static extern bool BluetoothFindRadioClose(IntPtr find);
+
+		[DllImport("kernel32.dll", SetLastError = true)]
+		private static extern bool CloseHandle(IntPtr handle);
+
+		[DllImport("bthprops.cpl", SetLastError = true)]
 		private static extern bool BluetoothEnableDiscovery(IntPtr radio, bool enabled);
 
 		[DllImport("bthprops.cpl", SetLastError = true)]
@@ -198,6 +213,10 @@ namespace ClubPenguin.Net.Lan
 			get
 			{
 				Startup();
+				if (!RadioOn())
+				{
+					return "Bluetooth is turned off";
+				}
 				IntPtr s = socket(AF_BTH, SOCK_STREAM, BTHPROTO_RFCOMM);
 				if (s == InvalidSocket)
 				{
@@ -206,6 +225,32 @@ namespace ClubPenguin.Net.Lan
 				closesocket(s);
 				return null;
 			}
+		}
+
+		private static bool RadioOn()
+		{
+			RadioParams search = new RadioParams();
+			search.dwSize = Marshal.SizeOf(typeof(RadioParams));
+			IntPtr radio;
+			IntPtr find;
+			try
+			{
+				find = BluetoothFindFirstRadio(ref search, out radio);
+			}
+			catch (Exception)
+			{
+				return false;
+			}
+			if (find == IntPtr.Zero)
+			{
+				return false;
+			}
+			if (radio != IntPtr.Zero)
+			{
+				CloseHandle(radio);
+			}
+			BluetoothFindRadioClose(find);
+			return true;
 		}
 
 		public void Prepare()

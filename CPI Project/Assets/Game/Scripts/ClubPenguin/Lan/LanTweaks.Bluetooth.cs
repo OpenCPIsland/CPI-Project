@@ -1,8 +1,11 @@
 #if !UNITY_WEBGL
 using ClubPenguin.Net.Client;
 using Disney.Kelowna.Common;
+using Disney.MobileNetwork;
+using System;
 using System.Collections;
 using Tweaker.Core;
+using Tweaker.UI;
 using UnityEngine;
 
 namespace ClubPenguin.Net.Lan
@@ -34,6 +37,14 @@ namespace ClubPenguin.Net.Lan
 		private static string bluetoothHostError;
 
 		private static int bluetoothHostGeneration;
+
+		private static string bluetoothUnavailable;
+
+		private static bool statusWatching;
+
+		private static string pushedStatus;
+
+		private static ITweakable statusTweakable;
 
 		[Tweakable("LAN.BluetoothJoin", Description = "Joins a LAN game over Bluetooth instead of a network: tries paired devices first, then searches for nearby ones. The host needs LAN.Host on.")]
 		[PublicTweak]
@@ -77,18 +88,26 @@ namespace ClubPenguin.Net.Lan
 			{
 				return null;
 			}
+			if (bluetoothUnavailable != null)
+			{
+				return "Bluetooth off";
+			}
 			return bluetoothState ?? "Searching for a Bluetooth LAN game";
 		}
 
 		private static string BluetoothHostStatus()
 		{
+			if (bluetoothUnavailable != null)
+			{
+				return ", Bluetooth off";
+			}
 			if (bluetoothHost != null)
 			{
 				return ", Bluetooth on (" + bluetoothHost.LinkCount + " connected)";
 			}
 			if (bluetoothHostError != null)
 			{
-				return ", Bluetooth off: " + bluetoothHostError;
+				return ", Bluetooth off";
 			}
 			return "";
 		}
@@ -108,6 +127,7 @@ namespace ClubPenguin.Net.Lan
 			bluetoothState = null;
 			int generation = ++bluetoothGeneration;
 			CoroutineRunner.StartPersistent(bluetoothJoinLoop(generation), owner, "LanBluetoothJoin");
+			WatchStatus();
 		}
 
 		private static void StopBluetoothJoin()
@@ -176,7 +196,7 @@ namespace ClubPenguin.Net.Lan
 				if (unsupported != null)
 				{
 					bluetoothState = unsupported;
-					yield return new WaitForSeconds(3f);
+					yield return new WaitForSeconds(1f);
 					continue;
 				}
 				bluetoothState = "Searching for a Bluetooth LAN game";
@@ -189,6 +209,10 @@ namespace ClubPenguin.Net.Lan
 					{
 						search.Cancel();
 						yield break;
+					}
+					if (bluetoothUnavailable != null)
+					{
+						search.Cancel();
 					}
 					if (search.State != null)
 					{
@@ -211,8 +235,16 @@ namespace ClubPenguin.Net.Lan
 				}
 				if (join == null)
 				{
-					bluetoothState = search.Error ?? "No Bluetooth LAN game found nearby, searching again";
-					yield return new WaitForSeconds(5f);
+					if (bluetoothUnavailable == null)
+					{
+						bluetoothState = search.Error ?? "No Bluetooth LAN game found nearby, searching again";
+						yield return new WaitForSeconds(5f);
+					}
+					continue;
+				}
+				if (bluetoothUnavailable != null)
+				{
+					join.Close();
 					continue;
 				}
 				PlayerPrefs.SetString(BluetoothLastPref, join.Address);
@@ -235,9 +267,9 @@ namespace ClubPenguin.Net.Lan
 					bluetoothJoined = true;
 					client.SetHost(BluetoothHostAddress);
 					ReloadZone();
-					while (generation == bluetoothGeneration && !join.IsClosed)
+					while (generation == bluetoothGeneration && !join.IsClosed && bluetoothUnavailable == null)
 					{
-						yield return new WaitForSeconds(1f);
+						yield return null;
 					}
 				}
 				if (generation != bluetoothGeneration)
@@ -254,7 +286,10 @@ namespace ClubPenguin.Net.Lan
 					yield break;
 				}
 				CloseBluetoothJoin();
-				yield return new WaitForSeconds(3f);
+				if (bluetoothUnavailable == null)
+				{
+					yield return new WaitForSeconds(3f);
+				}
 			}
 		}
 
@@ -267,6 +302,7 @@ namespace ClubPenguin.Net.Lan
 			bluetoothHostError = null;
 			int generation = ++bluetoothHostGeneration;
 			CoroutineRunner.StartPersistent(bluetoothHostLoop(generation), owner, "LanBluetoothHost");
+			WatchStatus();
 		}
 
 		private static void StopBluetoothHost()
@@ -329,7 +365,7 @@ namespace ClubPenguin.Net.Lan
 					unsupported = error;
 				}
 				bluetoothHostError = unsupported;
-				yield return new WaitForSeconds(5f);
+				yield return new WaitForSeconds(1f);
 			}
 		}
 
@@ -349,6 +385,94 @@ namespace ClubPenguin.Net.Lan
 			if (bluetoothHost != null)
 			{
 				bluetoothHost.Stop();
+			}
+		}
+
+		private static void WatchStatus()
+		{
+			if (statusWatching)
+			{
+				return;
+			}
+			statusWatching = true;
+			CoroutineRunner.StartPersistent(watchStatus(), owner, "LanStatusWatch");
+		}
+
+		private static IEnumerator watchStatus()
+		{
+			WaitForSecondsRealtime wait = new WaitForSecondsRealtime(0.25f);
+			float nextPoll = 0f;
+			while (true)
+			{
+				if (bluetoothJoinEnabled || server != null)
+				{
+					if (Time.realtimeSinceStartup >= nextPoll)
+					{
+						nextPoll = Time.realtimeSinceStartup + 0.5f;
+						string reason = LanBluetooth.UnsupportedReason;
+						if (reason != bluetoothUnavailable)
+						{
+							bluetoothUnavailable = reason;
+							BluetoothAvailabilityChanged();
+						}
+					}
+				}
+				else
+				{
+					bluetoothUnavailable = null;
+				}
+				PushStatus();
+				yield return wait;
+			}
+		}
+
+		private static void BluetoothAvailabilityChanged()
+		{
+			if (bluetoothUnavailable != null && bluetoothHost != null && server != null)
+			{
+				StopBluetoothHost();
+				StartBluetoothHost();
+			}
+		}
+
+		private static void PushStatus()
+		{
+			string status = Status;
+			if (status == pushedStatus)
+			{
+				return;
+			}
+			if (statusTweakable == null)
+			{
+				if (!Service.IsSet<TweakerConsoleController>())
+				{
+					return;
+				}
+				try
+				{
+					TweakerConsoleController console = Service.Get<TweakerConsoleController>();
+					if (console != null && console.Tweaker != null && console.Tweaker.Tweakables != null)
+					{
+						statusTweakable = console.Tweaker.Tweakables.GetTweakable("LAN.Status");
+					}
+				}
+				catch (Exception)
+				{
+					statusTweakable = null;
+				}
+				if (statusTweakable == null)
+				{
+					return;
+				}
+			}
+			try
+			{
+				statusTweakable.SetValue(new string(status.ToCharArray()));
+				pushedStatus = status;
+			}
+			catch (Exception)
+			{
+				statusTweakable = null;
 			}
 		}
 	}
