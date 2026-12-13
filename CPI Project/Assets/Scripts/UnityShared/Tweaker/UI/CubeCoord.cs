@@ -6,6 +6,7 @@ namespace Tweaker.UI
 	[AutoStaticsCleanup]
 	public partial struct CubeCoord
 	{
+		[NoAutoStaticsCleanup]
 		public static CubeCoord[] Directions = new CubeCoord[6]
 		{
 			new CubeCoord(1, -1, 0),

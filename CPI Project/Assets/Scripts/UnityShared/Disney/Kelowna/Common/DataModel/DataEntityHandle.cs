@@ -5,6 +5,7 @@ namespace Disney.Kelowna.Common.DataModel
 	[AutoStaticsCleanup]
 	public partial class DataEntityHandle
 	{
+		[NoAutoStaticsCleanup]
 		public static DataEntityHandle NullHandle = new DataEntityHandle(null);
 
 		internal string Id;

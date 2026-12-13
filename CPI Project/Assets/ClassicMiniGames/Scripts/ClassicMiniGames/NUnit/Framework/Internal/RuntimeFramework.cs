@@ -20,6 +20,7 @@ namespace NUnit.Framework.Internal
 
 		private static RuntimeFramework[] availableFrameworks;
 
+		[NoAutoStaticsCleanup]
 		private static Version[] knownVersions = new Version[4]
 		{
 			new Version(1, 0, 3705),

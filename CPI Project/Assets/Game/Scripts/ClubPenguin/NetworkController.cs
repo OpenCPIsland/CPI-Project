@@ -897,6 +897,7 @@ namespace ClubPenguin
 
 		private int mixCriticalAlertLevel;
 
+		[NoAutoStaticsCleanup]
 		private static string[] remotePlayerComponentsScope = new string[3]
 		{
 			CPDataScopes.Quest.ToString(),

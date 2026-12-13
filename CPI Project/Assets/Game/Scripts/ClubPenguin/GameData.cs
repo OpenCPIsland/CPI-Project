@@ -19,6 +19,7 @@ namespace ClubPenguin
 
 		private readonly Dictionary<Type, object> dataMap;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<Type, Func<GameData, ManifestContentKey, CoroutineReturn>> manifestLoaders =
 			new Dictionary<Type, Func<GameData, ManifestContentKey, CoroutineReturn>>();
 

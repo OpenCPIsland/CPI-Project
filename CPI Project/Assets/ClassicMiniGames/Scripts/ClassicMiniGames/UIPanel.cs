@@ -109,6 +109,7 @@ public partial class UIPanel : UIRect
 
 	private int mLayer = -1;
 
+	[NoAutoStaticsCleanup]
 	private static float[] mTemp = new float[4];
 
 	private Vector2 mMin = Vector2.zero;
@@ -121,6 +122,7 @@ public partial class UIPanel : UIRect
 
 	private UIPanel mParentPanel = null;
 
+	[NoAutoStaticsCleanup]
 	private static Vector3[] mCorners = new Vector3[4];
 
 	private static int mUpdateFrame = -1;

@@ -111,6 +111,7 @@ namespace UnityTest
 			}
 		}
 
+		[NoAutoStaticsCleanup]
 		public static ITestComponent NullTestComponent = new NullTestComponentImpl();
 
 		public float timeout = 5f;

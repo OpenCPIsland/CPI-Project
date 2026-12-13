@@ -27,6 +27,7 @@ namespace Disney.Mix.SDK.Internal
 
 		private const int MaxServerErrorAttempts = 1;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, string> emptyHeaders = new Dictionary<string, string>();
 
 		private readonly AbstractLogger logger;

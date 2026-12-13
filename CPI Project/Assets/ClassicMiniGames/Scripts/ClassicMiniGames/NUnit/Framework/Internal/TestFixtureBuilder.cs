@@ -8,6 +8,7 @@ namespace NUnit.Framework.Internal
 	[AutoStaticsCleanup]
 	public partial class TestFixtureBuilder
 	{
+		[NoAutoStaticsCleanup]
 		private static ISuiteBuilder builder = new NUnitTestFixtureBuilder();
 
 		public static bool CanBuildFrom(Type type)

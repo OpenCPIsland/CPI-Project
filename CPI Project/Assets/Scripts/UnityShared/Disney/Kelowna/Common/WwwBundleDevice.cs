@@ -168,6 +168,7 @@ namespace Disney.Kelowna.Common
 
 		private ICPipeManifestService cpipeManifestService;
 
+		[NoAutoStaticsCleanup]
 		private static DevCacheableType<bool> delayLoading = new DevCacheableType<bool>("content.delayBundleLoading", true);
 
 		[Tweakable("Content.Delay Bundle Loading")]

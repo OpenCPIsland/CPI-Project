@@ -2418,10 +2418,12 @@ namespace ClubPenguin.Net.Lan
 
 		private static readonly string[] Snacks = new string[32] { "PizzaSingle", "SpicyPizzaSingle", "PizzaPlanetSingle", "HotChocolateSingle", "SquidStickSingle", "SeaweedSmoothieSingle", "RainbowSmoothieSingle", "FishdogSingle", "StinkyCheeseSingle", "CandyCaneSingle", "FluffyCakeSingle", "IceCreamSingle", "Popscorn", "BirthdayCakeSingle", "20thBirthdayCakeSingle", "ZootopiaPawpsicle", "FindingDoryBubbleWand", "MonstersScareCanister", "FrozenSnowflake", "FireHydrant", "Firework", "SuperFirework", "HolidayFirework", "GlowStickYellow", "GlowStickPink", "GlowStickRainbow", "GlowStickMint", "HalloweenBasketOrange", "HalloweenBasketPurple", "HalloweenBasketGreen", "Science_BeakerSingle", "Science_BeakerGreenSingle" };
 
+		[NoAutoStaticsCleanup]
 		private static readonly HashSet<string> HeldSnacks = new HashSet<string> { "PizzaPlanetSingle" };
 
 		private static readonly string[] Trays = new string[23] { "BirthdayCakeGroup", "HotChocolateGroup", "PizzaGroup", "SquidStickGroup", "StinkyCheeseTray", "FishdogGroup", "GlowstickPack", "PizzaPlanetGroup", "SeaweedSmoothieTray", "SpicyPizzaGroup", "HalloweenBasketTray", "HotChocolateGroupNonMember", "PizzaGroupNonMember", "SquidStickGroupNonMember", "CandyCane", "FluffyCakeTray", "RainbowSmoothieTray", "BirthdayCakeGroupNonMember", "IceCreamTray", "PopscornTray", "20thBirthdayCakeGroup", "Science_BeakerGroup", "Science_BeakerGreenGroup" };
 
+		[NoAutoStaticsCleanup]
 		private static readonly HashSet<string> TraySet = new HashSet<string>(Trays);
 
 		private bool snackHeld;
@@ -2625,6 +2627,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly HashSet<string> GreetingWords = new HashSet<string>
 		{
 			"hi",

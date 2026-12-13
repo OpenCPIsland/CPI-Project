@@ -313,6 +313,7 @@ namespace Disney.Kelowna.Common
 
 		public const float MEGA_BYTE = 1048576f;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<MemoryType, Type> memoryTypeToEngineType = new Dictionary<MemoryType, Type>
 		{
 			{

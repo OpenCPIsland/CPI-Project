@@ -20,6 +20,7 @@ namespace ClubPenguin.Net.Lan
 
 		private const int MaxLocomotionObjectBytes = 1024;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<int, KeyValuePair<string, string>> PropCatalog = new Dictionary<int, KeyValuePair<string, string>>
 		{
 			{ 11, P("GearDrums", "durable") },

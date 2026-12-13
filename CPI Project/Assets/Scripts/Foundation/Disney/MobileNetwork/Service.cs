@@ -7,6 +7,7 @@ namespace Disney.MobileNetwork
 	[AutoStaticsCleanup]
 	public static partial class Service
 	{
+		[NoAutoStaticsCleanup]
 		private static List<IServiceWrapper> serviceWrapperList;
 
 		public static IEnumerable<object> AllServices

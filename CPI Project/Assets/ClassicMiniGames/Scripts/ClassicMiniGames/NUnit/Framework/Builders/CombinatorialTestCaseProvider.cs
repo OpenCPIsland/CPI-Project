@@ -10,6 +10,7 @@ namespace NUnit.Framework.Builders
 	[AutoStaticsCleanup]
 	public partial class CombinatorialTestCaseProvider : ITestCaseProvider
 	{
+		[NoAutoStaticsCleanup]
 		private static IParameterDataProvider dataPointProvider = new ParameterDataProvider();
 
 		public bool HasTestCasesFor(MethodInfo method)

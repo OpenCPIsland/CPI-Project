@@ -8,6 +8,7 @@ namespace NUnit.Framework.Internal
 	[AutoStaticsCleanup]
 	public partial class Randomizer : Random
 	{
+		[NoAutoStaticsCleanup]
 		private static Random seedGenerator = new Random();
 
 		private static Dictionary<MemberInfo, Randomizer> randomizers = new Dictionary<MemberInfo, Randomizer>();

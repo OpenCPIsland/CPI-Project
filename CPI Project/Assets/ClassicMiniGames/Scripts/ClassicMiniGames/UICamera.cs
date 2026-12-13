@@ -109,6 +109,7 @@ public partial class UICamera : MonoBehaviour
     private static GameObject mCurrentSelection = null;
     private static GameObject mNextSelection = null;
     private static ControlScheme mNextScheme = ControlScheme.Controller;
+    [NoAutoStaticsCleanup]
     private static MouseOrTouch[] mMouse = new MouseOrTouch[3]
     {
         new MouseOrTouch(),
@@ -116,6 +117,7 @@ public partial class UICamera : MonoBehaviour
         new MouseOrTouch()
     };
     private static GameObject mHover;
+    [NoAutoStaticsCleanup]
     public static MouseOrTouch controller = new MouseOrTouch();
     private static float mNextEvent = 0f;
     private static Dictionary<int, MouseOrTouch> mTouches = new Dictionary<int, MouseOrTouch>();

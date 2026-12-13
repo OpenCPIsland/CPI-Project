@@ -24,6 +24,7 @@ namespace NUnit.Framework.Internal
 			}
 		}
 
+		[NoAutoStaticsCleanup]
 		public static TestFilter Empty = new EmptyFilter();
 
 		public virtual bool Pass(ITest test)

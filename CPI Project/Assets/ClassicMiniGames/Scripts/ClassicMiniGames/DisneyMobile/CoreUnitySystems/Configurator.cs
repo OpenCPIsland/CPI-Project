@@ -42,6 +42,7 @@ namespace DisneyMobile.CoreUnitySystems
 
 		protected string mConfigurationPath;
 
+		[NoAutoStaticsCleanup]
 		protected static List<ConfigurationFileInfo> mConfigurationFilesByPriority = new List<ConfigurationFileInfo>
 		{
 			new ConfigurationFileInfo
@@ -61,6 +62,7 @@ namespace DisneyMobile.CoreUnitySystems
 			}
 		};
 
+		[NoAutoStaticsCleanup]
 		protected static string[] mUnitTestPaths = new string[2]
 		{
 			"/UnitTest/",

@@ -75,6 +75,7 @@ namespace UnityEngine.UI.Extensions
 
 		private readonly List<HrefInfo> m_HrefInfos = new List<HrefInfo>();
 
+		[NoAutoStaticsCleanup]
 		private static readonly StringBuilder s_TextBuilder = new StringBuilder();
 
 		private static readonly Regex s_HrefRegex = new Regex("<a href=([^>\\n\\s]+)>(.*?)(</a>)", RegexOptions.Singleline);

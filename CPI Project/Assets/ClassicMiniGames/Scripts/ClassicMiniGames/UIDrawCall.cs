@@ -94,6 +94,7 @@ public partial class UIDrawCall : MonoBehaviour
 
 	private static List<int[]> mCache = new List<int[]>(10);
 
+	[NoAutoStaticsCleanup]
 	private static string[] ClipRange = new string[4]
 	{
 		"_ClipRange0",
@@ -102,6 +103,7 @@ public partial class UIDrawCall : MonoBehaviour
 		"_ClipRange4"
 	};
 
+	[NoAutoStaticsCleanup]
 	private static string[] ClipArgs = new string[4]
 	{
 		"_ClipArgs0",

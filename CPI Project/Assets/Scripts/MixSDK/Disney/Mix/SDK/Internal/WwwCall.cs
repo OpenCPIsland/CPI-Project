@@ -12,6 +12,7 @@ namespace Disney.Mix.SDK.Internal
 
 		private static readonly byte[] wwwDefaultResponseBody = new byte[0];
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, string> wwwDefaultResponseHeaders = new Dictionary<string, string>();
 
 		private readonly AbstractLogger logger;

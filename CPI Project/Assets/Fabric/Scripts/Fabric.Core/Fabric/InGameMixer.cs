@@ -15,8 +15,10 @@ namespace Fabric
 
 		private float slotHeight = 500f;
 
+		[NoAutoStaticsCleanup]
 		private static GUIStyle thumbStyle = new GUIStyle();
 
+		[NoAutoStaticsCleanup]
 		private static GUIStyle backgroundStyle = new GUIStyle();
 
 		public float scale = 1f;

@@ -5,6 +5,7 @@ namespace DevonLocalization.Core
 	[AutoStaticsCleanup]
 	public partial class LocalizationPlatform
 	{
+		[NoAutoStaticsCleanup]
 		private static string[] PLATFORMS = new string[4]
 		{
 			"Global",

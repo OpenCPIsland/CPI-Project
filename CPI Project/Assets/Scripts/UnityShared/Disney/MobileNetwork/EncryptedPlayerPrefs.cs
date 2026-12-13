@@ -5,6 +5,7 @@ namespace Disney.MobileNetwork
 	[AutoStaticsCleanup]
 	public partial class EncryptedPlayerPrefs
 	{
+		[NoAutoStaticsCleanup]
 		private static IEncryptedPlayerPrefs s_impl = new EncryptedPlayerPrefsLight();
 
 		private static IEncryptedPlayerPrefs s_priorImpl;

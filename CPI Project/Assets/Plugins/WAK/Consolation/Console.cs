@@ -25,6 +25,7 @@ namespace Consolation
 		private bool collapse;
 		private float visibilityChanged = 0f;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<LogType, Color> logTypeColors = new Dictionary<LogType, Color>
 		{
 			{ LogType.Assert, Color.white },

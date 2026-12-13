@@ -5,6 +5,7 @@ namespace Tweaker.UI
 	[AutoStaticsCleanup]
 	public partial struct AxialCoord
 	{
+		[NoAutoStaticsCleanup]
 		public static AxialCoord[] Directions = new AxialCoord[6]
 		{
 			new AxialCoord(1, 0),

@@ -21,6 +21,7 @@ namespace DI.HTTP.Threaded
 		[NoAutoStaticsCleanup]
 		public static int DOWNLOAD_BUFFER_SIZE = 1024;
 
+		[NoAutoStaticsCleanup]
 		private static string[] sizes = new string[4]
 		{
 			"B",

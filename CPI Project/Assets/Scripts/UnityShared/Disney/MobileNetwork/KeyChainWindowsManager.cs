@@ -32,6 +32,7 @@ namespace Disney.MobileNetwork
 
         public static byte[] getChainKey;
 
+        [NoAutoStaticsCleanup]
         private static byte[] localStorageKey = new byte[32];
 
         private new Dictionary<string, string> appData;

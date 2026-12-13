@@ -7,6 +7,7 @@ namespace Disney.MobileNetwork
 	[AutoStaticsCleanup]
 	public static partial class BuildSettings
 	{
+		[NoAutoStaticsCleanup]
 		public static byte[] SaltBytes = new byte[32]
 		{
 			251,

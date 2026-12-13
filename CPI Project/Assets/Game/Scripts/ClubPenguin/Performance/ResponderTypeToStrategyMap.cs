@@ -7,6 +7,7 @@ namespace ClubPenguin.Performance
 	[AutoStaticsCleanup]
 	public static partial class ResponderTypeToStrategyMap
 	{
+		[NoAutoStaticsCleanup]
 		private static Dictionary<PerformanceResponderType, ResponderStrategy> map = new Dictionary<PerformanceResponderType, ResponderStrategy>
 		{
 			{

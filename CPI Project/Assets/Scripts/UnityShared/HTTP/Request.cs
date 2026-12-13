@@ -32,6 +32,7 @@ namespace HTTP
 
 		public Uri uri;
 
+		[NoAutoStaticsCleanup]
 		public static byte[] EOL = new byte[2]
 		{
 			13,
@@ -62,6 +63,7 @@ namespace HTTP
 
 		private static Dictionary<string, string> etags = new Dictionary<string, string>();
 
+		[NoAutoStaticsCleanup]
 		private static string[] sizes = new string[4]
 		{
 			"B",

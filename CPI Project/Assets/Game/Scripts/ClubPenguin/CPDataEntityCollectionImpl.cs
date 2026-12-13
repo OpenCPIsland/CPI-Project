@@ -16,22 +16,26 @@ namespace ClubPenguin
 	{
 		private EventDispatcher eventDispatcher;
 
+		[NoAutoStaticsCleanup]
 		private static string[] sceneTransitionStartScopes = new string[1]
 		{
 			CPDataScopes.Scene.ToString()
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] questEndingScopes = new string[1]
 		{
 			CPDataScopes.Quest.ToString()
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] sessionEndingScopes = new string[2]
 		{
 			CPDataScopes.Session.ToString(),
 			CPDataScopes.Quest.ToString()
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] zoneEndingScopes = new string[2]
 		{
 			CPDataScopes.Zone.ToString(),

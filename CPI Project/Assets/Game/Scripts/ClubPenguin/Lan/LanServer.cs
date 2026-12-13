@@ -922,6 +922,7 @@ namespace ClubPenguin.Net.Lan
 			return LanJson.TryParse(text, out parsed) && parsed is Dictionary<string, object>;
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, byte> ClientVariables = new Dictionary<string, byte>
 		{
 			{

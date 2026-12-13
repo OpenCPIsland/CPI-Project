@@ -14,6 +14,7 @@ public static partial class NGUITools
 
     private static float mGlobalVolume = 1f;
 
+    [NoAutoStaticsCleanup]
     private static Vector3[] mSides = new Vector3[4];
 
     private static string GetPlatformKey(string key)

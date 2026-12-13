@@ -102,6 +102,7 @@ public static partial class NGUIText
 
 	private static Color32 s_c1;
 
+	[NoAutoStaticsCleanup]
 	private static float[] mBoldOffset = new float[8]
 	{
 		-0.5f,
