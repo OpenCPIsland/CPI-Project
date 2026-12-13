@@ -31,6 +31,15 @@ Shader "CpRemix/World/Wave Osc Scroll" {
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float3 _OscDir;
+                float4 _OscAxis;
+                float _OscSpeed;
+                float _XScrollSpeed;
+                float _YScrollSpeed;
+                float4 _TintColor;
+                float4 _MultColor;
+            CBUFFER_END
             struct v2f {
                 float4 position : SV_POSITION0;
                 float4 texcoord : TEXCOORD0;
@@ -42,15 +51,8 @@ Shader "CpRemix/World/Wave Osc Scroll" {
             };
 
             // $Globals ConstantBuffers for Vertex Shader
-            float3 _OscDir;
-            float4 _OscAxis;
-            float _OscSpeed;
-            float _XScrollSpeed;
-            float _YScrollSpeed;
 
             // $Globals ConstantBuffers for Fragment Shader
-            float4 _TintColor;
-            float4 _MultColor;
 
             // Texture params for Fragment Shader
             sampler2D _MainTex;

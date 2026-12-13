@@ -28,6 +28,10 @@ Shader "CpRemix/World/Unlit Dynamic Object Transparent (FOG)" {
 			#pragma multi_compile_fog
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _MainTex_ST;
+			    float4 _TintColor;
+			CBUFFER_END
 			struct v2f
 			{
 				float4 position : SV_POSITION0;
@@ -40,9 +44,7 @@ Shader "CpRemix/World/Unlit Dynamic Object Transparent (FOG)" {
 				float4 sv_target : SV_Target0;
 			};
 			// $Globals ConstantBuffers for Vertex Shader
-			float4 _MainTex_ST;
 			// $Globals ConstantBuffers for Fragment Shader
-			float4 _TintColor;
 			// Custom ConstantBuffers for Vertex Shader
 			// Custom ConstantBuffers for Fragment Shader
 			// Texture params for Vertex Shader

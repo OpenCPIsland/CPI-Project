@@ -28,9 +28,11 @@ Shader "CpRemix/World/Unlit Vertex Color Additive"
 			#pragma fragment frag
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    half4 _Color;
+			CBUFFER_END
 			#pragma multi_compile_fog
 
-			half4 _Color;
 
 			struct v2f
 			{

@@ -50,6 +50,11 @@ Shader "CpRemix/UI/Minimal"
 			#pragma multi_compile_instancing
 			#pragma shader_feature_local _OSCMODE_OFF _OSCMODE_SINE
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _MainTex_ST;
+			    half4 _Color;
+			    float4 _Oscillation;
+			CBUFFER_END
 
 			struct appdata_t
 			{
@@ -70,9 +75,6 @@ Shader "CpRemix/UI/Minimal"
 
 			TEXTURE2D(_MainTex);
 			SAMPLER(sampler_MainTex);
-			float4 _MainTex_ST;
-			half4 _Color;
-			float4 _Oscillation;
 
 			v2f vert(appdata_t v)
 			{

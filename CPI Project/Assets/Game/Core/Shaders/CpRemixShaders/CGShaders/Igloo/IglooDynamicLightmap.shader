@@ -36,15 +36,17 @@ Shader "CpRemix/Igloo/IglooDynamicLightmap"
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _MainTex_ST;
+			    float4 _Color;
+			    float4 _ShadowColor;
+			    float _Highlight;
+			    float _ShadowBrightness;
+			CBUFFER_END
 			sampler2D _MainTex;
 			sampler2D _Lightmap;
 			sampler2D _BlobShadowTex;
 
-			float4 _MainTex_ST;
-			float4 _Color;
-			float4 _ShadowColor;
-			float _Highlight;
-			float _ShadowBrightness;
 			float _ShadowPlaneDim;
 			float _ShadowTextureDim;
 			float3 _ShadowPlaneWorldPos;

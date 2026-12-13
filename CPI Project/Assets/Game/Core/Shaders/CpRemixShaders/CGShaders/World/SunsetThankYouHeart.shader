@@ -40,12 +40,14 @@ Shader "CpRemix/World/SunsetThankYouHeart"
 			#pragma fragment frag
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-			float _XScrollSpeedA;
-			float _XScrollSpeedB;
-			float _AlphaYScrollSpeed;
-			float _Cutoff;
-			float4 _ColorA;
-			float4 _ColorB;
+			CBUFFER_START(UnityPerMaterial)
+			    float _XScrollSpeedA;
+			    float _XScrollSpeedB;
+			    float _AlphaYScrollSpeed;
+			    float _Cutoff;
+			    float4 _ColorA;
+			    float4 _ColorB;
+			CBUFFER_END
 			sampler2D _MainTex;
 
 			struct v2f

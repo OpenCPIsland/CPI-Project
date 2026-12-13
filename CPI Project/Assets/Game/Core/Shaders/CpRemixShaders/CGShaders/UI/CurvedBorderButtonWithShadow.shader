@@ -59,15 +59,17 @@ Shader "CpRemix/UI/CurvedBorderButtonWithShadow"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Color;
+                float4 _Centre;
+                float4 _Border;
+                float _AAliasSize;
+                float _BorderSize;
+                float _Roundness;
+                float2 _ShadowVec;
+                float _ScaleBox;
+            CBUFFER_END
 
-            float4 _Color;
-            float4 _Centre;
-            float4 _Border;
-            float _AAliasSize;
-            float _BorderSize;
-            float _Roundness;
-            float2 _ShadowVec;
-            float _ScaleBox;
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
 

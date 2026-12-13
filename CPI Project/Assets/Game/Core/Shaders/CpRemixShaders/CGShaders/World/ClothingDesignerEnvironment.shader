@@ -27,6 +27,9 @@ Shader "CpRemix/World/Clothing Designer Environment" {
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _TintColor;
+			CBUFFER_END
 			struct v2f
 			{
 				float4 position : SV_POSITION0;
@@ -41,7 +44,6 @@ Shader "CpRemix/World/Clothing Designer Environment" {
 			};
 			// $Globals ConstantBuffers for Vertex Shader
 			// $Globals ConstantBuffers for Fragment Shader
-			float4 _TintColor;
 			// Custom ConstantBuffers for Vertex Shader
 			// Custom ConstantBuffers for Fragment Shader
 			// Texture params for Vertex Shader

@@ -33,6 +33,9 @@ Shader "CpRemix/UI/Minimal_NoStencil"
             #pragma target 2.0
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+            CBUFFER_END
 
             struct appdata_t
             {
@@ -52,7 +55,6 @@ Shader "CpRemix/UI/Minimal_NoStencil"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
-            half4 _Color;
 
             v2f vert(appdata_t v)
             {

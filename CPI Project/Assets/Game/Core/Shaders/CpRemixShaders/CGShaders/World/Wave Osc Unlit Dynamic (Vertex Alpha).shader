@@ -31,6 +31,12 @@ Shader "CpRemix/World/Wave Osc Unlit Dynamic (Vertex Alpha)"
 			#pragma fragment frag
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _MainTex_ST;
+			    float3 _OscDir;
+			    float4 _OscAxis;
+			    float _OscSpeed;
+			CBUFFER_END
 			struct v2f
 			{
 				float4 position : SV_POSITION;
@@ -43,10 +49,6 @@ Shader "CpRemix/World/Wave Osc Unlit Dynamic (Vertex Alpha)"
 				float4 sv_target : SV_Target;
 			};
 
-			float4 _MainTex_ST;
-			float3 _OscDir;
-			float4 _OscAxis;
-			float _OscSpeed;
 			sampler2D _MainTex;
 			
 			v2f vert(Attributes v)

@@ -54,12 +54,14 @@ Shader "CpRemix/UI/MinimalGrey"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float _GreyScaleEffect;
+                float _Brightness;
+            CBUFFER_END
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
 
-            float _GreyScaleEffect;
-            float _Brightness;
 
             struct appdata
             {

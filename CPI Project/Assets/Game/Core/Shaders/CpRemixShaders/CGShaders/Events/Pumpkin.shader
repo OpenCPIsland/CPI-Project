@@ -19,6 +19,10 @@ Shader "CpRemix/World/Events/Halloween/Pumpkin"
             #pragma multi_compile_instancing
             
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float4 _AdditiveColor;
+            CBUFFER_END
             struct appdata
             {
                 float4 vertex : POSITION;
@@ -40,8 +44,6 @@ Shader "CpRemix/World/Events/Halloween/Pumpkin"
                 float4 sv_target : SV_Target;
             };
 
-            float4 _MainTex_ST;
-            float4 _AdditiveColor;
             sampler2D _MainTex;
 
             v2f vert(appdata v)

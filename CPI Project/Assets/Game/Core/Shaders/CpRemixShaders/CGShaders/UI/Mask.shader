@@ -53,6 +53,9 @@ Shader "CpRemix/UI/Mask"
             #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+            CBUFFER_END
 
             struct appdata_t
             {
@@ -73,7 +76,6 @@ Shader "CpRemix/UI/Mask"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
-            half4 _Color;
 
             #ifdef UNITY_INSTANCING_ENABLED
             UNITY_INSTANCING_BUFFER_START(PerDrawSprite)

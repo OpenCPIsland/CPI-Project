@@ -27,9 +27,11 @@ Shader "CpRemix/Particles/UnlitDiffuse"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            float4 _MainTex_ST;
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float3 _TintColor;
+            CBUFFER_END
             sampler2D _MainTex;
-            float3 _TintColor;
 
             struct appdata
             {

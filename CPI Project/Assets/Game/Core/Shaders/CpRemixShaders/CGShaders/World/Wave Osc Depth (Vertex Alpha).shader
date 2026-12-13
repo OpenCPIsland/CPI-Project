@@ -31,6 +31,13 @@ Shader "CpRemix/World/Wave Osc Depth (Vertex Alpha)" {
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _MainTex_ST;
+			    float3 _OscDir;
+			    float4 _OscAxis;
+			    float _OscSpeed;
+			    float _DepthMultiply;
+			CBUFFER_END
 			struct v2f {
 				float4 position    : SV_POSITION0;
 				float3 color       : COLOR0;
@@ -47,11 +54,6 @@ Shader "CpRemix/World/Wave Osc Depth (Vertex Alpha)" {
 				float4 sv_target : SV_Target0;
 			};
 
-			float4 _MainTex_ST;
-			float3 _OscDir;
-			float4 _OscAxis;
-			float  _OscSpeed;
-			float  _DepthMultiply;
 			float  _SurfaceYCoord;
 			float  _DeepestYCoord;
 			float3 _DepthColor;

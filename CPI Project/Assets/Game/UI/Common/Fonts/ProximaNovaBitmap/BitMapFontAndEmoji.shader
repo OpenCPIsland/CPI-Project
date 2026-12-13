@@ -51,6 +51,10 @@ Shader "CpRemix/UI/BitMapFontAndEmoji"
             #pragma target 2.0
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+                float _EmojiScalar;
+            CBUFFER_END
 
             struct appdata_t
             {
@@ -73,8 +77,6 @@ Shader "CpRemix/UI/BitMapFontAndEmoji"
             SAMPLER(sampler_MainTex);
             TEXTURE2D(_EmojiTex);
             SAMPLER(sampler_EmojiTex);
-            half4 _Color;
-            float _EmojiScalar;
 
             v2f vert(appdata_t v)
             {

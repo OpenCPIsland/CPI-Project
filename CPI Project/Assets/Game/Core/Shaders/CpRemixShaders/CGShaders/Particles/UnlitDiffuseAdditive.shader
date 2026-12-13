@@ -42,8 +42,10 @@ Shader "CpRemix/Particles/UnlitDiffuseAdditive"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+            CBUFFER_END
             // Uniforms
-            float4 _MainTex_ST;
             sampler2D _MainTex;
 
             struct v2f

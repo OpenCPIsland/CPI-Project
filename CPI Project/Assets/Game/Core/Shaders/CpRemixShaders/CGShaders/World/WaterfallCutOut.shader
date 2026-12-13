@@ -31,6 +31,12 @@ Shader "CpRemix/World/WaterfallCutOut" {
 			#pragma fragment frag
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float _XScrollSpeed;
+			    float _YScrollSpeed;
+			    float4 _Color;
+			    float _Cutoff;
+			CBUFFER_END
 			struct v2f
 			{
 				float4 position : SV_POSITION0;
@@ -41,11 +47,7 @@ Shader "CpRemix/World/WaterfallCutOut" {
 				float4 sv_target : SV_Target0;
 			};
 			// $Globals ConstantBuffers for Vertex Shader
-			float _XScrollSpeed;
-			float _YScrollSpeed;
 			// $Globals ConstantBuffers for Fragment Shader
-			float4 _Color;
-			float _Cutoff;
 			// Custom ConstantBuffers for Vertex Shader
 			// Custom ConstantBuffers for Fragment Shader
 			// Texture params for Vertex Shader

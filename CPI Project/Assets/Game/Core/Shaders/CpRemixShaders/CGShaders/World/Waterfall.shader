@@ -15,6 +15,12 @@ Shader "CpRemix/World/Waterfall" {
 			ZWrite Off
 			HLSLPROGRAM
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float _XScrollSpeed;
+			    float _YScrollSpeed;
+			    float4 _Reverse;
+			    float4 _Color;
+			CBUFFER_END
             struct Attributes
             {
                 float4 vertex : POSITION;
@@ -44,11 +50,7 @@ Shader "CpRemix/World/Waterfall" {
 				float4 sv_target : SV_Target0;
 			};
 			// $Globals ConstantBuffers for Vertex Shader
-			float _XScrollSpeed;
-			float _YScrollSpeed;
-            float4 _Reverse; // X,Y for reversing directions
 			// $Globals ConstantBuffers for Fragment Shader
-			float4 _Color;
 			// Custom ConstantBuffers for Vertex Shader
 			// Custom ConstantBuffers for Fragment Shader
 			// Texture params for Vertex Shader

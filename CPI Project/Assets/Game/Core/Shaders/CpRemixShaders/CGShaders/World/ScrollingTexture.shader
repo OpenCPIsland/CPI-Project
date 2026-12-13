@@ -31,6 +31,11 @@ Shader "CpRemix/World/ScrollingTexture"
 			// #pragma multi_compile_fog
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float _XScrollSpeed;
+			    float _YScrollSpeed;
+			    float3 _Color;
+			CBUFFER_END
 			struct v2f
 			{
 				float4 position : SV_POSITION0;
@@ -44,10 +49,7 @@ Shader "CpRemix/World/ScrollingTexture"
 				float4 sv_target : SV_Target0;
 			};
 
-			float _XScrollSpeed;
-			float _YScrollSpeed;
 
-			float3 _Color;
 
 			sampler2D _MainTex;
 			

@@ -31,12 +31,14 @@ Shader "CpRemix/Skybox/Vortex"
 			#pragma fragment frag
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _MainTex_ST;
+			    float4 _Tint;
+			    float _RotationSpeed;
+			    float _PivotX;
+			    float _PivotY;
+			CBUFFER_END
 			sampler2D _MainTex;
-			float4 _MainTex_ST;
-			float4 _Tint;
-			float _RotationSpeed;
-			float _PivotX;
-			float _PivotY;
 
 			struct appdata
 			{

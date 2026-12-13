@@ -43,6 +43,12 @@ Shader "CpRemix/World/Terrain 3 Tile" {
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float _RedChannelTexTile;
+			    float _GreenChannelTexTile;
+			    float _BlueChannelTexTile;
+			    float3 _AlphaDepthColor;
+			CBUFFER_END
 			struct v2f
 			{
 			
@@ -61,14 +67,10 @@ Shader "CpRemix/World/Terrain 3 Tile" {
 				float4 sv_target : SV_Target0;
 			};
 			// $Globals ConstantBuffers for Vertex Shader
-			float _RedChannelTexTile;
-			float _GreenChannelTexTile;
-			float _BlueChannelTexTile;
 			float _ShadowPlaneDim;
 			float _ShadowTextureDim;
 			float3 _ShadowPlaneWorldPos;
 			// $Globals ConstantBuffers for Fragment Shader
-			float3 _AlphaDepthColor;
 			// Custom ConstantBuffers for Vertex Shader
 			// Custom ConstantBuffers for Fragment Shader
 			// Texture params for Vertex Shader

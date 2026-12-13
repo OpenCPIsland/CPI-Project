@@ -28,11 +28,13 @@ Shader "CpRemix/World/Wave Osc Unlit (Vertex Alpha)"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float3 _OscDir;
+                float4 _OscAxis;
+                float _OscSpeed;
+            CBUFFER_END
             sampler2D _MainTex;
-            float4    _MainTex_ST;
-            float3    _OscDir;
-            float4    _OscAxis;
-            float     _OscSpeed;
 
             struct appdata
             {

@@ -31,6 +31,9 @@ Shader "CpRemix/World/Vertex Alpha Sine Bounce Lightmap (Fog)"
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _MainTex_ST;
+			CBUFFER_END
 			// Input structure for the vertex shader
 			struct v2f {
 				float2 texcoord : TEXCOORD0;
@@ -42,7 +45,6 @@ Shader "CpRemix/World/Vertex Alpha Sine Bounce Lightmap (Fog)"
 			};
 
 			// Declare shader properties
-			float4 _MainTex_ST;
 			sampler2D _MainTex;
 
 			// Vertex shader

@@ -28,9 +28,11 @@ Shader "Custom/mg_pt_Shader_PizzaSauce"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Color;
+                float4x4 _ScaleTransform;
+            CBUFFER_END
             sampler2D _MainTex;
-            float4 _Color;
-            float4x4 _ScaleTransform;
 
             struct appdata
             {

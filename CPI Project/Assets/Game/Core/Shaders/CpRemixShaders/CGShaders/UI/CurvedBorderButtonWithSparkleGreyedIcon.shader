@@ -71,25 +71,27 @@ Shader "CpRemix/UI/CurvedBorderButtonWithSparkleGreyedIcon"
         #pragma fragment frag
 
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            float4 _Color;
+            float2 _ShadowVec;
+            float4 _Tile;
+            float _RotationScalar;
+            float4 _Centre;
+            float4 _Border;
+            float _AAliasSize;
+            float _BorderSize;
+            float _Roundness;
+            float2 _ShadowInnerVec;
+            float _InnerShading;
+            float _OuterShading;
+            float _OuterShadowBlur;
+            float _InnerShadowBlur;
+            float _TileAttenuation;
+            float _EffectAlpha;
+            float _GreyGamma;
+            float _GreySaturate;
+        CBUFFER_END
 
-        float4 _Color;
-        float2 _ShadowVec;
-        float4 _Tile;
-        float _RotationScalar;
-        float4 _Centre;
-        float4 _Border;
-        float _AAliasSize;
-        float _BorderSize;
-        float _Roundness;
-        float2 _ShadowInnerVec;
-        float _InnerShading;
-        float _OuterShading;
-        float _OuterShadowBlur;
-        float _InnerShadowBlur;
-        float _TileAttenuation;
-        float _EffectAlpha;
-        float _GreyGamma;
-        float _GreySaturate;
         TEXTURE2D(_MainTex);
         SAMPLER(sampler_MainTex);
         TEXTURE2D(_EffectTex);
