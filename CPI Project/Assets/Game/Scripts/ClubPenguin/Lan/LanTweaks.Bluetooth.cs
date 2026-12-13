@@ -11,8 +11,6 @@ namespace ClubPenguin.Net.Lan
 	{
 		private const string BluetoothPref = "LAN.Bluetooth";
 
-		private const string BluetoothHostPref = "LAN.BluetoothHost";
-
 		private const string BluetoothLastPref = "LAN.BluetoothLast";
 
 		private const string BluetoothHostAddress = "localhost";
@@ -37,7 +35,7 @@ namespace ClubPenguin.Net.Lan
 
 		private static int bluetoothHostGeneration;
 
-		[Tweakable("LAN.Bluetooth", Description = "Joins a LAN game over Bluetooth instead of a network: tries paired devices first, then searches for nearby ones. The host needs LAN.Host on with LAN.BluetoothHost. Turn off to go back to Offline Mode.")]
+		[Tweakable("LAN.Bluetooth", Description = "Joins a LAN game over Bluetooth instead of a network: tries paired devices first, then searches for nearby ones. The host needs LAN.Host on.")]
 		[PublicTweak]
 		public static bool Bluetooth
 		{
@@ -59,30 +57,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.BluetoothHost", Description = "When hosting, also lets nearby devices join over Bluetooth with LAN.Bluetooth.")]
-		[PublicTweak]
-		public static bool BluetoothHost
-		{
-			get
-			{
-				return PlayerPrefs.GetInt(BluetoothHostPref, 1) != 0;
-			}
-			set
-			{
-				PlayerPrefs.SetInt(BluetoothHostPref, value ? 1 : 0);
-				PlayerPrefs.Save();
-				if (value)
-				{
-					StartBluetoothHost();
-				}
-				else
-				{
-					StopBluetoothHost();
-				}
-			}
-		}
-
-		[Invokable("LAN.BluetoothMakeDiscoverable", Description = "Makes this device visible to nearby devices so they can find it with LAN.Bluetooth without pairing first. Use it on the host.")]
+		[Invokable("LAN.BluetoothSettings.MakeDiscoverable", Description = "Makes this device visible to nearby devices so they can find it with LAN.Bluetooth without pairing first. Use it on the host.")]
 		[PublicTweak]
 		public static void BluetoothMakeDiscoverable()
 		{
@@ -285,7 +260,7 @@ namespace ClubPenguin.Net.Lan
 
 		private static void StartBluetoothHost()
 		{
-			if (server == null || bluetoothHost != null || !BluetoothHost)
+			if (server == null || bluetoothHost != null)
 			{
 				return;
 			}
