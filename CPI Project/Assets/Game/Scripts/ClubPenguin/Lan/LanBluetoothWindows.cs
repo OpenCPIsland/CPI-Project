@@ -5,9 +5,11 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
+	[NoAutoStaticsCleanup]
 	public sealed class LanBluetoothWindows : ILanBtPlatform
 	{
 		private const int AF_BTH = 32;

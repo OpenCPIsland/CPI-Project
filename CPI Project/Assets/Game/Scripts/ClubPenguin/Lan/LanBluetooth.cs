@@ -291,7 +291,8 @@ namespace ClubPenguin.Net.Lan
 		}
 	}
 
-	public sealed class LanBtMainThread : MonoBehaviour
+	[AutoStaticsCleanup]
+	public sealed partial class LanBtMainThread : MonoBehaviour
 	{
 		private static readonly ConcurrentQueue<Action> queue = new ConcurrentQueue<Action>();
 

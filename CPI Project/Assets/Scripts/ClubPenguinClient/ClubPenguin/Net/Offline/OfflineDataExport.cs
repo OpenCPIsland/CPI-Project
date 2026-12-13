@@ -5,11 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using Tweaker.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace ClubPenguin.Net.Offline
 {
-	public struct OfflineDataExport
+	[AutoStaticsCleanup]
+	public partial struct OfflineDataExport
 	{
 		private const int JETPACK_GOAL_TYPE_COUNT = 7;
 
@@ -248,27 +250,20 @@ namespace ClubPenguin.Net.Offline
 		private static List<Type> GetOfflineDataTypes()
 		{
 			List<Type> result = new List<Type>();
-			foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+			Type[] types;
+			try
 			{
-				Type[] types;
-				try
+				types = typeof(IOfflineData).Assembly.GetTypes();
+			}
+			catch (ReflectionTypeLoadException ex)
+			{
+				types = ex.Types;
+			}
+			foreach (Type type in types)
+			{
+				if (type != null && type.IsValueType && typeof(IOfflineData).IsAssignableFrom(type))
 				{
-					types = assembly.GetTypes();
-				}
-				catch (ReflectionTypeLoadException ex)
-				{
-					types = ex.Types;
-				}
-				catch (Exception)
-				{
-					continue;
-				}
-				foreach (Type type in types)
-				{
-					if (type != null && type.IsValueType && typeof(IOfflineData).IsAssignableFrom(type))
-					{
-						result.Add(type);
-					}
+					result.Add(type);
 				}
 			}
 			return result;

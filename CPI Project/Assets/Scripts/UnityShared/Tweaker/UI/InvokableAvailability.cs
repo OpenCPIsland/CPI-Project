@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Tweaker.UI
 {
-	public static class InvokableAvailability
+	[AutoStaticsCleanup]
+	public static partial class InvokableAvailability
 	{
 		public static readonly Dictionary<string, Func<bool>> Blocked = new Dictionary<string, Func<bool>>();
 
