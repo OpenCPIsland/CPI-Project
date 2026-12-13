@@ -1,10 +1,12 @@
 using ClubPenguin.Core;
 using ClubPenguin.Mix;
 using ClubPenguin.Net;
+using ClubPenguin.Net.Offline;
 using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.Mix.SDK;
 using Disney.MobileNetwork;
+using System;
 using System.Collections.Generic;
 using Tweaker.Core;
 
@@ -63,6 +65,33 @@ namespace ClubPenguin
 			Service.Get<EventDispatcher>().AddListener<SessionEvents.SessionStartedEvent>(onSessionStarted);
 			Service.Get<EventDispatcher>().AddListener<SessionEvents.SessionLogoutEvent>(onLogout);
 			Service.Get<MixLoginCreateService>().OnSoftLoginFailed += onSoftLoginFailed;
+			OfflineDataExport.DataDeleted += onOfflineDataDeleted;
+			OfflineDataExport.IsAccountInUse = isAccountInUse;
+			global::Tweaker.UI.InvokableAvailability.Blocked["Data.Delete"] = isLoggedIn;
+		}
+
+		private bool isLoggedIn()
+		{
+			return !string.IsNullOrEmpty(CurrentUsername);
+		}
+
+		private bool isAccountInUse(string username)
+		{
+			return isLoggedIn();
+		}
+
+		private void onOfflineDataDeleted(string username)
+		{
+			string match = Usernames.Find((string x) => string.Equals(x, username, StringComparison.OrdinalIgnoreCase));
+			if (match != null)
+			{
+				RemoveUsername(match);
+			}
+			else
+			{
+				getAccountDataCache(username).SetValue(string.Empty);
+				getCredentialDataCache(username).SetValue(string.Empty);
+			}
 		}
 
 		private void validateStoredUsernames()

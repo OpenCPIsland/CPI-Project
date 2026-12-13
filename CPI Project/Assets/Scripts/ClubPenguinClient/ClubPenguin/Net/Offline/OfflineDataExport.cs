@@ -3,6 +3,7 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Tweaker.Core;
 using UnityEngine;
 
@@ -82,6 +83,10 @@ namespace ClubPenguin.Net.Offline
 		public JetpackRebootOfflineData JetpackReboot;
 
 		public string SavedLocalOutfits;
+
+		public static event Action<string> DataDeleted;
+
+		public static Func<string, bool> IsAccountInUse;
 
 		[Invokable("Data.Export", Description = "Copy all of the account data for the given username into the clipboard")]
 		[PublicTweak(2018, 12, 21)]
@@ -173,6 +178,122 @@ namespace ClubPenguin.Net.Offline
 			WriteImportedData(offlineDataExport, userName);
 #endif
         }
+
+		[PublicTweak(2018, 12, 21)]
+		[Invokable("Data.Delete", Description = "Deletes all of the account data for the given username. Only works while logged out.")]
+		public static void DeleteData(string userName)
+		{
+			userName = (userName ?? "").Trim();
+			if (userName.Length == 0)
+			{
+				Debug.LogError("Data.Delete needs a username.");
+				return;
+			}
+			string token = RegistrationProfile.Id(userName);
+			if ((IsAccountInUse != null) ? IsAccountInUse(userName) : (Service.IsSet<OfflineDatabase>() && Service.Get<OfflineDatabase>().AccessToken == token))
+			{
+				Debug.LogError("Log out before deleting account data.");
+				return;
+			}
+			RegistrationProfile registrationProfile = OfflineDatabase.Read<RegistrationProfile>(token);
+			string storedName = !string.IsNullOrEmpty(registrationProfile.userName) ? registrationProfile.userName : userName;
+			foreach (Type type in GetOfflineDataTypes())
+			{
+				PlayerPrefs.DeleteKey(GetPlatformKey("ol." + type.Name + "." + token));
+			}
+			string catalogKey = GetPlatformKey("ol." + typeof(ClothingCatalogOfflineData).Name + ".clothing_catalog_offline");
+			if (PlayerPrefs.HasKey(catalogKey))
+			{
+				ClothingCatalogOfflineData clothingCatalog = OfflineDatabase.Read<ClothingCatalogOfflineData>("clothing_catalog_offline");
+				if (clothingCatalog.UserCurrentSubmissionByChallenge != null)
+				{
+					List<string> owned = new List<string>();
+					foreach (string key in clothingCatalog.UserCurrentSubmissionByChallenge.Keys)
+					{
+						if (key.StartsWith(userName + ":", StringComparison.OrdinalIgnoreCase) || key.StartsWith(storedName + ":", StringComparison.OrdinalIgnoreCase))
+						{
+							owned.Add(key);
+						}
+					}
+					if (owned.Count > 0)
+					{
+						foreach (string key in owned)
+						{
+							clothingCatalog.UserCurrentSubmissionByChallenge.Remove(key);
+						}
+						OfflineDatabase.Write(clothingCatalog, "clothing_catalog_offline");
+					}
+				}
+			}
+			foreach (string name in new string[2] { userName, storedName })
+			{
+				PlayerPrefs.DeleteKey(GetPlatformKey("OfflineMinigameProgress_Day_" + name));
+				PlayerPrefs.DeleteKey(GetPlatformKey("OfflineMinigameProgress_fishing_" + name));
+			}
+			PlayerPrefs.DeleteKey(GetLocalOutfitsPlayerPrefsKey(userName));
+			DeleteJetpackRebootData(userName);
+			string lastLoginKey = GetPlatformKey("ol.lastLoginUserName");
+			if (string.Equals(PlayerPrefs.GetString(lastLoginKey, ""), userName, StringComparison.OrdinalIgnoreCase))
+			{
+				PlayerPrefs.DeleteKey(lastLoginKey);
+			}
+			PlayerPrefs.Save();
+			if (DataDeleted != null)
+			{
+				DataDeleted(storedName);
+			}
+			Debug.Log("Deleted the account data for " + storedName + ".");
+		}
+
+		private static List<Type> GetOfflineDataTypes()
+		{
+			List<Type> result = new List<Type>();
+			foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+			{
+				Type[] types;
+				try
+				{
+					types = assembly.GetTypes();
+				}
+				catch (ReflectionTypeLoadException ex)
+				{
+					types = ex.Types;
+				}
+				catch (Exception)
+				{
+					continue;
+				}
+				foreach (Type type in types)
+				{
+					if (type != null && type.IsValueType && typeof(IOfflineData).IsAssignableFrom(type))
+					{
+						result.Add(type);
+					}
+				}
+			}
+			return result;
+		}
+
+		private static void DeleteJetpackRebootData(string userName)
+		{
+			PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "mg_jr_BestDistance"));
+			PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "mg_jr_MostCoins"));
+			for (int goalType = 0; goalType < JETPACK_GOAL_TYPE_COUNT; goalType++)
+			{
+				for (int duration = 0; duration < JETPACK_GOAL_DURATION_COUNT; duration++)
+				{
+					string goalName = JETPACK_GOAL_TYPES[goalType] + "_" + JETPACK_GOAL_DURATIONS[duration];
+					PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, goalName + "_level"));
+					PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, goalName + "_progress"));
+				}
+			}
+			for (int i = 0; i < JETPACK_ACTIVE_GOAL_COUNT; i++)
+			{
+				PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "activeGoal_number_" + i + "_duration"));
+				PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "activeGoal_number_" + i + "_progress"));
+			}
+			PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "mg_jr_PlayerScopedMigration_v2"));
+		}
 
 #if UNITY_WEBGL
         private static void OnClipboardReceived(string text, string userName)
