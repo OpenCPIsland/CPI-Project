@@ -104,7 +104,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.LocalNetworkJoin", Description = "Joins a LAN game: the host in LAN.JoinAddress when one is set, otherwise the first one found on this network. Turn off to go back to Offline Mode.")]
+		[Tweakable("LAN.NetworkJoin", Description = "Joins a LAN game: the host in LAN.JoinAddress when one is set, otherwise the first one found on this network. Turn off to go back to Offline Mode.")]
 		[PublicTweak]
 		public static bool Join
 		{
