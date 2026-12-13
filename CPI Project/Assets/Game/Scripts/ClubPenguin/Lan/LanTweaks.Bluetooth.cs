@@ -35,7 +35,7 @@ namespace ClubPenguin.Net.Lan
 
 		private static int bluetoothHostGeneration;
 
-		[Tweakable("LAN.Bluetooth", Description = "Joins a LAN game over Bluetooth instead of a network: tries paired devices first, then searches for nearby ones. The host needs LAN.Host on.")]
+		[Tweakable("LAN.BluetoothJoin", Description = "Joins a LAN game over Bluetooth instead of a network: tries paired devices first, then searches for nearby ones. The host needs LAN.Host on.")]
 		[PublicTweak]
 		public static bool Bluetooth
 		{
@@ -57,7 +57,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Invokable("LAN.BluetoothSettings.MakeDiscoverable", Description = "Makes this device visible to nearby devices so they can find it with LAN.Bluetooth without pairing first. Use it on the host.")]
+		[Invokable("LAN.BluetoothSettings.MakeDiscoverable", Description = "Makes this device visible to nearby devices so they can find it with Bluetooth joining without pairing first. Use it on the host.")]
 		[PublicTweak]
 		public static void BluetoothMakeDiscoverable()
 		{
