@@ -14,6 +14,7 @@ Shader "CpRemix/UI/TextSlow"
 
         [KeywordEnum(Off,Sine)] _OscMode ("Oscillation Mode", Float) = 0
         _Oscillation ("X Speed, X Amp, Y Speed, Y Amp", Vector) = (1,0.01,1,0.01)
+        [HideInInspector] _TextureSampleAdd ("Texture Sample Add", Vector) = (0,0,0,0)
     }
 
     SubShader
