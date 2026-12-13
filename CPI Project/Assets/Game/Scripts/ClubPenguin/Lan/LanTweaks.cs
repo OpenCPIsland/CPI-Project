@@ -348,7 +348,7 @@ namespace ClubPenguin.Net.Lan
 				}
 				if (server != null)
 				{
-					return "Hosting on " + LanBeacon.LocalAddress() + " (" + (server.PlayerCount - server.Bots.Count) + " connected, " + server.Bots.Count + " bots)" + BluetoothHostStatus();
+					return "Hosting (" + (server.PlayerCount - server.Bots.Count) + " connected, " + server.Bots.Count + " bots)" + BluetoothHostStatus();
 				}
 				if (joinedAddress != null)
 				{
