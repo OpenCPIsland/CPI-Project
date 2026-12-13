@@ -313,7 +313,7 @@ namespace ClubPenguin.Net.Lan
 				catch (Exception)
 				{
 				}
-				if (ep == null || !IPAddress.IsLoopback(ep.Address))
+				if (!LanBluetooth.IsLocal(ep))
 				{
 					c.Close();
 					clients.Remove(c);
@@ -376,7 +376,7 @@ namespace ClubPenguin.Net.Lan
 					catch (Exception)
 					{
 					}
-					if (remoteClosed && (remote == null || !IPAddress.IsLoopback(remote.Address)))
+					if (remoteClosed && !LanBluetooth.IsLocal(remote))
 					{
 						conn.Close();
 						return;
@@ -613,7 +613,7 @@ namespace ClubPenguin.Net.Lan
 			try
 			{
 				IPEndPoint ep = conn.Socket.RemoteEndPoint as IPEndPoint;
-				return (ep != null) ? ep.Address.ToString() : "";
+				return (ep != null) ? (LanBluetooth.BridgedAddress(ep) ?? ep.Address.ToString()) : "";
 			}
 			catch (Exception)
 			{
@@ -626,7 +626,7 @@ namespace ClubPenguin.Net.Lan
 			try
 			{
 				IPEndPoint ep = conn.Socket.RemoteEndPoint as IPEndPoint;
-				return ep != null && IPAddress.IsLoopback(ep.Address);
+				return LanBluetooth.IsLocal(ep);
 			}
 			catch (Exception)
 			{

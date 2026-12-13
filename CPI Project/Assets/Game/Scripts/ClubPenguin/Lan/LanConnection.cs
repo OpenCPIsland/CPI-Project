@@ -138,7 +138,7 @@ namespace ClubPenguin.Net.Lan
 			this.server = server;
 			this.socket = socket;
 			IPEndPoint ep = socket.RemoteEndPoint as IPEndPoint;
-			Address = (ep != null) ? ep.Address.ToString() : "";
+			Address = (ep != null) ? (LanBluetooth.BridgedAddress(ep) ?? ep.Address.ToString()) : "";
 			Player = new LanPlayer(this);
 			LastInboundMs = server.Loop.NowMs;
 		}

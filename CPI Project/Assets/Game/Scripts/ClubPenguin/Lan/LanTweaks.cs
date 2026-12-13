@@ -202,6 +202,7 @@ namespace ClubPenguin.Net.Lan
 				{
 					PlayerPrefs.DeleteKey(HostPref);
 					PlayerPrefs.DeleteKey(JoinPref);
+					PlayerPrefs.DeleteKey(BluetoothPref);
 					PlayerPrefs.Save();
 				}
 			}
@@ -347,11 +348,16 @@ namespace ClubPenguin.Net.Lan
 				}
 				if (server != null)
 				{
-					return "Hosting on " + LanBeacon.LocalAddress() + " (" + (server.PlayerCount - server.Bots.Count) + " connected, " + server.Bots.Count + " bots)";
+					return "Hosting on " + LanBeacon.LocalAddress() + " (" + (server.PlayerCount - server.Bots.Count) + " connected, " + server.Bots.Count + " bots)" + BluetoothHostStatus();
 				}
 				if (joinedAddress != null)
 				{
 					return "Connected to " + (string.IsNullOrEmpty(joinedName) ? joinedAddress : joinedName);
+				}
+				string bluetooth = BluetoothStatus();
+				if (bluetooth != null)
+				{
+					return bluetooth;
 				}
 				if (directAddress != null)
 				{
@@ -391,6 +397,7 @@ namespace ClubPenguin.Net.Lan
 			}
 			PlayerPrefs.SetInt(HostPref, (server != null) ? 1 : 0);
 			PlayerPrefs.SetInt(JoinPref, (joinEnabled || directActive) ? 1 : 0);
+			PlayerPrefs.SetInt(BluetoothPref, bluetoothJoinEnabled ? 1 : 0);
 			PlayerPrefs.Save();
 		}
 
@@ -421,6 +428,10 @@ namespace ClubPenguin.Net.Lan
 					StartJoining();
 				}
 			}
+			else if (PlayerPrefs.GetInt(BluetoothPref, 0) == 1)
+			{
+				StartBluetoothJoin();
+			}
 			return true;
 		}
 
@@ -436,6 +447,7 @@ namespace ClubPenguin.Net.Lan
 			LanServicesClient.Ensure();
 			StopJoining();
 			StopDirectJoin();
+			StopBluetoothJoin();
 			RequestLocalNetwork();
 			LanServerData data = new LanServerData();
 			data.PartyGames = LoadText("Lan/party-games");
@@ -463,6 +475,7 @@ namespace ClubPenguin.Net.Lan
 			client.SetHost(IPAddress.Loopback.ToString());
 			ReloadZone();
 			ApplyBots();
+			StartBluetoothHost();
 		}
 
 		private static void ApplyBots()
@@ -769,6 +782,7 @@ namespace ClubPenguin.Net.Lan
 				beacon.Stop();
 				beacon = null;
 			}
+			StopBluetoothHost();
 			server.DisconnectRemote();
 			CoroutineRunner.StartPersistent(stopServerLater(server), owner, "LanStopServer");
 			server = null;
@@ -783,6 +797,7 @@ namespace ClubPenguin.Net.Lan
 			HookQuit();
 			ApplyPassword();
 			StopDirectJoin();
+			StopBluetoothJoin();
 			LanServicesClient.Ensure();
 			joinEnabled = true;
 			AcquireMulticast();
@@ -823,6 +838,7 @@ namespace ClubPenguin.Net.Lan
 			HookQuit();
 			ApplyPassword();
 			StopJoining();
+			StopBluetoothJoin();
 			Disconnect();
 			LanServicesClient.Ensure();
 			directActive = true;
@@ -1093,6 +1109,7 @@ namespace ClubPenguin.Net.Lan
 			Application.quitting += delegate
 			{
 				joinEnabled = false;
+				ShutdownBluetooth();
 				if (finder != null)
 				{
 					finder.Stop();
