@@ -94,6 +94,7 @@ namespace MinigameFramework
             m_activeMinigame = _minigame;
             m_activeMinigame.MusicVolume = ClassicMiniGames.MainGameMusicVolume;
             m_activeMinigame.SFxVolume = ClassicMiniGames.MainGameSFXVolume;
+            NGUITools.soundVolume = Mathf.Clamp01(ClassicMiniGames.MainGameSFXVolume);
             m_activeMinigame.ResumeGame();
         }
 

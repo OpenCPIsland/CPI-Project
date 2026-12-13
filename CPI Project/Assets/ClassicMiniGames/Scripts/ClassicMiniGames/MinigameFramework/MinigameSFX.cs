@@ -84,7 +84,7 @@ namespace MinigameFramework
 		{
 			if (AudioTrack != null)
 			{
-				AudioTrack.volume = sfxVolume;
+				MinigameAudioGain.Apply(AudioTrack, sfxVolume);
 			}
 		}
 	}

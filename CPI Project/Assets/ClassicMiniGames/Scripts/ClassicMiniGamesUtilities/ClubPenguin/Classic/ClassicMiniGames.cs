@@ -91,8 +91,8 @@ namespace ClubPenguin.Classic
 		{
 			if (Service.IsSet<AudioController>())
 			{
-				MainGameMusicVolume = Service.Get<AudioController>().MusicVolume;
-				MainGameSFXVolume = Service.Get<AudioController>().SFXVolume;
+				MainGameMusicVolume = Mathf.Max(0f, Service.Get<AudioController>().MusicVolume);
+				MainGameSFXVolume = Mathf.Max(0f, Service.Get<AudioController>().SFXVolume);
 			}
 		}
 

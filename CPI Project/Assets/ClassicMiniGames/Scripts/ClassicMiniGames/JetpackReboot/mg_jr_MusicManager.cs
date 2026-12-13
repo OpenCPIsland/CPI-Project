@@ -109,7 +109,7 @@ namespace JetpackReboot
 		{
 			foreach (AudioSource value in m_availableTracks.Values)
 			{
-				value.volume = volume;
+				MinigameFramework.MinigameAudioGain.Apply(value, volume);
 			}
 		}
 	}

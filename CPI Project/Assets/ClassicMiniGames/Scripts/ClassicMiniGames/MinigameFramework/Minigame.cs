@@ -228,7 +228,7 @@ namespace MinigameFramework
 		{
 			foreach (AudioSource item in m_pausedMusic)
 			{
-				item.volume = MusicVolume;
+				MinigameAudioGain.Apply(item, MusicVolume);
 				item.Play();
 			}
 			m_pausedMusic.Clear();
@@ -246,7 +246,7 @@ namespace MinigameFramework
 
 		internal void RegisterMusic(AudioSource _track)
 		{
-			_track.volume = MusicVolume;
+			MinigameAudioGain.Apply(_track, MusicVolume);
 			m_registeredMusic.Add(_track);
 		}
 
@@ -256,7 +256,7 @@ namespace MinigameFramework
 			{
 				if (item.clip.name == _name)
 				{
-					item.volume = MusicVolume;
+					MinigameAudioGain.Apply(item, MusicVolume);
 					item.Stop();
 					item.Play();
 				}
@@ -348,7 +348,7 @@ namespace MinigameFramework
 			}
 			foreach (AudioSource item2 in m_registeredMusic)
 			{
-				item2.volume = musicVolume;
+				MinigameAudioGain.Apply(item2, musicVolume);
 			}
 		}
 
