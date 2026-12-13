@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Game.PartyGames
 {
-	public class DanceBattleLobby : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class DanceBattleLobby : MonoBehaviour
 	{
 		public GameObject PlayerPositionParent;
 

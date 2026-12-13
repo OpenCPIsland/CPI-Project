@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Domain.Diagnostics
 {
+	[NoAutoStaticsCleanup]
 	public class StructuredLogObject
 	{
 		private static string valueToken = "Value";

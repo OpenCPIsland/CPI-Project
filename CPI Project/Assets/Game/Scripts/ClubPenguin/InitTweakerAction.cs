@@ -11,15 +11,17 @@ using Tweaker.AssemblyScanner;
 using Tweaker.Core;
 using Tweaker.UI;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(InitContentSchedulerServiceAction))]
 	[RequireComponent(typeof(InitConditionalConfigurationAction))]
 	[RequireComponent(typeof(InitCoreServicesAction))]
 	[RequireComponent(typeof(InitGameDataAction))]
 	[RequireComponent(typeof(InitNetworkControllerAction))]
-	public class InitTweakerAction : InitActionComponent
+	public partial class InitTweakerAction : InitActionComponent
 	{
 		public TweakerConsoleController TweakerController;
 

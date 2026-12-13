@@ -4,10 +4,12 @@ using ClubPenguin.Net.Domain;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class SnowballLauncher : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class SnowballLauncher : MonoBehaviour
 	{
 		public float Speed = 10f;
 

@@ -1,5 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace DI.Threading
 {
+	[NoAutoStaticsCleanup]
 	public class NullDispatcher : DispatcherBase
 	{
 		public static NullDispatcher Null = new NullDispatcher();

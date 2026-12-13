@@ -8,9 +8,11 @@ using Disney.Mix.SDK;
 using Disney.MobileNetwork;
 using System.Collections.Generic;
 using Tweaker.Core;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	public class FriendsDataModelService : AbstractDataModelService, IFriendEvents
 	{
 		[Tweakable("UI.Friends.MaxFriendsCount")]

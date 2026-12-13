@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
@@ -43,6 +44,7 @@ namespace ClubPenguin.Net.Lan
 		public const byte Array = 10;
 	}
 
+	[NoAutoStaticsCleanup]
 	public sealed class SfsValue
 	{
 		public readonly SfsType Type;

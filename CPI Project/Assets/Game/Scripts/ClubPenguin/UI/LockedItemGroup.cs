@@ -1,9 +1,11 @@
 using Disney.Kelowna.Common;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class LockedItemGroup : LockedItemTag
 	{
 		private static Color32 LOCKED_THEME_NAME_TEXT_COLOR = new Color32(55, 8, 112, byte.MaxValue);

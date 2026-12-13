@@ -7,9 +7,11 @@ using Disney.MobileNetwork;
 using HutongGames.PlayMaker;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	[ActionCategory("GUI")]
 	public class ShowItemRewardPopupAction : FsmStateAction
 	{

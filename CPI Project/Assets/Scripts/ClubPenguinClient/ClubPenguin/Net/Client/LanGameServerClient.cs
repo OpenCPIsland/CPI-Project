@@ -3,10 +3,12 @@ using ClubPenguin.Net.Domain;
 using ClubPenguin.Net.Domain.Igloo;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client
 {
-	public static class LanGameServerHost
+	[AutoStaticsCleanup]
+	public static partial class LanGameServerHost
 	{
 		public static string Address
 		{
@@ -22,7 +24,8 @@ namespace ClubPenguin.Net.Client
 	}
 
 #if !UNITY_WEBGL
-	public class LanGameServerClient : IGameServerClient
+	[AutoStaticsCleanup]
+	public partial class LanGameServerClient : IGameServerClient
 	{
 		private readonly ClubPenguinClient clubPenguinClient;
 

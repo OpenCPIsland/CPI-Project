@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Internal/Draw Call")]
 [ExecuteInEditMode]
-public class UIDrawCall : MonoBehaviour
+public partial class UIDrawCall : MonoBehaviour
 {
 	public enum Clipping
 	{

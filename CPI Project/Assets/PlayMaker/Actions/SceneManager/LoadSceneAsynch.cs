@@ -8,12 +8,14 @@ using System.Collections.Generic;
 
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HutongGames.PlayMaker.Actions
 {
+	[AutoStaticsCleanup]
 	[ActionCategory(ActionCategory.Scene)]
 	[Tooltip("Loads the scene by its name or index in Build Settings.")]
-	public class LoadSceneAsynch : FsmStateAction
+	public partial class LoadSceneAsynch : FsmStateAction
 	{
 		[Tooltip("The reference options of the Scene")]
 		public GetSceneActionBase.SceneSimpleReferenceOptions sceneReference;

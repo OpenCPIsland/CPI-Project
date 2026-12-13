@@ -4,7 +4,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 [Serializable]
 [RequireComponent(typeof(RectTransform), typeof(CanvasRenderer))]
 public class TextWithEvents : Text

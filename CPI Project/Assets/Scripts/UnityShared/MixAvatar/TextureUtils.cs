@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace MixAvatar
 {
-	public class TextureUtils
+	[AutoStaticsCleanup]
+	public partial class TextureUtils
 	{
+		[NoAutoStaticsCleanup]
 		private static int HELPER_TEX_DIMENSION = 8;
 
 		private static Texture2D ALPHA0_TEX;

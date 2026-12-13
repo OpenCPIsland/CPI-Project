@@ -1,10 +1,12 @@
 #define UNITY_ASSERTIONS
 using UnityEngine;
 using UnityEngine.Assertions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class CreateLightMap : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class CreateLightMap : MonoBehaviour
 	{
 		private const float SHADOW_BIAS = 0.001f;
 

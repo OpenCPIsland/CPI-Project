@@ -1,5 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace NUnit.Framework.Api
 {
+	[NoAutoStaticsCleanup]
 	public class ResultState
 	{
 		private readonly TestStatus status;

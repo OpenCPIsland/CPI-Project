@@ -10,9 +10,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class ChatPhrasePanelStateHandler : MonoBehaviour
 	{
 		public Transform[] ContentParents;

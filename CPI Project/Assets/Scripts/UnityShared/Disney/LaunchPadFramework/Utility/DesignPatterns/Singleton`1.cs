@@ -1,11 +1,14 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.LaunchPadFramework.Utility.DesignPatterns
 {
-	public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 	{
 		private static volatile T m_instance;
 
+		[NoAutoStaticsCleanup]
 		private static object m_lock = new object();
 
 		private static bool applicationIsQuitting = false;

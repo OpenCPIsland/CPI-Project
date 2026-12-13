@@ -11,10 +11,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Halloween
 {
-	public class ProgressOverTime : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class ProgressOverTime : MonoBehaviour
 	{
 		public GameObject scenePrefab;
 

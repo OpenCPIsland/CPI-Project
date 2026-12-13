@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Interaction/Event Trigger")]
-public class UIEventTrigger : MonoBehaviour
+public partial class UIEventTrigger : MonoBehaviour
 {
 	public static UIEventTrigger current;
 

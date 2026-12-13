@@ -1,5 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace ClubPenguin.IslandTargets
 {
+	[NoAutoStaticsCleanup]
 	public static class IslandTargetSettings
 	{
 		public static float TARGET_REGENERATE_HEALTH_RATE = 0.25f;

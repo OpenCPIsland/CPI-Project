@@ -8,10 +8,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class GameData : IGameData
+	[AutoStaticsCleanup]
+	public partial class GameData : IGameData
 	{
 		private bool loadedDefinitions = false;
 

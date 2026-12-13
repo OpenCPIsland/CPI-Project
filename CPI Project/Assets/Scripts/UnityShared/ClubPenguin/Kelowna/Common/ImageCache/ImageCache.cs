@@ -4,7 +4,6 @@ using Disney.Manimal.Common.Util;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
 
 namespace ClubPenguin.Kelowna.Common.ImageCache
@@ -20,6 +19,10 @@ namespace ClubPenguin.Kelowna.Common.ImageCache
 		private const string PLAYERPREFS_CLEARED_KEY = "cp.ImageCache.ClearedVersion";
 
 		private const string DEFAULT_CLEARED_VALUE = "1.0";
+
+		private const int MANIFEST_MAGIC = 0x4D434943;
+
+		private const int MANIFEST_VERSION = 1;
 
 		private List<DImageCache> manifest;
 
@@ -175,10 +178,9 @@ namespace ClubPenguin.Kelowna.Common.ImageCache
 			{
 				try
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					using (FileStream serializationStream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.Read))
+					using (FileStream serializationStream = new FileStream(path, FileMode.Open, FileAccess.Read))
 					{
-						manifest = (List<DImageCache>)binaryFormatter.Deserialize(serializationStream);
+						manifest = readManifest(serializationStream);
 					}
 				}
 				catch (Exception ex)
@@ -249,16 +251,57 @@ namespace ClubPenguin.Kelowna.Common.ImageCache
 			string path = PathUtil.Combine(text, "cacheManifest.dat");
 			try
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				using (FileStream serializationStream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.Write))
+				using (FileStream serializationStream = new FileStream(path, FileMode.Create, FileAccess.Write))
 				{
-					binaryFormatter.Serialize(serializationStream, manifest);
+					writeManifest(serializationStream, manifest);
 				}
 			}
 			catch (Exception ex)
 			{
 				Log.LogError(this, "Unable to save image cache manifest. Message: " + ex.Message);
 				Log.LogException(this, ex);
+			}
+		}
+
+		private static List<DImageCache> readManifest(Stream stream)
+		{
+			using (BinaryReader binaryReader = new BinaryReader(stream))
+			{
+				if (binaryReader.ReadInt32() != MANIFEST_MAGIC || binaryReader.ReadInt32() != MANIFEST_VERSION)
+				{
+					throw new InvalidDataException("Unrecognized image cache manifest format.");
+				}
+				int count = binaryReader.ReadInt32();
+				if (count < 0)
+				{
+					throw new InvalidDataException("Invalid image cache manifest entry count.");
+				}
+				List<DImageCache> list = new List<DImageCache>(count);
+				for (int i = 0; i < count; i++)
+				{
+					DImageCache item = default(DImageCache);
+					item.Hashname = binaryReader.ReadString();
+					item.Filesize = binaryReader.ReadInt32();
+					item.Timestamp = binaryReader.ReadInt64();
+					list.Add(item);
+				}
+				return list;
+			}
+		}
+
+		private static void writeManifest(Stream stream, List<DImageCache> entries)
+		{
+			using (BinaryWriter binaryWriter = new BinaryWriter(stream))
+			{
+				binaryWriter.Write(MANIFEST_MAGIC);
+				binaryWriter.Write(MANIFEST_VERSION);
+				binaryWriter.Write(entries.Count);
+				for (int i = 0; i < entries.Count; i++)
+				{
+					binaryWriter.Write(entries[i].Hashname ?? string.Empty);
+					binaryWriter.Write(entries[i].Filesize);
+					binaryWriter.Write(entries[i].Timestamp);
+				}
 			}
 		}
 

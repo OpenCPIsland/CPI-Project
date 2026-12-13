@@ -1,8 +1,10 @@
 using Disney.Kelowna.Common;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class DNotification
 	{
 		public enum NotificationType

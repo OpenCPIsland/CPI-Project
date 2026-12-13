@@ -7,11 +7,13 @@ using Disney.MobileNetwork;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Assertions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(Canvas))]
-	public class InteractInWorldIconController : MonoBehaviour
+	public partial class InteractInWorldIconController : MonoBehaviour
 	{
 		public enum InteractInWorldIconType
 		{

@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Pizzatron
 {
+	[NoAutoStaticsCleanup]
 	public class mg_pt_ChefObject : MonoBehaviour
 	{
 		private static string ANIM_TRIGGER_LOOK = "look";

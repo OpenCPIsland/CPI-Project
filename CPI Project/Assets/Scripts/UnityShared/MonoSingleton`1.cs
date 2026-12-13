@@ -1,9 +1,12 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class MonoSingleton<T> : MonoBehaviour where T : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class MonoSingleton<T> : MonoBehaviour where T : MonoBehaviour
 {
     private static T _instance;
 
+    [NoAutoStaticsCleanup]
     private static object _lock = new object();
 
     public static T Instance

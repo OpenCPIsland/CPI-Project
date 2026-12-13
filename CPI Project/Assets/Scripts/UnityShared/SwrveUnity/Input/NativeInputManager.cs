@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SwrveUnity.Input
 {
-    public class NativeInputManager : IInputManager
+    [AutoStaticsCleanup]
+    public partial class NativeInputManager : IInputManager
     {
         private static NativeInputManager instance;
 

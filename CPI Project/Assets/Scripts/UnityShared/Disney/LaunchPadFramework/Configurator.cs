@@ -5,9 +5,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.LaunchPadFramework
 {
+	[NoAutoStaticsCleanup]
 	public class Configurator
 	{
 		public class ConfigurationFileInfo

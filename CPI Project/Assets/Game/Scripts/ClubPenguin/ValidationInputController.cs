@@ -7,9 +7,11 @@ using System.Collections;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(InputFieldValidator))]
 	public class ValidationInputController : MonoBehaviour
 	{

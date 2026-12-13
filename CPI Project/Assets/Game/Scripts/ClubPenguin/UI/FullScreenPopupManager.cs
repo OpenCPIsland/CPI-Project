@@ -9,10 +9,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class FullScreenPopupManager : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class FullScreenPopupManager : MonoBehaviour
 	{
 		public delegate void PrefabInstantiatedCallback(PrefabContentKey PrefabContentKey, GameObject instance);
 

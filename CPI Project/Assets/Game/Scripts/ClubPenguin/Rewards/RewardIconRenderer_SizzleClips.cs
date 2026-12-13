@@ -3,9 +3,11 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class RewardIconRenderer_SizzleClips : IRewardIconRenderer
 	{
 		public static readonly SpriteContentKey SizzleClipIconContentKey = new SpriteContentKey("SizzleClipIcons/*");

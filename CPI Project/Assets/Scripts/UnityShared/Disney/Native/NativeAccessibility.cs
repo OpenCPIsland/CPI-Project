@@ -2,9 +2,11 @@ using System;
 using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Native
 {
+	[NoAutoStaticsCleanup]
 	public class NativeAccessibility : MonoBehaviour
 	{
 		private static bool isVoiceOverInEditorOn = false;

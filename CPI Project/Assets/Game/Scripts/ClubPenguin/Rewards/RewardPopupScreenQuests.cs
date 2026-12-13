@@ -8,9 +8,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class RewardPopupScreenQuests : RewardPopupScreen
 	{
 		private const string MEMBER_NOTIFICATION_TOKEN = "MemberNotification.RewardScreen.QuestText";

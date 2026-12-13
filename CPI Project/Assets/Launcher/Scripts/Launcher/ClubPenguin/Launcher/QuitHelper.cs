@@ -3,10 +3,12 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Launcher
 {
-	public static class QuitHelper
+	[AutoStaticsCleanup]
+	public static partial class QuitHelper
 	{
 		private static bool isQuitting = false;
 

@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
-public class EasyJoystick : MonoBehaviour
+public partial class EasyJoystick : MonoBehaviour
 {
     public delegate void JoystickMoveStartHandler(MovingJoystick move);
 

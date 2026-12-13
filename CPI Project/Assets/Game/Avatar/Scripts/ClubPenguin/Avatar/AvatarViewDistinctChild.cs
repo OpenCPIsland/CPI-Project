@@ -3,11 +3,13 @@ using Disney.MobileNetwork;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Avatar
 {
+	[AutoStaticsCleanup]
 	[DisallowMultipleComponent]
-	public class AvatarViewDistinctChild : AvatarBaseAsync
+	public partial class AvatarViewDistinctChild : AvatarBaseAsync
 	{
 		private Renderer rend;
 

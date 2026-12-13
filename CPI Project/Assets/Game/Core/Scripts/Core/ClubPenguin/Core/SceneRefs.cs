@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Core
 {
-	public static class SceneRefs
+	[AutoStaticsCleanup]
+	public static partial class SceneRefs
 	{
 		private interface ISceneRefWrapper
 		{
@@ -15,7 +17,8 @@ namespace ClubPenguin.Core
 			void Unset();
 		}
 
-		private class SceneRefWrapper<T> : ISceneRefWrapper
+		[AutoStaticsCleanup]
+		private partial class SceneRefWrapper<T> : ISceneRefWrapper
 		{
 			public static T instance = default(T);
 

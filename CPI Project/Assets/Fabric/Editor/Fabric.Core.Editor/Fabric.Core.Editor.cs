@@ -5,7 +5,6 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -20,6 +19,7 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
+using UnityEngine.Assemblies;
 
 [assembly: ComVisible(false)]
 [assembly: AssemblyFileVersion("4.0.1.0")]
@@ -9114,7 +9114,7 @@ namespace Fabric
 
 		private static Type FindTypeByName(string typeName)
 		{
-			Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+			IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
 			foreach (Assembly assembly in assemblies)
 			{
 				Type type = assembly.GetType(typeName);
@@ -15112,11 +15112,63 @@ namespace Fabric
 
 		public static T DeepCopy<T>(T other)
 		{
-			using MemoryStream memoryStream = new MemoryStream();
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			binaryFormatter.Serialize(memoryStream, other);
-			memoryStream.Position = 0L;
-			return (T)binaryFormatter.Deserialize(memoryStream);
+			return (T)DeepCopyObject(other, new Dictionary<object, object>(new ReferenceComparer()));
+		}
+
+		private sealed class ReferenceComparer : IEqualityComparer<object>
+		{
+			public new bool Equals(object x, object y)
+			{
+				return ReferenceEquals(x, y);
+			}
+
+			public int GetHashCode(object obj)
+			{
+				return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj);
+			}
+		}
+
+		private static object DeepCopyObject(object source, Dictionary<object, object> copies)
+		{
+			if (source == null)
+			{
+				return null;
+			}
+			Type type = source.GetType();
+			if (type.IsPrimitive || type.IsEnum || source is string || source is decimal || source is UnityEngine.Object || (!type.IsSerializable && !type.IsValueType))
+			{
+				return source;
+			}
+			if (copies.TryGetValue(source, out object existing))
+			{
+				return existing;
+			}
+			if (source is Array array)
+			{
+				Array arrayCopy = (Array)array.Clone();
+				copies[source] = arrayCopy;
+				if (!type.GetElementType().IsPrimitive)
+				{
+					for (int i = 0; i < arrayCopy.Length; i++)
+					{
+						arrayCopy.SetValue(DeepCopyObject(array.GetValue(i), copies), i);
+					}
+				}
+				return arrayCopy;
+			}
+			object copy = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(type);
+			copies[source] = copy;
+			for (Type t = type; t != null && t != typeof(object); t = t.BaseType)
+			{
+				foreach (FieldInfo field in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+				{
+					if (!field.IsNotSerialized)
+					{
+						field.SetValue(copy, DeepCopyObject(field.GetValue(source), copies));
+					}
+				}
+			}
+			return copy;
 		}
 
 		public static bool IsSerializable(object obj)

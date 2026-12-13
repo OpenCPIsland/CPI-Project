@@ -3,7 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 public class DebugConsole
 {
 	public static bool showTextEdit;

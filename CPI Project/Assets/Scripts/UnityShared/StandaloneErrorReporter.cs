@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public static class StandaloneErrorReporter
+[AutoStaticsCleanup]
+public static partial class StandaloneErrorReporter
 {
+	[NoAutoStaticsCleanup]
 	private static volatile bool logUnhandledExceptionAsCrash = false;
 
 	private static IStandaloneErrorLogger logger;

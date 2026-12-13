@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Internal
 {
-	public class Randomizer : Random
+	[AutoStaticsCleanup]
+	public partial class Randomizer : Random
 	{
 		private static Random seedGenerator = new Random();
 

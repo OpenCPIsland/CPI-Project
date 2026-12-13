@@ -4,9 +4,11 @@ using Disney.Mix.SDK;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Tests
 {
+	[NoAutoStaticsCleanup]
 	public class MixSDKCreateTest : BaseMixIntegrationTest
 	{
 		private IRegistrationConfiguration config;

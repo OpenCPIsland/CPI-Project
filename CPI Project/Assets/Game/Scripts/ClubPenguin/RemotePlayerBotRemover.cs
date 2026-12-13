@@ -4,10 +4,12 @@ using Disney.MobileNetwork;
 using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class RemotePlayerBotRemover : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class RemotePlayerBotRemover : MonoBehaviour
 	{
 		public int BotsToRemove;
 

@@ -8,10 +8,12 @@ using System;
 using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class PlayerNameController : AvatarPositionTranslator
+	[AutoStaticsCleanup]
+	public partial class PlayerNameController : AvatarPositionTranslator
 	{
 		private struct PlayerNameTagAndRectTransform
 		{

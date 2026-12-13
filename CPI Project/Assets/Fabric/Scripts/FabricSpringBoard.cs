@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 using Fabric;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
@@ -31,8 +32,9 @@ namespace Fabric
 
 #endif
 
+    [AutoStaticsCleanup]
     [ExecuteInEditMode]
-    public class FabricSpringBoard : MonoBehaviour
+    public partial class FabricSpringBoard : MonoBehaviour
     {
         public string _fabricManagerPrefabPath;
 

@@ -1,10 +1,12 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
-	public class WwwCall : IWwwCall, IDisposable
+	[AutoStaticsCleanup]
+	public partial class WwwCall : IWwwCall, IDisposable
 	{
 		private const string WwwCallTimeoutMessage = "timedout";
 

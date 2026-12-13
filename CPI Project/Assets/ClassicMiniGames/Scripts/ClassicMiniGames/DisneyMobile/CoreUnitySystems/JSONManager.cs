@@ -4,9 +4,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
+	[NoAutoStaticsCleanup]
 	public static class JSONManager
 	{
 		public static event JSONErrorEventHandler ErrorEvent;

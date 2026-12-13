@@ -1,10 +1,12 @@
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Catalog
 {
-	public class CatalogContext : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class CatalogContext : MonoBehaviour
 	{
 		private const CatalogState DEFAULT_STATE = CatalogState.Homepage;
 

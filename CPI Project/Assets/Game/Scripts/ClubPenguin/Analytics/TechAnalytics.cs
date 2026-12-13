@@ -8,10 +8,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Analytics
 {
-	public class TechAnalytics : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class TechAnalytics : MonoBehaviour
 	{
 		public const string CONTEXT_FPS_MIN = "fps_min";
 

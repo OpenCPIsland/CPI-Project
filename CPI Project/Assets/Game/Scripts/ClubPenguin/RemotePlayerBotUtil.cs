@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public static class RemotePlayerBotUtil
+	[AutoStaticsCleanup]
+	public static partial class RemotePlayerBotUtil
 	{
 		private static Transform botContainer;
 

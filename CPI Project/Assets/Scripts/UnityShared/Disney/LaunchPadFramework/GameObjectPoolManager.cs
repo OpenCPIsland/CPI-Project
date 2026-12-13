@@ -3,10 +3,12 @@ using Disney.LaunchPadFramework.Utility;
 using Disney.LaunchPadFramework.Utility.DesignPatterns;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.LaunchPadFramework
 {
-	public class GameObjectPoolManager : Singleton<GameObjectPoolManager>
+	[AutoStaticsCleanup]
+	public partial class GameObjectPoolManager : Singleton<GameObjectPoolManager>
 	{
 		private List<GameObjectPool> m_pools = new List<GameObjectPool>();
 

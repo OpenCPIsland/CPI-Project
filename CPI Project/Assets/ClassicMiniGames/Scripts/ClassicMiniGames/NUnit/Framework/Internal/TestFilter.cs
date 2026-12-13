@@ -2,11 +2,13 @@ using NUnit.Framework.Api;
 using NUnit.Framework.Internal.Filters;
 using System;
 using System.Xml;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Internal
 {
+	[AutoStaticsCleanup]
 	[Serializable]
-	public abstract class TestFilter : ITestFilter
+	public abstract partial class TestFilter : ITestFilter
 	{
 		[Serializable]
 		private class EmptyFilter : TestFilter

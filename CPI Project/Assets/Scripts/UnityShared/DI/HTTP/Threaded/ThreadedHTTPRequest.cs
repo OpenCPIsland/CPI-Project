@@ -11,11 +11,14 @@ using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.HTTP.Threaded
 {
-	public class ThreadedHTTPRequest : HTTPBaseRequestImpl, IHTTPRequest
+	[AutoStaticsCleanup]
+	public partial class ThreadedHTTPRequest : HTTPBaseRequestImpl, IHTTPRequest
 	{
+		[NoAutoStaticsCleanup]
 		public static int DOWNLOAD_BUFFER_SIZE = 1024;
 
 		private static string[] sizes = new string[4]

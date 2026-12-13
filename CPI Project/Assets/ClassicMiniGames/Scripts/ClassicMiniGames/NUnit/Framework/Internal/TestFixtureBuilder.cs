@@ -1,10 +1,12 @@
 using NUnit.Framework.Builders;
 using NUnit.Framework.Extensibility;
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Internal
 {
-	public class TestFixtureBuilder
+	[AutoStaticsCleanup]
+	public partial class TestFixtureBuilder
 	{
 		private static ISuiteBuilder builder = new NUnitTestFixtureBuilder();
 

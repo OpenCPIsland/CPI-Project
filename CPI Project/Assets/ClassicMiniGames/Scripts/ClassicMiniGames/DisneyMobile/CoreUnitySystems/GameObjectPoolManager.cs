@@ -2,10 +2,12 @@ using DisneyMobile.CoreUnitySystems.PoolStrategies;
 using DisneyMobile.CoreUnitySystems.Utility.DesignPatterns;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class GameObjectPoolManager : Singleton<GameObjectPoolManager>
+	[AutoStaticsCleanup]
+	public partial class GameObjectPoolManager : Singleton<GameObjectPoolManager>
 	{
 		private List<GameObjectPool> m_pools = new List<GameObjectPool>();
 

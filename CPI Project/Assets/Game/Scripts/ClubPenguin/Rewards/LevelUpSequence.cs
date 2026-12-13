@@ -5,9 +5,11 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class LevelUpSequence : MonoBehaviour
 	{
 		private static PrefabContentKey LevelUpParticlesKey = new PrefabContentKey("FX/Character/Prefabs/LevelUp");

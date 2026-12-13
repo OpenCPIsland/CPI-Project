@@ -6,9 +6,11 @@ using System;
 using System.Collections;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(LayoutElementHeightTweener))]
 	public class ScreenContainerStateHandler : MonoBehaviour, IScreenContainerStateHandler
 	{

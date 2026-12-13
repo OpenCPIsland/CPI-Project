@@ -1,9 +1,11 @@
 using Disney.Manimal.Common.Diagnostics;
 using System;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.LaunchPadFramework
 {
+	[NoAutoStaticsCleanup]
 	public class LPFMUTLogEntryFormatter : ILogEntryFormatter
 	{
 		private static readonly ILogEntryFormatter _instance = new LPFMUTLogEntryFormatter();

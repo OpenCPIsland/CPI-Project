@@ -3,10 +3,12 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using Mix.Native;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class KeyboardController : MonoBehaviour, INativeKeyboardEvents
+	[AutoStaticsCleanup]
+	public partial class KeyboardController : MonoBehaviour, INativeKeyboardEvents
 	{
 		private const float POLL_INTERVAL = 0.1f;
 

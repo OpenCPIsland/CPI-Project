@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Performance
 {
-	public static class ResponderTypeToStrategyMap
+	[AutoStaticsCleanup]
+	public static partial class ResponderTypeToStrategyMap
 	{
 		private static Dictionary<PerformanceResponderType, ResponderStrategy> map = new Dictionary<PerformanceResponderType, ResponderStrategy>
 		{

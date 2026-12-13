@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 [Serializable]
 public class EventDelegate
 {

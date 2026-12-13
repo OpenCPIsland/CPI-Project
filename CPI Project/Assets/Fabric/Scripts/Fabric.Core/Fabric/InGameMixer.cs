@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[AddComponentMenu("Fabric/Utils/InGameMixer")]
-	public class InGameMixer : MonoBehaviour
+	public partial class InGameMixer : MonoBehaviour
 	{
 		private Vector2 scrollPosition = default(Vector2);
 

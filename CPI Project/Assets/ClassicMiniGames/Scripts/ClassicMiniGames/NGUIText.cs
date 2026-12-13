@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public static class NGUIText
+[AutoStaticsCleanup]
+public static partial class NGUIText
 {
 	public enum Alignment
 	{
@@ -87,6 +89,7 @@ public static class NGUIText
 
 	public static bool useSymbols = false;
 
+	[NoAutoStaticsCleanup]
 	private static Color mInvisible = new Color(0f, 0f, 0f, 0f);
 
 	private static BetterList<Color> mColors = new BetterList<Color>();

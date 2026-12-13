@@ -4,10 +4,12 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class QuestLogDailyTasks : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class QuestLogDailyTasks : MonoBehaviour
 	{
 		public Transform ScrollContent;
 

@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 public class GooglePlayDownloader
 {
 	private const string Environment_MEDIA_MOUNTED = "mounted";

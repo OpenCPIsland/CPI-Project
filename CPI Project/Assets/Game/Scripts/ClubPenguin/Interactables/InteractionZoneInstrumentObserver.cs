@@ -4,10 +4,12 @@ using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Interactables
 {
-    public class InteractionZoneInstrumentObserver : InteractionZoneObserver
+    [AutoStaticsCleanup]
+    public partial class InteractionZoneInstrumentObserver : InteractionZoneObserver
     {
         [Serializable]
         public struct InteractionZoneInstrumentData

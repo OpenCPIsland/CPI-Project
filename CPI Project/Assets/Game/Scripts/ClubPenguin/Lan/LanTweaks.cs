@@ -14,10 +14,12 @@ using System.Net;
 using System.Text;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
-	public static class LanTweaks
+	[AutoStaticsCleanup]
+	public static partial class LanTweaks
 	{
 		private const double HostTimeoutSeconds = 6.0;
 
@@ -53,6 +55,7 @@ namespace ClubPenguin.Net.Lan
 
 		private const int MaxBots = 99;
 
+		[NoAutoStaticsCleanup]
 		private static readonly object owner = new object();
 
 		private static LanServer server;
@@ -77,7 +80,7 @@ namespace ClubPenguin.Net.Lan
 
 		private static bool quitHooked;
 
-		private static AndroidJavaObject multicastLock;
+		private static AndroidJavaObject multicastLock = null;
 
 		[Tweakable("LAN.Host", Description = "Hosts a LAN game on this device. Devices on the same network with LAN.Join on connect by themselves.")]
 		[PublicTweak]

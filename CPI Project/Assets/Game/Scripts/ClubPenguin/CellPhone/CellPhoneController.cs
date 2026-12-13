@@ -8,9 +8,11 @@ using Disney.MobileNetwork;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.CellPhone
 {
+	[NoAutoStaticsCleanup]
 	public class CellPhoneController : MonoBehaviour
 	{
 		public static readonly object LoadingSystemObject = new object();

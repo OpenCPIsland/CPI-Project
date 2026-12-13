@@ -1,7 +1,9 @@
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class HUDFPSUnityGui : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class HUDFPSUnityGui : MonoBehaviour
 {
 	public Rect startRect = new Rect(10f, 10f, 75f, 50f);
 

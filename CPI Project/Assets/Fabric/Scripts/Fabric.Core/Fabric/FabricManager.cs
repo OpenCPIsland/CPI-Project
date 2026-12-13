@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[ExecuteInEditMode]
 	[AddComponentMenu("Fabric/FabricManager")]
-	public class FabricManager : MonoBehaviour
+	public partial class FabricManager : MonoBehaviour
 	{
 		public enum OnApplicationPauseBehavior
 		{
@@ -158,6 +160,7 @@ namespace Fabric
 		[SerializeField]
 		public AudioSourcePool _audioSourcePoolManager;
 
+		[NoAutoStaticsCleanup]
 		[NonSerialized]
 		[HideInInspector]
 		public static bool _componentPreviewerUpdateIsActive = false;

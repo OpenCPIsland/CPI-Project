@@ -4,13 +4,17 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SwrveUnity.Helpers
 {
-	public static class SwrveHelper
+	[NoAutoStaticsCleanup]
+	public static partial class SwrveHelper
 	{
+		[AutoStaticsCleanup]
 		public static DateTime? Now = null;
 
+		[AutoStaticsCleanup]
 		public static DateTime? UtcNow = null;
 
 		private static MD5CryptoServiceProvider fakeReference = new MD5CryptoServiceProvider();

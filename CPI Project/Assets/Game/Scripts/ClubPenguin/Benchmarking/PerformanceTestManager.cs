@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Benchmarking
 {
-	public class PerformanceTestManager : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class PerformanceTestManager : MonoBehaviour
 	{
 		public int RandomSeed = 0;
 

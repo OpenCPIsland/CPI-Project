@@ -4,10 +4,12 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Internal
 {
-	public class TestExecutionContext
+	[AutoStaticsCleanup]
+	public partial class TestExecutionContext
 	{
 		public TestExecutionContext prior;
 

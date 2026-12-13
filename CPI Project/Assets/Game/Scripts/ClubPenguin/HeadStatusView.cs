@@ -7,11 +7,13 @@ using System.Collections;
 using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[AutoStaticsCleanup]
 	[DisallowMultipleComponent]
-	public class HeadStatusView : MonoBehaviour
+	public partial class HeadStatusView : MonoBehaviour
 	{
 		private bool isLocalPlayer;
 

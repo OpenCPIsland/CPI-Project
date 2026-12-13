@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Internal
 {
+	[AutoStaticsCleanup]
 	[Serializable]
-	public sealed class RuntimeFramework
+	public sealed partial class RuntimeFramework
 	{
 		private class FrameworkList : List<RuntimeFramework>
 		{

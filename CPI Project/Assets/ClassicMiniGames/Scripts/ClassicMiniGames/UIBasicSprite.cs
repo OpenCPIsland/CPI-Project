@@ -1,7 +1,9 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public abstract class UIBasicSprite : UIWidget
+[AutoStaticsCleanup]
+public abstract partial class UIBasicSprite : UIWidget
 {
 	public enum Type
 	{

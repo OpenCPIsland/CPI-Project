@@ -3,10 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class Configurator
+	[AutoStaticsCleanup]
+	public partial class Configurator
 	{
 		public struct ConfigurationFileInfo
 		{

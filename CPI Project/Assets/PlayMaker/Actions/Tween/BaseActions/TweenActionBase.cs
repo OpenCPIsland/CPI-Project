@@ -8,13 +8,15 @@ using UnityEngine;
 #if UNITY_EDITOR
 
 using UnityEditor;
+using Unity.Scripting.LifecycleManagement;
 
 #endif
 
 namespace HutongGames.PlayMaker.Actions
 {
+    [AutoStaticsCleanup]
     [ActionCategory(ActionCategory.Tween)]
-    public abstract class TweenActionBase : BaseUpdateAction
+    public abstract partial class TweenActionBase : BaseUpdateAction
     {
         [ActionSection("Easing")]
 

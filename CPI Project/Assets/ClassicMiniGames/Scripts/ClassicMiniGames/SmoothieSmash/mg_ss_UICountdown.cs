@@ -1,9 +1,11 @@
 using MinigameFramework;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SmoothieSmash
 {
+	[NoAutoStaticsCleanup]
 	public class mg_ss_UICountdown : MonoBehaviour
 	{
 		private static string ANIM_PARAM_COUNTDOWN = "countdown";

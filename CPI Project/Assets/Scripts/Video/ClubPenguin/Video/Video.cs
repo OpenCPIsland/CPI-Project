@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Video
 {
@@ -37,7 +38,8 @@ namespace ClubPenguin.Video
         }
     }
 
-      internal class VideoPlaybackRunner : MonoBehaviour
+      [AutoStaticsCleanup]
+      internal partial class VideoPlaybackRunner : MonoBehaviour
       {
         private const int MaxCanvasSortingOrder = 32767;
         private const float StartupTimeoutSeconds = 10f;

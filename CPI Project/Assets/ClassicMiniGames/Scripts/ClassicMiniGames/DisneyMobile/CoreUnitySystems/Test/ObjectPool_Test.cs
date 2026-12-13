@@ -1,11 +1,13 @@
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems.Test
 {
 	[TestFixture]
-	public class ObjectPool_Test
+	public partial class ObjectPool_Test
 	{
-		private class PoolableObject
+		[AutoStaticsCleanup]
+		private partial class PoolableObject
 		{
 			public static int InstanceCount = 0;
 

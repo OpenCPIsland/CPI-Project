@@ -2,10 +2,12 @@ using Disney.Mix.SDK.Internal.GuestControllerDomain;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
-	public static class GuestControllerErrorParser
+	[AutoStaticsCleanup]
+	public static partial class GuestControllerErrorParser
 	{
 		private static readonly List<KeyValuePair<string, Type>> registerErrors = new List<KeyValuePair<string, Type>>
 		{

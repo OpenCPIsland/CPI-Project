@@ -4,10 +4,12 @@ using Disney.MobileNetwork;
 using Tweaker.Core;
 using Tweaker.Util;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ContentGates
 {
-	internal class ParentGateGenerator
+	[AutoStaticsCleanup]
+	internal partial class ParentGateGenerator
 	{
 		private int a;
 

@@ -3,10 +3,12 @@ using NUnit.Framework.Extensibility;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Builders
 {
-	public class CombinatorialTestCaseProvider : ITestCaseProvider
+	[AutoStaticsCleanup]
+	public partial class CombinatorialTestCaseProvider : ITestCaseProvider
 	{
 		private static IParameterDataProvider dataPointProvider = new ParameterDataProvider();
 

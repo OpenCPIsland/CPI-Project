@@ -5,9 +5,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace JetpackReboot
 {
+	[NoAutoStaticsCleanup]
 	public class mg_jr_SpeedLineScreenFx : MonoBehaviour
 	{
 		public enum LineStartMode

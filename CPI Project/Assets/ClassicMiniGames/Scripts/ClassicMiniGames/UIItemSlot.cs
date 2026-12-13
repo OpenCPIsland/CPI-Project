@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public abstract class UIItemSlot : MonoBehaviour
+[AutoStaticsCleanup]
+public abstract partial class UIItemSlot : MonoBehaviour
 {
 	public UISprite icon;
 

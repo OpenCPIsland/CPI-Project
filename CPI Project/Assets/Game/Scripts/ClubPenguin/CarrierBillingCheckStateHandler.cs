@@ -4,9 +4,11 @@ using LitJson;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	public class CarrierBillingCheckStateHandler : AbstractAccountStateHandler
 	{
 		public string SupportedEvent;

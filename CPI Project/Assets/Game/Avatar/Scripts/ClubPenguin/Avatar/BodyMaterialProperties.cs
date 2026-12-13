@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Avatar
 {
+	[NoAutoStaticsCleanup]
 	[Serializable]
 	public class BodyMaterialProperties : TexturedMaterialProperties
 	{

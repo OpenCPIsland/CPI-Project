@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Internal/Debug")]
-public class NGUIDebug : MonoBehaviour
+public partial class NGUIDebug : MonoBehaviour
 {
 	private static bool mRayDebug = false;
 

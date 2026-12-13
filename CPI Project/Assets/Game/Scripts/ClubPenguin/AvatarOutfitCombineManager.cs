@@ -13,10 +13,12 @@ using System.IO;
 using System.Linq;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class AvatarOutfitCombineManager : AvatarController
+	[AutoStaticsCleanup]
+	public partial class AvatarOutfitCombineManager : AvatarController
 	{
 		private enum LocalOutfitActionType
 		{

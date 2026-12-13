@@ -1,9 +1,11 @@
 using AnimationOrTween;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Internal/Active Animation")]
-public class ActiveAnimation : MonoBehaviour
+public partial class ActiveAnimation : MonoBehaviour
 {
 	public static ActiveAnimation current;
 

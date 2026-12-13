@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[ExecuteInEditMode]
-	public class AudioSourcePool : MonoBehaviour
+	public partial class AudioSourcePool : MonoBehaviour
 	{
 		public interface IAudioSourcePoolListener
 		{

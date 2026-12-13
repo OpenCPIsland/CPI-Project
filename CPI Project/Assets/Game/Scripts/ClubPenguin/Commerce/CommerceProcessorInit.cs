@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Commerce
 {
-	public class CommerceProcessorInit
+	[AutoStaticsCleanup]
+	public partial class CommerceProcessorInit
 	{
 		public static CommerceProcessor commerceProcessor;
 

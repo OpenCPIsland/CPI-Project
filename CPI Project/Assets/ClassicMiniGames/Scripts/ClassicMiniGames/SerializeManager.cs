@@ -2,7 +2,9 @@ using DisneyMobile.CoreUnitySystems;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 public class SerializeManager : MonoBehaviour
 {
 	public static string ResPath = "Parts/";

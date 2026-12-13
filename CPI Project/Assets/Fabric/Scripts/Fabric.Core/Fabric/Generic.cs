@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
-	public class Generic
+	[AutoStaticsCleanup]
+	public partial class Generic
 	{
 		public static System.Random _random = new System.Random();
 

@@ -6,6 +6,9 @@ using System;
 using System.Collections;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
+using System.Collections.Generic;
+using UnityEngine.Assemblies;
 
 namespace JetpackReboot
 {
@@ -183,7 +186,8 @@ namespace JetpackReboot
 		}
 	}
 
-	internal static class mg_jr_PlayerPrefsKey
+	[AutoStaticsCleanup]
+	internal static partial class mg_jr_PlayerPrefsKey
 	{
 		private static string playerScope;
 
@@ -230,8 +234,8 @@ namespace JetpackReboot
 
 		private static Type findType(string fullName)
 		{
-			Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-			for (int i = 0; i < assemblies.Length; i++)
+			IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
+			for (int i = 0; i < assemblies.Count; i++)
 			{
 				Type type = assemblies[i].GetType(fullName, false);
 				if (type != null)

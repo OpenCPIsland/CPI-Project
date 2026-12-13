@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
 [AddComponentMenu("NGUI/Interaction/NGUI Progress Bar")]
-public class UIProgressBar : UIWidgetContainer
+public partial class UIProgressBar : UIWidgetContainer
 {
 	public enum FillDirection
 	{

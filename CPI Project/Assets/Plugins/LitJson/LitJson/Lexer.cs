@@ -2,9 +2,11 @@ using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace LitJson
 {
+	[NoAutoStaticsCleanup]
 	internal class Lexer
 	{
 		private delegate bool StateHandler(FsmContext ctx);

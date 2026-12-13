@@ -1,12 +1,14 @@
 // (c) Copyright HutongGames, LLC 2010-2013. All rights reserved.
 
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HutongGames.PlayMaker.Actions
 {
+	[AutoStaticsCleanup]
 	[ActionCategory(ActionCategory.Physics)]
 	[Tooltip("Casts a Ray against all Colliders in the scene. Use either a GameObject or Vector3 world position as the origin of the ray. Use GetRaycastAllInfo to get more detailed info.")]
-	public class RaycastAll : FsmStateAction
+	public partial class RaycastAll : FsmStateAction
 	{
         public static RaycastHit[] RaycastAllHitInfo;
 

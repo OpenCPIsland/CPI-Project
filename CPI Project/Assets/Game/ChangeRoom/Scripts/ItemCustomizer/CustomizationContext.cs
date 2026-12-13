@@ -2,10 +2,12 @@ using ClubPenguin.Analytics;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner.ItemCustomizer
 {
-	public class CustomizationContext : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class CustomizationContext : MonoBehaviour
 	{
 		[SerializeField]
 		private TemplateSelectionController templateSelectionController;

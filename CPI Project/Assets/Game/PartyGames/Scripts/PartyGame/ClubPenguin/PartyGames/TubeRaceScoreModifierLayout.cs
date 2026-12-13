@@ -1,9 +1,11 @@
 using Disney.Kelowna.Common;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.PartyGames
 {
+	[NoAutoStaticsCleanup]
 	public class TubeRaceScoreModifierLayout : MonoBehaviour
 	{
 		public PartyGameDefinition PartyGame;

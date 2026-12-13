@@ -5,9 +5,11 @@ using Disney.MobileNetwork;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class MarketplaceAd : MonoBehaviour
 	{
 		public Image ItemIcon;

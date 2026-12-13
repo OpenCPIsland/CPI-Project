@@ -1,11 +1,13 @@
 using System;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[AddComponentMenu("Fabric/Utils/DebugLog")]
-	public class DebugLog : MonoBehaviour
+	public partial class DebugLog : MonoBehaviour
 	{
 		private static DebugLog _instance = null;
 
@@ -17,6 +19,7 @@ namespace Fabric
 
 		public bool _enableInfos;
 
+		[NoAutoStaticsCleanup]
 		private static StringBuilder _stringBuilder = new StringBuilder(512, 512);
 
 		[NonSerialized]

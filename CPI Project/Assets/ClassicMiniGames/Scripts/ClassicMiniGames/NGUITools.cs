@@ -3,8 +3,10 @@ using System.Diagnostics;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
+using Unity.Scripting.LifecycleManagement;
 
-public static class NGUITools
+[AutoStaticsCleanup]
+public static partial class NGUITools
 {
     private static AudioListener mListener;
 

@@ -1,8 +1,10 @@
 using System;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace JsonFx
 {
+	[NoAutoStaticsCleanup]
 	public sealed class About
 	{
 		public static readonly About Fx = new About(typeof(About).Assembly);

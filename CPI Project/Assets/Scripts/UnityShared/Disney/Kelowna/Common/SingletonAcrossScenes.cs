@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
-	public class SingletonAcrossScenes : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class SingletonAcrossScenes : MonoBehaviour
 	{
 		private static Dictionary<string, GameObject> instances;
 

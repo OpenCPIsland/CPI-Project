@@ -4,9 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Utils
 {
+	[NoAutoStaticsCleanup]
 	public class SmartFoxEncryptor
 	{
 		private const int InitializationVectorSize = 16;

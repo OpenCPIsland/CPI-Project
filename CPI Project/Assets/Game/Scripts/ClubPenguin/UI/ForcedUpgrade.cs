@@ -5,9 +5,11 @@ using Disney.MobileNetwork;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public static class ForcedUpgrade
 	{
 		private const string UPDATE_PAGE_URL = "https://opencpisland.com/download.html";

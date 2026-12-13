@@ -1,9 +1,11 @@
 using System;
 using System.Security.Cryptography;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
+	[NoAutoStaticsCleanup]
 	public class MixEncryptor : IEncryptor
 	{
 		private const int InitializationVectorSize = 16;

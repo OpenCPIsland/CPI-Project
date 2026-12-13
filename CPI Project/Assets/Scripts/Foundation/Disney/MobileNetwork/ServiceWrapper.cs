@@ -1,6 +1,9 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace Disney.MobileNetwork
 {
-	internal class ServiceWrapper<T> : IServiceWrapper
+	[AutoStaticsCleanup]
+	internal partial class ServiceWrapper<T> : IServiceWrapper
 	{
 		public static T instance = default(T);
 

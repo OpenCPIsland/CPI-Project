@@ -7,11 +7,13 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Core
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(TextMeshProUGUI))]
-	public class LocalizedEventDateText : LocalizedTextMeshProUGUI
+	public partial class LocalizedEventDateText : LocalizedTextMeshProUGUI
 	{
 		private static int forcedEventId = -1;
 

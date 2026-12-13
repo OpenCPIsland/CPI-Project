@@ -1,11 +1,14 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace hg.ApiWebKit.apis
 {
-	public abstract class Singleton<T> : SingletonBehavior where T : SingletonBehavior
+	[AutoStaticsCleanup]
+	public abstract partial class Singleton<T> : SingletonBehavior where T : SingletonBehavior
 	{
 		private static T _instance;
 
+		[NoAutoStaticsCleanup]
 		private static object _lock = new object();
 
 		private static bool applicationIsQuitting = false;

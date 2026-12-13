@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Threading;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.Threading
 {
+	[NoAutoStaticsCleanup]
 	public abstract class ThreadBase : IDisposable
 	{
 		protected Dispatcher targetDispatcher;
@@ -128,10 +130,10 @@ namespace DI.Threading
 			Exit();
 			if (thread != null)
 			{
-				thread.Join((int)(seconds * 1000f));
-				if (thread.IsAlive)
+				if (!thread.Join((int)(seconds * 1000f)) && thread.IsAlive)
 				{
-					thread.Abort();
+					thread.IsBackground = true;
+					Debug.LogWarning("Thread '" + threadName + "' did not exit within " + seconds + "s after being signalled to stop; leaving it to finish in the background.");
 				}
 			}
 		}

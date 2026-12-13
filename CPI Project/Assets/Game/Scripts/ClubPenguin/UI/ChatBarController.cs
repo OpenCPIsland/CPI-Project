@@ -11,9 +11,11 @@ using Mix.Native;
 using System;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class ChatBarController : PassiveStateHandler
 	{
 		private enum ChatBarWidth

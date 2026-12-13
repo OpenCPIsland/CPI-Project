@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[AddComponentMenu("Fabric/EventsManager")]
 	[ExecuteInEditMode]
-	public class EventManager : MonoBehaviour
+	public partial class EventManager : MonoBehaviour
 	{
 		public class ActiveEvent
 		{
@@ -121,6 +123,7 @@ namespace Fabric
 			}
 		}
 
+		[NoAutoStaticsCleanup]
 		public static event OnLogEventHandler OnLogEvent;
 
 		private void Awake()

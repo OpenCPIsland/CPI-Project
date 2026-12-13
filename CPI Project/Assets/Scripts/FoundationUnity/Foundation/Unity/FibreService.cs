@@ -5,10 +5,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Foundation.Unity
 {
-	public class FibreService : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class FibreService : MonoBehaviour
 	{
 		public delegate IEnumerator<bool> FibreFactory();
 

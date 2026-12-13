@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public static class LodConstants
+	[AutoStaticsCleanup]
+	public static partial class LodConstants
 	{
 		public static List<string> LodNames = new List<string>(new string[4]
 		{

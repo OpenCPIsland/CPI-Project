@@ -1,6 +1,9 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace Disney.Kelowna.Common.DataModel
 {
-	public class DataEntityHandle
+	[AutoStaticsCleanup]
+	public partial class DataEntityHandle
 	{
 		public static DataEntityHandle NullHandle = new DataEntityHandle(null);
 

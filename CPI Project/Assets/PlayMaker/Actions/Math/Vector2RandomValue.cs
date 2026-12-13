@@ -6,13 +6,15 @@ using Random = UnityEngine.Random;
 
 #if UNITY_EDITOR
 using UnityEditor;
+using Unity.Scripting.LifecycleManagement;
 #endif
 
 namespace HutongGames.PlayMaker.Actions
 {
+	[AutoStaticsCleanup]
 	[ActionCategory(ActionCategory.Vector2)]
 	[Tooltip("Sets a Vector2 Variable to a random value.")]
-	public class Vector2RandomValue : FsmStateAction
+	public partial class Vector2RandomValue : FsmStateAction
 	{
         private static bool showPreview;
 

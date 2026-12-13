@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Interaction/Drag and Drop Root")]
-public class UIDragDropRoot : MonoBehaviour
+public partial class UIDragDropRoot : MonoBehaviour
 {
 	public static Transform root;
 

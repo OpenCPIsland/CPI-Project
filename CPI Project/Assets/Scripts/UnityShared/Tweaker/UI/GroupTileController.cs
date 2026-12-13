@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Tweaker.UI
 {
+	[NoAutoStaticsCleanup]
 	public class GroupTileController : TileController<TileView, GroupNode>
 	{
 		public static Color GroupRootTileColor = new Color(0.2f, 0.2f, 0.2f);

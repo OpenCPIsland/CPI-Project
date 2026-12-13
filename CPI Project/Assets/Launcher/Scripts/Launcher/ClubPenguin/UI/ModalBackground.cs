@@ -2,11 +2,13 @@ using System.Collections.Generic;
 using Disney.LaunchPadFramework;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(RectTransform))]
-	public class ModalBackground : MonoBehaviour
+	public partial class ModalBackground : MonoBehaviour
 	{
 		private const string NAME = "ModalBackground";
 

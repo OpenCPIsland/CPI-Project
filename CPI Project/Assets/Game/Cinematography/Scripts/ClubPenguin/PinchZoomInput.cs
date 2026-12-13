@@ -4,11 +4,13 @@ using Disney.MobileNetwork;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+    [AutoStaticsCleanup]
     [DisallowMultipleComponent]
-    public class PinchZoomInput : MonoBehaviour
+    public partial class PinchZoomInput : MonoBehaviour
     {
         public static int MouseScrollBlockers;
 

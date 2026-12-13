@@ -1,8 +1,10 @@
 using System;
 using System.Security.Cryptography;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Utils
 {
+	[NoAutoStaticsCleanup]
 	public class CPEncryptor
 	{
 		private const int InitializationVectorSize = 16;

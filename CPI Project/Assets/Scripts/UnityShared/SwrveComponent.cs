@@ -3,8 +3,10 @@ using SwrveUnityMiniJSON;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class SwrveComponent : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class SwrveComponent : MonoBehaviour
 {
 	public SwrveSDK SDK;
 

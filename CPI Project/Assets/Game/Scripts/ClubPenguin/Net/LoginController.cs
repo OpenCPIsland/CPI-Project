@@ -2,10 +2,12 @@ using ClubPenguin.Mix;
 using Disney.MobileNetwork;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net
 {
-	public class LoginController
+	[AutoStaticsCleanup]
+	public partial class LoginController
 	{
 		private MixLoginCreateService loginService;
 

@@ -1,10 +1,12 @@
 using ClubPenguin.Cinematography;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class ModelRenderer
+	[AutoStaticsCleanup]
+	public partial class ModelRenderer
 	{
 		public enum OrthographicOption
 		{

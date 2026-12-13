@@ -870,10 +870,12 @@ using System.Collections.Generic;
 using System.IO;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class NetworkController : IBaseNetworkErrorHandler
+	[AutoStaticsCleanup]
+	public partial class NetworkController : IBaseNetworkErrorHandler
 	{
 		private GameSceneConfig sceneConfig;
 

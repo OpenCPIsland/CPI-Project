@@ -1171,9 +1171,11 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.MiniGames.BlockAndLock
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(ResourceCleaner))]
 	public class BlockAndLockController : MonoBehaviour
 	{

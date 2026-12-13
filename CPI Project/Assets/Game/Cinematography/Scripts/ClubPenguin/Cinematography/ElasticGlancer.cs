@@ -5,10 +5,12 @@ using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Cinematography
 {
-	public class ElasticGlancer : Glancer
+	[AutoStaticsCleanup]
+	public partial class ElasticGlancer : Glancer
 	{
 		private const float JOYSTICK_DIMENSIONS_DELAY = 1f;
 

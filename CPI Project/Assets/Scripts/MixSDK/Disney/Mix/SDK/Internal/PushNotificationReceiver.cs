@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
+	[NoAutoStaticsCleanup]
 	public static class PushNotificationReceiver
 	{
 		private static readonly Encoding stringEncoding = Encoding.UTF8;

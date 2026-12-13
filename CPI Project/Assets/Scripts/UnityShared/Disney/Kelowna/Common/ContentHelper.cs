@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
+	[NoAutoStaticsCleanup]
 	public static class ContentHelper
 	{
 		public static string CDNUrl = "";

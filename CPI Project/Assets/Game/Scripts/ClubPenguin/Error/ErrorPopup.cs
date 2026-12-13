@@ -2,9 +2,11 @@ using Disney.Kelowna.Common;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Error
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(Button))]
 	public class ErrorPopup : MonoBehaviour
 	{

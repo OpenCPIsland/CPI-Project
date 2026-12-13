@@ -1,8 +1,10 @@
 using MinigameFramework;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SmoothieSmash
 {
+	[NoAutoStaticsCleanup]
 	public class mg_ss_CustomerObject : MonoBehaviour
 	{
 		private static string ANIM_PARAM_STATE = "state";

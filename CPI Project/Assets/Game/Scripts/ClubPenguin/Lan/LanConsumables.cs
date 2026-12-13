@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
@@ -30,6 +31,7 @@ namespace ClubPenguin.Net.Lan
 		public string Recipient;
 	}
 
+	[NoAutoStaticsCleanup]
 	public sealed class LanConsumables
 	{
 		private sealed class LiveConsumable

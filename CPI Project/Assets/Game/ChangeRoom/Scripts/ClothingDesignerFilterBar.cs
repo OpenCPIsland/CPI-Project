@@ -8,10 +8,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner
 {
-	public class ClothingDesignerFilterBar : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class ClothingDesignerFilterBar : MonoBehaviour
 	{
 		[SerializeField]
 		private TMP_InputField searchInput;

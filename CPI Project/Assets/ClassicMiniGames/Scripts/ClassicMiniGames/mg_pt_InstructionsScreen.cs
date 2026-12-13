@@ -3,7 +3,9 @@ using Pizzatron;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 public class mg_pt_InstructionsScreen : MinigameScreen
 {
 	private static string NORMAL = "normal";

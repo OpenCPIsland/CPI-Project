@@ -3,9 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DevonLocalization
 {
+	[NoAutoStaticsCleanup]
 	public class TokenType
 	{
 		public static string TOKEN_TYPE_ASSET = "TokenTypes";

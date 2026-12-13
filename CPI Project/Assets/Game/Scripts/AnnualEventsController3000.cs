@@ -8,8 +8,10 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using ClubPenguin.Core;
 using ClubPenguin.Net;
+using Unity.Scripting.LifecycleManagement;
 
-public class AnnualEventsController3000 : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class AnnualEventsController3000 : MonoBehaviour
 {
     public static AnnualEventsController3000 Instance { get; private set; }
 

@@ -6,9 +6,11 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.TutorialUI
 {
+	[NoAutoStaticsCleanup]
 	internal class TutorialOverlay : MonoBehaviour
 	{
 		public const float DEFAULT_OVERLAY_OPACITY = 0.6f;

@@ -1,10 +1,12 @@
 using AnimationOrTween;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Interaction/Play Tween")]
 [ExecuteInEditMode]
-public class UIPlayTween : MonoBehaviour
+public partial class UIPlayTween : MonoBehaviour
 {
 	public static UIPlayTween current;
 

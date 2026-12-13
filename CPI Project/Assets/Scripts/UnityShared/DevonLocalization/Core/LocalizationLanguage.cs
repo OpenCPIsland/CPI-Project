@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DevonLocalization.Core
 {
-	public static class LocalizationLanguage
+	[AutoStaticsCleanup]
+	public static partial class LocalizationLanguage
 	{
 		private static string[] LANGUAGES = new string[6]
 		{

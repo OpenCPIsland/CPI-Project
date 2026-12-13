@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/UI/Input Field")]
-public class UIInput : MonoBehaviour
+public partial class UIInput : MonoBehaviour
 {
 	public enum InputType
 	{

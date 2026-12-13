@@ -14,6 +14,7 @@ using UnityEditor;
 #endif
 
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HutongGames.PlayMaker
 {
@@ -21,7 +22,8 @@ namespace HutongGames.PlayMaker
     /// Playmaker runtime code can't call unity editor code
     /// This class is a workaround, allowing runtime code to call EditorUtility.SetDirty
     /// </summary>
-    public class UpdateHelper
+    [AutoStaticsCleanup]
+    public partial class UpdateHelper
     {
         private static bool editorPrefLoaded;
 

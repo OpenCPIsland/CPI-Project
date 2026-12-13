@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Diving
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(Animator))]
 	public class ClamShell : MonoBehaviour
 	{

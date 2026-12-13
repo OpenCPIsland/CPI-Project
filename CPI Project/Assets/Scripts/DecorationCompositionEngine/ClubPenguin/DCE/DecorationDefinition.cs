@@ -3,9 +3,11 @@ using Disney.LaunchPadFramework;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.DCE
 {
+	[NoAutoStaticsCleanup]
 	public class DecorationDefinition : ScriptableObject
 	{
 		[Serializable]

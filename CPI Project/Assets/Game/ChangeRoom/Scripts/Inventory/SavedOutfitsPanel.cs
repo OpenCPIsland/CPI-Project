@@ -12,9 +12,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner.Inventory
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(ImageBuilderCameraData))]
 	public class SavedOutfitsPanel : MonoBehaviour
 	{

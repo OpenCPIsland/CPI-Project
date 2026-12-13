@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-    internal class ReplayIntroButtonAutoBinder : MonoBehaviour
+    [AutoStaticsCleanup]
+    internal partial class ReplayIntroButtonAutoBinder : MonoBehaviour
     {
         private const string ReplayButtonName = "ReplayButton";
 

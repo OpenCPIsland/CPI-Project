@@ -17,10 +17,12 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
-	public static class LanServicesClient
+	[AutoStaticsCleanup]
+	public static partial class LanServicesClient
 	{
 		private sealed class Link
 		{
@@ -86,6 +88,7 @@ namespace ClubPenguin.Net.Lan
 
 		private const float RetrySeconds = 3f;
 
+		[NoAutoStaticsCleanup]
 		private static readonly object owner = new object();
 
 		private static readonly Dictionary<long, Pending> pending = new Dictionary<long, Pending>();

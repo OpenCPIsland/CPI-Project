@@ -9,13 +9,17 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HTTP
 {
-	public class Request
+	[AutoStaticsCleanup]
+	public partial class Request
 	{
+		[NoAutoStaticsCleanup]
 		public static bool LogAllRequests = false;
 
+		[NoAutoStaticsCleanup]
 		public static bool VerboseLogging = false;
 
 		public CookieJar cookieJar = CookieJar.Instance;

@@ -2,9 +2,11 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Avatar
 {
+	[NoAutoStaticsCleanup]
 	public class AvatarDefinition : ScriptableObject
 	{
 		public const string DEFINITION_NAME_PATTERN = "{0}_{1}_{2}_{3}LOD";

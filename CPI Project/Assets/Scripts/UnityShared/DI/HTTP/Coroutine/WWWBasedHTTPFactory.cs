@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.HTTP.Coroutine
 {
-	public class WWWBasedHTTPFactory : IHTTPFactory
+	[AutoStaticsCleanup]
+	public partial class WWWBasedHTTPFactory : IHTTPFactory
 	{
 		private static WWWBasedHTTPFactory factory = null;
 

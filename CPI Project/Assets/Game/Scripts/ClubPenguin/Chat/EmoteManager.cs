@@ -3,10 +3,12 @@ using Disney.MobileNetwork;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Chat
 {
-	public static class EmoteManager
+	[AutoStaticsCleanup]
+	public static partial class EmoteManager
 	{
 		private static Dictionary<int, EmoteDefinition> characterCodesToDefinitions;
 

@@ -1,5 +1,6 @@
 using ClubPenguin.Net.Offline;
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client
 {
@@ -16,7 +17,8 @@ namespace ClubPenguin.Net.Client
 		void Unfriend(string swid, Action<bool> done);
 	}
 
-	public static class LanFriends
+	[AutoStaticsCleanup]
+	public static partial class LanFriends
 	{
 		public static ILanFriendsTransport Transport;
 

@@ -4,9 +4,11 @@ using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class QuestAdventuresLog : MonoBehaviour
 	{
 		public ScrollRect ScrollRect;

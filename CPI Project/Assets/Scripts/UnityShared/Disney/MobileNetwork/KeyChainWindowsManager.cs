@@ -7,10 +7,12 @@ using System.Security.Cryptography;
 using Disney.Mix.SDK;
 using UnityEngine;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.MobileNetwork
 {
-    public class KeyChainWindowsManager : KeyChainManager
+    [AutoStaticsCleanup]
+    public partial class KeyChainWindowsManager : KeyChainManager
     {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX || UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX_ARM || UNITY_EDITOR_OSX_ARM || UNITY_ANDROID || UNITY_EDITOR_ANDROID || UNITY_IOS || UNITY_EDITOR_IOS || UNITY_WEBGL
 
@@ -21,6 +23,7 @@ namespace Disney.MobileNetwork
 
         private const int InitializationVectorSize = 16;
 
+        [NoAutoStaticsCleanup]
         private static readonly RandomNumberGenerator rng = new RNGCryptoServiceProvider();
 
         private static readonly byte[] tempInitializationVector = new byte[16];

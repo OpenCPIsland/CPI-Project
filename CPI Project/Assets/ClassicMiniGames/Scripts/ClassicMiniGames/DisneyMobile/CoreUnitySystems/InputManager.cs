@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class InputManager : MonoBehaviour, IConfigurable
+	[AutoStaticsCleanup]
+	public partial class InputManager : MonoBehaviour, IConfigurable
 	{
 		private static InputManager m_instance = null;
 

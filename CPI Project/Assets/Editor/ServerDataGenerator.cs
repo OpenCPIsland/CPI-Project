@@ -14,6 +14,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Assemblies;
 
 public static class ServerDataGenerator
 {
@@ -537,7 +538,7 @@ public static class ServerDataGenerator
     private static Type GetDefinitionType(StaticGameDataDefinitionConfig config)
     {
         string typeName = config.name.EndsWith("Config", StringComparison.Ordinal) ? config.name.Substring(0, config.name.Length - "Config".Length) : config.name;
-        return AppDomain.CurrentDomain.GetAssemblies()
+        return CurrentAssemblies.GetLoadedAssemblies()
             .SelectMany(GetTypes)
             .FirstOrDefault(type => type.Name == typeName && typeof(StaticGameDataDefinition).IsAssignableFrom(type));
     }

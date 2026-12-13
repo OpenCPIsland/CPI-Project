@@ -14,9 +14,11 @@ using Disney.MobileNetwork;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class QuestLogAdventuresItem : MonoBehaviour
 	{
 		private const string COMPLETE_QUEST_TOKEN = "QuestLog.CompleteQuest.Text";

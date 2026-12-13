@@ -8,10 +8,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DevonLocalization.Core
 {
-	public class Localizer : IAccessibilityLocalization
+	[NoAutoStaticsCleanup]
+	public partial class Localizer : IAccessibilityLocalization
 	{
 		public delegate void TokensUpdatedDelegate();
 
@@ -27,6 +29,7 @@ namespace DevonLocalization.Core
 
 		public static string RELEASE = "release";
 
+		[AutoStaticsCleanup]
 		private static Localizer _Instance;
 
 		public TokensUpdatedDelegate TokensUpdated;

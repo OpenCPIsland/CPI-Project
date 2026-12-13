@@ -1,10 +1,12 @@
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.AI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Tests
 {
-	public class BotManager : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class BotManager : MonoBehaviour
 	{
 		public int BotCount = 0;
 

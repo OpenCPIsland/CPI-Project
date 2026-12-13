@@ -3,9 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
+	[NoAutoStaticsCleanup]
 	public class GuestControllerClient : IGuestControllerClient, IDisposable
 	{
 		private class QueueItem

@@ -3,9 +3,11 @@ using Disney.Kelowna.Common.SEDFSM;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class ChatBarBIStateHandler : PassiveStateHandler
 	{
 		private const string KEYBOARD = "Default";

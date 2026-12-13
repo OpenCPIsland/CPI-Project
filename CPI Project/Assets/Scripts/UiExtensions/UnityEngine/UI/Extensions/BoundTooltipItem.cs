@@ -1,7 +1,10 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace UnityEngine.UI.Extensions
 {
+	[AutoStaticsCleanup]
 	[AddComponentMenu("UI/Extensions/Bound Tooltip/Tooltip Item")]
-	public class BoundTooltipItem : MonoBehaviour
+	public partial class BoundTooltipItem : MonoBehaviour
 	{
 		public Text TooltipText;
 

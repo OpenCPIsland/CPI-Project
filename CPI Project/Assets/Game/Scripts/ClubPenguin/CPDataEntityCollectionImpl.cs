@@ -7,10 +7,12 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class CPDataEntityCollectionImpl : DataEntityCollectionDictionaryImpl, CPDataEntityCollection, DataEntityCollection
+	[AutoStaticsCleanup]
+	public partial class CPDataEntityCollectionImpl : DataEntityCollectionDictionaryImpl, CPDataEntityCollection, DataEntityCollection
 	{
 		private EventDispatcher eventDispatcher;
 

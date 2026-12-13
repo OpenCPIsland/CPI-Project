@@ -1,7 +1,9 @@
 using System;
 using System.Net;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 public static class CrittercismIOS
 {
 	private const int crUnityId = 0;

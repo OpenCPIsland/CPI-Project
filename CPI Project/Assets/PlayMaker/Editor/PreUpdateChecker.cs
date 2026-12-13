@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 //using System.IO;
 using UnityEditor;
+using UnityEngine.Assemblies;
 using Object = UnityEngine.Object;
 
 namespace HutongGames.PlayMakerEditor
@@ -311,7 +312,7 @@ namespace HutongGames.PlayMakerEditor
 
         private static Type GetTypeByName(string name)
         {
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var assembly in CurrentAssemblies.GetLoadedAssemblies())
             {
                 var type = assembly.GetType(name, false, true);
                 if (type != null) return type;

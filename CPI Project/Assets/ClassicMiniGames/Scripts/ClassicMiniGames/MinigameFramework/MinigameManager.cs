@@ -4,10 +4,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
+using System.Collections.Generic;
+using UnityEngine.Assemblies;
 
 namespace MinigameFramework
 {
-    public class MinigameManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public partial class MinigameManager : MonoBehaviour
     {
         private static MinigameManager m_instance = null;
 
@@ -175,8 +179,8 @@ namespace MinigameFramework
                 return type;
             }
 
-            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            for (int i = 0; i < assemblies.Length; i++)
+            IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
+            for (int i = 0; i < assemblies.Count; i++)
             {
                 try
                 {

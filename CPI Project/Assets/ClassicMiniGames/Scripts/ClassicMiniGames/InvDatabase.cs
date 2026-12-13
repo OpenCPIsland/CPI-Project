@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
 [AddComponentMenu("NGUI/Examples/Item Database")]
-public class InvDatabase : MonoBehaviour
+public partial class InvDatabase : MonoBehaviour
 {
 	private static InvDatabase[] mList;
 

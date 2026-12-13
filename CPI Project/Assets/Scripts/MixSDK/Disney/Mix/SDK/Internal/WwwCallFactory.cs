@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
-	public class WwwCallFactory : IWwwCallFactory
+	[AutoStaticsCleanup]
+	public partial class WwwCallFactory : IWwwCallFactory
 	{
 		private readonly AbstractLogger logger;
 

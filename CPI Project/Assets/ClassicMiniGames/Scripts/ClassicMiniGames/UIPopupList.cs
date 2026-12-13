@@ -3,10 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Interaction/Popup List")]
 [ExecuteInEditMode]
-public class UIPopupList : UIWidgetContainer
+public partial class UIPopupList : UIWidgetContainer
 {
 	public enum Position
 	{

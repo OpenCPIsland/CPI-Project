@@ -7,9 +7,11 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Diving
 {
+    [NoAutoStaticsCleanup]
     [RequireComponent(typeof(Animator))]
     public class Chomper : ProximityBroadcaster
     {

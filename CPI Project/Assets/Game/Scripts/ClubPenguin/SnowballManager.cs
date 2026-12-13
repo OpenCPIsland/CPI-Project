@@ -1,10 +1,12 @@
 using ClubPenguin.Locomotion;
 using Disney.LaunchPadFramework;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-    public class SnowballManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public partial class SnowballManager : MonoBehaviour
     {
         private GameObjectPool snowballPool;
 

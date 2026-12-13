@@ -1,7 +1,9 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit
 {
+	[NoAutoStaticsCleanup]
 	public class Env
 	{
 		public static readonly string NewLine = Environment.NewLine;

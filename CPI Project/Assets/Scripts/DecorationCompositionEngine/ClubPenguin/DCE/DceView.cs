@@ -1,9 +1,11 @@
 using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.DCE
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(Animator))]
 	[DisallowMultipleComponent]
 	public abstract class DceView : DceBaseAsync

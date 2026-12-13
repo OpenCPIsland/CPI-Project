@@ -6,9 +6,11 @@ using Disney.MobileNetwork;
 using System;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.MiniGames.Fishing
 {
+	[NoAutoStaticsCleanup]
 	public class ShowFishingTryAgainPopup
 	{
 		private const string TOO_EARLY_TOKEN = "Minigame.Fishing.TryAgain.TooEarly";

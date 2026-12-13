@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace EasyTouchPlugin
 {
-    public abstract class MonoSingleton<T> : MonoBehaviour where T : MonoSingleton<T>
+    [AutoStaticsCleanup]
+    public abstract partial class MonoSingleton<T> : MonoBehaviour where T : MonoSingleton<T>
     {
         private static T m_Instance = null;
 

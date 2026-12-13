@@ -1,7 +1,9 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class BeachBallTarget : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class BeachBallTarget : MonoBehaviour
 {
 	[Serializable]
 	public class TargetDefinition

@@ -1,9 +1,11 @@
 using System;
 using System.Linq;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.Threading
 {
+	[NoAutoStaticsCleanup]
 	public class TaskDistributor : DispatcherBase
 	{
 		private TaskWorker[] workerThreads;

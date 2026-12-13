@@ -37,6 +37,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 #endregion
 
 /// <summary>
@@ -44,7 +45,8 @@ using UnityEngine;
 /// <para>Author: Bob Berkebile (http://pixelplacement.com)</para>
 /// <para>Support: http://itween.pixelplacement.com</para>
 /// </summary>
-public class iTween : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class iTween : MonoBehaviour
 {
 	#region Variables
 
@@ -180,6 +182,7 @@ public class iTween : MonoBehaviour
 	/// <summary>
 	/// A collection of baseline presets that iTween needs and utilizes if certain parameters are not provided. 
 	/// </summary>
+	[NoAutoStaticsCleanup]
 	public static class Defaults{
 		//general defaults:
 		public static float time = 1f;

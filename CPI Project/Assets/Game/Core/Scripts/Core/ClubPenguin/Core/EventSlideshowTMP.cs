@@ -8,10 +8,12 @@ using UnityEngine;
 using UnityEngine.UI;
 using System;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Core
 {
-    public class EventSlideshowTMP : MonoBehaviour
+    [AutoStaticsCleanup]
+    public partial class EventSlideshowTMP : MonoBehaviour
     {
         [System.Serializable]
         private struct DateOptions

@@ -1,8 +1,10 @@
 using Disney.LaunchPadFramework;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common.GameObjectTree
 {
+	[NoAutoStaticsCleanup]
 	[CreateAssetMenu]
 	public class DynamicTreeNodeDefinition : TreeNodeDefinition
 	{

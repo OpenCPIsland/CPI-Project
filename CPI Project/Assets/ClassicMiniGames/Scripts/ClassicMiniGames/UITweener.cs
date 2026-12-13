@@ -2,8 +2,10 @@ using AnimationOrTween;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public abstract class UITweener : MonoBehaviour
+[AutoStaticsCleanup]
+public abstract partial class UITweener : MonoBehaviour
 {
 	public enum Method
 	{

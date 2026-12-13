@@ -4,10 +4,12 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HTTP
 {
-	public class DiskCache : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class DiskCache : MonoBehaviour
 	{
 		private string cachePath = null;
 

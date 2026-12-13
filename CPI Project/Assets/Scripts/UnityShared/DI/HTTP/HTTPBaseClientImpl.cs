@@ -1,5 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace DI.HTTP
 {
+	[NoAutoStaticsCleanup]
 	public abstract class HTTPBaseClientImpl : HTTPListenerHelper, IHTTPClient
 	{
 		public static bool LogAllRequests = false;

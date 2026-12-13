@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.Audio;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
-	public abstract class Component : MonoBehaviour, IEventListener, IRTPPropertyListener
+	[AutoStaticsCleanup]
+	public abstract partial class Component : MonoBehaviour, IEventListener, IRTPPropertyListener
 	{
 		public enum NotifyParentType
 		{

@@ -4,9 +4,11 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class EditableItem : MonoBehaviour
 	{
 		public enum ActionType

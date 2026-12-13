@@ -7,13 +7,16 @@ using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner.ItemCustomizer
 {
-	public class NoSelectionState : DragAreaState
+	[AutoStaticsCleanup]
+	public partial class NoSelectionState : DragAreaState
 	{
 		private static float tapTimeThreshold = 0.5f;
 
+		[NoAutoStaticsCleanup]
 		private static float tapDistanceThreshold = Screen.dpi / 4f;
 
 		private Camera mainCam;

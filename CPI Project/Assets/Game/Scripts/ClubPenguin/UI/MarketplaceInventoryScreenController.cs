@@ -6,9 +6,11 @@ using Disney.MobileNetwork;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class MarketplaceInventoryScreenController : MonoBehaviour
 	{
 		public GameObject ContentPanel;

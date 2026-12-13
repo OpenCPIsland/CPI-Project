@@ -7,9 +7,11 @@ using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
 using UnityTest.IntegrationTestRunner;
+using Unity.Scripting.LifecycleManagement;
 
 namespace UnityTest
 {
+	[NoAutoStaticsCleanup]
 	public class TestRunnerConfigurator
 	{
 		public static string integrationTestsNetwork = "networkconfig.txt";

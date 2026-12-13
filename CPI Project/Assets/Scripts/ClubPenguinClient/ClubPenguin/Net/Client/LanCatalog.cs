@@ -4,10 +4,12 @@ using Disney.MobileNetwork;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client
 {
-	public static class LanCatalog
+	[AutoStaticsCleanup]
+	public static partial class LanCatalog
 	{
 		private sealed class Item
 		{
@@ -24,12 +26,14 @@ namespace ClubPenguin.Net.Client
 			public CatalogItemData Data;
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly object sync = new object();
 
 		private static readonly Dictionary<int, long> schedule = new Dictionary<int, long>();
 
 		private static readonly Dictionary<long, Item> items = new Dictionary<long, Item>();
 
+		[NoAutoStaticsCleanup]
 		private static readonly Random random = new Random();
 
 		private static bool ready;

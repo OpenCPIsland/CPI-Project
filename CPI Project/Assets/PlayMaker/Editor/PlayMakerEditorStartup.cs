@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEditor;
 using System.Reflection;
+using UnityEngine.Assemblies;
 
 namespace HutongGames.PlayMakerEditor
 {
@@ -121,7 +122,7 @@ namespace HutongGames.PlayMakerEditor
                 return type;
 
             // otherwise look in loaded assemblies
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var assembly in CurrentAssemblies.GetLoadedAssemblies())
             {
                 type = assembly.GetType(typeName);
                 if (type != null)
@@ -136,7 +137,7 @@ namespace HutongGames.PlayMakerEditor
         public static Type FindTypeInLoadedAssemblies(string typeName)
         {
             Type _type = null;
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var assembly in CurrentAssemblies.GetLoadedAssemblies())
             {
                 _type = assembly.GetType(typeName);
                 if (_type != null)

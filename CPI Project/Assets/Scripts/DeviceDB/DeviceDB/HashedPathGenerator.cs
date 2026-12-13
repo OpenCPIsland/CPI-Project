@@ -2,9 +2,11 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DeviceDB
 {
+	[NoAutoStaticsCleanup]
 	internal static class HashedPathGenerator
 	{
 		private static readonly HashAlgorithm hashAlgorithm = SHA1.Create();

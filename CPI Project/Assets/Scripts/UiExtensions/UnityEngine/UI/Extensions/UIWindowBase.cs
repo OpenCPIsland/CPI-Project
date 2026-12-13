@@ -1,11 +1,13 @@
 using System;
 using UnityEngine.EventSystems;
+using Unity.Scripting.LifecycleManagement;
 
 namespace UnityEngine.UI.Extensions
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(RectTransform))]
 	[AddComponentMenu("UI/Extensions/UI Window Base")]
-	public class UIWindowBase : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IEventSystemHandler
+	public partial class UIWindowBase : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IEventSystemHandler
 	{
 		private RectTransform m_transform = null;
 

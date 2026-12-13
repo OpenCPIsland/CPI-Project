@@ -3,10 +3,12 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Launcher
 {
-	public class AppWindowListener : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class AppWindowListener : MonoBehaviour
 	{
 		public static bool QuitWithoutPrompt;
 

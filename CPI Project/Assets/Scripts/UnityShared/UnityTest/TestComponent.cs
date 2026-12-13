@@ -4,10 +4,13 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine.Assemblies;
 
 namespace UnityTest
 {
-	public class TestComponent : MonoBehaviour, ITestComponent, IComparable<ITestComponent>
+	[AutoStaticsCleanup]
+	public partial class TestComponent : MonoBehaviour, ITestComponent, IComparable<ITestComponent>
 	{
 		[Flags]
 		public enum IncludedPlatforms
@@ -198,7 +201,7 @@ namespace UnityTest
 
 		private static Type GetTypeByName(string className)
 		{
-			return AppDomain.CurrentDomain.GetAssemblies().SelectMany((Assembly a) => a.GetTypes()).FirstOrDefault((Type type) => type.Name == className);
+			return CurrentAssemblies.GetLoadedAssemblies().SelectMany((Assembly a) => a.GetTypes()).FirstOrDefault((Type type) => type.Name == className);
 		}
 
 		public void OnValidate()
@@ -405,7 +408,7 @@ namespace UnityTest
 		{
 			try
 			{
-				Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+				IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
 				foreach (Assembly assembly in assemblies)
 				{
 					Type[] types = null;

@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
 [AddComponentMenu("NGUI/UI/NGUI Panel")]
-public class UIPanel : UIRect
+public partial class UIPanel : UIRect
 {
 	public enum RenderQueue
 	{

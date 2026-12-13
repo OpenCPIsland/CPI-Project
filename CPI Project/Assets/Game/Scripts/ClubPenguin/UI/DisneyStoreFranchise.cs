@@ -6,9 +6,11 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+    [NoAutoStaticsCleanup]
     public class DisneyStoreFranchise : MonoBehaviour
     {
         public Transform ItemContainer;

@@ -15,10 +15,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.MiniGames.TiltATube
 {
-	public class TiltATubeController : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class TiltATubeController : MonoBehaviour
 	{
 		private const int GAME_LENGTH_SECONDS = 130;
 

@@ -6,12 +6,14 @@ using Disney.MobileNetwork;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Adventure
 {
 	// Switches the task watchers on so daily challenges can be finished by playing
 	// Nothing ever did, the server used to watch the same events and send the counter
 	// Which watchers a task has lives in content, at Tasks/<TaskId>/Watchers.Manifest
+	[NoAutoStaticsCleanup]
 	public class TaskWatcherService
 	{
 		private static readonly ManifestContentKey WatchersKey = new ManifestContentKey("Tasks/*/Watchers.Manifest");

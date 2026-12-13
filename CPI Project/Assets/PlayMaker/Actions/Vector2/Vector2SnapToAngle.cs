@@ -5,12 +5,14 @@ using UnityEditor;
 #endif
 
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HutongGames.PlayMaker.Actions
 {
+	[AutoStaticsCleanup]
 	[ActionCategory(ActionCategory.Vector2)]
 	[Tooltip("Snap a Vector2 to an angle increment while maintaining length.")]
-	public class Vector2SnapToAngle : FsmStateAction
+	public partial class Vector2SnapToAngle : FsmStateAction
 	{
         private static bool showPreview;
 

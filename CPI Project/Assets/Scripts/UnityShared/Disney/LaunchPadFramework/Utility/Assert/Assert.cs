@@ -1,10 +1,12 @@
 #define UNITY_ASSERTIONS
 using System.Diagnostics;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.LaunchPadFramework.Utility.Assert
 {
-	public class Assert
+	[AutoStaticsCleanup]
+	public partial class Assert
 	{
 		public static bool DidAssert;
 

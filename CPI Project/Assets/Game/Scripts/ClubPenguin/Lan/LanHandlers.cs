@@ -5,9 +5,11 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
+	[AutoStaticsCleanup]
 	public sealed partial class LanServer
 	{
 		private const int MaxChatLength = 200;

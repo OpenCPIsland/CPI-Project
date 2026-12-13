@@ -34,6 +34,7 @@ using UnityEngine.InputSystem;
 #if UNITY_EDITOR
 
 using UnityEditor;
+using Unity.Scripting.LifecycleManagement;
 
 #endif
 
@@ -43,7 +44,8 @@ namespace HutongGames.PlayMaker
     /// <summary>
     /// Helper functions to make authoring Actions simpler.
     /// </summary>
-    public static class ActionHelpers
+    [AutoStaticsCleanup]
+    public static partial class ActionHelpers
     {
         /// <summary>
         /// Get a small white texture

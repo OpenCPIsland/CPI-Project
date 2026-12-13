@@ -2,9 +2,11 @@ using ClubPenguin.Rewards;
 using ClubPenguin.Core;
 using Disney.Kelowna.Common;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class MarketplaceEventController : MonoBehaviour
 	{
 		public MarketplaceEventRowItem ExistingRowItem;

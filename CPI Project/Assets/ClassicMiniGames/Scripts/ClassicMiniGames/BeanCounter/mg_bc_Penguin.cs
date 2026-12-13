@@ -2,9 +2,11 @@ using MinigameFramework;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeanCounter
 {
+	[NoAutoStaticsCleanup]
 	public class mg_bc_Penguin : MonoBehaviour
 	{
 		private const int STARTING_LIVES = 3;

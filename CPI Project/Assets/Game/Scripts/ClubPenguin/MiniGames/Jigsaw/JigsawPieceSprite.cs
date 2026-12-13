@@ -3,11 +3,13 @@ using Disney.MobileNetwork;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.MiniGames.Jigsaw
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(Button))]
-	public class JigsawPieceSprite : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler, IEventSystemHandler
+	public partial class JigsawPieceSprite : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler, IEventSystemHandler
 	{
 		private static int poolID;
 

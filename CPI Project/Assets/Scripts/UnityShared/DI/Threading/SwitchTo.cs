@@ -1,5 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace DI.Threading
 {
+	[NoAutoStaticsCleanup]
 	public class SwitchTo
 	{
 		public enum TargetType

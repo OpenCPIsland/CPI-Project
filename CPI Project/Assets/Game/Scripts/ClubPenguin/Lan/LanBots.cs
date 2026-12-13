@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
@@ -564,6 +565,7 @@ namespace ClubPenguin.Net.Lan
 		}
 	}
 
+	[NoAutoStaticsCleanup]
 	public sealed class LanBots
 	{
 		private sealed class LastSample
@@ -2103,7 +2105,8 @@ namespace ClubPenguin.Net.Lan
 		}
 	}
 
-	public sealed class LanBot
+	[AutoStaticsCleanup]
+	public sealed partial class LanBot
 	{
 		private const byte ActMove = 0;
 
@@ -5177,7 +5180,8 @@ namespace ClubPenguin.Net.Lan
 		}
 	}
 
-	internal static class LanBotRunParams
+	[AutoStaticsCleanup]
+	internal static partial class LanBotRunParams
 	{
 		public static volatile float JogSpeedF = 3.25f;
 

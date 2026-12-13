@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DCPI.Platforms.SwrveManager.Utils
 {
+	[NoAutoStaticsCleanup]
 	public static class SwrveManagerUtilsAndroid
 	{
 		private static AndroidJavaObject _plugin;

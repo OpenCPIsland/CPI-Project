@@ -6,10 +6,12 @@ using System.Diagnostics;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
-	public class RadicalCoroutine : ICoroutine
+	[AutoStaticsCleanup]
+	public partial class RadicalCoroutine : ICoroutine
 	{
 		private Stopwatch Timer;
 

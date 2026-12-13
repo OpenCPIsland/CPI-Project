@@ -1,8 +1,10 @@
 using DI.JSON;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.Storage.FileSystemStorage
 {
-	public class FileSystemStorageFactory : IStorageFactory
+	[AutoStaticsCleanup]
+	public partial class FileSystemStorageFactory : IStorageFactory
 	{
 		private static FileSystemStorageFactory factory = null;
 

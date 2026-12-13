@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Internal
 {
+	[NoAutoStaticsCleanup]
 	public class Reflect
 	{
 		private class BaseTypesFirstComparer : IComparer<MethodInfo>

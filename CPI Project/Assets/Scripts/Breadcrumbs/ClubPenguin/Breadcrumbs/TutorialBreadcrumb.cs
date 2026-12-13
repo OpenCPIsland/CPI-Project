@@ -2,9 +2,11 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Breadcrumbs
 {
+	[NoAutoStaticsCleanup]
 	public class TutorialBreadcrumb : MonoBehaviour
 	{
 		private const string ANIMATOR_IS_SHOWING_BREADCRUMB = "isBreadcrumb";

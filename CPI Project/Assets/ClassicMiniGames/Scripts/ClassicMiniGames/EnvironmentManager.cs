@@ -3,8 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class EnvironmentManager : MonoBehaviour, IConfigurable
+[AutoStaticsCleanup]
+public partial class EnvironmentManager : MonoBehaviour, IConfigurable
 {
 	public delegate void GetServerTimeDelegate(string serverTime, int errorCode);
 
@@ -218,8 +220,10 @@ public class EnvironmentManager : MonoBehaviour, IConfigurable
 		}
 	}
 
+	[NoAutoStaticsCleanup]
 	public static event Action<bool> FocusChangedEvent;
 
+	[NoAutoStaticsCleanup]
 	public static event Action<bool> HeadphonesConnectedEvent;
 
 	public static string GetPlatformTag()

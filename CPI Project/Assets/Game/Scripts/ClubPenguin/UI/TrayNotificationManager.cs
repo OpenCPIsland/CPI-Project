@@ -8,9 +8,11 @@ using System;
 using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class TrayNotificationManager
 	{
 		public static PrefabContentKey NonDisruptiveNotificationContentKey = new PrefabContentKey("Prefabs/Notifications/NonDisruptiveNotificationPanel");

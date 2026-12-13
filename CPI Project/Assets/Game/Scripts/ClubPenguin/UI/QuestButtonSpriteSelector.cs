@@ -4,9 +4,11 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(MainNavButton))]
 	public class QuestButtonSpriteSelector : MonoBehaviour
 	{

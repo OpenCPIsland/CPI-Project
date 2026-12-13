@@ -15,9 +15,11 @@ using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	internal class ManageIglooPopupController : MonoBehaviour, IIglooDeleteLayoutErrorHandler, IIglooUpdateDataErrorHandler
 	{
 		private struct IglooSlotProgressionData

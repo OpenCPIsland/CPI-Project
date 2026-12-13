@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using Tweaker.Core;
 using UnityEngine;
+using UnityEngine.Assemblies;
 
 namespace Disney.LaunchPadFramework
 {
@@ -191,7 +192,7 @@ namespace Disney.LaunchPadFramework
 			Type type = Type.GetType(text);
 			if (type == null)
 			{
-				Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+				IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
 				foreach (Assembly assembly in assemblies)
 				{
 					type = assembly.GetType(text);

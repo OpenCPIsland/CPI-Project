@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.LaunchPadFramework
 {
-    public class Log
+    [AutoStaticsCleanup]
+    public partial class Log
     {
         [Flags]
         public enum PriorityFlags

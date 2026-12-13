@@ -6,9 +6,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.DCE
 {
+	[NoAutoStaticsCleanup]
 	public class DceService
 	{
 		public class Request

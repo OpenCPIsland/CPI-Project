@@ -9,10 +9,12 @@ using System.IO;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
-	public class Performance
+	[AutoStaticsCleanup]
+	public partial class Performance
 	{
 		[Flags]
 		public enum MemoryType

@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Manimal.Common.Util
 {
-	public static class ServiceLocator
+	[AutoStaticsCleanup]
+	public static partial class ServiceLocator
 	{
 		private static readonly Dictionary<Type, object> _services = new Dictionary<Type, object>(30);
 

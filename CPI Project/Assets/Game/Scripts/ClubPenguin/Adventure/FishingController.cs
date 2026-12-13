@@ -19,10 +19,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Adventure
 {
-	public class FishingController : MonoBehaviour, ICastFishingRodErrorHandler, IBaseNetworkErrorHandler
+	[NoAutoStaticsCleanup]
+	public partial class FishingController : MonoBehaviour, ICastFishingRodErrorHandler, IBaseNetworkErrorHandler
 	{
 		private enum FishingAnimationStates
 		{
@@ -57,6 +59,7 @@ namespace ClubPenguin.Adventure
 
 		private static InputButtonContentKey bobberContentKey = new InputButtonContentKey("Definitions/ControlsScreen/FishingRod/FishingBobberButtonDefinition");
 
+		[AutoStaticsCleanup]
 		public static bool IsActiveFishing { get; private set; } = false;
 
 		[SerializeField]

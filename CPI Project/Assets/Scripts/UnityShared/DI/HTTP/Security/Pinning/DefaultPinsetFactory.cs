@@ -1,10 +1,12 @@
 using DI.JSON;
 using DI.Storage;
 using DI.Storage.FileSystemStorage;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.HTTP.Security.Pinning
 {
-	public class DefaultPinsetFactory : IPinsetFactory
+	[AutoStaticsCleanup]
+	public partial class DefaultPinsetFactory : IPinsetFactory
 	{
 		private static DefaultPinsetFactory factory = null;
 

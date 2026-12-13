@@ -1,15 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HTTP
 {
-	public class CookieJar
+	[NoAutoStaticsCleanup]
+	public partial class CookieJar
 	{
 		private static string version = "v2";
 
 		private object cookieJarLock = new object();
 
+		[AutoStaticsCleanup]
 		private static CookieJar instance;
 
 		public Dictionary<string, List<Cookie>> cookies;

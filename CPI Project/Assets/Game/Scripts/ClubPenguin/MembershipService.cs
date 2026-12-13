@@ -14,10 +14,12 @@ using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class MembershipService : IBaseNetworkErrorHandler
+	[AutoStaticsCleanup]
+	public partial class MembershipService : IBaseNetworkErrorHandler
 	{
 		public const string ERROR_PURCHASE_CANCELLED_BY_USER = "Membership.Purchase.Error.ERROR_PURCHASE_CANCELLED_BY_USER";
 

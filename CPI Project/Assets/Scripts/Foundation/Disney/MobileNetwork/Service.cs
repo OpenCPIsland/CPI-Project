@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.MobileNetwork
 {
-	public static class Service
+	[AutoStaticsCleanup]
+	public static partial class Service
 	{
 		private static List<IServiceWrapper> serviceWrapperList;
 

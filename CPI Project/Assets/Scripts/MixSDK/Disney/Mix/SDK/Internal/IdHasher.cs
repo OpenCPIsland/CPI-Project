@@ -1,9 +1,11 @@
 using System;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
+	[NoAutoStaticsCleanup]
 	public static class IdHasher
 	{
 		private static readonly HashAlgorithm hashAlgorithm = MD5.Create();

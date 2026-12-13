@@ -1,12 +1,14 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace UnityEngine.EventSystems.Extensions
 {
+    [AutoStaticsCleanup]
     [RequireComponent(typeof(EventSystem))]
     [AddComponentMenu("Event/Extensions/Aimer Input Module")]
-    public class AimerInputModule : PointerInputModule
+    public partial class AimerInputModule : PointerInputModule
     {
         public string activateAxis = "Submit";
         public Vector2 aimerOffset = new Vector2(0f, 0f);

@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Internal/Spring Panel")]
 [RequireComponent(typeof(UIPanel))]
-public class SpringPanel : MonoBehaviour
+public partial class SpringPanel : MonoBehaviour
 {
 	public delegate void OnFinished();
 

@@ -7,9 +7,11 @@ using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Assertions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Locomotion
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(LocomotionTracker))]
 	public class PenguinUserControl : MonoBehaviour
 	{

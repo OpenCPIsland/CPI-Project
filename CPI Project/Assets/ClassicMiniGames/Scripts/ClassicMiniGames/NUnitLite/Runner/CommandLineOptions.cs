@@ -2,9 +2,11 @@ using NUnit;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnitLite.Runner
 {
+	[NoAutoStaticsCleanup]
 	public class CommandLineOptions
 	{
 		private class StringList : List<string>

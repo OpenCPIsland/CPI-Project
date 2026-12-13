@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Native
 {
-	public static class NativeAccessibilityIds
+	[AutoStaticsCleanup]
+	public static partial class NativeAccessibilityIds
 	{
 		private static readonly Dictionary<EntityId, int> ids = new Dictionary<EntityId, int>();
 

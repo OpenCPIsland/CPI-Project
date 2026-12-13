@@ -3,14 +3,17 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.Threading
 {
+	[AutoStaticsCleanup]
 	[ExecuteInEditMode]
-	public class UnityThreadHelper : MonoBehaviour
+	public partial class UnityThreadHelper : MonoBehaviour
 	{
 		private static UnityThreadHelper instance = null;
 
+		[NoAutoStaticsCleanup]
 		private static object syncRoot = new object();
 
 		private Dispatcher dispatcher;

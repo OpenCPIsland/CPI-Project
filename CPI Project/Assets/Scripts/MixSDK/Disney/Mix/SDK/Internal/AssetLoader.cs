@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
-	public class AssetLoader : IAssetLoader
+	[AutoStaticsCleanup]
+	public partial class AssetLoader : IAssetLoader
 	{
 		private enum WwwCallResult
 		{

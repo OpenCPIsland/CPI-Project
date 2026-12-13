@@ -6,10 +6,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class StructureImageBuilder : AbstractImageBuilder
+	[AutoStaticsCleanup]
+	public partial class StructureImageBuilder : AbstractImageBuilder
 	{
 		private class StructureRenderParams : RenderParams
 		{

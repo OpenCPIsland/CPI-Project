@@ -8,9 +8,11 @@ using Disney.MobileNetwork;
 using HutongGames.PlayMaker;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.MiniGames.Fishing
 {
+	[NoAutoStaticsCleanup]
 	[ActionCategory("Fishing")]
 	public class ShowFishingGamePrizeUIAction : FsmStateAction
 	{

@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SmoothieSmash
 {
+	[NoAutoStaticsCleanup]
 	public class mg_ss_OrderStepObject : MonoBehaviour
 	{
 		private static string ANIMATOR_PARAM_FRUIT = "fruit";

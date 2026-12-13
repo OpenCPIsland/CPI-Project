@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
-	public class GetDynamicMixer
+	[AutoStaticsCleanup]
+	public partial class GetDynamicMixer
 	{
 		private static DynamicMixer dynamicMixer;
 

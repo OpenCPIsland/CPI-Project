@@ -6,10 +6,12 @@ using SwrveUnityMiniJSON;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DCPI.Platforms.SwrveManager
 {
-    public class SwrveManager : MonoBehaviour, ISwrveManager
+    [AutoStaticsCleanup]
+    public partial class SwrveManager : MonoBehaviour, ISwrveManager
     {
         private const int SWRVE_MAX_PAYLOAD = 500;
 

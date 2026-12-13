@@ -1,9 +1,11 @@
 using UnityEngine;
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client
 {
-    public class SmartFoxFramePump : MonoBehaviour
+    [AutoStaticsCleanup]
+    public partial class SmartFoxFramePump : MonoBehaviour
     {
         private static SmartFoxFramePump _instance;
 

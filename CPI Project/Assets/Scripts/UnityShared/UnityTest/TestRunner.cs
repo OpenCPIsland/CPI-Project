@@ -7,11 +7,13 @@ using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityTest.IntegrationTestRunner;
+using Unity.Scripting.LifecycleManagement;
 
 namespace UnityTest
 {
+	[AutoStaticsCleanup]
 	[Serializable]
-	public class TestRunner : MonoBehaviour
+	public partial class TestRunner : MonoBehaviour
 	{
 		private enum TestState
 		{
@@ -41,6 +43,7 @@ namespace UnityTest
 
 		private static int TestSceneNumber = 0;
 
+		[NoAutoStaticsCleanup]
 		private static readonly TestResultRenderer k_ResultRenderer = new TestResultRenderer();
 
 		public TestComponent currentTest;

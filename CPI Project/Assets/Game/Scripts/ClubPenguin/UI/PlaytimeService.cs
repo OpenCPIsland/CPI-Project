@@ -3,10 +3,12 @@ using ClubPenguin.Net.Offline;
 using Disney.MobileNetwork;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class PlaytimeService : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class PlaytimeService : MonoBehaviour
 	{
 		private const float SAVE_INTERVAL_SECONDS = 1f;
 

@@ -3,9 +3,11 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(Collider))]
 	public class MapTransition : MonoBehaviour
 	{

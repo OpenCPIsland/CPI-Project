@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Pizzatron
 {
+	[NoAutoStaticsCleanup]
 	public class mg_pt_ConveyorObject : MonoBehaviour
 	{
 		private static string GO_LEFT = "left";

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using UnityEngine.Assemblies;
 
 namespace DisneyMobile.CoreUnitySystems.Utility
 {
@@ -17,8 +18,8 @@ namespace DisneyMobile.CoreUnitySystems.Utility
 		public static List<Type> FindDerivedTypesInAllAssemblies(Type baseType, bool includeAbstractTypes, bool ignoreTestNamespace)
 		{
 			List<Type> list = new List<Type>();
-			Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-			Assembly[] array = assemblies;
+			IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
+			IReadOnlyList<Assembly> array = assemblies;
 			foreach (Assembly assembly in array)
 			{
 				foreach (Type item in FindDerivedTypes(assembly, baseType))
@@ -34,8 +35,8 @@ namespace DisneyMobile.CoreUnitySystems.Utility
 
 		public static Type GetTypeInAllAssemblies(string typeName)
 		{
-			Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-			Assembly[] array = assemblies;
+			IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
+			IReadOnlyList<Assembly> array = assemblies;
 			foreach (Assembly assembly in array)
 			{
 				Type[] types = assembly.GetTypes();
@@ -52,7 +53,7 @@ namespace DisneyMobile.CoreUnitySystems.Utility
 
 		public static IEnumerable<Type> GetTypesWithAttribute<TAttribute>(bool inherit) where TAttribute : Attribute
 		{
-			return from a in AppDomain.CurrentDomain.GetAssemblies()
+			return from a in CurrentAssemblies.GetLoadedAssemblies()
 				from t in a.GetTypes()
 				where t.IsDefined(typeof(TAttribute), inherit)
 				select t;
@@ -60,7 +61,7 @@ namespace DisneyMobile.CoreUnitySystems.Utility
 
 		public static IEnumerable<MethodInfo> GetMethodsWithAttribute<TAttribute>() where TAttribute : Attribute
 		{
-			return from a in AppDomain.CurrentDomain.GetAssemblies()
+			return from a in CurrentAssemblies.GetLoadedAssemblies()
 				from t in a.GetTypes()
 				from m in t.GetMethods(BindingFlags.Static | BindingFlags.Public)
 				from method in m.GetCustomAttributes(typeof(TAttribute), false)

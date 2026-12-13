@@ -13,10 +13,12 @@ using System.Linq;
 using System.Reflection;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Mix
 {
-	public class MixLoginCreateService
+	[AutoStaticsCleanup]
+	public partial class MixLoginCreateService
 	{
 		public class RetryOperation
 		{

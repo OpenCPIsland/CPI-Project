@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Diving
 {
+	[NoAutoStaticsCleanup]
 	public class PuffleTreasureChest : MonoBehaviour
 	{
 		private static int HASH_ANIM_CHEST_IDLE = Animator.StringToHash("Base Layer.ChestIdle");

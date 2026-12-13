@@ -4,10 +4,12 @@ using Disney.MobileNetwork;
 using Tweaker.Core;
 using Tweaker.UI;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Cinematography
 {
-	public class Director : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class Director : MonoBehaviour
 	{
 		public enum CameraContext
 		{
@@ -53,6 +55,7 @@ namespace ClubPenguin.Cinematography
 
 		private Quaternion prevCamRot;
 
+		[NoAutoStaticsCleanup]
 		[Tweakable("Debug.ShowCameraControllers")]
 		public static bool ShowCameraControllers;
 

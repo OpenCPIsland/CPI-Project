@@ -5,12 +5,14 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HutongGames.PlayMaker.Actions
 {
+	[AutoStaticsCleanup]
 	[ActionCategory(ActionCategory.Scene)]
 	[Tooltip("Send an event when the active scene has changed.")]
-	public class SendActiveSceneChangedEvent : FsmStateAction
+	public partial class SendActiveSceneChangedEvent : FsmStateAction
 	{
 		[RequiredField]
 		[Tooltip("The event to send when an active scene changed")]

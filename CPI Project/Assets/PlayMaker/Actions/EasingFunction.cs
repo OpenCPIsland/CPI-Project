@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 /* https://gist.githubusercontent.com/cjddmut/d789b9eb78216998e95c
  *
@@ -61,7 +62,8 @@
 // Adding namespace to avoid conflict with user projects
 namespace HutongGames
 {  
-    public class EasingFunction
+    [AutoStaticsCleanup]
+    public partial class EasingFunction
     {
         public enum Ease
         {

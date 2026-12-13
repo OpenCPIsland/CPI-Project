@@ -1,7 +1,9 @@
 using JetpackReboot.EnumExtensions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace JetpackReboot
 {
+	[NoAutoStaticsCleanup]
 	public class mg_jr_SpriteDrawingLayers
 	{
 		public enum DrawingLayers

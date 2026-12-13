@@ -1,9 +1,11 @@
 using LitJson;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.MobileNetwork
 {
-	public static class BuildSettings
+	[AutoStaticsCleanup]
+	public static partial class BuildSettings
 	{
 		public static byte[] SaltBytes = new byte[32]
 		{
@@ -41,6 +43,7 @@ namespace Disney.MobileNetwork
 			2
 		};
 
+		[NoAutoStaticsCleanup]
 		public static string SETTINGS_FILE = "BuildSettings.txt";
 
 		private static IDictionary<string, object> m_keyValueStore;

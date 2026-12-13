@@ -1,9 +1,11 @@
 using Fabric.TimelineComponent;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[NoAutoStaticsCleanup]
 	[Serializable]
 	public class RTPParameter
 	{

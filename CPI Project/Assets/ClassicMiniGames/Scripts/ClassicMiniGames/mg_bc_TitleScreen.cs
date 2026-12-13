@@ -3,7 +3,9 @@ using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 public class mg_bc_TitleScreen : MinigameScreen
 {
 	private static int RUNNING_STATE = Animator.StringToHash("Base Layer.mg_bc_candybag_anim");

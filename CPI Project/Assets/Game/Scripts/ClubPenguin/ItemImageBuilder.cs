@@ -8,10 +8,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class ItemImageBuilder : AbstractImageBuilder
+	[AutoStaticsCleanup]
+	public partial class ItemImageBuilder : AbstractImageBuilder
 	{
 		private enum LoadingTriState
 		{
@@ -29,6 +31,7 @@ namespace ClubPenguin
 
 		private const string UNLIT_SHADER_NAME = "CpRemix/Particles/Unlit Color";
 
+		[NoAutoStaticsCleanup]
 		private static readonly PrefabContentKey PENGUIN_KEY = new PrefabContentKey("Prefabs/ClothingDesigner/ItemRenderPenguin");
 
 		private GameObject penguin;

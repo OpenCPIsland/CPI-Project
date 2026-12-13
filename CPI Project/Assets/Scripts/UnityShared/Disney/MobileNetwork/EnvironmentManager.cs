@@ -2,10 +2,12 @@ using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.MobileNetwork
 {
-	public class EnvironmentManager : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class EnvironmentManager : MonoBehaviour
 	{
 		public enum ALERT_OPTION
 		{
@@ -312,8 +314,10 @@ namespace Disney.MobileNetwork
 			}
 		}
 
+		[NoAutoStaticsCleanup]
 		public static event Action<bool> FocusChangedEvent;
 
+		[NoAutoStaticsCleanup]
 		public static event Action<bool> HeadphonesConnectedEvent;
 
 		public static event Action LowMemoryEvent;

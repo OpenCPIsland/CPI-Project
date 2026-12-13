@@ -4,10 +4,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class TextManager : MonoBehaviour, IConfigurable
+	[AutoStaticsCleanup]
+	public partial class TextManager : MonoBehaviour, IConfigurable
 	{
 		public ArrayList mLanguageInfo;
 

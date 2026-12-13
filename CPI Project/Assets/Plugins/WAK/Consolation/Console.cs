@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Consolation
 {
-	internal class Console : MonoBehaviour
+	[AutoStaticsCleanup]
+	internal partial class Console : MonoBehaviour
 	{
 		private struct Log
 		{
