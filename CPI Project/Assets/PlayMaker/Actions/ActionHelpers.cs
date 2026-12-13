@@ -25,6 +25,7 @@ using System;
 using System.Collections.Generic;
 //using System.Text.RegularExpressions;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using Random = UnityEngine.Random;
 
 #if ENABLE_INPUT_SYSTEM
@@ -34,7 +35,6 @@ using UnityEngine.InputSystem;
 #if UNITY_EDITOR
 
 using UnityEditor;
-using Unity.Scripting.LifecycleManagement;
 
 #endif
 

@@ -2,11 +2,11 @@
 
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using Random = UnityEngine.Random;
 
 #if UNITY_EDITOR
 using UnityEditor;
-using Unity.Scripting.LifecycleManagement;
 #endif
 
 namespace HutongGames.PlayMaker.Actions
