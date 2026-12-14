@@ -456,9 +456,25 @@ namespace ClubPenguin.Net.Client
 #else
             Thread thread = new Thread((ThreadStart)delegate
             {
-                rsaParameters = RsaEncryptor.GenerateKeypair();
+                try
+                {
+                    rsaParameters = RsaEncryptor.GenerateKeypair();
+                }
+                catch (Exception ex)
+                {
+                    UnityEngine.Debug.LogError("RSA Key Gen Failed: " + ex.Message);
+                }
             });
             thread.Start();
+            while (thread.IsAlive)
+            {
+                yield return null;
+            }
+            if (!rsaParameters.HasValue)
+            {
+                if (failureCallback != null) failureCallback();
+                yield break;
+            }
 #endif
 
             while (!rsaParameters.HasValue)
@@ -949,9 +965,25 @@ namespace ClubPenguin.Net.Client
         {
             Thread thread = new Thread((ThreadStart)delegate
             {
-                rsaParameters = RsaEncryptor.GenerateKeypair();
+                try
+                {
+                    rsaParameters = RsaEncryptor.GenerateKeypair();
+                }
+                catch (Exception ex)
+                {
+                    UnityEngine.Debug.LogError("RSA Key Gen Failed: " + ex.Message);
+                }
             });
             thread.Start();
+            while (thread.IsAlive)
+            {
+                yield return null;
+            }
+            if (!rsaParameters.HasValue)
+            {
+                if (failureCallback != null) failureCallback();
+                yield break;
+            }
 			
             while (!rsaParameters.HasValue)
             {

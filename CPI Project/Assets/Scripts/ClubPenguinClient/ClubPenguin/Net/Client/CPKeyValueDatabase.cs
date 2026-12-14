@@ -71,6 +71,19 @@ namespace ClubPenguin.Net.Client
 			});
 		}
 
+		private static bool isLocked(Exception e)
+		{
+			for (Exception x = e; x != null; x = x.InnerException)
+			{
+				int code = x.HResult & 0xFFFF;
+				if (x is UnauthorizedAccessException || (x is IOException && (code == 32 || code == 33)))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
 		private void CreateKeyValues(Action<IDocumentCollection<KeyValueDocument>> operation)
 		{
 			if (!Directory.Exists(localStorageDirPath))
@@ -90,6 +103,11 @@ namespace ClubPenguin.Net.Client
 				}
 				catch (Exception e)
 				{
+					if (isLocked(e))
+					{
+						Log.LogErrorFormatted(this, "Storage directory is in use by another process: {0}, {1}", localStorageDirPath, e);
+						return;
+					}
 					bool lastAttempt = (attempt == 1);
 					bool recovered = true;
 

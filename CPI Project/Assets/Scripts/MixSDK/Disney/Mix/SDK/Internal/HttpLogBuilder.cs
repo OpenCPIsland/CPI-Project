@@ -1,11 +1,25 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Disney.Mix.SDK.Internal
 {
 	public static class HttpLogBuilder
 	{
+		private static readonly Regex SecretJsonValue = new Regex("(\"[^\"]*(?:password|token|key|secret)[^\"]*\"\\s*:\\s*)\"(?:[^\"\\\\]|\\\\.)*\"", RegexOptions.IgnoreCase);
+
+		private static string redactBody(string body)
+		{
+			return string.IsNullOrEmpty(body) ? body : SecretJsonValue.Replace(body, "$1\"[redacted]\"");
+		}
+
+		private static string redactHeader(string name, string value)
+		{
+			string lower = (name ?? "").ToLowerInvariant();
+			return (lower == "authorization" || lower.Contains("token") || lower.Contains("key")) ? "[redacted]" : value;
+		}
+
 		public static string BuildRequestLog(int requestId, Uri uri, HttpMethod method, Dictionary<string, string> headers, string body)
 		{
 			StringBuilder stringBuilder = new StringBuilder();
@@ -24,12 +38,12 @@ namespace Disney.Mix.SDK.Internal
 				{
 					stringBuilder.Append(header.Key);
 					stringBuilder.Append('=');
-					stringBuilder.Append(header.Value);
+					stringBuilder.Append(redactHeader(header.Key, header.Value));
 					stringBuilder.Append('\n');
 				}
 				stringBuilder.Append('\n');
 			}
-			stringBuilder.Append(body);
+			stringBuilder.Append(redactBody(body));
 			return stringBuilder.ToString();
 		}
 
@@ -52,12 +66,12 @@ namespace Disney.Mix.SDK.Internal
 				{
 					stringBuilder.Append(header.Key);
 					stringBuilder.Append('=');
-					stringBuilder.Append(header.Value);
+					stringBuilder.Append(redactHeader(header.Key, header.Value));
 					stringBuilder.Append('\n');
 				}
 				stringBuilder.Append('\n');
 			}
-			stringBuilder.Append(body);
+			stringBuilder.Append(redactBody(body));
 			return stringBuilder.ToString();
 		}
 
@@ -79,12 +93,12 @@ namespace Disney.Mix.SDK.Internal
 				{
 					stringBuilder.Append(header.Key);
 					stringBuilder.Append('=');
-					stringBuilder.Append(header.Value);
+					stringBuilder.Append(redactHeader(header.Key, header.Value));
 					stringBuilder.Append('\n');
 				}
 				stringBuilder.Append('\n');
 			}
-			stringBuilder.Append(body);
+			stringBuilder.Append(redactBody(body));
 			stringBuilder.Append('\n');
 			stringBuilder.Append("\nTime to start upload: ");
 			stringBuilder.Append(timeToStartUpload);
