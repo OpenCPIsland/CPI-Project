@@ -131,7 +131,7 @@ namespace ClubPenguin.Net.Client
 		{
 			lock (sync)
 			{
-				entries = list ?? new List<Entry>();
+				entries = (list ?? new List<Entry>()).Where((Entry x) => x != null && !string.IsNullOrEmpty(x.Swid)).ToList();
 				HashSet<string> live = new HashSet<string>(from x in entries
 					where x.Swid != null
 					select x.Swid);
@@ -170,6 +170,10 @@ namespace ClubPenguin.Net.Client
 				string ownName = LocalName();
 				foreach (Entry e in list)
 				{
+					if (e == null || string.IsNullOrEmpty(e.Swid))
+					{
+						continue;
+					}
 					if (e.Swid == localSwid || (ownName != null && string.Equals(e.Name, ownName, StringComparison.OrdinalIgnoreCase)))
 					{
 						continue;
