@@ -26,7 +26,10 @@ namespace ClubPenguin.UI
 			if (powerMeter != null && powerMeter.gameObject.activeSelf)
 			{
 				localPlayer = getAvatar(base.localSessionId);
-				powerMeter.anchoredPosition = getScreenPoint(localPlayer.position);
+				if (localPlayer != null)
+				{
+					powerMeter.anchoredPosition = getScreenPoint(localPlayer.position);
+				}
 			}
 		}
 
