@@ -43,8 +43,8 @@ internal static class LightmapTexturePostProcessor
 
         if (isHdr)
         {
-            needsReimport |= SetHdrPlatformOverride(importer, "Android");
-            needsReimport |= SetHdrPlatformOverride(importer, "iPhone");
+            needsReimport |= SetHdrPlatformOverride(importer, "Android", TextureImporterFormat.RGB9E5);
+            needsReimport |= SetHdrPlatformOverride(importer, "iPhone", TextureImporterFormat.RGB9E5);
         }
 
         if (needsReimport)
@@ -53,18 +53,18 @@ internal static class LightmapTexturePostProcessor
         }
     }
 
-    private static bool SetHdrPlatformOverride(TextureImporter importer, string platform)
+    private static bool SetHdrPlatformOverride(TextureImporter importer, string platform, TextureImporterFormat format)
     {
         TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platform);
         if (settings.overridden
-            && settings.format == TextureImporterFormat.ASTC_HDR_4x4
+            && settings.format == format
             && settings.compressionQuality == 100)
         {
             return false;
         }
 
         settings.overridden = true;
-        settings.format = TextureImporterFormat.ASTC_HDR_4x4;
+        settings.format = format;
         settings.compressionQuality = 100;
         importer.SetPlatformTextureSettings(settings);
         return true;
