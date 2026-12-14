@@ -45,6 +45,8 @@ namespace ClubPenguin.Net
 
 		void SetReferral(string referrer);
 
+		void SetPlaytime(long totalSeconds, System.Action<long> onComplete);
+
 		void SetAirBubble(float value, int diveState);
 
 		void RemoveAirBubble();
