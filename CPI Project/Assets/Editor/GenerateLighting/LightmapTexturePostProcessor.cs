@@ -9,13 +9,13 @@ internal static class LightmapTexturePostProcessor
     {
         foreach (LightmapData lightmap in LightmapSettings.lightmaps)
         {
-            SetTextureSize(lightmap.lightmapColor);
-            SetTextureSize(lightmap.lightmapDir);
-            SetTextureSize(lightmap.shadowMask);
+            SetTextureSize(lightmap.lightmapColor, true);
+            SetTextureSize(lightmap.lightmapDir, false);
+            SetTextureSize(lightmap.shadowMask, false);
         }
     }
 
-    private static void SetTextureSize(Texture texture)
+    private static void SetTextureSize(Texture texture, bool isHdr)
     {
         if (texture == null)
         {
@@ -41,9 +41,32 @@ internal static class LightmapTexturePostProcessor
         importer.filterMode = FilterMode.Trilinear;
         importer.anisoLevel = 16;
 
+        if (isHdr)
+        {
+            needsReimport |= SetHdrPlatformOverride(importer, "Android");
+            needsReimport |= SetHdrPlatformOverride(importer, "iPhone");
+        }
+
         if (needsReimport)
         {
             importer.SaveAndReimport();
         }
+    }
+
+    private static bool SetHdrPlatformOverride(TextureImporter importer, string platform)
+    {
+        TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platform);
+        if (settings.overridden
+            && settings.format == TextureImporterFormat.ASTC_HDR_4x4
+            && settings.compressionQuality == 100)
+        {
+            return false;
+        }
+
+        settings.overridden = true;
+        settings.format = TextureImporterFormat.ASTC_HDR_4x4;
+        settings.compressionQuality = 100;
+        importer.SetPlatformTextureSettings(settings);
+        return true;
     }
 }
