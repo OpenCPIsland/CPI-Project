@@ -13,6 +13,12 @@ namespace Fabric
 
 		private List<float> samples;
 
+		private readonly object _samplesLock = new object();
+
+		private int _capturedChannels = 2;
+
+		private int _outputSampleRate = 48000;
+
 		[HideInInspector]
 		[SerializeField]
 		public bool _capture;
@@ -20,15 +26,17 @@ namespace Fabric
 		private void Awake()
 		{
 			samples = new List<float>();
+			_outputSampleRate = AudioSettings.outputSampleRate;
 		}
 
 		private void OnAudioFilterRead(float[] data, int channels)
 		{
 			if (_capture)
 			{
-				for (int i = 0; i < data.Length; i++)
+				lock (_samplesLock)
 				{
-					samples.Add(data[i]);
+					_capturedChannels = channels;
+					samples.AddRange(data);
 				}
 			}
 		}
@@ -40,12 +48,18 @@ namespace Fabric
 				filename += ".wav";
 			}
 			string text = Path.Combine(Application.persistentDataPath, filename);
-			Debug.Log(text);
 			Directory.CreateDirectory(Path.GetDirectoryName(text));
+			float[] array;
+			int channels;
+			lock (_samplesLock)
+			{
+				array = samples.ToArray();
+				channels = _capturedChannels;
+			}
 			using (FileStream fileStream = CreateEmpty(text))
 			{
-				ConvertAndWrite(fileStream, samples.ToArray());
-				WriteHeader(fileStream, 44100, 2, samples.Count);
+				ConvertAndWrite(fileStream, array);
+				WriteHeader(fileStream, _outputSampleRate, channels, array.Length);
 				fileStream.Close();
 			}
 			return true;
@@ -60,7 +74,7 @@ namespace Fabric
 			using (FileStream fileStream = CreateEmpty(filename))
 			{
 				ConvertAndWrite(fileStream, source);
-				WriteHeader(fileStream, 44100, 1, source.Length);
+				WriteHeader(fileStream, AudioSettings.outputSampleRate, 1, source.Length);
 				fileStream.Close();
 			}
 			return true;
@@ -84,7 +98,7 @@ namespace Fabric
 			int num = 32767;
 			for (int i = 0; i < samples.Length; i++)
 			{
-				array[i] = (short)(samples[i] * (float)num);
+				array[i] = (short)(Mathf.Clamp(samples[i], -1f, 1f) * (float)num);
 				byte[] array3 = new byte[2];
 				array3 = BitConverter.GetBytes(array[i]);
 				array3.CopyTo(array2, i * 2);
@@ -121,7 +135,7 @@ namespace Fabric
 			fileStream.Write(bytes10, 0, 2);
 			byte[] bytes11 = Encoding.UTF8.GetBytes("data");
 			fileStream.Write(bytes11, 0, 4);
-			byte[] bytes12 = BitConverter.GetBytes(samples * channels * 2);
+			byte[] bytes12 = BitConverter.GetBytes(samples * 2);
 			fileStream.Write(bytes12, 0, 4);
 		}
 	}

@@ -181,7 +181,7 @@ namespace Fabric
 			}
 			else if (_eventAction == EventAction.SetParameter)
 			{
-				parameter._parameter = _eventParameterName.GetHashCode();
+				parameter._parameter = EventManager.GetIDFromEventName(_eventParameterName);
 				parameter._value = _eventParameter;
 				_event._parameter = parameter;
 			}

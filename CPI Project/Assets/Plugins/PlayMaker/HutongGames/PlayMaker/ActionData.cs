@@ -2269,12 +2269,11 @@ namespace HutongGames.PlayMaker
 				}
 				if (paramDataType2 == ParamDataType.Array)
 				{
-					Type elementType = fieldInfo.GetType().GetElementType();
+					Type elementType = fieldInfo.FieldType.GetElementType();
 					if ((object)elementType == null)
 					{
 						return null;
 					}
-					_ = arrayParamTypes[paramIndex] == elementType.FullName;
 					return fieldInfo;
 				}
 				return fieldInfo;

@@ -103,13 +103,17 @@ namespace Fabric
 		[MenuItem("Window/Fabric/Utils/EnableDynamicAudioClipLoading")]
 		private static void EnableDynamicAudioClipLoading()
 		{
+			if (Selection.activeGameObject == null)
+			{
+				return;
+			}
 			AudioComponent[] componentsInChildren = Selection.activeGameObject.GetComponentsInChildren<AudioComponent>(includeInactive: true);
 			foreach (AudioComponent audioComponent in componentsInChildren)
 			{
 				if (!audioComponent._dynamicAudioClipLoading)
 				{
 					string assetPath = AssetDatabase.GetAssetPath(audioComponent.AudioClip);
-					assetPath = Regex.Replace(assetPath, ".wav", "", RegexOptions.IgnoreCase);
+					assetPath = Regex.Replace(assetPath, "\\.wav$", "", RegexOptions.IgnoreCase);
 					int num = assetPath.LastIndexOf("Resources/");
 					if (num >= 0)
 					{
@@ -123,37 +127,13 @@ namespace Fabric
 			}
 		}
 
-		[MenuItem("Window/Fabric/Fabric Manual", false, 26)]
-		private static void FabricManual()
-		{
-			string url = "http://fabric-manual.com";
-			Application.OpenURL(url);
-		}
-
-		[MenuItem("Window/Fabric/Fabric Resources", false, 27)]
-		private static void FabricResources()
-		{
-			string url = "http://www.tazman-audio.co.uk/#!resources/c1fms";
-			Application.OpenURL(url);
-		}
-
-		[MenuItem("Window/Fabric/Fabric Forums", false, 28)]
-		private static void FabricForums()
-		{
-			string url = "http://www.tazman-audio.co.uk/#!moot-forum/c1nh8";
-			Application.OpenURL(url);
-		}
-
-		[MenuItem("Window/Fabric/Fabric Support", false, 29)]
-		private static void FabricSupport()
-		{
-			string url = "http://www.tazman-audio.co.uk/#!support/c3vn";
-			Application.OpenURL(url);
-		}
-
 		[MenuItem("Window/Fabric/Utils/DisableDynamicAudioClipLoading")]
 		private static void DisableDynamicAudioClipLoading()
 		{
+			if (Selection.activeGameObject == null)
+			{
+				return;
+			}
 			AudioComponent[] componentsInChildren = Selection.activeGameObject.GetComponentsInChildren<AudioComponent>(includeInactive: true);
 			foreach (AudioComponent audioComponent in componentsInChildren)
 			{
@@ -163,21 +143,6 @@ namespace Fabric
 					audioComponent._dynamicAudioClipLoading = false;
 				}
 			}
-		}
-
-		[MenuItem("Window/Fabric/Post Install Checker", false, 22)]
-		private static void PostInstallChecker()
-		{
-			string text = FabricManagerEditor.GetFabricEditorPath() + "/";
-			string text2 = FabricManagerEditor.GetFabricEditorPath() + "/../";
-			if (EditorUtility.DisplayDialog("Post Install Checker", "Do you wish to remove the Modular Synth and Loudness Meter plugins?", "Yes", "No"))
-			{
-				DeleteAsset(text2 + "Fabric.LoudnessMeter.dll");
-				DeleteAsset(text + "Fabric.LoudnessMeter.Editor.dll");
-				DeleteAsset(text2 + "Fabric.ModularSynth.dll");
-				DeleteAsset(text + "Fabric.ModularSynth.Editor.dll");
-			}
-			DeleteAsset(text + "Resources");
 		}
 
 		[MenuItem("Window/Fabric/Utils/Clean Baked Audio Sources")]
@@ -198,24 +163,23 @@ namespace Fabric
 			}
 		}
 
-		private static void DeleteAsset(string path)
-		{
-			if (FileUtil.DeleteFileOrDirectory(path))
-			{
-				UnityEngine.Debug.Log("Fabric Post Install Checker deleted: " + path);
-			}
-		}
-
 		[MenuItem("Window/Fabric/Utils/DeleteAudioSources")]
 		public static void DeleteAudioSourcesEditor()
 		{
+			if (Selection.activeGameObject == null)
+			{
+				return;
+			}
 			FabricManagerEditor.DeleteAudioSources(Selection.activeGameObject);
 		}
 
 		[MenuItem("Window/Fabric/Utils/CopyAudioClipReferences")]
 		private static void Copy()
 		{
-			UnityEngine.Debug.Log("Copying references...");
+			if (Selection.activeGameObject == null || FabricManager.Instance == null)
+			{
+				return;
+			}
 			string name = FabricManager.Instance.gameObject.name;
 			audioClipReferences.Clear();
 			AudioComponent[] componentsInChildren = Selection.activeGameObject.GetComponentsInChildren<AudioComponent>(includeInactive: true);
@@ -232,13 +196,15 @@ namespace Fabric
 					}
 				}
 			}
-			UnityEngine.Debug.Log("Done!!");
 		}
 
 		[MenuItem("Window/Fabric/Utils/PasteAudioClipReferences")]
 		private static void Paste()
 		{
-			UnityEngine.Debug.Log("Pasting references...");
+			if (Selection.activeGameObject == null || FabricManager.Instance == null)
+			{
+				return;
+			}
 			string name = FabricManager.Instance.gameObject.name;
 			AudioComponent[] componentsInChildren = Selection.activeGameObject.GetComponentsInChildren<AudioComponent>(includeInactive: true);
 			foreach (AudioComponent audioComponent in componentsInChildren)
@@ -252,7 +218,6 @@ namespace Fabric
 					audioComponent._dynamicAudioClipLoading = true;
 				}
 			}
-			UnityEngine.Debug.Log("Done!!");
 		}
 	}
 	internal class PrefixStringToDialogComponent : EditorWindow
@@ -1044,10 +1009,6 @@ namespace Fabric
 					break;
 				}
 			}
-			if (GUILayout.Button("?", GUILayout.MaxHeight(15f), GUILayout.MaxWidth(20f)))
-			{
-				ComponentMenuBar.OpenDocumentLink(docName);
-			}
 			if (gameObject != null && gameObject.GetComponent<FabricManager>() != null && GUILayout.Button(">>", GUILayout.MaxWidth(40f)))
 			{
 				GenericMenu genericMenu = new GenericMenu();
@@ -1067,12 +1028,6 @@ namespace Fabric
 	}
 	public class ComponentMenuBar
 	{
-		public static void OpenDocumentLink(string name)
-		{
-			string url = "http://fabric-manual.com/s/Docs/m/Fabric/l/" + name;
-			Application.OpenURL(url);
-		}
-
 		public static void OnGUI(Component component, string docName)
 		{
 			GUILayout.BeginHorizontal("Box");
@@ -1091,10 +1046,6 @@ namespace Fabric
 			case 2:
 				XmlDeserialization.LoadFromXMLToChild(component.gameObject);
 				break;
-			}
-			if (GUILayout.Button("?", GUILayout.MaxWidth(20f)))
-			{
-				OpenDocumentLink(docName);
 			}
 			if (GUILayout.Button(">>", GUILayout.MaxWidth(40f)))
 			{
@@ -2814,9 +2765,9 @@ namespace Fabric
 					}
 					return "";
 				}
-				assetPath = Regex.Replace(assetPath, ".wav", "", RegexOptions.IgnoreCase);
-				assetPath = Regex.Replace(assetPath, ".ogg", "", RegexOptions.IgnoreCase);
-				assetPath = Regex.Replace(assetPath, ".mp3", "", RegexOptions.IgnoreCase);
+				assetPath = Regex.Replace(assetPath, "\\.wav$", "", RegexOptions.IgnoreCase);
+				assetPath = Regex.Replace(assetPath, "\\.ogg$", "", RegexOptions.IgnoreCase);
+				assetPath = Regex.Replace(assetPath, "\\.mp3$", "", RegexOptions.IgnoreCase);
 				int num3 = assetPath.LastIndexOf("Resources/");
 				if (num3 >= 0)
 				{
@@ -5539,7 +5490,15 @@ namespace Fabric
 				for (int i = 0; i < components.Length; i++)
 				{
 					UnityEngine.Component component = components[i];
-					CachedComponent cachedComponent = cachedGameObject.Value[i];
+					if (component == null)
+					{
+						continue;
+					}
+					CachedComponent cachedComponent = FindCachedComponent(cachedGameObject.Value, components, i);
+					if (cachedComponent == null || cachedComponent._fieldScan == null)
+					{
+						continue;
+					}
 					Dictionary<string, Serialization.IField> targetFields = new Dictionary<string, Serialization.IField>();
 					ScanTarget(component, ref targetFields);
 					foreach (KeyValuePair<string, object> item in cachedComponent._fieldScan.Update())
@@ -5561,6 +5520,33 @@ namespace Fabric
 				}
 			}
 			Reset();
+		}
+
+		private static CachedComponent FindCachedComponent(List<CachedComponent> cachedComponents, UnityEngine.Component[] components, int componentIndex)
+		{
+			Type type = components[componentIndex].GetType();
+			int occurrence = 0;
+			for (int i = 0; i < componentIndex; i++)
+			{
+				if (components[i] != null && components[i].GetType() == type)
+				{
+					occurrence++;
+				}
+			}
+			for (int j = 0; j < cachedComponents.Count; j++)
+			{
+				CachedComponent cachedComponent = cachedComponents[j];
+				if ((object)cachedComponent._component == null || cachedComponent._component.GetType() != type)
+				{
+					continue;
+				}
+				if (occurrence == 0)
+				{
+					return cachedComponent;
+				}
+				occurrence--;
+			}
+			return null;
 		}
 
 		private static void ScanTarget(UnityEngine.Component component, ref Dictionary<string, Serialization.IField> targetFields)
@@ -6457,7 +6443,7 @@ namespace Fabric
 
 		public void AddEventNamesFromFile(string filename)
 		{
-			StreamReader streamReader = new StreamReader(filename, Encoding.Default);
+			StreamReader streamReader = new StreamReader(filename, Encoding.UTF8);
 			if (streamReader == null)
 			{
 				return;
@@ -6503,7 +6489,7 @@ namespace Fabric
 
 		public void RemoveEventNamesFromFile(string filename)
 		{
-			StreamReader streamReader = new StreamReader(filename, Encoding.Default);
+			StreamReader streamReader = new StreamReader(filename, Encoding.UTF8);
 			if (streamReader == null)
 			{
 				return;
@@ -9950,75 +9936,6 @@ namespace Fabric
 			GUILayout.Box(waveformTexture, GUILayout.ExpandWidth(expand: true));
 			GUIHelpers.DrawLine(Color.green);
 			GUILayout.EndVertical();
-		}
-	}
-	internal class WhatsNew : EditorWindow
-	{
-		private static string text;
-
-		private Vector2 scrollPos = default(Vector2);
-
-		private static UnityWebRequest whatsNewRequest = null;
-
-		private float timerRepaint = 0.16f;
-
-		[MenuItem("Window/Fabric/Whats New", false, 23)]
-		public static void Init()
-		{
-			GoToWebsite();
-		}
-
-		private static void GoToWebsite()
-		{
-			string url = "http://fabric-manual.com/m/Fabric/l/686014";
-			Application.OpenURL(url);
-		}
-
-		private static void ShowDialog()
-		{
-			LoadWhatsNewFile();
-			WhatsNew whatsNew = ScriptableObject.CreateInstance<WhatsNew>();
-			whatsNew.position = new Rect(Screen.width / 2, Screen.height / 2, 500f, 350f);
-			whatsNew.Show();
-		}
-
-		private void OnGUI()
-		{
-			MenuBar.OnGUI("288092-whats-new", box: true);
-			scrollPos = GUILayout.BeginScrollView(scrollPos);
-			GUILayout.Label(text);
-			GUILayout.EndScrollView();
-		}
-
-		public void Update()
-		{
-			if (whatsNewRequest != null && whatsNewRequest.isDone)
-			{
-				text = string.IsNullOrEmpty(whatsNewRequest.error) ? whatsNewRequest.downloadHandler.text : whatsNewRequest.error;
-				Repaint();
-				whatsNewRequest.Dispose();
-				whatsNewRequest = null;
-			}
-			if (timerRepaint <= 0f)
-			{
-				Repaint();
-				timerRepaint = 0.16f;
-			}
-			else
-			{
-				timerRepaint -= FabricTimer.GetRealtimeDelta();
-			}
-		}
-
-		private static void LoadWhatsNewFile()
-		{
-			if (whatsNewRequest != null)
-			{
-				whatsNewRequest.Dispose();
-			}
-			text = "";
-			whatsNewRequest = UnityWebRequest.Get("https://goo.gl/VC2XIS");
-			whatsNewRequest.SendWebRequest();
 		}
 	}
 	[CanEditMultipleObjects]

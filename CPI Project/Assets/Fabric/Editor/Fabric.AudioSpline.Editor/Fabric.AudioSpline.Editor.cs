@@ -26,15 +26,11 @@ namespace Fabric
 		{
 			get
 			{
-				Type typeFromHandle = typeof(Tools);
-				FieldInfo field = typeFromHandle.GetField("s_Hidden", BindingFlags.Static | BindingFlags.NonPublic);
-				return (bool)field.GetValue(null);
+				return Tools.hidden;
 			}
 			set
 			{
-				Type typeFromHandle = typeof(Tools);
-				FieldInfo field = typeFromHandle.GetField("s_Hidden", BindingFlags.Static | BindingFlags.NonPublic);
-				field.SetValue(null, value);
+				Tools.hidden = value;
 			}
 		}
 	}
@@ -146,10 +142,6 @@ namespace Fabric
 
 		private void OnSceneGUI()
 		{
-			//IL_006f: Unknown result type (might be due to invalid IL or missing references)
-			//IL_0076: Expected O, but got Unknown
-			//IL_0097: Unknown result type (might be due to invalid IL or missing references)
-			//IL_009e: Expected O, but got Unknown
 			int hashCode = GetHashCode();
 			for (int i = 0; i < _audioSpline._CRSpline.pts.Length; i++)
 			{
@@ -184,13 +176,6 @@ namespace Fabric
 
 		public override void OnInspectorGUI()
 		{
-			GUILayout.BeginHorizontal("Box");
-			GUILayout.FlexibleSpace();
-			if (GUILayout.Button("?", GUILayout.MaxHeight(15f), GUILayout.MaxWidth(20f)))
-			{
-				Application.OpenURL("http://tazman-audio.screenstepslive.com/s/Docs/m/Fabric/l/290618-audiospline");
-			}
-			GUILayout.EndHorizontal();
 			if (!(_audioSpline == null))
 			{
 				GUILayout.BeginVertical("Box");

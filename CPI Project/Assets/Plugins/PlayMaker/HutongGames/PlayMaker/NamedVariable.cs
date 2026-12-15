@@ -206,7 +206,7 @@ namespace HutongGames.PlayMaker
 
 		public virtual void SafeAssign(object val)
 		{
-			throw new NotImplementedException();
+			RawValue = val;
 		}
 
 		public virtual NamedVariable Clone()

@@ -60,6 +60,7 @@ namespace Fabric
 		public void Copy(Event fromEvent)
 		{
 			_eventName = fromEvent._eventName;
+			_eventID = fromEvent._eventID;
 			EventAction = fromEvent.EventAction;
 			eventStatus = fromEvent.eventStatus;
 			parentGameObject = fromEvent.parentGameObject;

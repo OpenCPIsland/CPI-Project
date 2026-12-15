@@ -1,7 +1,5 @@
 using UnityEngine;
 using UnityEditor;
-using System.Collections;
-using System.Collections.Generic;
 
 namespace Fabric
 {
@@ -9,9 +7,10 @@ namespace Fabric
     public class FabricSpringBoardEditor : Editor
     {
         [MenuItem("Fabric/Utils/SpringBoard")]
-        static void About()
+        static void CreateSpringBoard()
         {
             GameObject component = new GameObject("Fabric SpringBoard");
+            Undo.RegisterCreatedObjectUndo(component, "Create Fabric SpringBoard");
 
             component.AddComponent<FabricSpringBoard>();
 
@@ -41,7 +40,7 @@ namespace Fabric
 
             var orig = GUI.backgroundColor;
             GUI.backgroundColor = Color.red;
-            if (springBoard._fabricManagerPrefabPath != null && springBoard._fabricManagerPrefabPath != "")
+            if (!string.IsNullOrEmpty(springBoard._fabricManagerPrefabPath))
             {
                 GUI.backgroundColor = Color.green;
                 label = springBoard._fabricManagerPrefabPath;
@@ -50,11 +49,15 @@ namespace Fabric
             GUI.Box(drop_area, label);
             GUI.backgroundColor = orig;
 
-            DragAndDropAudioClip(drop_area, ref springBoard._fabricManagerPrefabPath);
+            string droppedPath;
+            if (TryGetDroppedPrefabPath(drop_area, out droppedPath))
+            {
+                SetPrefabPath(droppedPath);
+            }
 
             if (GUILayout.Button("Clear", GUILayout.MaxWidth(50)))
             {
-                springBoard._fabricManagerPrefabPath = "";
+                SetPrefabPath("");
             }
 
             GUILayout.EndHorizontal();
@@ -64,57 +67,73 @@ namespace Fabric
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Load"))
             {
-                FabricSpringBoard fabricSpringBoard = target as FabricSpringBoard;
-                fabricSpringBoard.Load();
+                springBoard.Load();
             }
 
-            if (GUILayout.Button("Unlaod"))
+            if (GUILayout.Button("Unload"))
             {
-                FabricSpringBoard fabricSpringBoard = target as FabricSpringBoard;
-                fabricSpringBoard.Unload();
+                springBoard.Unload();
             }
             GUILayout.EndHorizontal();
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="drop_area"></param>
-        /// <param name="audioClipPath"></param>
-        void DragAndDropAudioClip(Rect drop_area, ref string audioClipPath)
+        void SetPrefabPath(string path)
         {
+            if (springBoard._fabricManagerPrefabPath == path)
+            {
+                return;
+            }
+            Undo.RecordObject(springBoard, "Set Fabric Prefab Path");
+            springBoard._fabricManagerPrefabPath = path;
+            EditorUtility.SetDirty(springBoard);
+        }
+
+        bool TryGetDroppedPrefabPath(Rect drop_area, out string prefabPath)
+        {
+            prefabPath = null;
             UnityEngine.Event evt = UnityEngine.Event.current;
 
-            switch (evt.type)
+            if (evt.type != EventType.DragUpdated && evt.type != EventType.DragPerform)
             {
-                case EventType.DragUpdated:
-                case EventType.DragPerform:
-                    if (!drop_area.Contains(evt.mousePosition))
-                        return;
-
-                    DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
-
-                    if (evt.type == EventType.DragPerform)
-                    {
-                        DragAndDrop.AcceptDrag();
-
-                        UnityEngine.Object dragged_object = DragAndDrop.objectReferences[0];
-
-                        if (dragged_object != null)
-                        {
-                            audioClipPath = AssetDatabase.GetAssetPath(dragged_object);
-
-                            int index = audioClipPath.LastIndexOf("Resources/");
-                            if (index >= 0)
-                            {
-                                audioClipPath = audioClipPath.Remove(0, index);
-                                audioClipPath = audioClipPath.Replace("Resources/", "");
-                                audioClipPath = audioClipPath.Replace(".prefab", "");
-                            }
-                        }
-                    }
-                    break;
+                return false;
             }
+
+            if (!drop_area.Contains(evt.mousePosition))
+            {
+                return false;
+            }
+
+            if (DragAndDrop.objectReferences == null || DragAndDrop.objectReferences.Length == 0 || !(DragAndDrop.objectReferences[0] is GameObject))
+            {
+                DragAndDrop.visualMode = DragAndDropVisualMode.Rejected;
+                return false;
+            }
+
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+
+            if (evt.type != EventType.DragPerform)
+            {
+                return false;
+            }
+
+            DragAndDrop.AcceptDrag();
+            evt.Use();
+
+            string assetPath = AssetDatabase.GetAssetPath(DragAndDrop.objectReferences[0]);
+            int index = assetPath.LastIndexOf("Resources/");
+            if (index < 0)
+            {
+                return false;
+            }
+
+            assetPath = assetPath.Substring(index + "Resources/".Length);
+            if (assetPath.EndsWith(".prefab"))
+            {
+                assetPath = assetPath.Substring(0, assetPath.Length - ".prefab".Length);
+            }
+
+            prefabPath = assetPath;
+            return true;
         }
     }
 }

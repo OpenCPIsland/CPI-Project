@@ -1,6 +1,4 @@
 ﻿using UnityEngine;
-using System.Collections;
-using Fabric;
 using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
@@ -8,28 +6,17 @@ namespace Fabric
 #if UNITY_EDITOR
     using UnityEditor;
 
-    class FabricSpringBoardListener : UnityEditor.AssetModificationProcessor
+    class FabricSpringBoardListener : AssetModificationProcessor
     {
-#if UNITY_4_6
-       public static string[] OnWillSaveAssets(string[] assets)
+        public static string[] OnWillSaveAssets(string[] assets)
         {
-            if(FabricSpringBoard._isPresent)
+            if (FabricSpringBoard._isPresent)
             {
                 FabricSpringBoard.DestroyFabricManagerInEditor();
             }
             return assets;
         }
-#else
-        public static void OnWillSaveAssets(string[] assets)
-        {
-            if(FabricSpringBoard._isPresent)
-            {
-                FabricSpringBoard.DestroyFabricManagerInEditor();
-            }
-        }
-#endif
     }
-
 #endif
 
     [AutoStaticsCleanup]
@@ -39,11 +26,6 @@ namespace Fabric
         public string _fabricManagerPrefabPath;
 
         public static bool _isPresent = false;
-
-        public FabricSpringBoard()
-        {
-            _isPresent = true;
-        }
 
         void OnEnable()
         {
@@ -57,84 +39,71 @@ namespace Fabric
 
         public void Load()
         {
-            FabricManager fabricAudioManager = GetFabricManagerInEditor();
-
-            if (!fabricAudioManager)
+            if (GetFabricManagerInEditor() != null || string.IsNullOrEmpty(_fabricManagerPrefabPath))
             {
-                GameObject prefabGO = Resources.Load(_fabricManagerPrefabPath, typeof(GameObject)) as GameObject;
+                return;
+            }
 
-                if (prefabGO)
-                {
-
-#if UNITY_EDITOR			
-                    if(!EditorApplication.isPlayingOrWillChangePlaymode && Application.isEditor)
-				    {
-					    //GameObject fabricAudioManagerGO = PrefabUtility.InstantiatePrefab(prefabGO) as GameObject;
-					    //GameObjectUtils.SetHideFlagsRecursive(fabricAudioManagerGO, HideFlags.DontSave, true);	
-					    //GameObjectUtils.SetSavableRecursive(fabricAudioManagerGO, false);	
-					    //Debug.Log("Creating");
-				    }
-				    else
+#if UNITY_EDITOR
+            if (!EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
 #endif
-                    {
-                        GameObject.Instantiate(prefabGO);
-                        //Debug.Log("Creating");
-                    }
-                }
+
+            GameObject prefabGO = Resources.Load<GameObject>(_fabricManagerPrefabPath);
+            if (prefabGO != null)
+            {
+                Instantiate(prefabGO);
             }
         }
 
-#if UNITY_EDITOR	
-    
-    public void Unload()
-    {
-        DestroyFabricManagerInEditor();
-    }
-    
-    static public void DestroyFabricManagerInEditor()
-    {
-        if (GetFabricManagerInEditor() != null)
+#if UNITY_EDITOR
+        public void Unload()
         {
-            GameObject.DestroyImmediate(GetFabricManagerInEditor().gameObject);
-        }	
-    }
-	
-	void OnDestroy()
-	{
-		if(Application.isEditor && !UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)
-		{
-			//Debug.Log("Destroying " + UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode + UnityEditor.EditorApplication.isPlaying);
-			if(GetFabricManagerInEditor() != null)
-			{
-				GameObject.DestroyImmediate(GetFabricManagerInEditor().gameObject);	
-			}
-		}	
-	
-        _isPresent = false;
-	}
-	
-	void OnDisable()
-	{
-        //Debug.Log("On Disable");
-        //if(Application.isEditor && !UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)
-        //{
-        //    if(GetFabricManagerInEditor() != null)
-        //    {
-        //        Debug.Log("Destroying");
-        //        GameObject.DestroyImmediate(GetFabricManagerInEditor().gameObject);	
-        //    }
-        //}
-	}	
+            DestroyFabricManagerInEditor();
+        }
+
+        public static void DestroyFabricManagerInEditor()
+        {
+            FabricManager fabricManager = GetFabricManagerInEditor();
+            if (fabricManager != null)
+            {
+                DestroyImmediate(fabricManager.gameObject);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (!EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                DestroyFabricManagerInEditor();
+            }
+            _isPresent = false;
+        }
 #endif
-        static public FabricManager GetFabricManagerInEditor()
+
+        public static FabricManager GetFabricManagerInEditor()
         {
-            FabricManager[] fabricManagers = Resources.FindObjectsOfTypeAll(typeof(FabricManager)) as FabricManager[];
+            FabricManager[] fabricManagers = Resources.FindObjectsOfTypeAll<FabricManager>();
             for (int i = 0; i < fabricManagers.Length; i++)
             {
-                if (fabricManagers[i].gameObject != null && fabricManagers[i].hideFlags != HideFlags.HideInHierarchy)
+                FabricManager fabricManager = fabricManagers[i];
+                if (fabricManager == null || fabricManager.hideFlags == HideFlags.HideInHierarchy)
                 {
-                    return fabricManagers[i];
+                    continue;
                 }
+#if UNITY_EDITOR
+                if (EditorUtility.IsPersistent(fabricManager))
+                {
+                    continue;
+                }
+#endif
+                if (!fabricManager.gameObject.scene.IsValid())
+                {
+                    continue;
+                }
+                return fabricManager;
             }
             return null;
         }

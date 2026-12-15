@@ -486,10 +486,6 @@ namespace Fabric
             _currentState = AudioComponentState.Stopped;
         }
 
-        private void Start()
-        {
-        }
-
         private void SetupLoopRegion()
         {
             if (_loopRegion == null)
@@ -498,32 +494,35 @@ namespace Fabric
                 _loopRegion = new Region();
                 _loopRegion.name = "LoopRegion";
             }
-            if (_markers.Capacity > 1 && _useLoopMarkers)
+            if (_markers.Count > 1 && _useLoopMarkers)
             {
                 if (_randomizeStartLoopMarkerIndex)
                 {
-                    _startLoopMarkerIndex = base._random.Next(0, _endLoopMarkerIndex);
+                    _startLoopMarkerIndex = base._random.Next(0, Mathf.Clamp(_endLoopMarkerIndex, 0, _markers.Count));
                 }
+                _startLoopMarkerIndex = Mathf.Clamp(_startLoopMarkerIndex, 0, _markers.Count - 1);
                 if (_randomizeEndLoopMarkerIndex)
                 {
                     _endLoopMarkerIndex = base._random.Next(_startLoopMarkerIndex, _markers.Count);
                 }
+                _endLoopMarkerIndex = Mathf.Clamp(_endLoopMarkerIndex, 0, _markers.Count - 1);
                 _loopRegion.offsetTime = _markers[_startLoopMarkerIndex].offsetTime;
                 _loopRegion.lengthTime = _markers[_endLoopMarkerIndex].offsetTime;
             }
-            else if (_regions.Capacity > 0)
+            else if (_regions.Count > 0)
             {
                 if (_randomizeRegionIndex)
                 {
                     _loopRegionIndex = base._random.Next(0, _regions.Count);
                 }
+                _loopRegionIndex = Mathf.Clamp(_loopRegionIndex, 0, _regions.Count - 1);
                 _loopRegion.offsetTime = _regions[_loopRegionIndex].offsetTime;
-                _loopRegion.lengthTime = _regions[_loopRegionIndex].offsetTime + _regions[0].lengthTime;
+                _loopRegion.lengthTime = _regions[_loopRegionIndex].offsetTime + _regions[_loopRegionIndex].lengthTime;
             }
             else
             {
                 _loopRegion.offsetTime = 0f;
-                _loopRegion.lengthTime = _audioClip.length;
+                _loopRegion.lengthTime = (_audioClip != null) ? _audioClip.length : 0f;
             }
         }
 
@@ -608,6 +607,16 @@ namespace Fabric
 #endif
         }
 
+        internal static string BuildFileUri(string root, string relativePath)
+        {
+            string path = root.TrimEnd('/', '\\') + "/" + relativePath.TrimStart('/', '\\');
+            if (path.Contains("://"))
+            {
+                return path;
+            }
+            return "file://" + path;
+        }
+
         private IEnumerator LoadDynamicAudioClipFromFile(AudioClipHandle audioClipHandle)
         {
             string path = "";
@@ -624,7 +633,7 @@ namespace Fabric
                 path = Application.persistentDataPath;
             }
             string audioClipPath = audioClipHandle.GetAudioClipPath();
-            string uri = "file://" + path + "//" + audioClipPath;
+            string uri = BuildFileUri(path, audioClipPath);
             using (UnityWebRequest unityWebRequest = UnityWebRequestMultimedia.GetAudioClip(uri, GetDynamicAudioClipType(audioClipPath)))
             {
                 yield return unityWebRequest.SendWebRequest();
@@ -660,7 +669,10 @@ namespace Fabric
             _dynamicLoadAsyncState = DynamicLoadAsyncState.Loaded;
             audioClipHandle.IncRef(false);
             _audioClip = audioClipHandle.AudioClip;
-            PlayInternalWait(zComponentInstance, target, curve, dontPlayComponents);
+            if (_audioClip != null)
+            {
+                PlayInternalWait(zComponentInstance, target, curve, dontPlayComponents);
+            }
         }
 
         public override void PlayInternal(ComponentInstance zComponentInstance, float target, float curve, bool dontPlayComponents)
@@ -727,11 +739,11 @@ namespace Fabric
             _audioSource.loop = (_numLoops <= 0 && !_ignoreNativeLoop && _loop);
             _audioSource.timeSamples = 0;
             _audioSource.time = 0f;
-            if (_randomizeStart)
+            if (_randomizeStart && _audioClip != null)
             {
                 _audioSource.time = UnityEngine.Random.Range(0f, _audioClip.length * (_randomizeStartPercentage / 100f));
             }
-            else if (_randomizeStartLoopMarkerIndex && !_useLoopMarkers)
+            else if (_randomizeStartLoopMarkerIndex && !_useLoopMarkers && _markers.Count > 0)
             {
                 _startLoopMarkerIndex = base._random.Next(0, _markers.Count);
                 _audioSource.time = _markers[_startLoopMarkerIndex].offsetTime;
@@ -1547,27 +1559,49 @@ namespace Fabric
             return true;
         }
 
+        private AudioSource _curvesAudioSource;
+
+        private AnimationCurve _appliedRolloffCurve;
+
+        private AnimationCurve _appliedReverbZoneMixCurve;
+
+        private AnimationCurve _appliedSpatialBlendCurve;
+
+        private AnimationCurve _appliedSpreadCurve;
+
         private void SetCustomCurves(CustomCurves customCurves)
         {
-            if (customCurves._enableCustomRolloff && _audioSource.GetCustomCurve(AudioSourceCurveType.CustomRolloff) != customCurves._customRolloff)
+            if (_curvesAudioSource != _audioSource || Application.isEditor)
+            {
+                _curvesAudioSource = _audioSource;
+                _appliedRolloffCurve = null;
+                _appliedReverbZoneMixCurve = null;
+                _appliedSpatialBlendCurve = null;
+                _appliedSpreadCurve = null;
+            }
+            if (customCurves._enableCustomRolloff && _appliedRolloffCurve != customCurves._customRolloff)
             {
                 _audioSource.rolloffMode = AudioRolloffMode.Custom;
                 _audioSource.SetCustomCurve(AudioSourceCurveType.CustomRolloff, customCurves._customRolloff);
+                _appliedRolloffCurve = customCurves._customRolloff;
             }
-            if (customCurves._enableReverbZoneMix && _audioSource.GetCustomCurve(AudioSourceCurveType.ReverbZoneMix) != customCurves._reverbZoneMix)
+            if (customCurves._enableReverbZoneMix && _appliedReverbZoneMixCurve != customCurves._reverbZoneMix)
             {
                 _audioSource.SetCustomCurve(AudioSourceCurveType.ReverbZoneMix, customCurves._reverbZoneMix);
+                _appliedReverbZoneMixCurve = customCurves._reverbZoneMix;
             }
-            if (customCurves._enableSpatialBlend && _audioSource.GetCustomCurve(AudioSourceCurveType.SpatialBlend) != customCurves._spatialBlend)
+            if (customCurves._enableSpatialBlend && _appliedSpatialBlendCurve != customCurves._spatialBlend)
             {
                 _audioSource.SetCustomCurve(AudioSourceCurveType.SpatialBlend, customCurves._spatialBlend);
+                _appliedSpatialBlendCurve = customCurves._spatialBlend;
             }
 #if UNITY_WEBGL && !UNITY_EDITOR
 			_audioSource.spread = 360f;
 #else
-            if (customCurves._enableSpread && _audioSource.GetCustomCurve(AudioSourceCurveType.Spread) != customCurves._spread)
+            if (customCurves._enableSpread && _appliedSpreadCurve != customCurves._spread)
             {
                 _audioSource.SetCustomCurve(AudioSourceCurveType.Spread, customCurves._spread);
+                _appliedSpreadCurve = customCurves._spread;
             }
 #endif
         }

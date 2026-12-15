@@ -39,17 +39,9 @@ public partial class PlayMakerFSM : MonoBehaviour, ISerializationCallbackReceive
 
 	private AddEventHandlerDelegate addEventHandlers;
 
-#if UNITY_WEBGL && !UNITY_EDITOR
-	public static string VersionNotes => "NaCL Version: Networking is not supported in NaCL builds.";
-#else
 	public static string VersionNotes => "";
-#endif
 
-#if UNITY_WEBGL && !UNITY_EDITOR
-	public static string VersionLabel => "NACL VERSION";
-#else
 	public static string VersionLabel => "";
-#endif
 
 	public static List<PlayMakerFSM> FsmList => fsmList;
 
@@ -278,10 +270,6 @@ public partial class PlayMakerFSM : MonoBehaviour, ISerializationCallbackReceive
 
 	public void AddEventHandlerComponents()
 	{
-		if (PlayMakerPrefs.LogPerformanceWarnings)
-		{
-			_ = PlayMakerGlobals.IsEditor;
-		}
 		if (fsm.MouseEvents)
 		{
 			AddEventHandlerComponent<PlayMakerMouseEvents>();
@@ -425,7 +413,14 @@ public partial class PlayMakerFSM : MonoBehaviour, ISerializationCallbackReceive
 
 	private void OnEnable()
 	{
-		fsmList.Add(this);
+		if (fsm == null)
+		{
+			return;
+		}
+		if (!fsmList.Contains(this))
+		{
+			fsmList.Add(this);
+		}
 		fsm.OnEnable();
 	}
 
@@ -454,11 +449,15 @@ public partial class PlayMakerFSM : MonoBehaviour, ISerializationCallbackReceive
 
 	private void OnDisable()
 	{
+		fsmList.Remove(this);
+		if (fsm == null)
+		{
+			return;
+		}
 		if (fsm.Started)
 		{
 			fsm.Event(FsmEvent.Disable);
 		}
-		fsmList.Remove(this);
 		if (fsm != null && !fsm.Finished)
 		{
 			fsm.OnDisable();
@@ -477,8 +476,10 @@ public partial class PlayMakerFSM : MonoBehaviour, ISerializationCallbackReceive
 
 	private void OnApplicationQuit()
 	{
-		_ = ApplicationIsQuitting;
-		fsm.Event(FsmEvent.ApplicationQuit);
+		if (fsm != null)
+		{
+			fsm.Event(FsmEvent.ApplicationQuit);
+		}
 		ApplicationIsQuitting = true;
 	}
 

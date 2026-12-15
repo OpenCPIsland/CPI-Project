@@ -95,7 +95,6 @@ namespace Fabric
 
 		private List<EventListener> eventListeners = new List<EventListener>(32);
 		
-////////////////////Fabric 2.5.0 Structs//////////////////		
 		[HideInInspector]
 		[SerializeField]
 		public bool _deployWithActiveEventList;
@@ -150,7 +149,10 @@ namespace Fabric
 		{
 			_eventEditor.Shutdown();
 			_globalParameterManager.Shutdown();
-			_instance = null;
+			if (_instance == this)
+			{
+				_instance = null;
+			}
 		}
 		
 		private void OnDestroy()
@@ -235,7 +237,7 @@ namespace Fabric
 
 		public void AddEventNamesFromFile(string filename)
 		{
-			StreamReader streamReader = new StreamReader(filename, Encoding.Default);
+			StreamReader streamReader = new StreamReader(filename, Encoding.UTF8);
 			if (streamReader == null)
 			{
 				return;
@@ -270,7 +272,7 @@ namespace Fabric
 
 		public void RemoveEventNamesFromFile(string filename)
 		{
-			StreamReader streamReader = new StreamReader(filename, Encoding.Default);
+			StreamReader streamReader = new StreamReader(filename, Encoding.UTF8);
 			if (streamReader == null)
 			{
 				return;
@@ -415,11 +417,22 @@ namespace Fabric
 			}
 			else
 			{
-				_eventQueue.Add(postedEvent);
+				Event queuedEvent = GetQueueableEvent(postedEvent);
+				queuedEvent._eventID = 0;
+				_eventQueue.Add(queuedEvent);
+				queuedEvent.eventStatus = EventStatus.InQueue;
+				queuedEvent._delayTimer = 0f;
 				postedEvent.eventStatus = EventStatus.InQueue;
-				postedEvent._delayTimer = 0f;
 			}
 			return true;
+		}
+
+		private Event GetQueueableEvent(Event postedEvent)
+		{
+			Event queuedEvent = new Event();
+			queuedEvent.Copy(postedEvent);
+			queuedEvent._forceEventAction = postedEvent._forceEventAction;
+			return queuedEvent;
 		}
 
 		public bool SetParameter(string eventName, string parameterName, float value, GameObject parentGameObject = null)
@@ -428,7 +441,7 @@ namespace Fabric
 			{
 				parameter = new ParameterData();
 			}
-			parameter._parameter = parameterName.GetHashCode();
+			parameter._parameter = GetIDFromEventName(parameterName);
 			parameter._index = -1;
 			parameter._value = value;
 			return PostEvent(eventName, EventAction.SetParameter, parameter, parentGameObject);
@@ -503,10 +516,6 @@ namespace Fabric
 			}
 			if (!_listeners.ContainsKey(eventName))
 			{
-				if (eventName.StartsWith("MUS/") || eventName.StartsWith("MUS_"))
-				{
-					Debug.LogWarning("[MUSICDIAG] event '" + eventName + "' (" + postedEvent.EventAction + ") has NO listeners and was dropped");
-				}
 				DebugLog.Print(DebugLevel.Warning, "Event \"", eventName, "\" triggered has no listeners!");
 				postedEvent.eventStatus = EventStatus.Failed_No_Listeners;
 			}
@@ -567,7 +576,13 @@ namespace Fabric
 		{
 			if (eventName != null)
 			{
-				return eventName.GetHashCode();
+				uint hash = 2166136261u;
+				for (int i = 0; i < eventName.Length; i++)
+				{
+					hash ^= eventName[i];
+					hash *= 16777619u;
+				}
+				return (int)hash;
 			}
 			return 0;
 		}
@@ -613,7 +628,7 @@ namespace Fabric
 			{
 				parameter = new ParameterData();
 			}
-			parameter._parameter = parameterName.GetHashCode();
+			parameter._parameter = GetIDFromEventName(parameterName);
 			parameter._index = -1;
 			parameter._value = value;
 			return PostEvent(eventID, EventAction.SetParameter, parameter, parentGameObject);
@@ -678,9 +693,12 @@ namespace Fabric
 			}
 			else
 			{
-				_eventQueue.Add(postedEvent);
+				Event queuedEvent = GetQueueableEvent(postedEvent);
+				queuedEvent._eventName = null;
+				_eventQueue.Add(queuedEvent);
+				queuedEvent.eventStatus = EventStatus.InQueue;
+				queuedEvent._delayTimer = 0f;
 				postedEvent.eventStatus = EventStatus.InQueue;
-				postedEvent._delayTimer = 0f;
 			}
 			return true;
 		}
@@ -722,7 +740,7 @@ namespace Fabric
 						postedEvent.eventStatus = eventListener.Process(postedEvent);
 					}
 				}
-				result = ((postedEvent.eventStatus == EventStatus.Handled) ? true : false);
+				result = ((postedEvent.eventStatus == EventStatus.Handled || postedEvent.eventStatus == EventStatus.Handled_Virtualized) ? true : false);
 			}
 			LogEvent(postedEvent);
 			return result;
@@ -731,27 +749,40 @@ namespace Fabric
 		public void UpdateInternal()
 		{
 			profiler.Begin();
-			for (int i = 0; i < _eventQueue.Count; i++)
+			int count = _eventQueue.Count;
+			int i = 0;
+			while (i < count && i < _eventQueue.Count)
 			{
 				Event @event = _eventQueue[i];
-				if (@event.parentGameObject == null)
+				if (!(@event.parentGameObject is null) && @event.parentGameObject == null)
 				{
 					_eventQueue.RemoveAt(i);
+					count--;
 				}
 				else if (@event._delayTimer < @event._delay)
 				{
 					@event._delayTimer += FabricTimer.GetRealtimeDelta();
+					i++;
 				}
-				else if (ProcessEvent(@event))
+				else
 				{
 					_eventQueue.RemoveAt(i);
+					count--;
+					if (string.IsNullOrEmpty(@event._eventName) && @event._eventID != 0)
+					{
+						ProcessEventID(@event);
+					}
+					else
+					{
+						ProcessEvent(@event);
+					}
 				}
 			}
 			_eventEditor.Update();
 			_globalParameterManager.Update();
 			if (Application.isEditor || _deployWithActiveEventList)
 			{
-				for (int j = 0; j < _activeEvents.Count; j++)
+				for (int j = _activeEvents.Count - 1; j >= 0; j--)
 				{
 					ActiveEvent activeEvent = _activeEvents[j];
 					if (activeEvent._component == null || !activeEvent._component.IsComponentActive())

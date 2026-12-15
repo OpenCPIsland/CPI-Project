@@ -40,6 +40,8 @@ namespace Fabric
 
         private UnityWebRequest www;
 
+        private bool _isLoading;
+
         public string AudioClipReference
         {
             get { return _audioClipReference; }
@@ -60,7 +62,7 @@ namespace Fabric
             }
         }
 
-        private void Load()
+        private string GetLocalisedFilename()
         {
             string text = GetAudioClipReferenceFilename();
 
@@ -77,43 +79,103 @@ namespace Fabric
                 }
             }
 
-            www = UnityWebRequestMultimedia.GetAudioClip(text, _audioType);
-            www.SendWebRequest();
+            return text;
+        }
 
-            while (!www.isDone) { }
+        private void Load()
+        {
+            if (_isLoading)
+            {
+                return;
+            }
 
-            base.AudioClip = DownloadHandlerAudioClip.GetContent(www);
+            if (!Application.isPlaying)
+            {
+                using (UnityWebRequest request = UnityWebRequestMultimedia.GetAudioClip(GetLocalisedFilename(), _audioType))
+                {
+                    UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+                    while (!operation.isDone)
+                    {
+                    }
+                    if (request.result == UnityWebRequest.Result.Success)
+                    {
+                        base.AudioClip = DownloadHandlerAudioClip.GetContent(request);
+                    }
+                }
+                return;
+            }
 
-            www.Dispose();
-            www = null;
+            StartCoroutine(LoadCoroutine());
+        }
+
+        private IEnumerator LoadCoroutine()
+        {
+            _isLoading = true;
+
+            UnityWebRequest request = UnityWebRequestMultimedia.GetAudioClip(GetLocalisedFilename(), _audioType);
+            www = request;
+            yield return request.SendWebRequest();
+
+            if (www == request)
+            {
+                if (request.result == UnityWebRequest.Result.Success)
+                {
+                    base.AudioClip = DownloadHandlerAudioClip.GetContent(request);
+                }
+                request.Dispose();
+                www = null;
+            }
+
+            _isLoading = false;
         }
 
         private IEnumerator LoadPlayCoroutine(ComponentInstance zComponentInstance, float target, float curve, bool dontPlayComponents)
         {
-            string filename = GetAudioClipReferenceFilename();
+            UnityWebRequest request = UnityWebRequestMultimedia.GetAudioClip(GetLocalisedFilename(), _audioType);
+            www = request;
+            yield return request.SendWebRequest();
 
-            if (_languageSupported)
+            if (www != request)
             {
-                int languageIndex = FabricManager.Instance.GetLanguageIndex();
-                if (languageIndex >= 0)
-                {
-                    LanguageProperties languagePropertiesByIndex = FabricManager.Instance.GetLanguagePropertiesByIndex(languageIndex);
-                    if (languagePropertiesByIndex != null)
-                    {
-                        filename = filename.Replace("LANGUAGE", languagePropertiesByIndex._languageFolder);
-                    }
-                }
+                yield break;
             }
 
-            www = UnityWebRequestMultimedia.GetAudioClip(filename, _audioType);
-            yield return www.SendWebRequest();
+            bool success = request.result == UnityWebRequest.Result.Success;
+            if (success)
+            {
+                base.AudioClip = DownloadHandlerAudioClip.GetContent(request);
+            }
 
-            base.AudioClip = DownloadHandlerAudioClip.GetContent(www);
-
-            www.Dispose();
+            request.Dispose();
             www = null;
 
-            PlayInternalWait(zComponentInstance, target, curve, dontPlayComponents);
+            if (success)
+            {
+                PlayInternalWait(zComponentInstance, target, curve, dontPlayComponents);
+            }
+            else
+            {
+                _currentState = AudioComponentState.Stopped;
+                SetComponentActive(false);
+            }
+        }
+
+        private IEnumerator WaitForLoadThenPlay(ComponentInstance zComponentInstance, float target, float curve, bool dontPlayComponents)
+        {
+            while (_isLoading)
+            {
+                yield return null;
+            }
+
+            if (base.AudioClip != null)
+            {
+                PlayInternalWait(zComponentInstance, target, curve, dontPlayComponents);
+            }
+            else
+            {
+                _currentState = AudioComponentState.Stopped;
+                SetComponentActive(false);
+            }
         }
 
         protected bool UnLoad()
@@ -131,6 +193,8 @@ namespace Fabric
                 www = null;
             }
 
+            _isLoading = false;
+
             if (!_ignoreUnloadUnusedAssets)
             {
                 Resources.UnloadUnusedAssets();
@@ -141,33 +205,16 @@ namespace Fabric
 
         private string GetAudioClipReferenceFilename()
         {
-            string str = "";
-
-            if (_fileLocation == wwwFileLocation.DataPath)
-                str = GetDataPath();
-            else if (_fileLocation == wwwFileLocation.PersistentDataPath)
-                str = GetPersistentPath();
-            else if (_fileLocation == wwwFileLocation.StreamingAssetsPath)
-                str = GetStreamingPath();
-            else if (_fileLocation == wwwFileLocation.Http)
+            if (_fileLocation == wwwFileLocation.Http)
                 return _audioClipReference;
 
-            return str + "//" + _audioClipReference;
-        }
+            string root = Application.streamingAssetsPath;
+            if (_fileLocation == wwwFileLocation.DataPath)
+                root = Application.dataPath;
+            else if (_fileLocation == wwwFileLocation.PersistentDataPath)
+                root = Application.persistentDataPath;
 
-        private string GetPersistentPath()
-        {
-            return "file://" + Application.persistentDataPath;
-        }
-
-        private string GetStreamingPath()
-        {
-            return "file://" + Application.streamingAssetsPath;
-        }
-
-        private string GetDataPath()
-        {
-            return "file://" + Application.dataPath;
+            return BuildFileUri(root, _audioClipReference);
         }
 
         public override void PlayInternal(ComponentInstance zComponentInstance, float target, float curve, bool dontPlayComponents)
@@ -180,6 +227,12 @@ namespace Fabric
                     _currentState = AudioComponentState.WaitingToPlay;
                     StartCoroutine(LoadPlayCoroutine(zComponentInstance, target, curve, dontPlayComponents));
                 }
+                else if (_isLoading)
+                {
+                    SetComponentActive(true);
+                    _currentState = AudioComponentState.WaitingToPlay;
+                    StartCoroutine(WaitForLoadThenPlay(zComponentInstance, target, curve, dontPlayComponents));
+                }
                 else
                 {
                     PlayInternalWait(zComponentInstance, target, curve, dontPlayComponents);
@@ -189,7 +242,7 @@ namespace Fabric
 
         protected override void StopAudioComponent(bool notifyParent)
         {
-            base.StopAudioComponent();
+            base.StopAudioComponent(notifyParent);
             if (!_loadOnStart)
             {
                 UnLoad();

@@ -32,6 +32,7 @@ namespace Fabric
 
 		public override void Destroy()
 		{
+			SceneManager.sceneLoaded -= SceneLoaded;
 			UnLoad();
 			base.Destroy();
 		}
@@ -102,11 +103,23 @@ namespace Fabric
 
 		protected bool UnLoad()
 		{
-			if (_dialogAudioLoadedFrom == DialogAudioLoadedFrom.Resources || _dialogAudioLoadedFrom == DialogAudioLoadedFrom.CustomAudioClipLoader)
-			{
-				Resources.UnloadAsset(base.AudioClip);
-			}
+			AudioClip audioClip = base.AudioClip;
 			base.AudioClip = null;
+			if (audioClip != null)
+			{
+				if (_dialogAudioLoadedFrom == DialogAudioLoadedFrom.CustomAudioClipLoader)
+				{
+					if (FabricManager.Instance != null && FabricManager.Instance._customAudioClipLoader != null && FabricManager.Instance._customAudioClipLoader._audioClip == audioClip)
+					{
+						FabricManager.Instance._customAudioClipLoader._audioClip = null;
+					}
+					Object.Destroy(audioClip);
+				}
+				else
+				{
+					Resources.UnloadAsset(audioClip);
+				}
+			}
 			if (base.AudioSource != null)
 			{
 				base.AudioSource.clip = null;
@@ -146,7 +159,7 @@ namespace Fabric
 
 		protected override void StopAudioComponent(bool notifyParent)
 		{
-			base.StopAudioComponent();
+			base.StopAudioComponent(notifyParent);
 			UnLoad();
 		}
 

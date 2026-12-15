@@ -20,7 +20,7 @@ namespace Fabric
 		public bool _enableInfos;
 
 		[NoAutoStaticsCleanup]
-		private static StringBuilder _stringBuilder = new StringBuilder(512, 512);
+		private static StringBuilder _stringBuilder = new StringBuilder(512);
 
 		[NonSerialized]
 		public bool _destroy;

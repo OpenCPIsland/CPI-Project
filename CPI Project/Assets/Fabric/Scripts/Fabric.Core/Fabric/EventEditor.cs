@@ -112,7 +112,7 @@ namespace Fabric
 				}
 				else if (_runtimeEvent.EventAction == EventAction.SetParameter)
 				{
-					_parameterData._parameter = _eventParameterName.GetHashCode();
+					_parameterData._parameter = EventManager.GetIDFromEventName(_eventParameterName);
 					_parameterData._value = _eventParameter;
 					_runtimeEvent._parameter = _parameterData;
 				}
@@ -266,9 +266,11 @@ namespace Fabric
 				{
 					return ProcessEvent(zEvent);
 				}
-				_eventQueue.Add(zEvent);
-				zEvent._delay = _delay;
-				zEvent._delayTimer = 0f;
+				Event queuedEvent = new Event();
+				queuedEvent.Copy(zEvent);
+				queuedEvent._delay = _delay;
+				queuedEvent._delayTimer = 0f;
+				_eventQueue.Add(queuedEvent);
 				return EventStatus.InQueue;
 			}
 
@@ -288,19 +290,23 @@ namespace Fabric
 
 			public void Update()
 			{
-				for (int i = 0; i < _eventQueue.Count; i++)
+				int count = _eventQueue.Count;
+				int i = 0;
+				while (i < count && i < _eventQueue.Count)
 				{
 					Event @event = _eventQueue[i];
 					if (@event._delayTimer < @event._delay)
 					{
 						@event._delayTimer += FabricTimer.GetRealtimeDelta();
+						i++;
 						continue;
 					}
+					_eventQueue.RemoveAt(i);
+					count--;
 					ProcessEvent(@event);
 					@event._delay = 0f;
 					@event._delayTimer = 0f;
 					@event.eventStatus = EventStatus.Handled;
-					_eventQueue.RemoveAt(i);
 				}
 			}
 

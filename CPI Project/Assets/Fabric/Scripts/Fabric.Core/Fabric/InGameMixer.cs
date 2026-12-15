@@ -206,19 +206,9 @@ namespace Fabric
 		private void Update()
 		{
 			// Use the new Input System for key press detection
-			if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
+			if (Debug.isDebugBuild && Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
 			{
-				if (toggleMixer)
-				{
-					toggleMixer = false;
-					Debug.Log("Mixer off");
-				}
-				else
-				{
-					toggleMixer = true;
-					Debug.Log("Mixer On");
-				}
-				Debug.Log("Mixer toggled");
+				toggleMixer = !toggleMixer;
 			}
 		}
 	}
