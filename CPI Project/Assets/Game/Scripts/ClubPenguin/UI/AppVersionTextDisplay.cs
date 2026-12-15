@@ -1,4 +1,5 @@
 using DevonLocalization.Core;
+using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using TMPro;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace ClubPenguin.UI
 			}
 			else
 			{
-				GetComponent<TextMeshProUGUI>().text = "v1.21.1";
+				GetComponent<TextMeshProUGUI>().text = "v" + ClientInfo.GetClientVersionStr();
 			}
 		}
 	}

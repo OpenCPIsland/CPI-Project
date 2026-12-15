@@ -226,7 +226,7 @@ namespace ClubPenguin
 			result.ClientVersion = null;
 
 #if UNITY_ANDROID
-    result.ClientApiVersion = "1.21.1";
+    result.ClientApiVersion = ClientInfo.GetClientVersionStr();
 #else
 			result.ClientApiVersion = EnvironmentManager.ClientVersion.ToString();
 #endif
@@ -1080,9 +1080,9 @@ namespace ClubPenguin
 			result.ClientVersion = null;
 
 #if UNITY_ANDROID
-    result.ClientApiVersion = "1.21.1";
+    result.ClientApiVersion = ClientInfo.GetClientVersionStr();
 #else
-            result.ClientApiVersion = "1.21.1";
+            result.ClientApiVersion = ClientInfo.GetClientVersionStr();
 #endif
 
             if (environmentConfig.ContainsKey("ClientApiVersion"))
