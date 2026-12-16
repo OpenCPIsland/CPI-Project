@@ -14,6 +14,13 @@ namespace ClubPenguin.UI
 
 		private static Style current;
 
+		[UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void resetStatics()
+		{
+			loaded = false;
+			current = Style.SideMenu;
+		}
+
 		private static string GetPlatformKey(string key)
 		{
 #if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX

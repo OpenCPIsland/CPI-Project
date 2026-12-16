@@ -14,6 +14,8 @@ namespace Tweaker.UI
 
 		public HexGridController GridController;
 
+		private const float MOUSE_SCROLL_SENSITIVITY = 4f;
+
 		private IInspectorController inspector;
 
 		private ITweakerLogger logger = LogManager.GetCurrentClassLogger();
@@ -50,6 +52,7 @@ namespace Tweaker.UI
 
 		public void OnEnable()
 		{
+			applyScrollSensitivity(base.gameObject);
 			if (Tree != null)
 			{
 				Refresh();
@@ -123,8 +126,18 @@ namespace Tweaker.UI
 		{
 			InspectorView inspectorView = Object.Instantiate(InspectorViewPrefab);
 			inspectorView.GetComponent<RectTransform>().SetParent(GetComponent<RectTransform>(), false);
+			applyScrollSensitivity(inspectorView.gameObject);
 			inspector = InspectorControllerFactory.MakeController(inspectorView, GridController, type);
 			inspector.Closed += InspectorClosed;
+		}
+
+		private static void applyScrollSensitivity(GameObject root)
+		{
+			UnityEngine.UI.ScrollRect[] scrollRects = root.GetComponentsInChildren<UnityEngine.UI.ScrollRect>(true);
+			for (int i = 0; i < scrollRects.Length; i++)
+			{
+				scrollRects[i].scrollSensitivity = MOUSE_SCROLL_SENSITIVITY;
+			}
 		}
 
 		private void InspectorClosed()
@@ -213,6 +226,8 @@ namespace Tweaker.UI
 
 		public HexGridController GridController;
 
+		private const float MOUSE_SCROLL_SENSITIVITY = 4f;
+
 		private IInspectorController inspector;
 
 		private ITweakerLogger logger = LogManager.GetCurrentClassLogger();
@@ -249,6 +264,7 @@ namespace Tweaker.UI
 
 		public void OnEnable()
 		{
+			applyScrollSensitivity(base.gameObject);
 			if (Tree != null)
 			{
 				Refresh();
@@ -322,8 +338,18 @@ namespace Tweaker.UI
 		{
 			InspectorView inspectorView = Object.Instantiate(InspectorViewPrefab);
 			inspectorView.GetComponent<RectTransform>().SetParent(GetComponent<RectTransform>(), false);
+			applyScrollSensitivity(inspectorView.gameObject);
 			inspector = InspectorControllerFactory.MakeController(inspectorView, GridController, type);
 			inspector.Closed += InspectorClosed;
+		}
+
+		private static void applyScrollSensitivity(GameObject root)
+		{
+			UnityEngine.UI.ScrollRect[] scrollRects = root.GetComponentsInChildren<UnityEngine.UI.ScrollRect>(true);
+			for (int i = 0; i < scrollRects.Length; i++)
+			{
+				scrollRects[i].scrollSensitivity = MOUSE_SCROLL_SENSITIVITY;
+			}
 		}
 
 		private void InspectorClosed()

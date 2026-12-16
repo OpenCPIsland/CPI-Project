@@ -10,6 +10,12 @@ namespace ClubPenguin.UI
 	{
 		private static PointerSelectionClearer instance;
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void resetStatics()
+		{
+			instance = null;
+		}
+
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 		private static void createInstance()
 		{
