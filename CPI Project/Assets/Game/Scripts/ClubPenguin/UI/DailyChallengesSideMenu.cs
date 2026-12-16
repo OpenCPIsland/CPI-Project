@@ -125,6 +125,8 @@ namespace ClubPenguin.UI
 
 		private bool tabVisible = true;
 
+		private const string CELLPHONE_BUTTON_ELEMENT_ID = "CellphoneButton";
+
 		private const string JOYSTICK_ELEMENT_ID = "Joystick";
 
 		private const string CONTROLS_BUTTONS_GROUP_ID = "ControlsButtons";
@@ -239,6 +241,11 @@ namespace ClubPenguin.UI
 				Service.Get<BackButtonController>().Remove(onBackButtonClicked);
 			}
 			CoroutineRunner.StopAllForOwner(this);
+		}
+
+		private bool isCellPhoneButtonDisabled()
+		{
+			return Service.IsSet<UIElementDisablerManager>() && Service.Get<UIElementDisablerManager>().IsUIElementDisabled(CELLPHONE_BUTTON_ELEMENT_ID);
 		}
 
 		private void Update()
@@ -436,7 +443,7 @@ namespace ClubPenguin.UI
 
 		private void updateTabVisibility(bool force)
 		{
-			bool show = (!Service.IsSet<QuestService>() || Service.Get<QuestService>().ActiveQuest == null) && !isInHiddenScene();
+			bool show = !isCellPhoneButtonDisabled() && (!Service.IsSet<QuestService>() || Service.Get<QuestService>().ActiveQuest == null) && !isInHiddenScene();
 			if (!force && show == tabVisible)
 			{
 				return;
