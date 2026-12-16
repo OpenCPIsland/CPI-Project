@@ -2,6 +2,7 @@ using ClubPenguin.Adventure;
 using ClubPenguin.Core;
 using ClubPenguin.Net.Domain;
 using ClubPenguin.Progression;
+using ClubPenguin.UI;
 using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System;
@@ -137,11 +138,12 @@ namespace ClubPenguin.CellPhone
 
 		private void addDailyChallengeWidget(Dictionary<CellPhoneActivityDefinition, int> widgetToPriority)
 		{
-			if (definition.DailiesPriority != ActivityScreenPriorities.Hidden)
+			if (DailyChallengesStyleSettings.UseCellPhone)
 			{
+				ActivityScreenPriorities priority = (definition.DailiesPriority != ActivityScreenPriorities.Hidden) ? definition.DailiesPriority : ActivityScreenPriorities.Fifth;
 				CellPhoneActivityDefinition cellPhoneActivityDefinition = ScriptableObject.CreateInstance<CellPhoneActivityDefinition>();
 				cellPhoneActivityDefinition.WidgetPrefabKey = definition.DailyChallengeWidgetKey;
-				widgetToPriority.Add(cellPhoneActivityDefinition, (int)definition.DailiesPriority);
+				widgetToPriority.Add(cellPhoneActivityDefinition, (int)priority);
 			}
 		}
 

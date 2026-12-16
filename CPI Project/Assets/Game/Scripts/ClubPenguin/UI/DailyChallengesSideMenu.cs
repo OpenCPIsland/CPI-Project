@@ -443,7 +443,7 @@ namespace ClubPenguin.UI
 
 		private void updateTabVisibility(bool force)
 		{
-			bool show = !isCellPhoneButtonDisabled() && (!Service.IsSet<QuestService>() || Service.Get<QuestService>().ActiveQuest == null) && !isInHiddenScene();
+			bool show = !DailyChallengesStyleSettings.UseCellPhone && !isCellPhoneButtonDisabled() && (!Service.IsSet<QuestService>() || Service.Get<QuestService>().ActiveQuest == null) && !isInHiddenScene();
 			if (!force && show == tabVisible)
 			{
 				return;
