@@ -22,7 +22,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Assemblies;
 
 [assembly: ComVisible(false)]
-[assembly: AssemblyFileVersion("4.0.1.0")]
+[assembly: AssemblyFileVersion("5.0.0.0")]
 [assembly: AssemblyTrademark("")]
 [assembly: Guid("9b155348-94cc-4296-ba3e-3e322dedfb15")]
 [assembly: CompilationRelaxations(8)]
@@ -32,8 +32,8 @@ using UnityEngine.Assemblies;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("TazMan-Audio")]
 [assembly: AssemblyProduct("Fabric.Core.Editor")]
-[assembly: AssemblyCopyright("Copyright © TazMan-Audio 2026")]
-[assembly: AssemblyVersion("4.0.1.0")]
+[assembly: AssemblyCopyright("Copyright © TazMan-Audio 2027")]
+[assembly: AssemblyVersion("5.0.0.0")]
 namespace Fabric
 {
 	public static class StringExtensions
@@ -57,7 +57,7 @@ namespace Fabric
 		{
 			string text = "2.4";
 			string text2 = "";
-			text2 = " (>Unity 6.0+)";
+			text2 = " (>Unity 6.7+)";
 			GUILayout.BeginHorizontal();
 			GUILayout.FlexibleSpace();
 			GUILayout.Label(" Fabric " + text + text2);
