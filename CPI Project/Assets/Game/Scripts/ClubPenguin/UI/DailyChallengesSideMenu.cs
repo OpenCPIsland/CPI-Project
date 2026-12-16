@@ -125,6 +125,18 @@ namespace ClubPenguin.UI
 
 		private bool tabVisible = true;
 
+		private const int OVERLAY_SORTING_ORDER = 4;
+
+		private Canvas overlayCanvas;
+
+		private Canvas sourceCanvas;
+
+		private Transform originalParent;
+
+		private int originalSiblingIndex;
+
+		private bool raisedAboveHud;
+
 		private const string CELLPHONE_BUTTON_ELEMENT_ID = "CellphoneButton";
 
 		private const string JOYSTICK_ELEMENT_ID = "Joystick";
@@ -216,6 +228,10 @@ namespace ClubPenguin.UI
 		private void OnDestroy()
 		{
 			restoreMobileControls();
+			if (overlayCanvas != null && !raisedAboveHud)
+			{
+				UnityEngine.Object.Destroy(overlayCanvas.gameObject);
+			}
 			if (tweener != null)
 			{
 				tweener.OnComplete -= onTweenerComplete;
@@ -250,6 +266,10 @@ namespace ClubPenguin.UI
 
 		private void Update()
 		{
+			if (raisedAboveHud && overlayCanvas != null && sourceCanvas != null)
+			{
+				overlayCanvas.scaleFactor = sourceCanvas.scaleFactor;
+			}
 			updateRootScale();
 			updateCloseButtonArea();
 			updateTabVisibility(false);
@@ -531,6 +551,7 @@ namespace ClubPenguin.UI
 			{
 				Service.Get<BackButtonController>().Add(onBackButtonClicked);
 			}
+			raiseAboveHud();
 			CloseButton.gameObject.SetActive(true);
 			updateCloseButtonArea();
 			playSound(OPEN_SOUND);
@@ -620,10 +641,63 @@ namespace ClubPenguin.UI
 			}
 		}
 
+		private void raiseAboveHud()
+		{
+			if (raisedAboveHud || rootTransform == null || rootTransform.parent == null)
+			{
+				return;
+			}
+			if (sourceCanvas == null)
+			{
+				sourceCanvas = rootTransform.parent.GetComponentInParent<Canvas>();
+			}
+			if (sourceCanvas == null)
+			{
+				return;
+			}
+			if (overlayCanvas == null)
+			{
+				GameObject overlayObject = new GameObject("DailyChallengesOverlayCanvas", typeof(RectTransform));
+				overlayObject.layer = rootTransform.gameObject.layer;
+				overlayObject.transform.SetParent(sourceCanvas.transform.parent, false);
+				overlayCanvas = overlayObject.AddComponent<Canvas>();
+				overlayCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+				overlayCanvas.sortingOrder = OVERLAY_SORTING_ORDER;
+				overlayObject.AddComponent<GraphicRaycaster>();
+			}
+			overlayCanvas.gameObject.SetActive(true);
+			overlayCanvas.scaleFactor = sourceCanvas.scaleFactor;
+			originalParent = rootTransform.parent;
+			originalSiblingIndex = rootTransform.GetSiblingIndex();
+			rootTransform.SetParent(overlayCanvas.transform, false);
+			raisedAboveHud = true;
+			lastParentWidth = 0f;
+		}
+
+		private void lowerToHud()
+		{
+			if (!raisedAboveHud)
+			{
+				return;
+			}
+			raisedAboveHud = false;
+			if (rootTransform != null && originalParent != null)
+			{
+				rootTransform.SetParent(originalParent, false);
+				rootTransform.SetSiblingIndex(originalSiblingIndex);
+			}
+			if (overlayCanvas != null)
+			{
+				overlayCanvas.gameObject.SetActive(false);
+			}
+			lastParentWidth = 0f;
+		}
+
 		private void onTweenerComplete()
 		{
 			if (!tweener.IsOpen)
 			{
+				lowerToHud();
 				clearList();
 				DisabledWhenClosed.SetActive(false);
 				OpenButtonIcon.SetActive(true);
