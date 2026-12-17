@@ -41,6 +41,46 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         get { return (int)overrideMode + ":" + (forcedEventKey ?? ""); }
     }
 
+    public event Action PartyChanged;
+
+    private EventInfo activeParty;
+    private string lastPartySignature;
+
+    public EventInfo ActiveParty
+    {
+        get { return activeParty; }
+    }
+
+    public bool IsLanPartyActive
+    {
+        get { return lanPartyActive; }
+    }
+
+    public bool IsPartySwitchLocked
+    {
+        get { return lanPartyActive || ServerControlsParties; }
+    }
+
+    public bool IsLocalAutomatic
+    {
+        get { return overrideMode == OverrideMode.Automatic; }
+    }
+
+    public bool IsLocalRegular
+    {
+        get { return overrideMode == OverrideMode.ForceRegular; }
+    }
+
+    public string LocalForcedPartyKey
+    {
+        get { return overrideMode == OverrideMode.ForceEvent ? forcedEventKey : null; }
+    }
+
+    public string GetEventKey(EventInfo info)
+    {
+        return BuildEventKey(info);
+    }
+
     private string EffectivePartyState()
     {
         return lanPartyActive ? (int)lanPartyMode + ":" + (lanPartyKey ?? "") : LocalPartyState;
@@ -142,6 +182,10 @@ public partial class AnnualEventsController3000 : MonoBehaviour
 
         [Tooltip("Side events can run at the same time as a main party (example: fireworks during a summer party).")]
         public bool sideEvent = false;
+
+        [Header("Party Switcher")]
+        [Tooltip("Name shown in the Party Switcher menu (not localized). Example: Halloween Party 2018.")]
+        public string displayName;
 
         [Tooltip("Start date of the event (set at midnight). Example: October 31 00:00.")]
         public int startMonth;
@@ -714,6 +758,7 @@ public partial class AnnualEventsController3000 : MonoBehaviour
     {
         activeSceneKeys.Clear();
         seenScenes.Clear();
+        EventInfo mainParty = null;
 
         bool server = ServerControlsParties && !lanPartyActive;
         OverrideMode mode = lanPartyActive ? lanPartyMode : overrideMode;
@@ -924,6 +969,11 @@ public partial class AnnualEventsController3000 : MonoBehaviour
                                 isActive = scheduleActive;
                             }
 
+                            if (isActive && !eventInfo.sideEvent && mainParty == null)
+                            {
+                                mainParty = eventInfo;
+                            }
+
                             foreach (var mapping in eventInfo.SceneAudioMappings)
                             {
                                 if (isActive)
@@ -956,6 +1006,17 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         }
 
         ApplySceneAudioKeys();
+
+        activeParty = mainParty;
+        string signature = (server ? "s" : "l") + (lanPartyActive ? "1" : "0") + EffectivePartyState() + "#" + (mainParty != null ? BuildEventKey(mainParty) : "");
+        if (signature != lastPartySignature)
+        {
+            lastPartySignature = signature;
+            if (PartyChanged != null)
+            {
+                PartyChanged();
+            }
+        }
     }
 
     private void ApplySceneAudioKeys()
