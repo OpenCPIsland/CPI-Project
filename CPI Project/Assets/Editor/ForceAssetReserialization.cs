@@ -90,6 +90,32 @@ public static class ForceAssetReserialization
     [MenuItem(Menu + "Imported Assets/Input Actions", false, 67)]
     public static void ReserializeInputActions() => Reserialize(Meta, ".inputactions");
 
+    [MenuItem("Assets/Force Reserialize Selected", false, 40)]
+    public static void ReserializeSelected()
+    {
+        HashSet<string> assetSet = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string guid in Selection.assetGUIDs)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (AssetDatabase.IsValidFolder(path))
+                AddPaths(assetSet, Array.ConvertAll(AssetDatabase.FindAssets("", new[] { path }), AssetDatabase.GUIDToAssetPath));
+            else
+                AddPaths(assetSet, new[] { path });
+        }
+        if (assetSet.Count == 0)
+            return;
+        string[] assets = new string[assetSet.Count];
+        assetSet.CopyTo(assets);
+        AssetDatabase.ForceReserializeAssets(assets, ForceReserializeAssetsOptions.ReserializeAssetsAndMetadata);
+        AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("Assets/Force Reserialize Selected", true)]
+    private static bool CanReserializeSelected()
+    {
+        return Selection.assetGUIDs != null && Selection.assetGUIDs.Length > 0;
+    }
+
     private static void Reserialize(ForceReserializeAssetsOptions options, params string[] extensions)
     {
         HashSet<string> filter = extensions == null || extensions.Length == 0
