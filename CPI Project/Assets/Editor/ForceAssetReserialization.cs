@@ -106,8 +106,26 @@ public static class ForceAssetReserialization
             return;
         string[] assets = new string[assetSet.Count];
         assetSet.CopyTo(assets);
-        AssetDatabase.ForceReserializeAssets(assets, ForceReserializeAssetsOptions.ReserializeAssetsAndMetadata);
-        AssetDatabase.SaveAssets();
+        Array.Sort(assets, StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            for (int i = 0; i < assets.Length; i++)
+            {
+                if (EditorUtility.DisplayCancelableProgressBar(
+                    "Force Reserialize Selected",
+                    $"{System.IO.Path.GetFileName(assets[i])} ({i + 1}/{assets.Length})",
+                    (float)i / assets.Length))
+                {
+                    break;
+                }
+                AssetDatabase.ForceReserializeAssets(new[] { assets[i] }, ForceReserializeAssetsOptions.ReserializeAssetsAndMetadata);
+            }
+            AssetDatabase.SaveAssets();
+        }
+        finally
+        {
+            EditorUtility.ClearProgressBar();
+        }
     }
 
     [MenuItem("Assets/Force Reserialize Selected", true)]
