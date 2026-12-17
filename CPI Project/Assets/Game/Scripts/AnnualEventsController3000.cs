@@ -140,6 +140,9 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         [Tooltip("If enabled, this event will be excluded from annual events. Use this for the party switcher.")]
         public bool excludeFromDateSystem = false;
 
+        [Tooltip("Side events can run at the same time as a main party (example: fireworks during a summer party).")]
+        public bool sideEvent = false;
+
         [Tooltip("Start date of the event (set at midnight). Example: October 31 00:00.")]
         public int startMonth;
         public int startDay;
