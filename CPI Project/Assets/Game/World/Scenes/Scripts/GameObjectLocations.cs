@@ -67,6 +67,7 @@ public class GameObjectLocations : MonoBehaviour
 	public GameObject StaticObject13;
 	public GameObject StaticObject14;
 	public GameObject StaticObject15;
+	public GameObject[] EnableDuringBake;
 
     public void ChangeSkybox(Material mat)
     {
