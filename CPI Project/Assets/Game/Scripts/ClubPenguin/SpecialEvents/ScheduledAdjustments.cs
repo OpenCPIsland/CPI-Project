@@ -67,7 +67,19 @@ namespace ClubPenguin.SpecialEvents
 
 		private bool isSceneLoaded;
 
-		private bool areAdjustmentsVisible;
+		private bool isSceneLoading;
+
+		private bool isWithinDates;
+
+		private bool isQuestActive;
+
+		private static readonly Dictionary<GameObject, bool> originalActiveStates = new Dictionary<GameObject, bool>();
+
+		private static readonly Dictionary<GameObject, HashSet<ScheduledAdjustments>> disablers = new Dictionary<GameObject, HashSet<ScheduledAdjustments>>();
+
+		private bool nullDisableEntriesReported;
+
+		private readonly List<GameObject> hiddenInsteadOfDestroyed = new List<GameObject>();
 
 		private void Awake()
 		{
@@ -82,6 +94,7 @@ namespace ClubPenguin.SpecialEvents
 			{
 				eventChannel.RemoveAllListeners();
 			}
+			releaseDisabledObjects();
 			if (spawnedObjects == null)
 			{
 				return;
@@ -105,7 +118,8 @@ namespace ClubPenguin.SpecialEvents
 		private void Initialize()
 		{
 			isSceneLoaded = false;
-			areAdjustmentsVisible = false;
+			isSceneLoading = false;
+			isWithinDates = false;
 			if (Service.Get<GameStateController>().IsFTUEComplete)
 			{
 				CheckWithinDateRange();
@@ -140,14 +154,10 @@ namespace ClubPenguin.SpecialEvents
 			adjustSkybox();
 			swapMaterials();
 			destroyObjects();
-			if (!shouldAdjustmentsBeHidden())
-			{
-				areAdjustmentsVisible = true;
-				spawnPrefabs();
-				CoroutineRunner.Start(loadAdditiveScene(), this, "loadAdditiveScene");
-				disableObjects();
-				enableObjects();
-			}
+			isWithinDates = true;
+			isQuestActive = shouldAdjustmentsBeHidden();
+			enableObjects();
+			applyQuestState();
 			if (HideWhenQuestActive)
 			{
 				addReactiveQuestListeners();
@@ -308,13 +318,20 @@ namespace ClubPenguin.SpecialEvents
 		{
 			if (!string.IsNullOrEmpty(AdditiveScene))
 			{
+				isSceneLoading = true;
 				Service.Get<LoadingController>().AddLoadingSystem(this);
 				additiveSceneTimer = new Stopwatch();
 				additiveSceneTimer.Start();
 				yield return SceneManager.LoadSceneAsync(AdditiveScene, LoadSceneMode.Additive);
 				Service.Get<LoadingController>().RemoveLoadingSystem(this);
 				additiveSceneTimer.Stop();
+				isSceneLoading = false;
 				isSceneLoaded = true;
+				if (isQuestActive)
+				{
+					SceneManager.UnloadSceneAsync(AdditiveScene);
+					isSceneLoaded = false;
+				}
 			}
 		}
 
@@ -374,30 +391,142 @@ namespace ClubPenguin.SpecialEvents
 			}
 		}
 
-		private void disableObjects()
+		private void adjustSceneForQuest(bool questActive)
 		{
-			GameObject[] disableData = DisableData;
-			foreach (GameObject gameObject in disableData)
+			isQuestActive = HideWhenQuestActive && questActive;
+			applyQuestState();
+		}
+
+		private void applyQuestState()
+		{
+			if (!isWithinDates)
 			{
-				if (gameObject != null)
+				return;
+			}
+			bool show = !isQuestActive;
+			if (show)
+			{
+				if (spawnedObjects == null)
 				{
-					gameObject.SetActive(false);
+					spawnPrefabs();
+				}
+				if (!isSceneLoaded && !isSceneLoading)
+				{
+					CoroutineRunner.Start(loadAdditiveScene(), this, "loadAdditiveScene");
+				}
+			}
+			else if (isSceneLoaded)
+			{
+				SceneManager.UnloadSceneAsync(AdditiveScene);
+				isSceneLoaded = false;
+			}
+			if (spawnedObjects != null)
+			{
+				foreach (GameObject spawnedObject in spawnedObjects)
+				{
+					if (spawnedObject != null && spawnedObject.activeSelf != show)
+					{
+						spawnedObject.SetActive(show);
+					}
+				}
+			}
+			setObjectStates(show);
+		}
+
+		private void setObjectStates(bool show)
+		{
+			pruneDestroyedObjects();
+			foreach (GameObject current in objectsToHide())
+			{
+				if (current == null)
+				{
+					if (!nullDisableEntriesReported)
+					{
+						nullDisableEntriesReported = true;
+						Log.LogError(this, string.Format("Error: {0} has a Disable Object field with a null Gameobject entry", base.gameObject.GetPath()));
+					}
+					continue;
+				}
+				if (!originalActiveStates.ContainsKey(current))
+				{
+					originalActiveStates.Add(current, current.activeSelf);
+				}
+				HashSet<ScheduledAdjustments> owners;
+				if (!disablers.TryGetValue(current, out owners))
+				{
+					owners = new HashSet<ScheduledAdjustments>();
+					disablers.Add(current, owners);
+				}
+				if (show)
+				{
+					owners.Add(this);
 				}
 				else
 				{
-					Log.LogError(this, string.Format("Error: {0} has a Disable Object field with a null Gameobject entry", base.gameObject.GetPath()));
+					owners.Remove(this);
 				}
+				applyObjectState(current, owners);
+			}
+		}
+
+		private void releaseDisabledObjects()
+		{
+			foreach (GameObject current in objectsToHide())
+			{
+				HashSet<ScheduledAdjustments> owners;
+				if (current != null && disablers.TryGetValue(current, out owners))
+				{
+					owners.Remove(this);
+				}
+			}
+		}
+
+		private static void applyObjectState(GameObject target, HashSet<ScheduledAdjustments> owners)
+		{
+			bool original;
+			if (!originalActiveStates.TryGetValue(target, out original))
+			{
+				return;
+			}
+			bool active = owners.Count == 0 && original;
+			if (target.activeSelf != active)
+			{
+				target.SetActive(active);
+			}
+		}
+
+		private static void pruneDestroyedObjects()
+		{
+			List<GameObject> gone = null;
+			foreach (GameObject key in originalActiveStates.Keys)
+			{
+				if (key == null)
+				{
+					if (gone == null)
+					{
+						gone = new List<GameObject>();
+					}
+					gone.Add(key);
+				}
+			}
+			if (gone == null)
+			{
+				return;
+			}
+			foreach (GameObject key in gone)
+			{
+				originalActiveStates.Remove(key);
+				disablers.Remove(key);
 			}
 		}
 
 		private void enableObjects()
 		{
-			GameObject[] enableData = EnableData;
-			foreach (GameObject gameObject in enableData)
+			foreach (GameObject current in EnableData)
 			{
-				if (gameObject != null)
+				if (current != null)
 				{
-					gameObject.SetActive(true);
+					current.SetActive(true);
 				}
 				else
 				{
@@ -406,66 +535,55 @@ namespace ClubPenguin.SpecialEvents
 			}
 		}
 
-		private void adjustSceneForQuest(bool isQuestActive)
+		private IEnumerable<GameObject> objectsToHide()
 		{
-			bool flag = false;
-			if (!isQuestActive && (spawnedObjects == null || spawnedObjects.Count == 0))
+			if (DisableData != null)
 			{
-				if (!areAdjustmentsVisible)
+				foreach (GameObject current in DisableData)
 				{
-					spawnPrefabs();
-					CoroutineRunner.Start(loadAdditiveScene(), this, "loadAdditiveScene");
-					areAdjustmentsVisible = true;
-					flag = true;
+					yield return current;
 				}
 			}
-			else if (areAdjustmentsVisible)
+			foreach (GameObject current in hiddenInsteadOfDestroyed)
 			{
-				foreach (GameObject spawnedObject in spawnedObjects)
+				if (DisableData == null || System.Array.IndexOf(DisableData, current) < 0)
 				{
-					if (spawnedObject != null)
-					{
-						spawnedObject.SetActive(!isQuestActive);
-					}
-				}
-				if (isSceneLoaded)
-				{
-					SceneManager.UnloadSceneAsync(AdditiveScene);
-					isSceneLoaded = false;
-				}
-				areAdjustmentsVisible = false;
-				flag = true;
-			}
-			if (!flag)
-			{
-				return;
-			}
-			GameObject[] disableData = DisableData;
-			foreach (GameObject current in disableData)
-			{
-				if (current != null)
-				{
-					current.SetActive(isQuestActive);
-				}
-			}
-			disableData = EnableData;
-			foreach (GameObject current in disableData)
-			{
-				if (current != null)
-				{
-					current.SetActive(!isQuestActive);
+					yield return current;
 				}
 			}
 		}
 
+		private static bool isListedForDisable(GameObject target, ScheduledAdjustments[] all)
+		{
+			foreach (ScheduledAdjustments adjustments in all)
+			{
+				if (adjustments != null && adjustments.DisableData != null && System.Array.IndexOf(adjustments.DisableData, target) >= 0)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
 		private void destroyObjects()
 		{
+			ScheduledAdjustments[] all = Object.FindObjectsByType<ScheduledAdjustments>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 			GameObject[] destroyData = DestroyData;
 			foreach (GameObject gameObject in destroyData)
 			{
 				if (gameObject != null)
 				{
-					Object.Destroy(gameObject);
+					if (isListedForDisable(gameObject, all))
+					{
+						if (!hiddenInsteadOfDestroyed.Contains(gameObject))
+						{
+							hiddenInsteadOfDestroyed.Add(gameObject);
+						}
+					}
+					else
+					{
+						Object.Destroy(gameObject);
+					}
 				}
 				else
 				{
