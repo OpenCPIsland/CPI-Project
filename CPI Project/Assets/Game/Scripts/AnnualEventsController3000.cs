@@ -44,11 +44,18 @@ public partial class AnnualEventsController3000 : MonoBehaviour
     public event Action PartyChanged;
 
     private EventInfo activeParty;
+
+    private readonly List<EventInfo> activeParties = new List<EventInfo>();
     private string lastPartySignature;
 
     public EventInfo ActiveParty
     {
         get { return activeParty; }
+    }
+
+    public IList<EventInfo> ActiveParties
+    {
+        get { return activeParties; }
     }
 
     public bool IsLanPartyActive
@@ -822,6 +829,7 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         activeSceneKeys.Clear();
         seenScenes.Clear();
         EventInfo mainParty = null;
+        activeParties.Clear();
 
         bool server = ServerControlsParties && !lanPartyActive;
         OverrideMode mode = lanPartyActive ? lanPartyMode : overrideMode;
@@ -1037,6 +1045,11 @@ public partial class AnnualEventsController3000 : MonoBehaviour
                                 mainParty = eventInfo;
                             }
 
+                            if (isActive && !activeParties.Contains(eventInfo))
+                            {
+                                activeParties.Add(eventInfo);
+                            }
+
                             foreach (var mapping in eventInfo.SceneAudioMappings)
                             {
                                 if (isActive)
@@ -1071,7 +1084,16 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         ApplySceneAudioKeys();
 
         activeParty = mainParty;
-        string signature = (server ? "s" : "l") + (lanPartyActive ? "1" : "0") + EffectivePartyState() + "#" + (mainParty != null ? BuildEventKey(mainParty) : "");
+        if (mainParty != null && activeParties.Remove(mainParty))
+        {
+            activeParties.Insert(0, mainParty);
+        }
+        string partyKeys = "";
+        for (int i = 0; i < activeParties.Count; i++)
+        {
+            partyKeys += BuildEventKey(activeParties[i]) + ";";
+        }
+        string signature = (server ? "s" : "l") + (lanPartyActive ? "1" : "0") + EffectivePartyState() + "#" + (mainParty != null ? BuildEventKey(mainParty) : "") + "#" + partyKeys;
         if (signature != lastPartySignature)
         {
             lastPartySignature = signature;

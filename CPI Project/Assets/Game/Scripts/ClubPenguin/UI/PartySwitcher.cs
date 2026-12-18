@@ -290,8 +290,7 @@ namespace ClubPenguin.UI
 			}
 			if (CurrentPartyText != null)
 			{
-				AnnualEventsController3000.EventInfo active = (controller != null) ? controller.ActiveParty : null;
-				CurrentPartyText.text = (active != null) ? getPartyName(active) : translate(EVERGREEN_NAME_TOKEN);
+				CurrentPartyText.text = getActivePartyNames();
 			}
 			if (CurrentPartySourceText != null)
 			{
@@ -301,9 +300,9 @@ namespace ClubPenguin.UI
 				{
 					if (controller.IsEffectiveAutomatic)
 					{
-						source = (controller.ActiveParty != null) ? "Scheduled" : "NoneScheduled";
+						source = (controller.ActiveParties.Count > 0) ? "Scheduled" : "NoneScheduled";
 					}
-					else if (controller.ActiveParty == null)
+					else if (controller.ActiveParties.Count == 0)
 					{
 						source = "Off";
 					}
@@ -383,6 +382,24 @@ namespace ClubPenguin.UI
 				controller.ForcePartyKey(row.PartyKey);
 			}
 			refresh();
+		}
+
+		private string getActivePartyNames()
+		{
+			if (controller == null || controller.ActiveParties.Count == 0)
+			{
+				return translate(EVERGREEN_NAME_TOKEN);
+			}
+			string names = string.Empty;
+			for (int i = 0; i < controller.ActiveParties.Count; i++)
+			{
+				if (i > 0)
+				{
+					names += " & ";
+				}
+				names += getPartyName(controller.ActiveParties[i]);
+			}
+			return names;
 		}
 
 		private static string getPartyName(AnnualEventsController3000.EventInfo eventInfo)
