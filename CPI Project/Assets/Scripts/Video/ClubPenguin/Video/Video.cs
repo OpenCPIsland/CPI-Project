@@ -43,7 +43,7 @@ namespace ClubPenguin.Video
       {
         private const int MaxCanvasSortingOrder = 32767;
         private const float StartupTimeoutSeconds = 10f;
-        private const float HeightStretch = 1.3f;
+        private const float HeightStretch = 1.2f;
 
         private static VideoPlaybackRunner instance;
 
