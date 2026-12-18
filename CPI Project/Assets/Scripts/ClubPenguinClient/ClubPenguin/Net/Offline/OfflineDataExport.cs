@@ -88,7 +88,15 @@ namespace ClubPenguin.Net.Offline
 
 		public static event Action<string> DataDeleted;
 
-		public static Func<string, bool> IsAccountInUse;
+		private static Func<string, bool> isAccountInUse;
+
+		public static Func<string, bool> IsAccountInUse
+		{
+			set
+			{
+				isAccountInUse = value;
+			}
+		}
 
 		[Invokable("Data.Export", Description = "Copy all of the account data for the given username into the clipboard")]
 		[PublicTweak(2018, 12, 21)]
@@ -136,6 +144,8 @@ namespace ClubPenguin.Net.Offline
 			}
 #if UNITY_WEBGL
             ClipboardBridge.Instance.Copy(jsonService.Serialize(objectToSerialize));
+#elif UNITY_ANDROID && !UNITY_EDITOR
+			copyToAndroidClipboard(jsonService.Serialize(objectToSerialize));
 #else
 			TextEditor textEditor = new TextEditor();
 			textEditor.text = jsonService.Serialize(objectToSerialize);
@@ -172,6 +182,14 @@ namespace ClubPenguin.Net.Offline
                     Debug.LogError(e);
                 }
             });
+#elif UNITY_ANDROID && !UNITY_EDITOR
+			string clipboardText = readAndroidClipboard();
+			if (string.IsNullOrEmpty(clipboardText))
+			{
+				return;
+			}
+			OfflineDataExport importedData = Service.Get<JsonService>().Deserialize<OfflineDataExport>(clipboardText);
+			WriteImportedData(importedData, userName);
 #else
 			JsonService jsonService = Service.Get<JsonService>();
 			TextEditor textEditor = new TextEditor();
@@ -192,7 +210,7 @@ namespace ClubPenguin.Net.Offline
 				return;
 			}
 			string token = RegistrationProfile.Id(userName);
-			if ((IsAccountInUse != null) ? IsAccountInUse(userName) : (Service.IsSet<OfflineDatabase>() && Service.Get<OfflineDatabase>().AccessToken == token))
+			if ((isAccountInUse != null) ? isAccountInUse(userName) : (Service.IsSet<OfflineDatabase>() && Service.Get<OfflineDatabase>().AccessToken == token))
 			{
 				Debug.LogError("Log out before deleting account data.");
 				return;
@@ -300,7 +318,61 @@ namespace ClubPenguin.Net.Offline
 
             WriteImportedData(offlineDataExport, userName);
         }
-#else
+#elif UNITY_ANDROID && !UNITY_EDITOR
+		private const string CLIPBOARD_LABEL = "Club Penguin Island data";
+
+		private static void copyToAndroidClipboard(string text)
+		{
+			using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+			using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+			{
+				activity.Call("runOnUiThread", new AndroidJavaRunnable(() => setAndroidClipboardText(text)));
+			}
+		}
+
+		private static void setAndroidClipboardText(string text)
+		{
+			try
+			{
+				using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+				using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+				using (AndroidJavaObject clipboard = activity.Call<AndroidJavaObject>("getSystemService", "clipboard"))
+				using (AndroidJavaClass clipDataClass = new AndroidJavaClass("android.content.ClipData"))
+				using (AndroidJavaObject clip = clipDataClass.CallStatic<AndroidJavaObject>("newPlainText", CLIPBOARD_LABEL, text))
+				{
+					clipboard.Call("setPrimaryClip", clip);
+				}
+			}
+			catch (AndroidJavaException)
+			{
+			}
+		}
+
+		private static string readAndroidClipboard()
+		{
+			try
+			{
+				using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+				using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+				using (AndroidJavaObject clipboard = activity.Call<AndroidJavaObject>("getSystemService", "clipboard"))
+				using (AndroidJavaObject clip = clipboard.Call<AndroidJavaObject>("getPrimaryClip"))
+				{
+					if (clip == null || clip.Call<int>("getItemCount") == 0)
+					{
+						return null;
+					}
+					using (AndroidJavaObject item = clip.Call<AndroidJavaObject>("getItemAt", 0))
+					using (AndroidJavaObject text = item.Call<AndroidJavaObject>("coerceToText", activity))
+					{
+						return (text != null) ? text.Call<string>("toString") : null;
+					}
+				}
+			}
+			catch (AndroidJavaException)
+			{
+				return null;
+			}
+		}
 #endif
 
 		private static void WriteImportedData(OfflineDataExport offlineDataExport, string userName)
