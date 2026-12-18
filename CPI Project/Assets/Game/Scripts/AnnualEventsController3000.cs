@@ -259,6 +259,8 @@ public partial class AnnualEventsController3000 : MonoBehaviour
 
     private ServerSchedule serverSchedule;
     private bool fetching;
+    private bool fetchRequested = true;
+    private string lastRoomKey;
     private int fetchFailures;
     private string lastFetchFailure;
     private string lastApplied;
@@ -389,11 +391,19 @@ public partial class AnnualEventsController3000 : MonoBehaviour
             ApplyEvents();
         }
 
-        if (!fetching && Time.time >= nextFetchTime && settingsSeen && !IsOffline())
+        string roomKey = CurrentRoomKey();
+        if (roomKey != null && roomKey != lastRoomKey)
+        {
+            lastRoomKey = roomKey;
+            fetchRequested = true;
+        }
+
+        if (fetchRequested && !fetching && Time.time >= nextFetchTime && settingsSeen && !IsOffline())
         {
             string url = ServerScheduleUrl();
             if (url != null)
             {
+                fetchRequested = false;
                 fetching = true;
                 StartCoroutine(FetchServerSchedule(url));
             }
@@ -404,11 +414,48 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         }
     }
 
+    private static string CurrentRoomKey()
+    {
+        if (Service.IsSet<ClubPenguin.SceneTransitionService>() && Service.Get<ClubPenguin.SceneTransitionService>().IsTransitioning)
+        {
+            return null;
+        }
+        string zoneScene = "";
+        bool igloo = false;
+        if (Service.IsSet<ClubPenguin.ZoneTransitionService>())
+        {
+            ClubPenguin.ZoneTransitionService zones = Service.Get<ClubPenguin.ZoneTransitionService>();
+            if (zones.IsTransitioning)
+            {
+                return null;
+            }
+            igloo = zones.IsInIgloo;
+            if (zones.CurrentZone != null && zones.CurrentZone.SceneName != null)
+            {
+                zoneScene = zones.CurrentZone.SceneName;
+            }
+        }
+        return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + "|" + zoneScene + "|" + igloo;
+    }
+
     private static string ServerScheduleUrl()
     {
         try
         {
-            return ContentHelper.GetCdnUrl() + SERVER_SCHEDULE_PATH;
+            if (!Service.IsSet<ClubPenguin.GameSettings>())
+            {
+                return null;
+            }
+            string host = Service.Get<ClubPenguin.GameSettings>().CPAPIServicehost.Value;
+            if (string.IsNullOrEmpty(host))
+            {
+                return null;
+            }
+            if (host.IndexOf("://", StringComparison.Ordinal) < 0)
+            {
+                host = "https://" + host;
+            }
+            return host.TrimEnd('/') + "/" + SERVER_SCHEDULE_PATH;
         }
         catch (Exception)
         {
@@ -425,7 +472,9 @@ public partial class AnnualEventsController3000 : MonoBehaviour
             using (UnityWebRequest request = UnityWebRequest.Get(url))
             {
                 request.timeout = 10;
+                Debug.Log("[AnnualEvents] Fetching party schedule from: " + url);
                 yield return request.SendWebRequest();
+                Debug.Log("[AnnualEvents] Party schedule response " + request.responseCode + " (" + request.result + ") from: " + url);
                 if (request.responseCode == 404)
                 {
                     noSchedule = true;
@@ -475,8 +524,6 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         finally
         {
             if (failure != null) fetchFailures++;
-            bool retrySoon = failure != null && serverSchedule == null && fetchFailures < 3;
-            nextFetchTime = Time.time + (retrySoon ? 60f : refreshInterval);
             fetching = false;
         }
     }
@@ -584,7 +631,7 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         overrideMode = OverrideMode.ForceEvent;
 
         string best = FindBestEventKeyToForce(DateTimeOffset.UtcNow, DateTime.UtcNow.Year);
-        
+
         if (string.IsNullOrEmpty(best))
         {
             foreach (var e in events)
@@ -844,7 +891,7 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         foreach (var eventInfo in events)
         {
             string currentEventKey = BuildEventKey(eventInfo);
-            
+
             bool excluded;
             int evStartMonth, evStartDay, evEndMonth, evEndDay;
             GetEventDates(eventInfo, out excluded, out evStartMonth, out evStartDay, out evEndMonth, out evEndDay);
@@ -856,7 +903,7 @@ public partial class AnnualEventsController3000 : MonoBehaviour
 
             string path = $"definitions/scheduledeventdates/date_{eventInfo.eventID}_{eventInfo.eventName}";
             var eventAsset = Resources.Load<ScriptableObject>(path);
-            
+
             if (eventAsset == null)
             {
                 path = $"definitions/scheduledeventdates/holiday/date_{eventInfo.eventID}_{eventInfo.eventName}";
@@ -882,7 +929,7 @@ public partial class AnnualEventsController3000 : MonoBehaviour
                         if (startDate != null && endDate != null)
                         {
                             bool isEventActive = false;
-                            
+
                             if (mode == OverrideMode.ForceEvent && currentEventKey == forced)
                             {
                                 isEventActive = true;
@@ -895,10 +942,10 @@ public partial class AnnualEventsController3000 : MonoBehaviour
                             {
                                 isEventActive = false;
                             }
-                            
+
                             int startYear, endYear;
                             int startMonth, startDay, endMonth, endDay;
-                            
+
                             if (mode == OverrideMode.ForceEvent)
                             {
                                 if (isEventActive)
@@ -908,7 +955,7 @@ public partial class AnnualEventsController3000 : MonoBehaviour
                                     startYear = from.Year;
                                     startMonth = from.Month;
                                     startDay = from.Day;
-                                    
+
                                     DateTime endDateCalc = today.AddDays(2);
                                     endYear = endDateCalc.Year;
                                     endMonth = endDateCalc.Month;
