@@ -43,6 +43,7 @@ namespace ClubPenguin.Video
       {
         private const int MaxCanvasSortingOrder = 32767;
         private const float StartupTimeoutSeconds = 10f;
+        private const float HeightStretch = 1.3f;
 
         private static VideoPlaybackRunner instance;
 
@@ -174,7 +175,7 @@ namespace ClubPenguin.Video
           player.isLooping = false;
           player.skipOnDrop = true;
           player.renderMode = VideoRenderMode.RenderTexture;
-          player.aspectRatio = VideoAspectRatio.NoScaling;
+          player.aspectRatio = VideoAspectRatio.Stretch;
           player.audioOutputMode = VideoAudioOutputMode.Direct;
 
           bool finished = false;
@@ -227,8 +228,11 @@ namespace ClubPenguin.Video
           {
             int width = (int)player.width;
             int height = (int)player.height;
+            int reportedWidth = width, reportedHeight = height;
+            bool usedScreenFallback = false;
             if (width <= 0 || height <= 0)
             {
+              usedScreenFallback = true;
               width = Mathf.Max(Screen.width, 16);
               height = Mathf.Max(Screen.height, 16);
             }
@@ -237,7 +241,15 @@ namespace ClubPenguin.Video
             renderTexture.Create();
             player.targetTexture = renderTexture;
             rawImage.texture = renderTexture;
-            aspectFitter.aspectRatio = (float)width / height;
+            aspectFitter.aspectRatio = ((float)width / height) / HeightStretch;
+
+            yield return null;
+            Debug.Log("[Video] player reports " + reportedWidth + "x" + reportedHeight + (usedScreenFallback ? " (0, so the SCREEN size was used instead)" : "")
+              + ", texture " + renderTexture.width + "x" + renderTexture.height
+              + ", fitter ratio " + aspectFitter.aspectRatio.ToString("F3")
+              + ", screen " + Screen.width + "x" + Screen.height
+              + ", canvas " + ((RectTransform)root.transform).rect.size
+              + ", video box " + imageRect.rect.size);
 
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (player.source == VideoSource.Url)
