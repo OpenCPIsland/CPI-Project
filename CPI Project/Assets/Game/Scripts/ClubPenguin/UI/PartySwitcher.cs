@@ -21,11 +21,15 @@ namespace ClubPenguin.UI
 
 		private const string EVERGREEN_DESCRIPTION_TOKEN = "GlobalUI.Settings.PartySwitcher.Evergreen.Description";
 
+		private const string SOURCE_TOKEN_PREFIX = "GlobalUI.Settings.PartySwitcher.Source.";
+
 		private const string LOCKED_LAN_TOKEN = "GlobalUI.Settings.PartySwitcher.LockedLan";
 
 		private const string LOCKED_SERVER_TOKEN = "GlobalUI.Settings.PartySwitcher.LockedServer";
 
 		public TMP_Text CurrentPartyText;
+
+		public TMP_Text CurrentPartySourceText;
 
 		public TMP_Text CurrentPartyTitle;
 
@@ -167,6 +171,31 @@ namespace ClubPenguin.UI
 			{
 				AnnualEventsController3000.EventInfo active = (controller != null) ? controller.ActiveParty : null;
 				CurrentPartyText.text = (active != null) ? getPartyName(active) : translate(EVERGREEN_NAME_TOKEN);
+			}
+			if (CurrentPartySourceText != null)
+			{
+				string source = "Manual";
+				string origin = string.Empty;
+				if (controller != null)
+				{
+					if (controller.IsEffectiveAutomatic)
+					{
+						source = (controller.ActiveParty != null) ? "Scheduled" : "NoneScheduled";
+					}
+					else if (controller.ActiveParty == null)
+					{
+						source = "Off";
+					}
+					if (controller.IsLanPartyActive)
+					{
+						origin = "Lan.";
+					}
+					else if (controller.ServerControlsParties)
+					{
+						origin = "Server.";
+					}
+				}
+				CurrentPartySourceText.text = translate(SOURCE_TOKEN_PREFIX + origin + source);
 			}
 			if (LockedBanner != null)
 			{

@@ -61,6 +61,22 @@ public partial class AnnualEventsController3000 : MonoBehaviour
         get { return lanPartyActive || ServerControlsParties; }
     }
 
+    public bool IsEffectiveAutomatic
+    {
+        get
+        {
+            if (lanPartyActive)
+            {
+                return lanPartyMode == OverrideMode.Automatic;
+            }
+            if (ServerControlsParties)
+            {
+                return serverSchedule.mode == "auto";
+            }
+            return overrideMode == OverrideMode.Automatic;
+        }
+    }
+
     public bool IsLocalAutomatic
     {
         get { return overrideMode == OverrideMode.Automatic; }
