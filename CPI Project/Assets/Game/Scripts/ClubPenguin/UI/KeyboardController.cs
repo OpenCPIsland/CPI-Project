@@ -83,6 +83,14 @@ namespace ClubPenguin.UI
 			nextPollTime = 0f;
 		}
 
+		public void TrackKeyboard()
+		{
+			if (!isTrackingKeyboard || activeController != this)
+			{
+				startTracking();
+			}
+		}
+
 		private void stopTracking()
 		{
 			bool wasShown = isKeyboardShown;
