@@ -1,6 +1,9 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace ClubPenguin.UI
 {
-	public static class DailyChallengesStyleSettings
+	[AutoStaticsCleanup]
+	public static partial class DailyChallengesStyleSettings
 	{
 		public enum Style
 		{
@@ -13,13 +16,6 @@ namespace ClubPenguin.UI
 		private static bool loaded;
 
 		private static Style current;
-
-		[UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-		private static void resetStatics()
-		{
-			loaded = false;
-			current = Style.SideMenu;
-		}
 
 		private static string GetPlatformKey(string key)
 		{

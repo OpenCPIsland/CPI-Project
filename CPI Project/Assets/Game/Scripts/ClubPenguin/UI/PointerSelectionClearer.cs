@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -6,15 +7,10 @@ using UnityEngine.UI;
 
 namespace ClubPenguin.UI
 {
-	public class PointerSelectionClearer : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class PointerSelectionClearer : MonoBehaviour
 	{
 		private static PointerSelectionClearer instance;
-
-		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-		private static void resetStatics()
-		{
-			instance = null;
-		}
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 		private static void createInstance()

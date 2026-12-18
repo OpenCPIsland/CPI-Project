@@ -7,12 +7,14 @@ using Foundation.Unity;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace ClubPenguin.SpecialEvents
 {
-	public class ScheduledAdjustments : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class ScheduledAdjustments : MonoBehaviour
 	{
 		private const string FTUE_QUEST_NAME = "AAC001Q001LeakyShip";
 
