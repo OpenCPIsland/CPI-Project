@@ -143,6 +143,10 @@ namespace ClubPenguin.UI
 
 		private const string CONTROLS_BUTTONS_GROUP_ID = "ControlsButtons";
 
+		private const string MAIN_NAV_BUTTONS_GROUP_ID = "MainNavButtons";
+
+		private bool cellPhoneHudHidden;
+
 		private bool hidJoystick;
 
 		private bool hidControlsButtons;
@@ -217,6 +221,9 @@ namespace ClubPenguin.UI
 			dispatcher.AddListener<TaskEvents.TaskUpdated>(onTaskUpdated, EventDispatcher.Priority.LAST);
 			dispatcher.AddListener<TaskEvents.TaskRewardClaimed>(onTaskRewardClaimed, EventDispatcher.Priority.LAST);
 			dispatcher.AddListener<CatalogServiceProxyEvents.ChallengesReponse>(onThemesRetrieved);
+			dispatcher.AddListener<HudEvents.HideCellPhoneHud>(onHideCellPhoneHud);
+			dispatcher.AddListener<HudEvents.ShowCellPhoneHud>(onShowCellPhoneHud);
+			dispatcher.AddListener<SceneTransitionEvents.TransitionStart>(onSceneTransitionStart);
 			hasShownMemberNotification = PlayerPrefs.GetInt(HAS_SHOWN_MEMBER_NOTIFICATION_KEY, 0) == 1;
 			CloseButton.gameObject.SetActive(false);
 			updateCountdownTimer();
@@ -251,6 +258,9 @@ namespace ClubPenguin.UI
 				dispatcher.RemoveListener<TaskEvents.TaskUpdated>(onTaskUpdated);
 				dispatcher.RemoveListener<TaskEvents.TaskRewardClaimed>(onTaskRewardClaimed);
 				dispatcher.RemoveListener<CatalogServiceProxyEvents.ChallengesReponse>(onThemesRetrieved);
+				dispatcher.RemoveListener<HudEvents.HideCellPhoneHud>(onHideCellPhoneHud);
+				dispatcher.RemoveListener<HudEvents.ShowCellPhoneHud>(onShowCellPhoneHud);
+				dispatcher.RemoveListener<SceneTransitionEvents.TransitionStart>(onSceneTransitionStart);
 			}
 			if (Service.IsSet<BackButtonController>())
 			{
@@ -261,7 +271,36 @@ namespace ClubPenguin.UI
 
 		private bool isCellPhoneButtonDisabled()
 		{
-			return Service.IsSet<UIElementDisablerManager>() && Service.Get<UIElementDisablerManager>().IsUIElementDisabled(CELLPHONE_BUTTON_ELEMENT_ID);
+			if (cellPhoneHudHidden)
+			{
+				return true;
+			}
+			if (!Service.IsSet<UIElementDisablerManager>())
+			{
+				return false;
+			}
+			UIElementDisablerManager disablerManager = Service.Get<UIElementDisablerManager>();
+			return disablerManager.IsUIElementDisabled(CELLPHONE_BUTTON_ELEMENT_ID) || disablerManager.IsUIElementGroupDisabled(MAIN_NAV_BUTTONS_GROUP_ID);
+		}
+
+		private bool onHideCellPhoneHud(HudEvents.HideCellPhoneHud evt)
+		{
+			cellPhoneHudHidden = true;
+			updateTabVisibility(false);
+			return false;
+		}
+
+		private bool onShowCellPhoneHud(HudEvents.ShowCellPhoneHud evt)
+		{
+			cellPhoneHudHidden = false;
+			updateTabVisibility(false);
+			return false;
+		}
+
+		private bool onSceneTransitionStart(SceneTransitionEvents.TransitionStart evt)
+		{
+			cellPhoneHudHidden = false;
+			return false;
 		}
 
 		private void Update()
