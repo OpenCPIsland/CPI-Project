@@ -569,7 +569,7 @@ namespace ClubPenguin.SpecialEvents
 
 		private void destroyObjects()
 		{
-			ScheduledAdjustments[] all = Object.FindObjectsByType<ScheduledAdjustments>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+			ScheduledAdjustments[] all = Object.FindObjectsByType<ScheduledAdjustments>(FindObjectsInactive.Include);
 			GameObject[] destroyData = DestroyData;
 			foreach (GameObject gameObject in destroyData)
 			{

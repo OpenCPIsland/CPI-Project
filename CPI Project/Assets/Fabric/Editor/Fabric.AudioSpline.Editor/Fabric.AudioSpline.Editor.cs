@@ -140,15 +140,16 @@ namespace Fabric
 			}
 		}
 
+		private const int HANDLE_CONTROL_HINT = 0x46415350;
+
 		private void OnSceneGUI()
 		{
-			int hashCode = GetHashCode();
 			for (int i = 0; i < _audioSpline._CRSpline.pts.Length; i++)
 			{
 				Vector3 vector = _audioSpline._CRSpline.pts[i].transform.position;
 				Handles.Label(vector, _audioSpline._CRSpline.pts[i].name);
 				float handleSize = HandleUtility.GetHandleSize(vector);
-				int controlID = GUIUtility.GetControlID(hashCode, FocusType.Passive);
+				int controlID = GUIUtility.GetControlID(HANDLE_CONTROL_HINT, FocusType.Passive);
 				bool flag = UnityEngine.Event.current.type == EventType.Used;
 				Handles.CapFunction val = Handles.SphereHandleCap;
 				if (i == 0 || i == _audioSpline._CRSpline.pts.Length - 1)
@@ -160,7 +161,7 @@ namespace Fabric
 				{
 					vector = Handles.PositionHandle(vector, Quaternion.identity);
 				}
-				int controlID2 = GUIUtility.GetControlID(hashCode, FocusType.Passive);
+				int controlID2 = GUIUtility.GetControlID(HANDLE_CONTROL_HINT, FocusType.Passive);
 				bool flag2 = !flag && UnityEngine.Event.current.type == EventType.Used;
 				if ((controlID < GUIUtility.hotControl && GUIUtility.hotControl < controlID2) || flag2)
 				{
