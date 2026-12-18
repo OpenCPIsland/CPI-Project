@@ -38,6 +38,10 @@ namespace ClubPenguin
 
 		private bool isOpen = false;
 
+		private float arrowOffsetX;
+
+		private readonly Vector3[] corners = new Vector3[4];
+
 		public DCinematicSpeech SpeechData
 		{
 			get
@@ -274,6 +278,92 @@ namespace ClubPenguin
 			if (assetRequest.Asset != null)
 			{
 				destinationImage.sprite = assetRequest.Asset;
+			}
+		}
+
+		public void KeepOnScreen(Rect screenBounds, Camera uiCamera)
+		{
+			RectTransform arrow = BubbleArrowImage != null && BubbleArrowImage.gameObject.activeSelf ? BubbleArrowImage.rectTransform : null;
+			if (arrow != null && arrowOffsetX != 0f)
+			{
+				Vector2 restored = arrow.anchoredPosition;
+				restored.x -= arrowOffsetX;
+				arrow.anchoredPosition = restored;
+				arrowOffsetX = 0f;
+			}
+			RectTransform body = BubbleBackgroundImage != null ? BubbleBackgroundImage.rectTransform : RectTransform;
+			getScreenSpan(body, uiCamera, out float bodyMin, out float bodyMax);
+			float shift;
+			if (bodyMax - bodyMin >= screenBounds.width)
+			{
+				shift = screenBounds.center.x - (bodyMin + bodyMax) * 0.5f;
+			}
+			else if (bodyMin < screenBounds.xMin)
+			{
+				shift = screenBounds.xMin - bodyMin;
+			}
+			else if (bodyMax > screenBounds.xMax)
+			{
+				shift = screenBounds.xMax - bodyMax;
+			}
+			else
+			{
+				return;
+			}
+			Vector2 anchorScreen = RectTransformUtility.WorldToScreenPoint(uiCamera, RectTransform.position);
+			moveToScreenX(RectTransform, anchorScreen.x + shift, uiCamera);
+			if (arrow == null)
+			{
+				return;
+			}
+			getScreenSpan(arrow, uiCamera, out float arrowMin, out float arrowMax);
+			float arrowHalf = (arrowMax - arrowMin) * 0.5f;
+			float minX = bodyMin + shift + arrowHalf;
+			float maxX = bodyMax + shift - arrowHalf;
+			float targetX = minX <= maxX ? Mathf.Clamp(anchorScreen.x, minX, maxX) : (bodyMin + bodyMax) * 0.5f + shift;
+			Vector2 arrowScreen = RectTransformUtility.WorldToScreenPoint(uiCamera, arrow.position);
+			float screenDelta = targetX - arrowScreen.x;
+			RectTransform arrowParent = arrow.parent as RectTransform;
+			if (arrowParent == null || Mathf.Approximately(screenDelta, 0f))
+			{
+				return;
+			}
+			Vector2 localA;
+			Vector2 localB;
+			if (RectTransformUtility.ScreenPointToLocalPointInRectangle(arrowParent, arrowScreen, uiCamera, out localA) && RectTransformUtility.ScreenPointToLocalPointInRectangle(arrowParent, arrowScreen + new Vector2(screenDelta, 0f), uiCamera, out localB))
+			{
+				arrowOffsetX = localB.x - localA.x;
+				Vector2 position = arrow.anchoredPosition;
+				position.x += arrowOffsetX;
+				arrow.anchoredPosition = position;
+			}
+		}
+
+		private void getScreenSpan(RectTransform rectTransform, Camera uiCamera, out float min, out float max)
+		{
+			rectTransform.GetWorldCorners(corners);
+			min = float.MaxValue;
+			max = float.MinValue;
+			for (int i = 0; i < corners.Length; i++)
+			{
+				float x = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[i]).x;
+				min = Mathf.Min(min, x);
+				max = Mathf.Max(max, x);
+			}
+		}
+
+		private void moveToScreenX(RectTransform rectTransform, float screenX, Camera uiCamera)
+		{
+			RectTransform parent = rectTransform.parent as RectTransform;
+			if (parent == null)
+			{
+				return;
+			}
+			Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(uiCamera, rectTransform.position);
+			screenPoint.x = screenX;
+			if (RectTransformUtility.ScreenPointToWorldPointInRectangle(parent, screenPoint, uiCamera, out Vector3 worldPoint))
+			{
+				rectTransform.position = worldPoint;
 			}
 		}
 

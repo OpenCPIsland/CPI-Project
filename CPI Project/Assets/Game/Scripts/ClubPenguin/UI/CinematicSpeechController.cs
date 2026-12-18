@@ -25,6 +25,8 @@ namespace ClubPenguin.UI
 
 		private EventChannel eventChannel;
 
+		public float ScreenEdgePadding = 16f;
+
 		public void Awake()
 		{
 			canvas = GetComponent<Canvas>();
@@ -59,9 +61,19 @@ namespace ClubPenguin.UI
 
 		private void updateSpeechBubblePositions()
 		{
+			if (activeSpeechBubbles.Count == 0)
+			{
+				return;
+			}
+			Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+			Rect screenBounds = Screen.safeArea;
+			float padding = ScreenEdgePadding * canvas.scaleFactor;
+			screenBounds.xMin += padding;
+			screenBounds.xMax -= padding;
 			for (int i = 0; i < activeSpeechBubbles.Count; i++)
 			{
 				updateSpeechBubblePosition(activeSpeechBubbles[i]);
+				activeSpeechBubbles[i].KeepOnScreen(screenBounds, uiCamera);
 			}
 		}
 

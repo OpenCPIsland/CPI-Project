@@ -55,6 +55,22 @@ namespace ClubPenguin.Cinematography
 
 		private Quaternion prevCamRot;
 
+		private Camera mainCameraComponent;
+
+		private float cinematicFieldOfViewDelta;
+
+		private float lastWrittenFieldOfView = -1f;
+
+		private float cinematicWeight;
+
+		private float blendStartCinematicWeight;
+
+		public float CinematicReferenceFieldOfView = 40f;
+
+		public float CinematicReferenceAspect = 16f / 9f;
+
+		public float MaxCinematicFieldOfView = 100f;
+
 		[NoAutoStaticsCleanup]
 		[Tweakable("Debug.ShowCameraControllers")]
 		public static bool ShowCameraControllers;
@@ -99,7 +115,8 @@ namespace ClubPenguin.Cinematography
 		{
 			SceneRefs.Set(this);
 			dispatcher = Service.Get<EventDispatcher>();
-			mainCamera = Camera.main.transform;
+			mainCameraComponent = Camera.main;
+			mainCamera = mainCameraComponent.transform;
 			nodes = new Transform[3];
 			nodes[0] = GameplayCameraLeaf;
 			nodes[1] = CinematicCameraLeaf;
@@ -165,6 +182,7 @@ namespace ClubPenguin.Cinematography
 					prevCamPos = mainCamera.position;
 					prevCamRot = mainCamera.rotation;
 				}
+				blendStartCinematicWeight = isBlendingFromPrevFrame ? cinematicWeight : (curNode == CameraContext.Cinematic ? 1f : 0f);
 				nextNode = evt.Context;
 				curBlendTime = 0f;
 				isBlending = true;
@@ -178,6 +196,7 @@ namespace ClubPenguin.Cinematography
 			{
 				mainCamera.position = nodes[(int)curNode].position;
 				mainCamera.rotation = nodes[(int)curNode].rotation;
+				updateCinematicFieldOfView(curNode == CameraContext.Cinematic ? 1f : 0f);
 				return;
 			}
 			curBlendTime += Time.deltaTime / Mathf.Max(blendDuration, 0.01f);
@@ -201,6 +220,7 @@ namespace ClubPenguin.Cinematography
 				mainCamera.position = Vector3.Lerp(nodes[(int)curNode].position, nodes[(int)nextNode].position, t);
 				mainCamera.rotation = Quaternion.Slerp(nodes[(int)curNode].rotation, nodes[(int)nextNode].rotation, t);
 			}
+			updateCinematicFieldOfView(Mathf.Lerp(blendStartCinematicWeight, nextNode == CameraContext.Cinematic ? 1f : 0f, t));
 			if (curBlendTime >= 1f)
 			{
 				CameraContext fromCamera = curNode;
@@ -209,6 +229,40 @@ namespace ClubPenguin.Cinematography
 				isBlendingFromPrevFrame = false;
 				dispatcher.DispatchEvent(new CinematographyEvents.CameraBlendComplete(fromCamera, curNode));
 			}
+		}
+
+		private void updateCinematicFieldOfView(float weight)
+		{
+			if (mainCameraComponent == null)
+			{
+				return;
+			}
+			cinematicWeight = weight;
+			float current = mainCameraComponent.fieldOfView;
+			float baseFieldOfView = Mathf.Approximately(current, lastWrittenFieldOfView) ? current - cinematicFieldOfViewDelta : current;
+			float delta = weight * (getCinematicFieldOfView(baseFieldOfView) - baseFieldOfView);
+			if (Mathf.Approximately(delta, 0f) && Mathf.Approximately(cinematicFieldOfViewDelta, 0f))
+			{
+				cinematicFieldOfViewDelta = 0f;
+				lastWrittenFieldOfView = -1f;
+				return;
+			}
+			float fieldOfView = baseFieldOfView + delta;
+			mainCameraComponent.fieldOfView = fieldOfView;
+			cinematicFieldOfViewDelta = delta;
+			lastWrittenFieldOfView = mainCameraComponent.fieldOfView;
+		}
+
+		private float getCinematicFieldOfView(float baseFieldOfView)
+		{
+			float aspect = mainCameraComponent.aspect;
+			if (aspect >= 1f || aspect <= 0f)
+			{
+				return baseFieldOfView;
+			}
+			float referenceHorizontal = Mathf.Atan(Mathf.Tan(CinematicReferenceFieldOfView * 0.5f * Mathf.Deg2Rad) * CinematicReferenceAspect);
+			float portraitVertical = 2f * Mathf.Atan(Mathf.Tan(referenceHorizontal) / aspect) * Mathf.Rad2Deg;
+			return Mathf.Clamp(portraitVertical, baseFieldOfView, Mathf.Max(baseFieldOfView, MaxCinematicFieldOfView));
 		}
 
 		private bool OnSwitchChange(SwitchEvents.SwitchChange evt)
