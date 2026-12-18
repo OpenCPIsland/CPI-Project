@@ -22,6 +22,22 @@ namespace ClubPenguin.UI
 
 		public float NameYWithoutDescription = -46f;
 
+		private LayoutElement layout;
+
+		private float baseHeight;
+
+		private float baseNameSize;
+
+		private float baseDescriptionSize;
+
+		private float baseDescriptionY;
+
+		private float baseToggleY;
+
+		private bool hasDescription;
+
+		private float scale = 1f;
+
 		public string PartyKey
 		{
 			get;
@@ -30,8 +46,23 @@ namespace ClubPenguin.UI
 
 		private void Awake()
 		{
+			layout = GetComponent<LayoutElement>();
+			if (layout != null)
+			{
+				baseHeight = layout.preferredHeight;
+			}
+			if (NameText != null)
+			{
+				baseNameSize = NameText.fontSize;
+			}
+			if (DescriptionText != null)
+			{
+				baseDescriptionSize = DescriptionText.fontSize;
+				baseDescriptionY = DescriptionText.rectTransform.anchoredPosition.y;
+			}
 			if (Toggle != null)
 			{
+				baseToggleY = ((RectTransform)Toggle.transform).anchoredPosition.y;
 				Toggle.onValueChanged.AddListener(onValueChanged);
 			}
 		}
@@ -64,6 +95,7 @@ namespace ClubPenguin.UI
 			{
 				NameText.text = displayName;
 			}
+			hasDescription = false;
 			if (DescriptionText != null)
 			{
 				string description = string.Empty;
@@ -72,14 +104,41 @@ namespace ClubPenguin.UI
 					description = Service.Get<Localizer>().GetTokenTranslation(descriptionToken);
 				}
 				DescriptionText.text = description;
-				DescriptionText.gameObject.SetActive(!string.IsNullOrEmpty(description));
-				if (NameText != null)
-				{
-					Vector2 position = NameText.rectTransform.anchoredPosition;
-					position.y = string.IsNullOrEmpty(description) ? NameYWithoutDescription : NameYWithDescription;
-					NameText.rectTransform.anchoredPosition = position;
-				}
+				hasDescription = !string.IsNullOrEmpty(description);
+				DescriptionText.gameObject.SetActive(hasDescription);
 			}
+			ApplyScale(scale);
+		}
+
+		public void ApplyScale(float newScale)
+		{
+			scale = newScale;
+			if (layout != null && baseHeight > 0f)
+			{
+				layout.minHeight = baseHeight * scale;
+				layout.preferredHeight = baseHeight * scale;
+			}
+			if (NameText != null)
+			{
+				NameText.fontSize = baseNameSize * scale;
+				setY(NameText.rectTransform, (hasDescription ? NameYWithDescription : NameYWithoutDescription) * scale);
+			}
+			if (DescriptionText != null)
+			{
+				DescriptionText.fontSize = baseDescriptionSize * scale;
+				setY(DescriptionText.rectTransform, baseDescriptionY * scale);
+			}
+			if (Toggle != null)
+			{
+				setY((RectTransform)Toggle.transform, baseToggleY * scale);
+			}
+		}
+
+		private static void setY(RectTransform rectTransform, float y)
+		{
+			Vector2 position = rectTransform.anchoredPosition;
+			position.y = y;
+			rectTransform.anchoredPosition = position;
 		}
 	}
 }

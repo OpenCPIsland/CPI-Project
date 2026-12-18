@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using ClubPenguin.Accessibility;
 using DevonLocalization.Core;
+using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using TMPro;
 using UnityEngine;
@@ -35,6 +37,8 @@ namespace ClubPenguin.UI
 
 		public LayoutElement CurrentPartyTitleLayout;
 
+		public LayoutElement IconLayout;
+
 		public RectTransform RowContainer;
 
 		public PartySwitcherRow RowTemplate;
@@ -57,6 +61,27 @@ namespace ClubPenguin.UI
 
 		private string measuredTitle;
 
+		private sealed class ScaledText
+		{
+			public TMP_Text Text;
+
+			public float Size;
+
+			public float Min;
+
+			public float Max;
+		}
+
+		private readonly List<ScaledText> scaledTexts = new List<ScaledText>();
+
+		private bool textsCollected;
+
+		private float baseIconWidth;
+
+		private float baseIconHeight;
+
+		private float accessibilityScale = 1f;
+
 		private void OnEnable()
 		{
 			controller = AnnualEventsController3000.Instance;
@@ -68,7 +93,14 @@ namespace ClubPenguin.UI
 			{
 				controller.PartyChanged += onPartyChanged;
 			}
+			collectScaledElements();
+			accessibilityScale = Mathf.Clamp(PlayerPrefs.GetFloat(getPlatformKey(AccessibilityConstants.SCALE_PLAYERPREFS_KEY), AccessibilityConstants.SCALE_MEDIUM), AccessibilityConstants.SCALE_SMALL, AccessibilityConstants.SCALE_LARGE);
+			if (Service.IsSet<EventDispatcher>())
+			{
+				Service.Get<EventDispatcher>().AddListener<AccessibilityEvents.AccessibilityScaleUpdated>(onAccessibilityScaleUpdated);
+			}
 			buildRows();
+			applyScale();
 			refresh();
 		}
 
@@ -77,6 +109,10 @@ namespace ClubPenguin.UI
 			if (controller != null)
 			{
 				controller.PartyChanged -= onPartyChanged;
+			}
+			if (Service.IsSet<EventDispatcher>())
+			{
+				Service.Get<EventDispatcher>().RemoveListener<AccessibilityEvents.AccessibilityScaleUpdated>(onAccessibilityScaleUpdated);
 			}
 		}
 
@@ -87,6 +123,90 @@ namespace ClubPenguin.UI
 				measuredTitle = CurrentPartyTitle.text;
 				CurrentPartyTitleLayout.minWidth = CurrentPartyTitle.preferredWidth;
 			}
+		}
+
+		private bool onAccessibilityScaleUpdated(AccessibilityEvents.AccessibilityScaleUpdated evt)
+		{
+			accessibilityScale = Mathf.Clamp(evt.Scale, AccessibilityConstants.SCALE_SMALL, AccessibilityConstants.SCALE_LARGE);
+			applyScale();
+			return false;
+		}
+
+		private void collectScaledElements()
+		{
+			if (textsCollected)
+			{
+				return;
+			}
+			textsCollected = true;
+			TMP_Text[] texts = GetComponentsInChildren<TMP_Text>(true);
+			for (int i = 0; i < texts.Length; i++)
+			{
+				if (RowTemplate != null && texts[i].transform.IsChildOf(RowTemplate.transform))
+				{
+					continue;
+				}
+				scaledTexts.Add(new ScaledText
+				{
+					Text = texts[i],
+					Size = texts[i].fontSize,
+					Min = texts[i].fontSizeMin,
+					Max = texts[i].fontSizeMax
+				});
+			}
+			if (IconLayout != null)
+			{
+				baseIconWidth = IconLayout.preferredWidth;
+				baseIconHeight = IconLayout.preferredHeight;
+			}
+		}
+
+		private void applyScale()
+		{
+			for (int i = 0; i < scaledTexts.Count; i++)
+			{
+				ScaledText scaled = scaledTexts[i];
+				if (scaled.Text == null)
+				{
+					continue;
+				}
+				if (scaled.Text.enableAutoSizing)
+				{
+					scaled.Text.fontSizeMin = scaled.Min * accessibilityScale;
+					scaled.Text.fontSizeMax = scaled.Max * accessibilityScale;
+				}
+				scaled.Text.fontSize = scaled.Size * accessibilityScale;
+			}
+			if (IconLayout != null && baseIconWidth > 0f)
+			{
+				IconLayout.minWidth = baseIconWidth * accessibilityScale;
+				IconLayout.preferredWidth = baseIconWidth * accessibilityScale;
+				IconLayout.minHeight = baseIconHeight * accessibilityScale;
+				IconLayout.preferredHeight = baseIconHeight * accessibilityScale;
+			}
+			for (int i = 0; i < rows.Count; i++)
+			{
+				if (rows[i] != null)
+				{
+					rows[i].ApplyScale(accessibilityScale);
+				}
+			}
+			measuredTitle = null;
+			if (RowContainer != null)
+			{
+				LayoutRebuilder.ForceRebuildLayoutImmediate(RowContainer);
+			}
+		}
+
+		private static string getPlatformKey(string key)
+		{
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+			if (Application.isEditor)
+			{
+				return "Editor_" + key;
+			}
+#endif
+			return key;
 		}
 
 		private void onPartyChanged()
@@ -135,6 +255,7 @@ namespace ClubPenguin.UI
 			PartySwitcherRow row = Instantiate(RowTemplate, parent, false);
 			row.gameObject.SetActive(true);
 			row.Setup(key, displayName, descriptionToken);
+			row.ApplyScale(accessibilityScale);
 			row.SetColor((rows.Count % 2 == 0) ? ColorTwo : ColorOne);
 			if (row.Toggle != null)
 			{
