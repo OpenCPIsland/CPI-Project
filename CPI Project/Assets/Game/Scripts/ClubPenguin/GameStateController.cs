@@ -89,6 +89,8 @@ namespace ClubPenguin
 
 		private bool membershipOpen = false;
 
+		private Dictionary<string, object> pendingIglooReturnSceneArgs;
+
 		public bool DoFTUECheckOnZoneChange
 		{
 			get;
@@ -237,7 +239,7 @@ namespace ClubPenguin
 						ProfileData component2;
 						if (dataEntityCollection.TryGetComponent(dataEntityCollection.LocalPlayerHandle, out component2))
 						{
-							Service.Get<ZoneTransitionService>().LoadIgloo(component2.ZoneId, Service.Get<Localizer>().Language, SceneStateData.SceneState.Play);
+							Service.Get<ZoneTransitionService>().LoadIgloo(component2.ZoneId, Service.Get<Localizer>().Language, SceneStateData.SceneState.Play, null, null, sceneArgs);
 						}
 						else
 						{
@@ -246,6 +248,7 @@ namespace ClubPenguin
 					}
 					else
 					{
+						pendingIglooReturnSceneArgs = sceneArgs;
 						eventDispatcher.AddListener<PlayerStateServiceEvents.OtherPlayerDataReceived>(onOwnerPlayerDataReceived);
 						Service.Get<INetworkServicesManager>().PlayerStateService.GetOtherPlayerDataByDisplayName(component.Name);
 					}
@@ -264,7 +267,9 @@ namespace ClubPenguin
 		private bool onOwnerPlayerDataReceived(PlayerStateServiceEvents.OtherPlayerDataReceived evt)
 		{
 			eventDispatcher.RemoveListener<PlayerStateServiceEvents.OtherPlayerDataReceived>(onOwnerPlayerDataReceived);
-			Service.Get<ZoneTransitionService>().LoadIgloo(evt.Data.zoneId, Service.Get<Localizer>().Language, SceneStateData.SceneState.Play);
+			Dictionary<string, object> sceneArgs = pendingIglooReturnSceneArgs;
+			pendingIglooReturnSceneArgs = null;
+			Service.Get<ZoneTransitionService>().LoadIgloo(evt.Data.zoneId, Service.Get<Localizer>().Language, SceneStateData.SceneState.Play, null, null, sceneArgs);
 			return false;
 		}
 
