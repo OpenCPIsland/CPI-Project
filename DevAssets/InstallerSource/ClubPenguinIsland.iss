@@ -65,6 +65,17 @@ Source: "G:\Programs\Games\Club Penguin Island\Annual Events\baselib.dll"; DestD
 Source: "G:\Programs\Games\Club Penguin Island\Annual Events\GameAssembly.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "G:\Programs\Games\Club Penguin Island\Annual Events\UnityPlayer.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "G:\Programs\Games\Club Penguin Island\Annual Events\UnityCrashHandler64.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\concrt140.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\dstorage.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\dstoragecore.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\msvcp140_1.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\msvcp140_2.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\msvcp140_atomic_wait.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\msvcp140_codecvt_ids.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\vcruntime140.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\vcruntime140_1.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "G:\Programs\Games\Club Penguin Island\Annual Events\vcruntime140_threads.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 Source: "G:\Programs\Games\Club Penguin Island\Annual Events\D3D12\*"; DestDir: "{app}\D3D12"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "G:\Programs\Games\Club Penguin Island\Annual Events\CP Island_Data\*"; DestDir: "{app}\CP Island_Data"; Flags: ignoreversion recursesubdirs createallsubdirs
