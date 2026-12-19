@@ -1,4 +1,4 @@
-﻿// (c) Copyright HutongGames, LLC 2010-2020. All rights reserved.
+// (c) Copyright HutongGames, LLC 2010-2020. All rights reserved.
 
 using UnityEngine;
 
@@ -11,6 +11,24 @@ namespace HutongGames.PlayMaker.Actions
 
     public class DevicePlayFullScreenMovie : FsmStateAction
 	{
+#if !(UNITY_IOS || UNITY_ANDROID || UNITY_EDITOR)
+		public enum FullScreenMovieControlMode
+		{
+			Full = 0,
+			Minimal = 1,
+			CancelOnInput = 2,
+			Hidden = 3
+		}
+
+		public enum FullScreenMovieScalingMode
+		{
+			None = 0,
+			AspectFit = 1,
+			AspectFill = 2,
+			Fill = 3
+		}
+#endif
+
         [RequiredField]
 		[Tooltip("Note that player will stream movie directly from the iPhone disc, therefore you have to provide movie as a separate files and not as an usual asset.\nYou will have to create a folder named StreamingAssets inside your Unity project (inside your Assets folder). Store your movies inside that folder. Unity will automatically copy contents of that folder into the iPhone application bundle.")]
 		public FsmString moviePath;
