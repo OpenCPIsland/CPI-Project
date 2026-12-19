@@ -11,7 +11,6 @@ namespace HutongGames.PlayMaker.Actions
 
     public class DevicePlayFullScreenMovie : FsmStateAction
 	{
-#if !(UNITY_IOS || UNITY_ANDROID || UNITY_EDITOR)
 		public enum FullScreenMovieControlMode
 		{
 			Full = 0,
@@ -27,7 +26,6 @@ namespace HutongGames.PlayMaker.Actions
 			AspectFill = 2,
 			Fill = 3
 		}
-#endif
 
         [RequiredField]
 		[Tooltip("Note that player will stream movie directly from the iPhone disc, therefore you have to provide movie as a separate files and not as an usual asset.\nYou will have to create a folder named StreamingAssets inside your Unity project (inside your Assets folder). Store your movies inside that folder. Unity will automatically copy contents of that folder into the iPhone application bundle.")]
@@ -55,7 +53,7 @@ namespace HutongGames.PlayMaker.Actions
 		public override void OnEnter()
 		{
 #if UNITY_IOS || UNITY_ANDROID
-            Handheld.PlayFullScreenMovie(moviePath.Value, fadeColor.Value, movieControlMode, movieScalingMode);
+            Handheld.PlayFullScreenMovie(moviePath.Value, fadeColor.Value, (UnityEngine.FullScreenMovieControlMode)(int)movieControlMode, (UnityEngine.FullScreenMovieScalingMode)(int)movieScalingMode);
 #else
             Finish();
 #endif
