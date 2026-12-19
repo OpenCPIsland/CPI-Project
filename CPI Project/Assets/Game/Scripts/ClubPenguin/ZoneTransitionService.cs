@@ -165,13 +165,23 @@ namespace ClubPenguin
 			}
 		}
 
-		public void LoadIgloo(ZoneId zoneId, Language language, SceneStateData.SceneState sceneState, string transitionScene = null, string onJoinNotificationTag = null)
+		public void LoadIgloo(ZoneId zoneId, Language language, SceneStateData.SceneState sceneState, string transitionScene = null, string onJoinNotificationTag = null, Dictionary<string, object> sceneArgs = null)
 		{
 			ZoneDefinition zone = GetZone(zoneId.name);
 			if (isSceneTransitionValid(zone.SceneName))
 			{
 				Dictionary<string, object> dictionary = new Dictionary<string, object>();
 				dictionary.Add(SceneTransitionService.SceneArgs.LoadingScreenOverride.ToString(), IglooSplashScreen.Key);
+				if (sceneArgs != null)
+				{
+					foreach (KeyValuePair<string, object> sceneArg in sceneArgs)
+					{
+						if (!dictionary.ContainsKey(sceneArg.Key))
+						{
+							dictionary.Add(sceneArg.Key, sceneArg.Value);
+						}
+					}
+				}
 				sceneTransition(zone.SceneName, transitionScene, dictionary);
 				connectToIgloo(zoneId, zone, language, onJoinNotificationTag);
 			}
@@ -827,13 +837,23 @@ namespace ClubPenguin
 			}
 		}
 
-		public void LoadIgloo(ZoneId zoneId, Language language, SceneStateData.SceneState sceneState, string transitionScene = null, string onJoinNotificationTag = null)
+		public void LoadIgloo(ZoneId zoneId, Language language, SceneStateData.SceneState sceneState, string transitionScene = null, string onJoinNotificationTag = null, Dictionary<string, object> sceneArgs = null)
 		{
 			ZoneDefinition zone = GetZone(zoneId.name);
 			if (isSceneTransitionValid(zone.SceneName))
 			{
 				Dictionary<string, object> dictionary = new Dictionary<string, object>();
 				dictionary.Add(SceneTransitionService.SceneArgs.LoadingScreenOverride.ToString(), IglooSplashScreen.Key);
+				if (sceneArgs != null)
+				{
+					foreach (KeyValuePair<string, object> sceneArg in sceneArgs)
+					{
+						if (!dictionary.ContainsKey(sceneArg.Key))
+						{
+							dictionary.Add(sceneArg.Key, sceneArg.Value);
+						}
+					}
+				}
 				sceneTransition(zone.SceneName, transitionScene, dictionary);
 				connectToIgloo(zoneId, zone, language, onJoinNotificationTag);
 			}
@@ -1489,13 +1509,23 @@ namespace ClubPenguin
 			}
 		}
 
-		public void LoadIgloo(ZoneId zoneId, Language language, SceneStateData.SceneState sceneState, string transitionScene = null, string onJoinNotificationTag = null)
+		public void LoadIgloo(ZoneId zoneId, Language language, SceneStateData.SceneState sceneState, string transitionScene = null, string onJoinNotificationTag = null, Dictionary<string, object> sceneArgs = null)
 		{
 			ZoneDefinition zone = GetZone(zoneId.name);
 			if (isSceneTransitionValid(zone.SceneName))
 			{
 				Dictionary<string, object> dictionary = new Dictionary<string, object>();
 				dictionary.Add(SceneTransitionService.SceneArgs.LoadingScreenOverride.ToString(), IglooSplashScreen.Key);
+				if (sceneArgs != null)
+				{
+					foreach (KeyValuePair<string, object> sceneArg in sceneArgs)
+					{
+						if (!dictionary.ContainsKey(sceneArg.Key))
+						{
+							dictionary.Add(sceneArg.Key, sceneArg.Value);
+						}
+					}
+				}
 				sceneTransition(zone.SceneName, transitionScene, dictionary);
 				connectToIgloo(zoneId, zone, language, onJoinNotificationTag);
 			}

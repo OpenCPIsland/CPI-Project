@@ -1,7 +1,9 @@
 using System.Globalization;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Constraints
 {
+	[NoAutoStaticsCleanup]
 	public abstract class Constraint : IResolveConstraint
 	{
 		private class UnsetObject

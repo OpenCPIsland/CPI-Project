@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
-	public class GetFabricManager
+	[AutoStaticsCleanup]
+	public partial class GetFabricManager
 	{
 		private static FabricManager fabricManager;
 
@@ -18,7 +20,7 @@ namespace Fabric
 			}
 			else
 			{
-				fabricManager = Object.FindFirstObjectByType<FabricManager>();
+				fabricManager = Object.FindAnyObjectByType<FabricManager>();
 			}
 			return fabricManager;
 		}

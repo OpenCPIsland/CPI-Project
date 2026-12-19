@@ -14,6 +14,13 @@ Shader "CpRemix/World/Waterfall" {
 			Blend SrcAlpha OneMinusSrcAlpha, SrcAlpha OneMinusSrcAlpha
 			ZWrite Off
 			HLSLPROGRAM
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float _XScrollSpeed;
+			    float _YScrollSpeed;
+			    float4 _Reverse;
+			    float4 _Color;
+			CBUFFER_END
             struct Attributes
             {
                 float4 vertex : POSITION;
@@ -24,13 +31,14 @@ Shader "CpRemix/World/Waterfall" {
                 float4 texcoord1 : TEXCOORD1;
                 float4 texcoord2 : TEXCOORD2;
                 float4 texcoord3 : TEXCOORD3;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
 			#pragma vertex vert
 			#pragma fragment frag
+			#pragma multi_compile_instancing
 			//#pragma multi_compile_fog
 			
-			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 			struct v2f
 			{
 				float4 position : SV_POSITION0;
@@ -42,11 +50,7 @@ Shader "CpRemix/World/Waterfall" {
 				float4 sv_target : SV_Target0;
 			};
 			// $Globals ConstantBuffers for Vertex Shader
-			float _XScrollSpeed;
-			float _YScrollSpeed;
-            float4 _Reverse; // X,Y for reversing directions
 			// $Globals ConstantBuffers for Fragment Shader
-			float4 _Color;
 			// Custom ConstantBuffers for Vertex Shader
 			// Custom ConstantBuffers for Fragment Shader
 			// Texture params for Vertex Shader
@@ -56,6 +60,7 @@ Shader "CpRemix/World/Waterfall" {
 			// Keywords: 
 			v2f vert(Attributes v) {
                 v2f o;
+                UNITY_SETUP_INSTANCE_ID(v);
 
                 // Use Unity's built-in function to transform vertex position from object space to clip space
                 o.position = TransformObjectToHClip(v.vertex.xyz);

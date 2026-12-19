@@ -2,11 +2,13 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.MiniGames.Jigsaw
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(ResourceCleaner))]
-	public class JigsawPiece : MonoBehaviour
+	public partial class JigsawPiece : MonoBehaviour
 	{
 		private Color mouseOverColor = new Color32(byte.MaxValue, 217, 128, byte.MaxValue);
 

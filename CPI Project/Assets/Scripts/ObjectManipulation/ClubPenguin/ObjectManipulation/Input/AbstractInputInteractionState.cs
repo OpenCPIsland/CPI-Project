@@ -156,10 +156,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ObjectManipulation.Input
 {
-    public abstract class AbstractInputInteractionState
+    [AutoStaticsCleanup]
+    public abstract partial class AbstractInputInteractionState
     {
         public LayerMask TargetLayerMask = -1;
 

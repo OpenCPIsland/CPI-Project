@@ -2,10 +2,12 @@ using AnimationOrTween;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
 [AddComponentMenu("NGUI/Interaction/Toggle")]
-public class UIToggle : UIWidgetContainer
+public partial class UIToggle : UIWidgetContainer
 {
 	public static BetterList<UIToggle> list = new BetterList<UIToggle>();
 

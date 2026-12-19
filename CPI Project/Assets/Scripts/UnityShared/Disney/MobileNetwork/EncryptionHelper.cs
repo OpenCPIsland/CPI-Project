@@ -1,10 +1,12 @@
 using System;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.MobileNetwork
 {
-	public class EncryptionHelper
+	[AutoStaticsCleanup]
+	public partial class EncryptionHelper
 	{
 		private const string ENCRYPT_FILE_PREFIX = "__shhh__";
 

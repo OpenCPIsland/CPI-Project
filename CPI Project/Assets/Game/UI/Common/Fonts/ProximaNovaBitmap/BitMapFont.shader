@@ -59,8 +59,10 @@ Shader "UI/BitMapFont"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Color;
+            CBUFFER_END
 
-            float4 _Color;
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
 

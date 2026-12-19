@@ -3,16 +3,19 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Utils
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(EventSystem))]
-	public class HardwareBackButtonDispatcher : MonoBehaviour
+	public partial class HardwareBackButtonDispatcher : MonoBehaviour
 	{
 		private static Stack<Button> pointerHandlerStack = new Stack<Button>();
 
 		private static bool attachedToEventSystem = false;
 
+		[NoAutoStaticsCleanup]
 		public static bool ListenForInput = true;
 
 		public static void SetTargetClickHandler(Button pointerClickHandler, bool visible = true)

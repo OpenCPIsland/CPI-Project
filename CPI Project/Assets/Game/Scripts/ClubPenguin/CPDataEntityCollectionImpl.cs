@@ -7,29 +7,35 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class CPDataEntityCollectionImpl : DataEntityCollectionDictionaryImpl, CPDataEntityCollection, DataEntityCollection
+	[AutoStaticsCleanup]
+	public partial class CPDataEntityCollectionImpl : DataEntityCollectionDictionaryImpl, CPDataEntityCollection, DataEntityCollection
 	{
 		private EventDispatcher eventDispatcher;
 
+		[NoAutoStaticsCleanup]
 		private static string[] sceneTransitionStartScopes = new string[1]
 		{
 			CPDataScopes.Scene.ToString()
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] questEndingScopes = new string[1]
 		{
 			CPDataScopes.Quest.ToString()
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] sessionEndingScopes = new string[2]
 		{
 			CPDataScopes.Session.ToString(),
 			CPDataScopes.Quest.ToString()
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] zoneEndingScopes = new string[2]
 		{
 			CPDataScopes.Zone.ToString(),

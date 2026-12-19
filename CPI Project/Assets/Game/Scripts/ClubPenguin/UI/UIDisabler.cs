@@ -251,7 +251,7 @@ namespace ClubPenguin.UI
 
 		private void disableAllAccessTicker()
 		{
-			AllAccessCountdownBarController allAccessCountdownBarController = Object.FindFirstObjectByType<AllAccessCountdownBarController>();
+			AllAccessCountdownBarController allAccessCountdownBarController = Object.FindAnyObjectByType<AllAccessCountdownBarController>();
 			if (allAccessCountdownBarController != null)
 			{
 				allAccessCountdownBarController.Hide();
@@ -260,7 +260,7 @@ namespace ClubPenguin.UI
 
 		private void enableAllAccessTicker()
 		{
-			AllAccessCountdownBarController allAccessCountdownBarController = Object.FindFirstObjectByType<AllAccessCountdownBarController>();
+			AllAccessCountdownBarController allAccessCountdownBarController = Object.FindAnyObjectByType<AllAccessCountdownBarController>();
 			if (allAccessCountdownBarController != null)
 			{
 				allAccessCountdownBarController.Show();

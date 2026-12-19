@@ -5,10 +5,12 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using Tweaker.Core;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class MembershipExpiringHandler : AbstractDataModelService
+	[AutoStaticsCleanup]
+	public partial class MembershipExpiringHandler : AbstractDataModelService
 	{
 		private static MembershipExpiringHandler instance;
 

@@ -1,8 +1,10 @@
 using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class HarnessInitializer : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class HarnessInitializer : MonoBehaviour
 {
 	private static GameObject m_minigameManager;
 

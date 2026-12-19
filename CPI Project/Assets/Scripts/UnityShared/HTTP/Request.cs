@@ -9,13 +9,17 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HTTP
 {
-	public class Request
+	[AutoStaticsCleanup]
+	public partial class Request
 	{
+		[NoAutoStaticsCleanup]
 		public static bool LogAllRequests = false;
 
+		[NoAutoStaticsCleanup]
 		public static bool VerboseLogging = false;
 
 		public CookieJar cookieJar = CookieJar.Instance;
@@ -28,6 +32,7 @@ namespace HTTP
 
 		public Uri uri;
 
+		[NoAutoStaticsCleanup]
 		public static byte[] EOL = new byte[2]
 		{
 			13,
@@ -58,6 +63,7 @@ namespace HTTP
 
 		private static Dictionary<string, string> etags = new Dictionary<string, string>();
 
+		[NoAutoStaticsCleanup]
 		private static string[] sizes = new string[4]
 		{
 			"B",

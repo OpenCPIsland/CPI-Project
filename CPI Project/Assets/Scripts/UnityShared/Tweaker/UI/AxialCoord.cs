@@ -1,7 +1,11 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace Tweaker.UI
 {
-	public struct AxialCoord
+	[AutoStaticsCleanup]
+	public partial struct AxialCoord
 	{
+		[NoAutoStaticsCleanup]
 		public static AxialCoord[] Directions = new AxialCoord[6]
 		{
 			new AxialCoord(1, 0),

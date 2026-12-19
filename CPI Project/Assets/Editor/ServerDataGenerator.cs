@@ -14,12 +14,15 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Assemblies;
 
 public static class ServerDataGenerator
 {
     private const string OutputDirectory = "Assets/Generated/Export/ServerData/";
     private const string LanWorldObjectsPath = "Assets/Game/Resources/Lan/world-objects.json";
     private const string GhostBattleScenePath = "Assets/Game/World/Scenes/Town.unity";
+    private const string PartyCalendarFileName = "party-calendar.json";
+    private const string AnnualEventsScenePath = "Assets/Game/Core/Scenes/Boot.unity";
     private static readonly string[] ReserializeAssetPaths =
     {
         "Assets/Game/Resources/Definitions/ScheduledEventDates",
@@ -88,6 +91,11 @@ public static class ServerDataGenerator
             WriteJsonFile(absoluteOutputDirectory, "world-objects", worldObjects);
             results.Add("Lan/world-objects.json");
             results.Add("world-objects.json");
+
+            EditorUtility.DisplayProgressBar("Generating Server Data JSON", "party calendar", 1f);
+            JArray partyCalendar = GetPartyCalendarExport();
+            File.WriteAllText(Path.Combine(absoluteOutputDirectory, PartyCalendarFileName), partyCalendar.ToString(Formatting.Indented) + Environment.NewLine);
+            results.Add(PartyCalendarFileName + " (" + partyCalendar.Count + ")");
         }
         catch (Exception exception)
         {
@@ -267,6 +275,144 @@ public static class ServerDataGenerator
         }
 
         return worldObjects;
+    }
+
+    private static JArray GetPartyCalendarExport()
+    {
+        AnnualEventsController3000.EventInfo[] events = FindAnnualEvents();
+        SortedDictionary<int, JObject> entries = new SortedDictionary<int, JObject>();
+        HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (AnnualEventsController3000.EventInfo info in events)
+        {
+            if (info == null)
+            {
+                continue;
+            }
+            string label = (info.eventID ?? "") + "|" + (info.eventName ?? "");
+            if (!int.TryParse(info.eventID, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int id) || id <= 0)
+            {
+                Debug.LogWarning("Party calendar: skipped " + label + ": the event ID is not a positive whole number.");
+                continue;
+            }
+            string name = (info.eventName ?? "").Trim().ToLowerInvariant();
+            if (name.Length == 0 || !name.All(c => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')))
+            {
+                Debug.LogWarning("Party calendar: skipped " + label + ": the event name must be letters and digits only.");
+                continue;
+            }
+            if (!TryFormatMonthDay(info.startMonth, info.startDay, out string start) || !TryFormatMonthDay(info.endMonth, info.endDay, out string end))
+            {
+                Debug.LogWarning("Party calendar: skipped " + label + ": the start or end date is not a real month and day.");
+                continue;
+            }
+            if (entries.ContainsKey(id) || !names.Add(name))
+            {
+                Debug.LogWarning("Party calendar: skipped " + label + ": another event already uses this ID or name.");
+                continue;
+            }
+
+            JObject entry = new JObject
+            {
+                ["id"] = id,
+                ["name"] = name,
+                ["start"] = start,
+                ["end"] = end,
+                ["calendar"] = !info.excludeFromDateSystem
+            };
+            if (info.sideEvent)
+            {
+                entry["kind"] = "side";
+            }
+            entries.Add(id, entry);
+        }
+
+        return new JArray(entries.Values);
+    }
+
+    private static bool TryFormatMonthDay(int month, int day, out string monthDay)
+    {
+        monthDay = null;
+        if (month < 1 || month > 12 || day < 1 || day > DateTime.DaysInMonth(2024, month))
+        {
+            return false;
+        }
+        monthDay = month.ToString("00", System.Globalization.CultureInfo.InvariantCulture) + "-" + day.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+        return true;
+    }
+
+    private static AnnualEventsController3000.EventInfo[] FindAnnualEvents()
+    {
+        if (File.Exists(GetAbsolutePath(AnnualEventsScenePath)))
+        {
+            AnnualEventsController3000.EventInfo[] bootEvents = GetSceneAnnualEvents(AnnualEventsScenePath);
+            if (bootEvents != null)
+            {
+                return bootEvents;
+            }
+            Debug.LogWarning("Party calendar: no AnnualEventsController3000 with events in " + AnnualEventsScenePath + ", searching the project instead.");
+        }
+
+        string scriptPath = AssetDatabase.FindAssets("AnnualEventsController3000 t:MonoScript")
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .FirstOrDefault(path => Path.GetFileNameWithoutExtension(path) == nameof(AnnualEventsController3000));
+        if (string.IsNullOrEmpty(scriptPath))
+        {
+            throw new InvalidDataException("Could not find the AnnualEventsController3000 script.");
+        }
+        string scriptReference = "guid: " + AssetDatabase.AssetPathToGUID(scriptPath);
+
+        List<string> checkedPaths = new List<string>();
+        foreach (string pattern in new[] { "*.prefab", "*.unity" })
+        {
+            foreach (string file in Directory.EnumerateFiles(Application.dataPath, pattern, SearchOption.AllDirectories).OrderBy(file => file, StringComparer.Ordinal))
+            {
+                if (!File.ReadAllText(file).Contains(scriptReference))
+                {
+                    continue;
+                }
+                string assetPath = "Assets" + file.Substring(Application.dataPath.Length).Replace('\\', '/');
+                checkedPaths.Add(assetPath);
+                AnnualEventsController3000.EventInfo[] events = pattern == "*.prefab" ? GetPrefabAnnualEvents(assetPath) : GetSceneAnnualEvents(assetPath);
+                if (events != null)
+                {
+                    return events;
+                }
+            }
+        }
+
+        throw new InvalidDataException("No AnnualEventsController3000 with events was found in any prefab or scene" + (checkedPaths.Count > 0 ? " (checked " + string.Join(", ", checkedPaths) + ")" : "") + ".");
+    }
+
+    private static AnnualEventsController3000.EventInfo[] GetPrefabAnnualEvents(string assetPath)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+        AnnualEventsController3000 controller = prefab != null ? prefab.GetComponentInChildren<AnnualEventsController3000>(true) : null;
+        return controller != null && controller.events != null && controller.events.Length > 0 ? controller.events.ToArray() : null;
+    }
+
+    private static AnnualEventsController3000.EventInfo[] GetSceneAnnualEvents(string assetPath)
+    {
+        Scene scene = SceneManager.GetSceneByPath(assetPath);
+        bool closeScene = false;
+        if (!scene.IsValid() || !scene.isLoaded)
+        {
+            scene = EditorSceneManager.OpenScene(assetPath, OpenSceneMode.Additive);
+            closeScene = true;
+        }
+        try
+        {
+            AnnualEventsController3000 controller = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<AnnualEventsController3000>(true))
+                .FirstOrDefault(c => c.events != null && c.events.Length > 0);
+            return controller != null ? controller.events.ToArray() : null;
+        }
+        finally
+        {
+            if (closeScene)
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
     }
 
     private static JObject SerializeIslandTargetsPlayground(IslandTargetsPlayground playground)
@@ -537,7 +683,7 @@ public static class ServerDataGenerator
     private static Type GetDefinitionType(StaticGameDataDefinitionConfig config)
     {
         string typeName = config.name.EndsWith("Config", StringComparison.Ordinal) ? config.name.Substring(0, config.name.Length - "Config".Length) : config.name;
-        return AppDomain.CurrentDomain.GetAssemblies()
+        return CurrentAssemblies.GetLoadedAssemblies()
             .SelectMany(GetTypes)
             .FirstOrDefault(type => type.Name == typeName && typeof(StaticGameDataDefinition).IsAssignableFrom(type));
     }

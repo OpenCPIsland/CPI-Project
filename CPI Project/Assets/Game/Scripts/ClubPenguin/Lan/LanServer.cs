@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
@@ -921,6 +922,7 @@ namespace ClubPenguin.Net.Lan
 			return LanJson.TryParse(text, out parsed) && parsed is Dictionary<string, object>;
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, byte> ClientVariables = new Dictionary<string, byte>
 		{
 			{

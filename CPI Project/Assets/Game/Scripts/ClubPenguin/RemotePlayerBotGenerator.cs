@@ -5,10 +5,12 @@ using Disney.MobileNetwork;
 using System;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class RemotePlayerBotGenerator : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class RemotePlayerBotGenerator : MonoBehaviour
 	{
 		public bool SpawnOnAwake;
 

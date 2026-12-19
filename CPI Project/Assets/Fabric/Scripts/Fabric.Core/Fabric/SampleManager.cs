@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[Serializable]
-	public class SampleManager
+	public partial class SampleManager
 	{
 		private static SampleManager _instance;
 

@@ -33,11 +33,13 @@ Shader "CpRemix/Igloo/IglooFurnitureUnlit"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float4 _Color;
+                float _Highlight;
+            CBUFFER_END
             sampler2D _MainTex;
-            float4 _MainTex_ST;
 
-            float4 _Color;
-            float _Highlight;
 
             struct appdata
             {

@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
-	public class Interface
+	[AutoStaticsCleanup]
+	public partial class Interface
 	{
 		private static bool _enable = true;
 

@@ -9,10 +9,12 @@ using System.IO;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
-	public class Performance
+	[AutoStaticsCleanup]
+	public partial class Performance
 	{
 		[Flags]
 		public enum MemoryType
@@ -311,6 +313,7 @@ namespace Disney.Kelowna.Common
 
 		public const float MEGA_BYTE = 1048576f;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<MemoryType, Type> memoryTypeToEngineType = new Dictionary<MemoryType, Type>
 		{
 			{

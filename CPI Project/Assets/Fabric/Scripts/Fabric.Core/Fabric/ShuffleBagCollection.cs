@@ -59,6 +59,11 @@ namespace Fabric
 
 		public T Next()
 		{
+			if (m_data.Count == 0)
+			{
+				m_current = default(T);
+				return m_current;
+			}
 			if (m_cursor < 1)
 			{
 				m_cursor = m_data.Count - 1;

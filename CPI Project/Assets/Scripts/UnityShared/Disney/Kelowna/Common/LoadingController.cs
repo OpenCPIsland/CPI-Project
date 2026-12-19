@@ -8,10 +8,12 @@ using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
-	public class LoadingController : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class LoadingController : MonoBehaviour
 	{
 		public struct TimeoutEvent
 		{

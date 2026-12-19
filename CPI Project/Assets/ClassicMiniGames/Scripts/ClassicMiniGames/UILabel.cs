@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/UI/NGUI Label")]
 [ExecuteInEditMode]
-public class UILabel : UIWidget
+public partial class UILabel : UIWidget
 {
     public enum Effect
     {

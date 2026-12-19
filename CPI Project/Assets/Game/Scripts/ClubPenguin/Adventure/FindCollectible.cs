@@ -42,7 +42,7 @@ namespace ClubPenguin.Adventure
 
 		private void Find()
 		{
-			   Collectible[] array = Object.FindObjectsByType(typeof(Collectible), FindObjectsSortMode.None) as Collectible[];
+			   Collectible[] array = Object.FindObjectsByType(typeof(Collectible)) as Collectible[];
 			Collectible[] array2 = array;
 			foreach (Collectible collectible in array2)
 			{

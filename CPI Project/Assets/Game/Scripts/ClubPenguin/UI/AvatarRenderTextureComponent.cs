@@ -5,9 +5,11 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(ImageBuilderCameraData))]
 	public class AvatarRenderTextureComponent : MonoBehaviour
 	{

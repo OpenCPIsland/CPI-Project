@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace JsonFx.Json
 {
+	[NoAutoStaticsCleanup]
 	public class EcmaScriptWriter : JsonWriter
 	{
 		private const string EcmaScriptDateCtor1 = "new Date({0})";

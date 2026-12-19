@@ -1,9 +1,11 @@
 using System;
 using System.IO;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnitLite.Runner
 {
+	[NoAutoStaticsCleanup]
 	public class ConsoleWriter : TextWriter
 	{
 		private static TextWriter writer;

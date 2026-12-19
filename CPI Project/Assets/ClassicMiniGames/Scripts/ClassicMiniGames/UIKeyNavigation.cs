@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Interaction/Key Navigation")]
-public class UIKeyNavigation : MonoBehaviour
+public partial class UIKeyNavigation : MonoBehaviour
 {
     public enum Constraint
     {

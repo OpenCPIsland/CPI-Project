@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
 [AddComponentMenu("NGUI/UI/NGUI Panel")]
-public class UIPanel : UIRect
+public partial class UIPanel : UIRect
 {
 	public enum RenderQueue
 	{
@@ -107,6 +109,7 @@ public class UIPanel : UIRect
 
 	private int mLayer = -1;
 
+	[NoAutoStaticsCleanup]
 	private static float[] mTemp = new float[4];
 
 	private Vector2 mMin = Vector2.zero;
@@ -119,6 +122,7 @@ public class UIPanel : UIRect
 
 	private UIPanel mParentPanel = null;
 
+	[NoAutoStaticsCleanup]
 	private static Vector3[] mCorners = new Vector3[4];
 
 	private static int mUpdateFrame = -1;
@@ -494,7 +498,7 @@ public class UIPanel : UIRect
 			{
 				return 1;
 			}
-			return (a.GetInstanceID() >= b.GetInstanceID()) ? 1 : (-1);
+			return (EntityId.ToULong(a.GetEntityId()) >= EntityId.ToULong(b.GetEntityId())) ? 1 : (-1);
 		}
 		return 0;
 	}

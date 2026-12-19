@@ -7,10 +7,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Avatar
 {
-	public class AvatarService
+	[AutoStaticsCleanup]
+	public partial class AvatarService
 	{
 		public class Request
 		{

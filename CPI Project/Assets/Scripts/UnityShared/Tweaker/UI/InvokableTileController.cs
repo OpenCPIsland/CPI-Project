@@ -37,6 +37,12 @@ namespace Tweaker.UI
 			}
 		}
 
+		private bool IsBlocked()
+		{
+			InvokableNode current = grid.CurrentDisplayNode as InvokableNode;
+			return current != null && current.Invokable != null && InvokableAvailability.IsBlocked(current.Invokable.Name);
+		}
+
 		protected override void ViewTapped(TileView view)
 		{
 			logger.Trace("Invokable was tapped: {0}", base.View.Name);
@@ -52,8 +58,16 @@ namespace Tweaker.UI
 				InvokableNode invokableNode = grid.CurrentDisplayNode as InvokableNode;
 				try
 				{
+					bool blocked = IsBlocked();
 					invokableNode.Invoke();
-					view.ShowSuccess();
+					if (blocked)
+					{
+						view.ShowError();
+					}
+					else
+					{
+						view.ShowSuccess();
+					}
 				}
 				catch (Exception ex)
 				{

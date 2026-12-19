@@ -1,11 +1,14 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.LaunchPadFramework.Utility.DesignPatterns
 {
-	public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 	{
 		private static volatile T m_instance;
 
+		[NoAutoStaticsCleanup]
 		private static object m_lock = new object();
 
 		private static bool applicationIsQuitting = false;
@@ -22,8 +25,8 @@ namespace Disney.LaunchPadFramework.Utility.DesignPatterns
 				{
 					if ((Object)m_instance == (Object)null)
 					{
-				m_instance = Object.FindFirstObjectByType<T>();
-				if (Object.FindObjectsByType<T>(FindObjectsSortMode.None).Length > 1)
+				m_instance = Object.FindAnyObjectByType<T>();
+				if (Object.FindObjectsByType<T>().Length > 1)
 						{
 							Log.LogFatal(m_instance, "[Singleton] Something went really wrong - there should never be more than 1 singleton! Reopenning the scene might fix it.");
 							return m_instance;

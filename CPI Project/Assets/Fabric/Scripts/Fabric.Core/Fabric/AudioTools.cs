@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[NoAutoStaticsCleanup]
 	public class AudioTools
 	{
 		private static float dynamicRange = 96f;

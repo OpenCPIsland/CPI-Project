@@ -1,4 +1,7 @@
-public static class SwrveLog
+using Unity.Scripting.LifecycleManagement;
+
+[AutoStaticsCleanup]
+public static partial class SwrveLog
 {
 	public enum LogLevel
 	{
@@ -11,6 +14,7 @@ public static class SwrveLog
 
 	public delegate void SwrveLogEventHandler(LogLevel level, object message, string tag);
 
+	[NoAutoStaticsCleanup]
 	public static LogLevel Level = LogLevel.Verbose;
 
 	public static event SwrveLogEventHandler OnLog;

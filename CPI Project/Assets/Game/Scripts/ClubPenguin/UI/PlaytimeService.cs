@@ -1,14 +1,19 @@
+using ClubPenguin.Net;
 using ClubPenguin.Net.Client;
 using ClubPenguin.Net.Offline;
+using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class PlaytimeService : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class PlaytimeService : MonoBehaviour
 	{
 		private const float SAVE_INTERVAL_SECONDS = 1f;
+		private const float SYNC_INTERVAL_SECONDS = 30f;
 
 		private static PlaytimeService instance;
 
@@ -18,6 +23,10 @@ namespace ClubPenguin.UI
 		private float lastSaveTime;
 		private float lastSampleTime;
 		private bool isTracking;
+		private bool listening;
+		private bool serverLoaded;
+		private string serverAccessToken;
+		private float lastSyncTime;
 
 		public static PlaytimeService Instance
 		{
@@ -49,6 +58,10 @@ namespace ClubPenguin.UI
 			{
 				Flush();
 			}
+			if (serverLoaded && Time.unscaledTime - lastSyncTime >= SYNC_INTERVAL_SECONDS)
+			{
+				PushToServer();
+			}
 		}
 
 		private void OnApplicationPause(bool paused)
@@ -56,6 +69,7 @@ namespace ClubPenguin.UI
 			if (paused)
 			{
 				Flush();
+				PushToServer();
 			}
 			else
 			{
@@ -66,6 +80,7 @@ namespace ClubPenguin.UI
 		private void OnApplicationQuit()
 		{
 			Flush();
+			PushToServer();
 		}
 
 		public long GetCurrentTotalSeconds()
@@ -134,6 +149,12 @@ namespace ClubPenguin.UI
 
 		private void EnsureAccountBinding()
 		{
+			if (!listening && Service.IsSet<EventDispatcher>())
+			{
+				Service.Get<EventDispatcher>().AddListener<PlayerStateServiceEvents.LocalPlayerDataReceived>(onLocalPlayerDataReceived);
+				listening = true;
+			}
+
 			if (!Service.IsSet<OfflineDatabase>())
 			{
 				return;
@@ -148,6 +169,7 @@ namespace ClubPenguin.UI
 					isTracking = false;
 					accountToken = null;
 					sessionSeconds = 0f;
+					serverLoaded = false;
 				}
 				return;
 			}
@@ -165,9 +187,72 @@ namespace ClubPenguin.UI
 			accountToken = currentAccountToken;
 			playTimeData = OfflineDatabase.Read<PlayTimeData>(accountToken);
 			sessionSeconds = 0f;
+			serverLoaded = false;
 			lastSampleTime = Time.realtimeSinceStartup;
 			lastSaveTime = Time.unscaledTime;
 			isTracking = true;
+		}
+
+		private bool onLocalPlayerDataReceived(PlayerStateServiceEvents.LocalPlayerDataReceived evt)
+		{
+			EnsureAccountBinding();
+			if (!isTracking || evt.Data == null)
+			{
+				return false;
+			}
+
+			adoptServerTotal(evt.Data.playtime.TotalSeconds);
+			serverAccessToken = getPlayerStateAccessToken();
+			serverLoaded = serverAccessToken != null;
+			PushToServer();
+			return false;
+		}
+
+		private void adoptServerTotal(long serverSeconds)
+		{
+			AccumulateElapsedTime();
+			if (serverSeconds > playTimeData.TotalSeconds + (long)sessionSeconds)
+			{
+				playTimeData.TotalSeconds = serverSeconds;
+				sessionSeconds = 0f;
+				OfflineDatabase.Write(playTimeData, accountToken);
+				lastSaveTime = Time.unscaledTime;
+			}
+		}
+
+		private static string getPlayerStateAccessToken()
+		{
+			if (!Service.IsSet<INetworkServicesManager>())
+			{
+				return null;
+			}
+
+			IPlayerStateService playerStateService = Service.Get<INetworkServicesManager>().PlayerStateService;
+			return playerStateService != null ? playerStateService.GetAccessToken() : null;
+		}
+
+		private void PushToServer()
+		{
+			if (!isTracking || !serverLoaded)
+			{
+				return;
+			}
+
+			lastSyncTime = Time.unscaledTime;
+			if (getPlayerStateAccessToken() != serverAccessToken)
+			{
+				return;
+			}
+
+			AccumulateElapsedTime();
+			string token = accountToken;
+			Service.Get<INetworkServicesManager>().PlayerStateService.SetPlaytime(playTimeData.TotalSeconds + (long)sessionSeconds, delegate(long savedSeconds)
+			{
+				if (isTracking && token == accountToken)
+				{
+					adoptServerTotal(savedSeconds);
+				}
+			});
 		}
 
 		private void AccumulateElapsedTime()

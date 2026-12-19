@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace hg.LitJson
 {
+	[NoAutoStaticsCleanup]
 	public class JsonMapper
 	{
 		private static int max_nesting_depth;

@@ -2,9 +2,11 @@ using System;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Tweaker.Core
 {
+	[NoAutoStaticsCleanup]
 	public static class LogManager
 	{
 		public static ITweakerLogManager Instance

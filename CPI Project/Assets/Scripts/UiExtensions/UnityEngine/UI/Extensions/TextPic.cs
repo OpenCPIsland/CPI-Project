@@ -5,12 +5,14 @@ using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using Unity.Scripting.LifecycleManagement;
 
 namespace UnityEngine.UI.Extensions
 {
+	[AutoStaticsCleanup]
 	[AddComponentMenu("UI/Extensions/TextPic")]
 	[ExecuteInEditMode]
-	public class TextPic : Text, IPointerClickHandler, IPointerExitHandler, IPointerEnterHandler, ISelectHandler, IEventSystemHandler
+	public partial class TextPic : Text, IPointerClickHandler, IPointerExitHandler, IPointerEnterHandler, ISelectHandler, IEventSystemHandler
 	{
 		[Serializable]
 		public struct IconName
@@ -73,6 +75,7 @@ namespace UnityEngine.UI.Extensions
 
 		private readonly List<HrefInfo> m_HrefInfos = new List<HrefInfo>();
 
+		[NoAutoStaticsCleanup]
 		private static readonly StringBuilder s_TextBuilder = new StringBuilder();
 
 		private static readonly Regex s_HrefRegex = new Regex("<a href=([^>\\n\\s]+)>(.*?)(</a>)", RegexOptions.Singleline);

@@ -2,13 +2,15 @@ using DisneyMobile.CoreUnitySystems.PoolStrategies;
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems.Test
 {
 	[TestFixture]
-	public class ObjectPoolWrapping_Test
+	public partial class ObjectPoolWrapping_Test
 	{
-		private class PoolableObject
+		[AutoStaticsCleanup]
+		private partial class PoolableObject
 		{
 			public static int InstanceCount = 0;
 

@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
-	public static class LanStore
+	[AutoStaticsCleanup]
+	public static partial class LanStore
 	{
 		public const string CatalogKey = "LAN.Data.Catalog";
 
@@ -15,6 +17,7 @@ namespace ClubPenguin.Net.Lan
 
 		public const string IgloosKey = "LAN.Data.Igloos";
 
+		[NoAutoStaticsCleanup]
 		private static readonly object gate = new object();
 
 		private static readonly Dictionary<string, string> cache = new Dictionary<string, string>();

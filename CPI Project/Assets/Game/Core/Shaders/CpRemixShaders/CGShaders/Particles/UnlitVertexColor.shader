@@ -37,9 +37,11 @@ Shader "CpRemix/Particles/UnlitVertexColor"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+            CBUFFER_END
             // Uniforms
             sampler2D _MainTex;
-            float4 _MainTex_ST;
 
             // Structure for vertex-to-fragment data transfer
             struct v2f

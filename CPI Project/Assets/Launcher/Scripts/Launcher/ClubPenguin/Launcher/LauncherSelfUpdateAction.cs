@@ -73,6 +73,11 @@ namespace ClubPenguin.Launcher
 			}
 			InstallerManifestEntry launcherManifestEntry = Service.Get<LoadingHandler>().LauncherManifestEntry;
 			string contentHash = launcherManifestEntry.ContentHash;
+			if (string.IsNullOrEmpty(contentHash))
+			{
+				Log.LogErrorFormatted(this, "getDownloadLocationAndValidate() - No hash in the manifest for '{0}', not running it.", launcherDownloadLocation);
+				return null;
+			}
 			if (!string.IsNullOrEmpty(contentHash))
 			{
 				string text = ContentHash.CalculateHashForFile(false, launcherDownloadLocation);

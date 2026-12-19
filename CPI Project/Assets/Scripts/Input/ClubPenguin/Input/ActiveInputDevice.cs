@@ -1,10 +1,12 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Input
 {
-	public static class ActiveInputDevice
+	[AutoStaticsCleanup]
+	public static partial class ActiveInputDevice
 	{
 		public enum Kind
 		{

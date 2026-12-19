@@ -1,9 +1,12 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace MinigameFramework
 {
-	public static class MinigameSpriteHelper
+	[AutoStaticsCleanup]
+	public static partial class MinigameSpriteHelper
 	{
+		[NoAutoStaticsCleanup]
 		private static Color[] _availableColors = new Color[15]
 		{
 			new Color(0f, 0.2f, 0.4f),

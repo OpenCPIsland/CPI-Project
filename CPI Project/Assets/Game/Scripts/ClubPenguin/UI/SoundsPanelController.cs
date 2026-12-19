@@ -45,30 +45,27 @@ namespace ClubPenguin.UI
         {
             gameSettings = Service.Get<GameSettings>();
 
-            MusicVolumeSlider.SetValueWithoutNotify(gameSettings.MusicVolume);
-            SoundsVolumeSlider.SetValueWithoutNotify(gameSettings.SfxVolume);
+            previousMusicVolume = gameSettings.MusicVolume;
+            previousSfxVolume = gameSettings.SfxVolume;
 
-            previousMusicVolume = MusicVolumeSlider.value;
-            previousSfxVolume = SoundsVolumeSlider.value;
-
-            isMusicMuted = false;
-            isSfxMuted = false;
+            isMusicMuted = !gameSettings.MusicEnabled;
+            isSfxMuted = !gameSettings.SfxEnabled;
 
             if (MusicMuteButton != null)
             {
-                MusicMuteButton.SetIsOnWithoutNotify(false);
+                MusicMuteButton.SetIsOnWithoutNotify(isMusicMuted);
             }
 
             if (SfxMuteButton != null)
             {
-                SfxMuteButton.SetIsOnWithoutNotify(false);
+                SfxMuteButton.SetIsOnWithoutNotify(isSfxMuted);
             }
 
-            MusicVolumeSlider.SetValueWithoutNotify(previousMusicVolume);
-            SoundsVolumeSlider.SetValueWithoutNotify(previousSfxVolume);
+            MusicVolumeSlider.SetValueWithoutNotify(isMusicMuted ? 0f : previousMusicVolume);
+            SoundsVolumeSlider.SetValueWithoutNotify(isSfxMuted ? 0f : previousSfxVolume);
 
-            Service.Get<AudioController>().SetMusicVolume(previousMusicVolume);
-            Service.Get<AudioController>().SetSFXVolume(previousSfxVolume);
+            Service.Get<AudioController>().SetMusicVolume(isMusicMuted ? 0f : previousMusicVolume);
+            Service.Get<AudioController>().SetSFXVolume(isSfxMuted ? 0f : previousSfxVolume);
         }
 
         private void OnEnable()
@@ -148,6 +145,7 @@ namespace ClubPenguin.UI
             if (isMusicMuted)
             {
                 isMusicMuted = false;
+                gameSettings.MusicEnabled.SetValue(true);
                 if (MusicMuteButton != null)
                 {
                     MusicMuteButton.SetIsOnWithoutNotify(false);
@@ -165,6 +163,7 @@ namespace ClubPenguin.UI
             if (isSfxMuted)
             {
                 isSfxMuted = false;
+                gameSettings.SfxEnabled.SetValue(true);
                 if (SfxMuteButton != null)
                 {
                     SfxMuteButton.SetIsOnWithoutNotify(false);
@@ -282,6 +281,7 @@ namespace ClubPenguin.UI
             }
 
             isMusicMuted = false;
+            gameSettings.MusicEnabled.SetValue(true);
             if (MusicMuteButton != null)
             {
                 MusicMuteButton.SetIsOnWithoutNotify(false);
@@ -299,6 +299,7 @@ namespace ClubPenguin.UI
             }
 
             isSfxMuted = false;
+            gameSettings.SfxEnabled.SetValue(true);
             if (SfxMuteButton != null)
             {
                 SfxMuteButton.SetIsOnWithoutNotify(false);
@@ -357,6 +358,7 @@ namespace ClubPenguin.UI
             if (isMusicMuted)
             {
                 isMusicMuted = false;
+                gameSettings.MusicEnabled.SetValue(true);
 
                 if (MusicMuteButton != null)
                 {
@@ -382,6 +384,7 @@ namespace ClubPenguin.UI
             if (isSfxMuted)
             {
                 isSfxMuted = false;
+                gameSettings.SfxEnabled.SetValue(true);
 
                 if (SfxMuteButton != null)
                 {
@@ -401,6 +404,7 @@ namespace ClubPenguin.UI
         private void onMusicMuteButtonClicked(bool value)
         {
             isMusicMuted = value;
+            gameSettings.MusicEnabled.SetValue(!isMusicMuted);
 
             if (isMusicMuted)
             {
@@ -420,6 +424,7 @@ namespace ClubPenguin.UI
         private void onSfxMuteButtonClicked(bool value)
         {
             isSfxMuted = value;
+            gameSettings.SfxEnabled.SetValue(!isSfxMuted);
 
             if (isSfxMuted)
             {

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class EasyTouch : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class EasyTouch : MonoBehaviour
 {
 	public delegate void TouchCancelHandler(Gesture gesture);
 
@@ -241,6 +243,7 @@ public class EasyTouch : MonoBehaviour
 
 	public static event TouchCancelHandler On_Cancel;
 
+	[NoAutoStaticsCleanup]
 	public static event Cancel2FingersHandler On_Cancel2Fingers;
 
 	public static event TouchStartHandler On_TouchStart;
@@ -309,6 +312,7 @@ public class EasyTouch : MonoBehaviour
 
 	public static event SwipeEnd2FingersHandler On_SwipeEnd2Fingers;
 
+	[NoAutoStaticsCleanup]
 	public static event EasyTouchIsReadyHandler On_EasyTouchIsReady;
 
 	public EasyTouch()

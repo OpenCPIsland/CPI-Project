@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine.Assemblies;
 
 namespace Tweaker.AssemblyScanner
 {
-	public class Scanner : IScanner
+	[AutoStaticsCleanup]
+	public partial class Scanner : IScanner
 	{
 		private class BaseProcessorWrapper
 		{
@@ -218,8 +221,8 @@ namespace Tweaker.AssemblyScanner
 
 		public void Scan(ScanOptions options = null)
 		{
-			Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-			Assembly[] array = assemblies;
+			IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
+			IReadOnlyList<Assembly> array = assemblies;
 			foreach (Assembly assembly in array)
 			{
 				if (options == null || options.CheckMatch(assembly))

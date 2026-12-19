@@ -4,9 +4,11 @@ using System.Collections;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Tweaker.UI
 {
+	[NoAutoStaticsCleanup]
 	public class TileBackgroundView : MonoBehaviour
 	{
 		[TweakerRange(0.2f, 3f)]

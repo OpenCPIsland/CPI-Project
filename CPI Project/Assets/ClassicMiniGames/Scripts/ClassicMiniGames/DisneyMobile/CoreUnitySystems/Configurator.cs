@@ -3,10 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class Configurator
+	[AutoStaticsCleanup]
+	public partial class Configurator
 	{
 		public struct ConfigurationFileInfo
 		{
@@ -40,6 +42,7 @@ namespace DisneyMobile.CoreUnitySystems
 
 		protected string mConfigurationPath;
 
+		[NoAutoStaticsCleanup]
 		protected static List<ConfigurationFileInfo> mConfigurationFilesByPriority = new List<ConfigurationFileInfo>
 		{
 			new ConfigurationFileInfo
@@ -59,6 +62,7 @@ namespace DisneyMobile.CoreUnitySystems
 			}
 		};
 
+		[NoAutoStaticsCleanup]
 		protected static string[] mUnitTestPaths = new string[2]
 		{
 			"/UnitTest/",

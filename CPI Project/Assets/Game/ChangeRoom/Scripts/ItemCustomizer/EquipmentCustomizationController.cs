@@ -4,9 +4,11 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner.ItemCustomizer
 {
+	[NoAutoStaticsCleanup]
 	public class EquipmentCustomizationController : MonoBehaviour
 	{
 		private enum State

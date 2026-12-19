@@ -4,6 +4,7 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace ClubPenguin.Launcher
 {
@@ -35,10 +36,16 @@ namespace ClubPenguin.Launcher
 		public override IEnumerator PerformFirstPass()
 		{
 			string url = string.Format("{0}/{1}?lang={2}", ConfigHelper.GetEnvironmentProperty<string>("CPWebsiteAPIServicehost"), "wp-json/snowflake/v1/cards", LocalizationLanguage.GetISOLanguageString(Service.Get<Localizer>().Language));
-			WWW www = new WWW(url);
-			yield return www;
-			CardsResponse cardsResponse = Service.Get<JsonService>().Deserialize<CardsResponse>(www.text);
-			LauncherCards.InitializeCards(cardsResponse);
+			using (UnityWebRequest request = UnityWebRequest.Get(url))
+			{
+				yield return request.SendWebRequest();
+				if (request.result != UnityWebRequest.Result.Success)
+				{
+					throw new System.InvalidOperationException("Unable to load launcher cards: " + request.error);
+				}
+				CardsResponse cardsResponse = Service.Get<JsonService>().Deserialize<CardsResponse>(request.downloadHandler.text);
+				LauncherCards.InitializeCards(cardsResponse);
+			}
 		}
 	}
 }

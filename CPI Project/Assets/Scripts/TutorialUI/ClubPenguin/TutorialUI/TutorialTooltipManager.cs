@@ -3,9 +3,11 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.TutorialUI
 {
+    [NoAutoStaticsCleanup]
     [RequireComponent(typeof(Canvas))]
     public class TutorialTooltipManager : MonoBehaviour
     {

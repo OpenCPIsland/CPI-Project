@@ -4,10 +4,12 @@ using Disney.MobileNetwork;
 using Tweaker.Core;
 using Tweaker.Util;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ContentGates
 {
-	internal class ParentGateGenerator
+	[AutoStaticsCleanup]
+	internal partial class ParentGateGenerator
 	{
 		private int a;
 
@@ -25,6 +27,7 @@ namespace ClubPenguin.ContentGates
 
 		private string instructions;
 
+		[NoAutoStaticsCleanup]
 		private static DevCacheableType<ParentGateType> parentGateVersion = new DevCacheableType<ParentGateType>("contentGates.ParentGateVersion", ParentGateType.numbers);
 
 		[Tweakable("Session.ParentGateVersion")]

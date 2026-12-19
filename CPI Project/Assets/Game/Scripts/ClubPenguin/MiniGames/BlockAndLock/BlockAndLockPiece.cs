@@ -2,11 +2,13 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.MiniGames.BlockAndLock
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(ResourceCleaner))]
-	public class BlockAndLockPiece : MonoBehaviour
+	public partial class BlockAndLockPiece : MonoBehaviour
 	{
 		public Sprite SpriteNormal;
 

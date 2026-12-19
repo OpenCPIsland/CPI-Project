@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Pizzatron
 {
+	[NoAutoStaticsCleanup]
 	public class mg_pt_ToppingAnimObject : mg_pt_ToppingObject
 	{
 		private static string ANIM_PARAM_STATE = "state";

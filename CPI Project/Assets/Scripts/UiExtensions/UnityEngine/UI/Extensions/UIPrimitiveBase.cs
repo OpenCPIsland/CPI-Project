@@ -117,6 +117,14 @@ namespace UnityEngine.UI.Extensions
 			}
 		}
 
+		public virtual float maxWidth
+		{
+			get
+			{
+				return -1f;
+			}
+		}
+
 		public virtual float minHeight
 		{
 			get
@@ -139,6 +147,14 @@ namespace UnityEngine.UI.Extensions
 		}
 
 		public virtual float flexibleHeight
+		{
+			get
+			{
+				return -1f;
+			}
+		}
+
+		public virtual float maxHeight
 		{
 			get
 			{

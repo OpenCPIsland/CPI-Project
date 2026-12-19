@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DeviceDB
 {
-	internal static class DocumentReflectionCache
+	[AutoStaticsCleanup]
+	internal static partial class DocumentReflectionCache
 	{
 		private static readonly Dictionary<Type, DocumentTypeReflection> typeReflections = new Dictionary<Type, DocumentTypeReflection>();
 

@@ -68,12 +68,9 @@ public class BeachLightingBake : MonoBehaviour
         Gol.Animated2.isStatic = true;
         SetStaticRecursively(Gol.Animated2, true);
 
-        Gol.StaticObject2.isStatic = false;
-        SetStaticRecursively(Gol.StaticObject2, false);
-
         temporarilyStaticObjects.Clear();
 
-        GameObject[] allGameObjects = Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        GameObject[] allGameObjects = Object.FindObjectsByType<GameObject>();
 
         foreach (GameObject go in allGameObjects)
         {
@@ -119,9 +116,6 @@ public class BeachLightingBake : MonoBehaviour
 
             Gol.Animated2.isStatic = false;
             SetStaticRecursively(Gol.Animated2, false);
-
-            Gol.StaticObject2.isStatic = true;
-            SetStaticRecursively(Gol.StaticObject2, true);
 
             foreach (GameObject go in temporarilyStaticObjects)
             {

@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Xml;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class UIBuilder
+	[AutoStaticsCleanup]
+	public partial class UIBuilder
 	{
 		public const string LAYOUT_FILE_FOLDER = "Screens/";
 

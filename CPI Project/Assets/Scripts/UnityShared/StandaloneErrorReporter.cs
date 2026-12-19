@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public static class StandaloneErrorReporter
+[AutoStaticsCleanup]
+public static partial class StandaloneErrorReporter
 {
+	[NoAutoStaticsCleanup]
 	private static volatile bool logUnhandledExceptionAsCrash = false;
 
 	private static IStandaloneErrorLogger logger;
@@ -14,6 +17,8 @@ public static class StandaloneErrorReporter
 		logger = errorLogger;
 		try
 		{
+			AppDomain.CurrentDomain.UnhandledException -= OnUnhandledException;
+			Application.logMessageReceivedThreaded -= OnLogMessageReceived;
 			AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
 			Application.logMessageReceivedThreaded += OnLogMessageReceived;
 			Debug.Log("CrittercismStandalone: Sucessfully Initialized");
@@ -48,7 +53,7 @@ public static class StandaloneErrorReporter
 
 	public static void LogHandledException(Exception e)
 	{
-		if (e != null)
+		if (e != null && logger != null)
 		{
 			string stackTrace = StackTraceUtility.ExtractStackTrace();
 			logger.LogHandledException(e, stackTrace);
@@ -163,7 +168,7 @@ public static class StandaloneErrorReporter
 
 	private static void OnUnhandledException(object sender, UnhandledExceptionEventArgs args)
 	{
-		if (args != null && args.ExceptionObject != null)
+		if (logger != null && args != null && args.ExceptionObject != null)
 		{
 			try
 			{
@@ -194,7 +199,7 @@ public static class StandaloneErrorReporter
 
 	private static void OnLogMessageReceived(string logString, string stack, LogType type)
 	{
-		if (type == LogType.Exception && logUnhandledExceptionAsCrash)
+		if (logger == null || (type == LogType.Exception && logUnhandledExceptionAsCrash))
 		{
 			return;
 		}

@@ -4,9 +4,11 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.Threading
 {
+	[NoAutoStaticsCleanup]
 	public abstract class Task
 	{
 		[StructLayout(LayoutKind.Sequential, Size = 1)]

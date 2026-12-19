@@ -1,9 +1,11 @@
 using System;
 using System.Runtime.InteropServices;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Internal
 {
-	public class OSPlatform
+	[AutoStaticsCleanup]
+	public partial class OSPlatform
 	{
 		public enum ProductType
 		{

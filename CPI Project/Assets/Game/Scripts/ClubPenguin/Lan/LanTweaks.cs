@@ -14,10 +14,12 @@ using System.Net;
 using System.Text;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
-	public static class LanTweaks
+	[AutoStaticsCleanup]
+	public static partial class LanTweaks
 	{
 		private const double HostTimeoutSeconds = 6.0;
 
@@ -53,6 +55,7 @@ namespace ClubPenguin.Net.Lan
 
 		private const int MaxBots = 99;
 
+		[NoAutoStaticsCleanup]
 		private static readonly object owner = new object();
 
 		private static LanServer server;
@@ -77,7 +80,7 @@ namespace ClubPenguin.Net.Lan
 
 		private static bool quitHooked;
 
-		private static AndroidJavaObject multicastLock;
+		private static AndroidJavaObject multicastLock = null;
 
 		[Tweakable("LAN.Host", Description = "Hosts a LAN game on this device. Devices on the same network with LAN.Join on connect by themselves.")]
 		[PublicTweak]
@@ -101,7 +104,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
-		[Tweakable("LAN.Join", Description = "Joins a LAN game: the host in LAN.JoinAddress when one is set, otherwise the first one found on this network. Turn off to go back to Offline Mode.")]
+		[Tweakable("LAN.NetworkJoin", Description = "Joins a LAN game: the host in LAN.JoinAddress when one is set, otherwise the first one found on this network. Turn off to go back to Offline Mode.")]
 		[PublicTweak]
 		public static bool Join
 		{
@@ -199,6 +202,7 @@ namespace ClubPenguin.Net.Lan
 				{
 					PlayerPrefs.DeleteKey(HostPref);
 					PlayerPrefs.DeleteKey(JoinPref);
+					PlayerPrefs.DeleteKey(BluetoothPref);
 					PlayerPrefs.Save();
 				}
 			}
@@ -344,11 +348,16 @@ namespace ClubPenguin.Net.Lan
 				}
 				if (server != null)
 				{
-					return "Hosting on " + LanBeacon.LocalAddress() + " (" + (server.PlayerCount - server.Bots.Count) + " connected, " + server.Bots.Count + " bots)";
+					return "Hosting (" + (server.PlayerCount - server.Bots.Count) + " connected, " + server.Bots.Count + " bots)" + BluetoothHostStatus();
 				}
 				if (joinedAddress != null)
 				{
 					return "Connected to " + (string.IsNullOrEmpty(joinedName) ? joinedAddress : joinedName);
+				}
+				string bluetooth = BluetoothStatus();
+				if (bluetooth != null)
+				{
+					return bluetooth;
 				}
 				if (directAddress != null)
 				{
@@ -388,6 +397,7 @@ namespace ClubPenguin.Net.Lan
 			}
 			PlayerPrefs.SetInt(HostPref, (server != null) ? 1 : 0);
 			PlayerPrefs.SetInt(JoinPref, (joinEnabled || directActive) ? 1 : 0);
+			PlayerPrefs.SetInt(BluetoothPref, bluetoothJoinEnabled ? 1 : 0);
 			PlayerPrefs.Save();
 		}
 
@@ -418,6 +428,10 @@ namespace ClubPenguin.Net.Lan
 					StartJoining();
 				}
 			}
+			else if (PlayerPrefs.GetInt(BluetoothPref, 0) == 1)
+			{
+				StartBluetoothJoin();
+			}
 			return true;
 		}
 
@@ -433,6 +447,7 @@ namespace ClubPenguin.Net.Lan
 			LanServicesClient.Ensure();
 			StopJoining();
 			StopDirectJoin();
+			StopBluetoothJoin();
 			RequestLocalNetwork();
 			LanServerData data = new LanServerData();
 			data.PartyGames = LoadText("Lan/party-games");
@@ -460,6 +475,7 @@ namespace ClubPenguin.Net.Lan
 			client.SetHost(IPAddress.Loopback.ToString());
 			ReloadZone();
 			ApplyBots();
+			StartBluetoothHost();
 		}
 
 		private static void ApplyBots()
@@ -766,6 +782,7 @@ namespace ClubPenguin.Net.Lan
 				beacon.Stop();
 				beacon = null;
 			}
+			StopBluetoothHost();
 			server.DisconnectRemote();
 			CoroutineRunner.StartPersistent(stopServerLater(server), owner, "LanStopServer");
 			server = null;
@@ -780,6 +797,7 @@ namespace ClubPenguin.Net.Lan
 			HookQuit();
 			ApplyPassword();
 			StopDirectJoin();
+			StopBluetoothJoin();
 			LanServicesClient.Ensure();
 			joinEnabled = true;
 			AcquireMulticast();
@@ -820,6 +838,7 @@ namespace ClubPenguin.Net.Lan
 			HookQuit();
 			ApplyPassword();
 			StopJoining();
+			StopBluetoothJoin();
 			Disconnect();
 			LanServicesClient.Ensure();
 			directActive = true;
@@ -1034,7 +1053,7 @@ namespace ClubPenguin.Net.Lan
 				return;
 			}
 			ProgressOverTime.ResetDeviceDonationProgress();
-			CoinsForChangeTracker cfc = Object.FindFirstObjectByType<CoinsForChangeTracker>();
+			CoinsForChangeTracker cfc = Object.FindAnyObjectByType<CoinsForChangeTracker>();
 			if (cfc != null)
 			{
 				cfc.ResetCoinCount();
@@ -1051,7 +1070,7 @@ namespace ClubPenguin.Net.Lan
 				Debug.LogWarning("[LAN] Setting the CFC total to max requires LAN.Host.");
 				return;
 			}
-			CoinsForChangeTracker cfc = Object.FindFirstObjectByType<CoinsForChangeTracker>();
+			CoinsForChangeTracker cfc = Object.FindAnyObjectByType<CoinsForChangeTracker>();
 			if (cfc != null)
 			{
 				cfc.SetCoinCount(LanCfc.MaxTotal);
@@ -1090,6 +1109,7 @@ namespace ClubPenguin.Net.Lan
 			Application.quitting += delegate
 			{
 				joinEnabled = false;
+				ShutdownBluetooth();
 				if (finder != null)
 				{
 					finder.Stop();

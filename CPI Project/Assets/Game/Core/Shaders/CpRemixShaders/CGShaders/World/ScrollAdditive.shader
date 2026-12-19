@@ -40,9 +40,11 @@ Shader "CpRemix/World/ScrollAdditive"
 			#pragma fragment frag
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-			float _XScrollSpeed;
-			float _YScrollSpeed;
-			float4 _Color;
+			CBUFFER_START(UnityPerMaterial)
+			    float _XScrollSpeed;
+			    float _YScrollSpeed;
+			    float4 _Color;
+			CBUFFER_END
 			sampler2D _MainTex;
 
 			struct v2f

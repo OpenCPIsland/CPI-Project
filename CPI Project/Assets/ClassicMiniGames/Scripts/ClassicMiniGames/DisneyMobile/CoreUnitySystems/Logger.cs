@@ -5,10 +5,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class Logger : AutoConfigurable
+	[AutoStaticsCleanup]
+	public partial class Logger : AutoConfigurable
 	{
 		[Flags]
 		public enum PriorityFlags

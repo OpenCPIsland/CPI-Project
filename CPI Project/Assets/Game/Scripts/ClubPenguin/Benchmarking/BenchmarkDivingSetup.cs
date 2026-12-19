@@ -12,7 +12,7 @@ namespace ClubPenguin.Benchmarking
 			GameObject localPlayerGameObject = SceneRefs.ZoneLocalPlayerManager.LocalPlayerGameObject;
 			localPlayerGameObject.AddComponent(typeof(InvincibleDiver));
 			localPlayerGameObject.GetComponent<PenguinInteraction>().enabled = false;
-			   Chomper[] array = Object.FindObjectsByType<Chomper>(FindObjectsSortMode.None);
+			   Chomper[] array = Object.FindObjectsByType<Chomper>();
 			int num = array.Length;
 			for (int i = 0; i < num; i++)
 			{

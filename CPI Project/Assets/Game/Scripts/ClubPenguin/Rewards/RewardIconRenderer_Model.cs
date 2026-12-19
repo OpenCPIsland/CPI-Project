@@ -2,9 +2,11 @@ using ClubPenguin.Cinematography;
 using Disney.Kelowna.Common;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class RewardIconRenderer_Model : IRewardIconRenderer
 	{
 		private const float ICON_SIZE = 256f;

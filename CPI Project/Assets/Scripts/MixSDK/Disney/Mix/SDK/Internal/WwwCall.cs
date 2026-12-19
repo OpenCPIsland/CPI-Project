@@ -1,15 +1,18 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
-	public class WwwCall : IWwwCall, IDisposable
+	[AutoStaticsCleanup]
+	public partial class WwwCall : IWwwCall, IDisposable
 	{
 		private const string WwwCallTimeoutMessage = "timedout";
 
 		private static readonly byte[] wwwDefaultResponseBody = new byte[0];
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, string> wwwDefaultResponseHeaders = new Dictionary<string, string>();
 
 		private readonly AbstractLogger logger;

@@ -2,9 +2,11 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Core.StaticGameData
 {
+	[NoAutoStaticsCleanup]
 	public static class StaticGameDataUtils
 	{
 		private static string CONFIG_PATH = "Configuration/StaticGameData";

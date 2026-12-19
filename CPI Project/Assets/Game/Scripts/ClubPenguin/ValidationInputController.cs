@@ -7,9 +7,11 @@ using System.Collections;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(InputFieldValidator))]
 	public class ValidationInputController : MonoBehaviour
 	{
@@ -94,7 +96,7 @@ namespace ClubPenguin
 			errorMessage = prepareSuggestionButtons(errorMessage);
 			errorText.text = errorMessage;
 			updateLinks = true;
-			MonoSingleton<NativeAccessibilityManager>.Instance.Native.HandleError(errorText.GetInstanceID());
+			MonoSingleton<NativeAccessibilityManager>.Instance.Native.HandleError(NativeAccessibilityIds.Get(errorText));
 		}
 
 		public void SetValid()

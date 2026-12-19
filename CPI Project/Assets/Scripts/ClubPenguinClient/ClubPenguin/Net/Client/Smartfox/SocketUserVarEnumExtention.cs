@@ -3,9 +3,11 @@ using Sfs3.Client.Entities.Variables;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client.Smartfox
 {
+	[NoAutoStaticsCleanup]
 	public static class SocketUserVarEnumExtention
 	{
 		private static Dictionary<SocketUserVars, string> keyMap;

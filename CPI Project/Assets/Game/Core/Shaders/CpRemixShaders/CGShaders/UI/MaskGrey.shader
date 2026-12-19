@@ -54,10 +54,12 @@ Shader "CpRemix/UI/MaskGrey"
             #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float _Brightness;
+            CBUFFER_END
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
-            float _Brightness;
 
             struct appdata
             {

@@ -1,8 +1,10 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[NoAutoStaticsCleanup]
 	public class AudioPanner : MonoBehaviour
 	{
 		private static int numChannels = 8;

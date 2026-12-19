@@ -1,9 +1,11 @@
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Core
 {
+    [NoAutoStaticsCleanup]
     public static class PlatformUtils
     {
         [Tweakable("Tests.PlatformType")]

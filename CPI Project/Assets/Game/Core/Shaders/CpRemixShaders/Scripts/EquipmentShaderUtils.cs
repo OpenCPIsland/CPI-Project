@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace CpRemixShaders
 {
-	public static class EquipmentShaderUtils
+	[AutoStaticsCleanup]
+	public static partial class EquipmentShaderUtils
 	{
 		public const int MAX_REFERENCE_TEXTURE_DIMENSION = 4096;
 

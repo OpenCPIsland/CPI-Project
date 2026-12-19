@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.DCE
 {
-	public abstract class TexturedMaterialProperties : BaseMaterialProperties
+	[AutoStaticsCleanup]
+	public abstract partial class TexturedMaterialProperties : BaseMaterialProperties
 	{
 		private static Material bakeMaterial;
 

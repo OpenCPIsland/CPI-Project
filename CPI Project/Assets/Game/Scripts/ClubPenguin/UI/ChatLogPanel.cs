@@ -12,10 +12,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class ChatLogPanel : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class ChatLogPanel : MonoBehaviour
 	{
 		[SerializeField]
 		private Button toggleButton;
@@ -885,7 +887,7 @@ namespace ClubPenguin.UI
 			{
 				return chatMenuContent;
 			}
-			RectTransform[] rects = FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+			RectTransform[] rects = FindObjectsByType<RectTransform>(FindObjectsInactive.Include);
 			for (int i = 0; i < rects.Length; i++)
 			{
 				if (rects[i].name == chatMenuContentName && rects[i].parent != null && rects[i].parent.name == chatMenuContainerName && rects[i].gameObject.scene.IsValid())
@@ -1032,7 +1034,7 @@ namespace ClubPenguin.UI
 			{
 				return matchSizeTarget;
 			}
-			RectTransform[] rects = FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+			RectTransform[] rects = FindObjectsByType<RectTransform>(FindObjectsInactive.Include);
 			for (int i = 0; i < rects.Length; i++)
 			{
 				if (rects[i].name == matchSizeTargetName && rects[i].gameObject.scene.IsValid())

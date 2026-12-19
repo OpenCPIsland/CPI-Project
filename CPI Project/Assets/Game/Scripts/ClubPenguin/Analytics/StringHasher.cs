@@ -1,9 +1,11 @@
 using System;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Analytics
 {
+	[NoAutoStaticsCleanup]
 	public static class StringHasher
 	{
 		private static readonly HashAlgorithm hashAlgorithm = SHA256.Create();

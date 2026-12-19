@@ -2,9 +2,11 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
+	[NoAutoStaticsCleanup]
 	public static class HashedPathGenerator
 	{
 		private static readonly HashAlgorithm hashAlgorithm = SHA1.Create();

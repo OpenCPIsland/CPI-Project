@@ -1,7 +1,11 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace Disney.Kelowna.Common.DataModel
 {
-	public class DataEntityHandle
+	[AutoStaticsCleanup]
+	public partial class DataEntityHandle
 	{
+		[NoAutoStaticsCleanup]
 		public static DataEntityHandle NullHandle = new DataEntityHandle(null);
 
 		internal string Id;

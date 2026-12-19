@@ -1,12 +1,14 @@
 ﻿// (c) Copyright HutongGames, LLC 2010-2018. All rights reserved.
 
 using UnityEngine.EventSystems;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HutongGames.PlayMaker.Actions
 {
+	[AutoStaticsCleanup]
 	[ActionCategory(ActionCategory.UI)]
 	[Tooltip("Gets pointer data on the last System Event.\nHINT: Use {{Hide Unused}} in the {{State Inspector}} to hide the unused parameters after selecting the ones you need.")]
-	public class UiGetLastPointerDataInfo : FsmStateAction
+	public partial class UiGetLastPointerDataInfo : FsmStateAction
 	{
 		public static PointerEventData lastPointerEventData;
 

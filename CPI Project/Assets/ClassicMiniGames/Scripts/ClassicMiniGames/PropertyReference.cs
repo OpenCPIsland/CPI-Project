@@ -2,7 +2,9 @@ using System;
 using System.Diagnostics;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 [Serializable]
 public class PropertyReference
 {

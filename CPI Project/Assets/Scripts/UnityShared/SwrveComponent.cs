@@ -3,8 +3,10 @@ using SwrveUnityMiniJSON;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class SwrveComponent : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class SwrveComponent : MonoBehaviour
 {
 	public SwrveSDK SDK;
 
@@ -18,7 +20,7 @@ public class SwrveComponent : MonoBehaviour
 		{
 			if (!instance)
 			{
-				SwrveComponent[] array = UnityEngine.Object.FindObjectsByType<SwrveComponent>(FindObjectsSortMode.None);
+				SwrveComponent[] array = UnityEngine.Object.FindObjectsByType<SwrveComponent>();
 				if (array != null && array.Length > 0)
 				{
 					instance = array[0];

@@ -1,9 +1,11 @@
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
-	public class ScriptableActionPause : ScriptableAction
+	[AutoStaticsCleanup]
+	public partial class ScriptableActionPause : ScriptableAction
 	{
 		private static ScriptableAction instance;
 

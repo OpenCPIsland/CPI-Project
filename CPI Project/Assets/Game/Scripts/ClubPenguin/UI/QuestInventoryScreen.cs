@@ -10,9 +10,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class QuestInventoryScreen : MonoBehaviour
 	{
 		public TMP_Text AdventureNameText;

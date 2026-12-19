@@ -1,8 +1,10 @@
 using MinigameFramework;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace IceFishing
 {
+	[NoAutoStaticsCleanup]
 	public class mg_if_Penguin : MonoBehaviour
 	{
 		private static string ANIM_STATE = "state";

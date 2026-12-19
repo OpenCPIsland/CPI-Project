@@ -25,6 +25,7 @@ using System;
 using System.Collections.Generic;
 //using System.Text.RegularExpressions;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using Random = UnityEngine.Random;
 
 #if ENABLE_INPUT_SYSTEM
@@ -43,7 +44,8 @@ namespace HutongGames.PlayMaker
     /// <summary>
     /// Helper functions to make authoring Actions simpler.
     /// </summary>
-    public static class ActionHelpers
+    [AutoStaticsCleanup]
+    public static partial class ActionHelpers
     {
         /// <summary>
         /// Get a small white texture

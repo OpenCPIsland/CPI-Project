@@ -5,7 +5,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 public static class NUnitLiteUnityRunner
 {
 	private class UnitTestFailureException : Exception

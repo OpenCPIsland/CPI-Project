@@ -11,9 +11,11 @@ using Disney.MobileNetwork;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class DailyChallengesScrollRect : PagedScrollRect
 	{
 		public List<TaskDefinition.TaskCategory> IgnoredTaskCategories;

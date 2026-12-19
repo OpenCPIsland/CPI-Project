@@ -2,8 +2,10 @@ using UnityEngine;
 using System.Collections;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
+using Unity.Scripting.LifecycleManagement;
 
-public class iTweenFSMEvents : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class iTweenFSMEvents : MonoBehaviour {
 	static public int itweenIDCount = 0;
 	public int itweenID = 0;
 	public iTweenFsmAction itweenFSMAction = null;

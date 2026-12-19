@@ -4,10 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Xml;
+using Unity.Scripting.LifecycleManagement;
 
 namespace NUnit.Framework.Internal
 {
-	public abstract class Test : ITest, IXmlNodeBuilder, IComparable
+	[AutoStaticsCleanup]
+	public abstract partial class Test : ITest, IXmlNodeBuilder, IComparable
 	{
 		private static int nextID = 1000;
 

@@ -32,6 +32,10 @@ Shader "CpRemix/World/HighlightUnity" {
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float3 _HighlightColor;
+			    float _HighlightIntensity;
+			CBUFFER_END
 			struct v2f
 			{
 				float4 position : SV_POSITION0;
@@ -46,8 +50,6 @@ Shader "CpRemix/World/HighlightUnity" {
 				float4 sv_target : SV_Target0;
 			};
 			// $Globals ConstantBuffers for Vertex Shader
-			float3 _HighlightColor;
-			float _HighlightIntensity;
 			// $Globals ConstantBuffers for Fragment Shader
 			// Custom ConstantBuffers for Vertex Shader
 			// Custom ConstantBuffers for Fragment Shader

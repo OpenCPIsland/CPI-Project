@@ -60,17 +60,11 @@ public class IslandIglooLightingBake : MonoBehaviour
 
                 Gol.ChangeSource(AmbientMode.Skybox);
 
-                Gol.StaticObject3.isStatic = false;
-                SetStaticRecursively(Gol.StaticObject3, false);
-
                 _postBakeAction = () =>
                 {
                     Gol.ChangeSkybox(Gol.DayCubemap);
 
                     Gol.ChangeSource(AmbientMode.Trilight);
-
-                    Gol.StaticObject3.isStatic = true;
-                    SetStaticRecursively(Gol.StaticObject3, true);
 
                 };
 

@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 using System.IO;
 
 public class MtSummitLightingBake : MonoBehaviour
@@ -62,6 +63,8 @@ public class MtSummitLightingBake : MonoBehaviour
 
                 Gol.ChangeSource(AmbientMode.Skybox);
 
+                EnableForBake(Gol.EnableDuringBake);
+
                 _postBakeAction = () =>
                 {
                     Gol.ChangeSkybox(Gol.HerbertBaseCubemap);
@@ -98,6 +101,37 @@ public class MtSummitLightingBake : MonoBehaviour
 
     private static System.Action _postBakeAction = null;
 
+    private static readonly List<GameObject> enabledForBake = new List<GameObject>();
+
+    private static void EnableForBake(GameObject[] objects)
+    {
+        RestoreEnabledForBake();
+        if (objects == null)
+        {
+            return;
+        }
+        foreach (GameObject obj in objects)
+        {
+            if (obj != null && !obj.activeSelf)
+            {
+                obj.SetActive(true);
+                enabledForBake.Add(obj);
+            }
+        }
+    }
+
+    private static void RestoreEnabledForBake()
+    {
+        foreach (GameObject obj in enabledForBake)
+        {
+            if (obj != null)
+            {
+                obj.SetActive(false);
+            }
+        }
+        enabledForBake.Clear();
+    }
+
     static void OnBakeCompleted()
     {
         EditorUtility.ClearProgressBar();
@@ -107,6 +141,7 @@ public class MtSummitLightingBake : MonoBehaviour
         LightmapTexturePostProcessor.SetLightmapTextureSize();
         _postBakeAction?.Invoke();
         _postBakeAction = null;
+        RestoreEnabledForBake();
     }
 
     static void UpdateProgressBar()
@@ -126,6 +161,7 @@ public class MtSummitLightingBake : MonoBehaviour
         {
             EditorUtility.ClearProgressBar();
             EditorApplication.update -= UpdateProgressBar;
+            RestoreEnabledForBake();
         }
     }
 }

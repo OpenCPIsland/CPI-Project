@@ -7,9 +7,11 @@ using Disney.MobileNetwork;
 using System;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Benchmarking
 {
+	[NoAutoStaticsCleanup]
 	internal class LocalPuppet : MonoBehaviour
 	{
 		public PlayerOutfit outfit = null;

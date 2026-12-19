@@ -3,11 +3,13 @@ using Disney.MobileNetwork;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+    [AutoStaticsCleanup]
     [RequireComponent(typeof(RectTransform))]
-    public class ModalBackground : MonoBehaviour
+    public partial class ModalBackground : MonoBehaviour
     {
         private const string NAME = "ModalBackground";
         private const int TILE_MIN_DIMENSION = 20;

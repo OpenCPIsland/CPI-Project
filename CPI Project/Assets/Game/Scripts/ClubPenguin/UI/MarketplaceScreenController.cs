@@ -17,9 +17,11 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+    [NoAutoStaticsCleanup]
     public class MarketplaceScreenController : MonoBehaviour
     {
         public struct MarketplaceItemData

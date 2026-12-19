@@ -3,10 +3,12 @@ using ClubPenguin.Collectibles;
 using ClubPenguin.Locomotion;
 using ClubPenguin.UI;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public static class SceneRefs
+	[AutoStaticsCleanup]
+	public static partial class SceneRefs
 	{
 		public static ActionSequencer ActionSequencer
 		{

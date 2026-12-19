@@ -15,9 +15,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner
 {
+    [NoAutoStaticsCleanup]
     public class ClothingDesignerController
     {
         private enum ClothingDesignerState

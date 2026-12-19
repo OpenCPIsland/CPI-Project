@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 
 namespace LitJson
 {
+	[NoAutoStaticsCleanup]
 	public class JsonReader
 	{
 		private static IDictionary<int, IDictionary<int, int[]>> parse_table;

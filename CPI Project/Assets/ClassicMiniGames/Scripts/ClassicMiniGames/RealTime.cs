@@ -1,6 +1,8 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class RealTime : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class RealTime : MonoBehaviour
 {
 	private static RealTime mInst;
 

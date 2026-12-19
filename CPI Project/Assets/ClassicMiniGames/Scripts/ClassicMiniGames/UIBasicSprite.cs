@@ -1,7 +1,9 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public abstract class UIBasicSprite : UIWidget
+[AutoStaticsCleanup]
+public abstract partial class UIBasicSprite : UIWidget
 {
 	public enum Type
 	{
@@ -73,8 +75,10 @@ public abstract class UIBasicSprite : UIWidget
 
 	public AdvancedType topType = AdvancedType.Sliced;
 
+	[NoAutoStaticsCleanup]
 	protected static Vector2[] mTempPos = new Vector2[4];
 
+	[NoAutoStaticsCleanup]
 	protected static Vector2[] mTempUVs = new Vector2[4];
 
 	public virtual Type type

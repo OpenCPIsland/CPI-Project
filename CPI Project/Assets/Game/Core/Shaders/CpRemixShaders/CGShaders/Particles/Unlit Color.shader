@@ -24,7 +24,9 @@ Shader "CpRemix/Particles/Unlit Color"
 			#pragma fragment frag
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-			half4 _Color;
+			CBUFFER_START(UnityPerMaterial)
+			    half4 _Color;
+			CBUFFER_END
 
 			struct FragOutput
 			{

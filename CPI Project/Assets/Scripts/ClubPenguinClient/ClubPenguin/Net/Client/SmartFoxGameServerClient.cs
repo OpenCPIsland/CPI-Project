@@ -17,9 +17,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client
 {
+	[NoAutoStaticsCleanup]
 	public class SmartFoxGameServerClient : IGameServerClient
 	{
 		private const int DISCONNECT_TIMEOUT_SEC = 5;

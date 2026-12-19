@@ -96,5 +96,11 @@ namespace ClubPenguin.Net.Client
 			SetReferralOperation operation = new SetReferralOperation(referrerDisplayName);
 			return new APICall<SetReferralOperation>(clubPenguinClient, operation);
 		}
+
+		public APICall<SetPlaytimeOperation> SetPlaytime(long totalSeconds)
+		{
+			SetPlaytimeOperation operation = new SetPlaytimeOperation(totalSeconds);
+			return new APICall<SetPlaytimeOperation>(clubPenguinClient, operation);
+		}
 	}
 }

@@ -226,7 +226,7 @@ namespace ClubPenguin
 			result.ClientVersion = null;
 
 #if UNITY_ANDROID
-    result.ClientApiVersion = "1.21.1";
+    result.ClientApiVersion = ClientInfo.GetClientVersionStr();
 #else
 			result.ClientApiVersion = EnvironmentManager.ClientVersion.ToString();
 #endif
@@ -870,10 +870,12 @@ using System.Collections.Generic;
 using System.IO;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class NetworkController : IBaseNetworkErrorHandler
+	[AutoStaticsCleanup]
+	public partial class NetworkController : IBaseNetworkErrorHandler
 	{
 		private GameSceneConfig sceneConfig;
 
@@ -895,6 +897,7 @@ namespace ClubPenguin
 
 		private int mixCriticalAlertLevel;
 
+		[NoAutoStaticsCleanup]
 		private static string[] remotePlayerComponentsScope = new string[3]
 		{
 			CPDataScopes.Quest.ToString(),
@@ -1077,9 +1080,9 @@ namespace ClubPenguin
 			result.ClientVersion = null;
 
 #if UNITY_ANDROID
-    result.ClientApiVersion = "1.21.1";
+    result.ClientApiVersion = ClientInfo.GetClientVersionStr();
 #else
-            result.ClientApiVersion = "1.21.1";
+            result.ClientApiVersion = ClientInfo.GetClientVersionStr();
 #endif
 
             if (environmentConfig.ContainsKey("ClientApiVersion"))

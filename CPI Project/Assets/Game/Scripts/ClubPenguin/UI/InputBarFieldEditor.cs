@@ -31,6 +31,14 @@ namespace ClubPenguin.UI
 			Service.Get<EventDispatcher>().DispatchEvent(default(ChatEvents.InputBarLoaded));
 		}
 
+		private void Update()
+		{
+			if (Input.isFocused && isMobileBuild())
+			{
+				keyboardController.TrackKeyboard();
+			}
+		}
+
 		protected override void OnEnable()
 		{
 			base.OnEnable();

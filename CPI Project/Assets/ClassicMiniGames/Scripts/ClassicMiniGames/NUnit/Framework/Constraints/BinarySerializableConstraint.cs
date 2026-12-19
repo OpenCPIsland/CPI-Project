@@ -1,14 +1,12 @@
 using System;
-using System.IO;
+using System.Collections.Generic;
+using System.Reflection;
 using System.Runtime.Serialization;
-using System.Runtime.Serialization.Formatters.Binary;
 
 namespace NUnit.Framework.Constraints
 {
 	public class BinarySerializableConstraint : Constraint
 	{
-		private readonly BinaryFormatter serializer = new BinaryFormatter();
-
 		public override bool Matches(object actual)
 		{
 			base.actual = actual;
@@ -16,18 +14,61 @@ namespace NUnit.Framework.Constraints
 			{
 				throw new ArgumentException();
 			}
-			MemoryStream memoryStream = new MemoryStream();
-			try
+			return IsGraphSerializable(actual, new List<object>());
+		}
+
+		private static bool IsGraphSerializable(object value, List<object> visited)
+		{
+			if (value == null)
 			{
-				serializer.Serialize(memoryStream, actual);
-				memoryStream.Seek(0L, SeekOrigin.Begin);
-				object obj = serializer.Deserialize(memoryStream);
-				return obj != null;
+				return true;
 			}
-			catch (SerializationException)
+			Type type = value.GetType();
+			if (!type.IsSerializable && !(value is ISerializable))
 			{
 				return false;
 			}
+			if (type.IsPrimitive || type.IsEnum || value is string || value is decimal)
+			{
+				return true;
+			}
+			if (!type.IsValueType)
+			{
+				for (int i = 0; i < visited.Count; i++)
+				{
+					if (visited[i] == value)
+					{
+						return true;
+					}
+				}
+				visited.Add(value);
+			}
+			if (value is Array array)
+			{
+				foreach (object item in array)
+				{
+					if (!IsGraphSerializable(item, visited))
+					{
+						return false;
+					}
+				}
+				return true;
+			}
+			if (value is ISerializable)
+			{
+				return true;
+			}
+			for (Type t = type; t != null && t != typeof(object); t = t.BaseType)
+			{
+				foreach (FieldInfo field in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+				{
+					if (!field.IsNotSerialized && !IsGraphSerializable(field.GetValue(value), visited))
+					{
+						return false;
+					}
+				}
+			}
+			return true;
 		}
 
 		public override void WriteDescriptionTo(MessageWriter writer)

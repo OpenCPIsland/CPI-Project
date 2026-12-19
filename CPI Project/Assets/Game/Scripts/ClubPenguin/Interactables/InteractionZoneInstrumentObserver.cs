@@ -4,10 +4,12 @@ using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Interactables
 {
-    public class InteractionZoneInstrumentObserver : InteractionZoneObserver
+    [AutoStaticsCleanup]
+    public partial class InteractionZoneInstrumentObserver : InteractionZoneObserver
     {
         [Serializable]
         public struct InteractionZoneInstrumentData
@@ -118,7 +120,7 @@ namespace ClubPenguin.Interactables
 
         private static SuperTrampoline FindMtBlizzardTrampoline3000()
         {
-            SuperTrampoline[] array = UnityEngine.Object.FindObjectsByType<SuperTrampoline>(FindObjectsSortMode.None);
+            SuperTrampoline[] array = UnityEngine.Object.FindObjectsByType<SuperTrampoline>();
             if (array == null || array.Length == 0)
             {
                 return null;

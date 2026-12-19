@@ -1,9 +1,13 @@
 using System;
 using System.Reflection;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
+using System.Collections.Generic;
+using UnityEngine.Assemblies;
 
 namespace Disney.Manimal.Common.Diagnostics
 {
+	[NoAutoStaticsCleanup]
 	public class LogManager : ILogManager
 	{
 		private static ILoggerFactory _factory;
@@ -57,8 +61,8 @@ namespace Disney.Manimal.Common.Diagnostics
 		static LogManager()
 		{
 			_sync = new object();
-			Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-			Assembly[] array = assemblies;
+			IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
+			IReadOnlyList<Assembly> array = assemblies;
 			foreach (Assembly assembly in array)
 			{
 				assembly.GetCustomAttributes(typeof(LogConfigurationAttribute), true);

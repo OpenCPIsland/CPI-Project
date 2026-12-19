@@ -1,8 +1,10 @@
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Tweaker.UI
 {
+	[NoAutoStaticsCleanup]
 	public static class TileSettings
 	{
 		[Tweakable("Tweaker.UI.SelectedTileScale", Description = "Display scale of tile when it is selected")]

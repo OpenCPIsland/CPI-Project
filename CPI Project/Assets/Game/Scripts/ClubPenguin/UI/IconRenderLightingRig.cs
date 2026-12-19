@@ -2,11 +2,14 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class IconRenderLightingRig
+	[AutoStaticsCleanup]
+	public partial class IconRenderLightingRig
 	{
+		[NoAutoStaticsCleanup]
 		private static readonly PrefabContentKey LIGHTS_KEY = new PrefabContentKey("Lighting/IconRenderLighting");
 
 		private static IconRenderLightingRig instance;
@@ -48,7 +51,7 @@ namespace ClubPenguin.UI
 		{
 			IsReady = false;
 			cancelLoading = false;
-            Light[] array = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            Light[] array = UnityEngine.Object.FindObjectsByType<Light>();
 			for (int i = 0; i < array.Length; i++)
 			{
 				LightCullingMaskHelper.DisableLayer(array[i], "IconRender");

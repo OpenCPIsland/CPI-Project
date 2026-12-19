@@ -1,7 +1,5 @@
 ﻿// (c) Copyright HutongGames, LLC 2010-2020. All rights reserved.
 
-#if (UNITY_EDITOR || UNITY_IPHONE || UNITY_IOS || UNITY_ANDROID)
-
 using UnityEngine;
 
 namespace HutongGames.PlayMaker.Actions
@@ -38,9 +36,11 @@ namespace HutongGames.PlayMaker.Actions
 
 		public override void OnEnter()
 		{
+#if UNITY_IOS || UNITY_ANDROID
             Handheld.PlayFullScreenMovie(moviePath.Value, fadeColor.Value, movieControlMode, movieScalingMode);
+#else
+            Finish();
+#endif
         }
 	}
 }
-
-#endif

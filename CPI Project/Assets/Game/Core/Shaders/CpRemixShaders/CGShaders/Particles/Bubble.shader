@@ -21,8 +21,10 @@ Shader "CpRemix/Particles/Bubble"
 			#pragma fragment frag
 			#pragma target 3.0
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _Color;
+			CBUFFER_END
 			sampler2D _MainTex;
-			float4 _Color;
 
 			struct appdata
 			{

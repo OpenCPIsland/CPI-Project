@@ -3,10 +3,12 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using Mix.Native;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
-	public class KeyboardController : MonoBehaviour, INativeKeyboardEvents
+	[AutoStaticsCleanup]
+	public partial class KeyboardController : MonoBehaviour, INativeKeyboardEvents
 	{
 		private const float POLL_INTERVAL = 0.1f;
 
@@ -81,6 +83,14 @@ namespace ClubPenguin.UI
 			nextPollTime = 0f;
 		}
 
+		public void TrackKeyboard()
+		{
+			if (!isTrackingKeyboard || activeController != this)
+			{
+				startTracking();
+			}
+		}
+
 		private void stopTracking()
 		{
 			bool wasShown = isKeyboardShown;
@@ -97,9 +107,14 @@ namespace ClubPenguin.UI
 			}
 		}
 
+		public static int GetSystemScreenHeight()
+		{
+			return (Display.main != null && Display.main.systemHeight > 0) ? Display.main.systemHeight : Screen.height;
+		}
+
 		private int getKeyboardHeight()
 		{
-			int systemHeight = (Display.main != null && Display.main.systemHeight > 0) ? Display.main.systemHeight : Screen.height;
+			int systemHeight = GetSystemScreenHeight();
 			int minHeight = Mathf.RoundToInt(systemHeight * MIN_KEYBOARD_SCREEN_FRACTION);
 			int height = 0;
 			if (TouchScreenKeyboard.visible && Screen.height > 0)
@@ -109,14 +124,16 @@ namespace ClubPenguin.UI
 #if UNITY_ANDROID && !UNITY_EDITOR
 			if (height < minHeight)
 			{
-				height = getAndroidKeyboardHeight();
+				height = getAndroidKeyboardHeight(systemHeight);
 			}
 #endif
 			return (height >= minHeight) ? height : 0;
 		}
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-		private static int getAndroidKeyboardHeight()
+		private const int ANDROID_CONTENT_VIEW_ID = 16908290;
+
+		private static int getAndroidKeyboardHeight(int systemHeight)
 		{
 			try
 			{
@@ -124,11 +141,23 @@ namespace ClubPenguin.UI
 				using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
 				using (AndroidJavaObject window = activity.Call<AndroidJavaObject>("getWindow"))
 				using (AndroidJavaObject decorView = window.Call<AndroidJavaObject>("getDecorView"))
-				using (AndroidJavaObject rootView = decorView.Call<AndroidJavaObject>("getRootView"))
-				using (AndroidJavaObject rect = new AndroidJavaObject("android.graphics.Rect"))
+				using (AndroidJavaObject contentView = decorView.Call<AndroidJavaObject>("findViewById", ANDROID_CONTENT_VIEW_ID))
+				using (AndroidJavaObject visibleFrame = new AndroidJavaObject("android.graphics.Rect"))
+				using (AndroidJavaObject contentRect = new AndroidJavaObject("android.graphics.Rect"))
 				{
-					decorView.Call("getWindowVisibleDisplayFrame", rect);
-					return Mathf.Max(0, rootView.Call<int>("getHeight") - rect.Get<int>("bottom"));
+					if (contentView == null)
+					{
+						return 0;
+					}
+					decorView.Call("getWindowVisibleDisplayFrame", visibleFrame);
+					contentView.Call<bool>("getGlobalVisibleRect", contentRect);
+					int contentHeight = contentRect.Call<int>("height");
+					if (contentHeight <= 0)
+					{
+						return 0;
+					}
+					int overlap = Mathf.Max(0, contentRect.Get<int>("bottom") - visibleFrame.Get<int>("bottom"));
+					return Mathf.RoundToInt((float)overlap * systemHeight / contentHeight);
 				}
 			}
 			catch (System.Exception)
@@ -153,8 +182,8 @@ namespace ClubPenguin.UI
 #if UNITY_ANDROID && !UNITY_EDITOR
 			if (height < minHeight)
 			{
-				int systemHeight = (Display.main != null && Display.main.systemHeight > 0) ? Display.main.systemHeight : Screen.height;
-				height = getAndroidKeyboardHeight() * (float)Screen.height / systemHeight;
+				int systemHeight = GetSystemScreenHeight();
+				height = getAndroidKeyboardHeight(systemHeight) * (float)Screen.height / systemHeight;
 			}
 #endif
 			return (height >= minHeight) ? height : 0f;

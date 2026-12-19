@@ -9,10 +9,12 @@ using System.Collections;
 using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Classic
 {
-	public static class ClassicMiniGames
+	[AutoStaticsCleanup]
+	public static partial class ClassicMiniGames
 	{
 		[Flags]
 		public enum BlackScreenFix
@@ -30,6 +32,7 @@ namespace ClubPenguin.Classic
 
 		public static BlackScreenFix BlackScreenFixFlags = BlackScreenFix.None;
 
+		[NoAutoStaticsCleanup]
 		[Tweakable("ClassicMiniGames.ExitFrameDelay")]
 		public static int ExitFrameDelay = 0;
 
@@ -88,8 +91,8 @@ namespace ClubPenguin.Classic
 		{
 			if (Service.IsSet<AudioController>())
 			{
-				MainGameMusicVolume = Service.Get<AudioController>().MusicVolume;
-				MainGameSFXVolume = Service.Get<AudioController>().SFXVolume;
+				MainGameMusicVolume = Mathf.Max(0f, Service.Get<AudioController>().MusicVolume);
+				MainGameSFXVolume = Mathf.Max(0f, Service.Get<AudioController>().SFXVolume);
 			}
 		}
 

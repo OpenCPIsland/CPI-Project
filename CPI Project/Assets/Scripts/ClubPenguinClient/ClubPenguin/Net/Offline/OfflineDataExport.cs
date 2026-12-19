@@ -3,12 +3,15 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Tweaker.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace ClubPenguin.Net.Offline
 {
-	public struct OfflineDataExport
+	[AutoStaticsCleanup]
+	public partial struct OfflineDataExport
 	{
 		private const int JETPACK_GOAL_TYPE_COUNT = 7;
 
@@ -83,6 +86,18 @@ namespace ClubPenguin.Net.Offline
 
 		public string SavedLocalOutfits;
 
+		public static event Action<string> DataDeleted;
+
+		private static Func<string, bool> isAccountInUse;
+
+		public static Func<string, bool> IsAccountInUse
+		{
+			set
+			{
+				isAccountInUse = value;
+			}
+		}
+
 		[Invokable("Data.Export", Description = "Copy all of the account data for the given username into the clipboard")]
 		[PublicTweak(2018, 12, 21)]
 		public static void ExportData(string userName)
@@ -129,6 +144,8 @@ namespace ClubPenguin.Net.Offline
 			}
 #if UNITY_WEBGL
             ClipboardBridge.Instance.Copy(jsonService.Serialize(objectToSerialize));
+#elif UNITY_ANDROID && !UNITY_EDITOR
+			copyToAndroidClipboard(jsonService.Serialize(objectToSerialize));
 #else
 			TextEditor textEditor = new TextEditor();
 			textEditor.text = jsonService.Serialize(objectToSerialize);
@@ -165,6 +182,14 @@ namespace ClubPenguin.Net.Offline
                     Debug.LogError(e);
                 }
             });
+#elif UNITY_ANDROID && !UNITY_EDITOR
+			string clipboardText = readAndroidClipboard();
+			if (string.IsNullOrEmpty(clipboardText))
+			{
+				return;
+			}
+			OfflineDataExport importedData = Service.Get<JsonService>().Deserialize<OfflineDataExport>(clipboardText);
+			WriteImportedData(importedData, userName);
 #else
 			JsonService jsonService = Service.Get<JsonService>();
 			TextEditor textEditor = new TextEditor();
@@ -173,6 +198,115 @@ namespace ClubPenguin.Net.Offline
 			WriteImportedData(offlineDataExport, userName);
 #endif
         }
+
+		[PublicTweak(2018, 12, 21)]
+		[Invokable("Data.Delete", Description = "Deletes all of the account data for the given username. Only works while logged out.")]
+		public static void DeleteData(string userName)
+		{
+			userName = (userName ?? "").Trim();
+			if (userName.Length == 0)
+			{
+				Debug.LogError("Data.Delete needs a username.");
+				return;
+			}
+			string token = RegistrationProfile.Id(userName);
+			if ((isAccountInUse != null) ? isAccountInUse(userName) : (Service.IsSet<OfflineDatabase>() && Service.Get<OfflineDatabase>().AccessToken == token))
+			{
+				Debug.LogError("Log out before deleting account data.");
+				return;
+			}
+			RegistrationProfile registrationProfile = OfflineDatabase.Read<RegistrationProfile>(token);
+			string storedName = !string.IsNullOrEmpty(registrationProfile.userName) ? registrationProfile.userName : userName;
+			foreach (Type type in GetOfflineDataTypes())
+			{
+				PlayerPrefs.DeleteKey(GetPlatformKey("ol." + type.Name + "." + token));
+			}
+			string catalogKey = GetPlatformKey("ol." + typeof(ClothingCatalogOfflineData).Name + ".clothing_catalog_offline");
+			if (PlayerPrefs.HasKey(catalogKey))
+			{
+				ClothingCatalogOfflineData clothingCatalog = OfflineDatabase.Read<ClothingCatalogOfflineData>("clothing_catalog_offline");
+				if (clothingCatalog.UserCurrentSubmissionByChallenge != null)
+				{
+					List<string> owned = new List<string>();
+					foreach (string key in clothingCatalog.UserCurrentSubmissionByChallenge.Keys)
+					{
+						if (key.StartsWith(userName + ":", StringComparison.OrdinalIgnoreCase) || key.StartsWith(storedName + ":", StringComparison.OrdinalIgnoreCase))
+						{
+							owned.Add(key);
+						}
+					}
+					if (owned.Count > 0)
+					{
+						foreach (string key in owned)
+						{
+							clothingCatalog.UserCurrentSubmissionByChallenge.Remove(key);
+						}
+						OfflineDatabase.Write(clothingCatalog, "clothing_catalog_offline");
+					}
+				}
+			}
+			foreach (string name in new string[2] { userName, storedName })
+			{
+				PlayerPrefs.DeleteKey(GetPlatformKey("OfflineMinigameProgress_Day_" + name));
+				PlayerPrefs.DeleteKey(GetPlatformKey("OfflineMinigameProgress_fishing_" + name));
+			}
+			PlayerPrefs.DeleteKey(GetLocalOutfitsPlayerPrefsKey(userName));
+			DeleteJetpackRebootData(userName);
+			string lastLoginKey = GetPlatformKey("ol.lastLoginUserName");
+			if (string.Equals(PlayerPrefs.GetString(lastLoginKey, ""), userName, StringComparison.OrdinalIgnoreCase))
+			{
+				PlayerPrefs.DeleteKey(lastLoginKey);
+			}
+			PlayerPrefs.Save();
+			if (DataDeleted != null)
+			{
+				DataDeleted(storedName);
+			}
+			Debug.Log("Deleted the account data for " + storedName + ".");
+		}
+
+		private static List<Type> GetOfflineDataTypes()
+		{
+			List<Type> result = new List<Type>();
+			Type[] types;
+			try
+			{
+				types = typeof(IOfflineData).Assembly.GetTypes();
+			}
+			catch (ReflectionTypeLoadException ex)
+			{
+				types = ex.Types;
+			}
+			foreach (Type type in types)
+			{
+				if (type != null && type.IsValueType && typeof(IOfflineData).IsAssignableFrom(type))
+				{
+					result.Add(type);
+				}
+			}
+			return result;
+		}
+
+		private static void DeleteJetpackRebootData(string userName)
+		{
+			PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "mg_jr_BestDistance"));
+			PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "mg_jr_MostCoins"));
+			for (int goalType = 0; goalType < JETPACK_GOAL_TYPE_COUNT; goalType++)
+			{
+				for (int duration = 0; duration < JETPACK_GOAL_DURATION_COUNT; duration++)
+				{
+					string goalName = JETPACK_GOAL_TYPES[goalType] + "_" + JETPACK_GOAL_DURATIONS[duration];
+					PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, goalName + "_level"));
+					PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, goalName + "_progress"));
+				}
+			}
+			for (int i = 0; i < JETPACK_ACTIVE_GOAL_COUNT; i++)
+			{
+				PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "activeGoal_number_" + i + "_duration"));
+				PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "activeGoal_number_" + i + "_progress"));
+			}
+			PlayerPrefs.DeleteKey(GetJetpackPlayerPrefsKey(userName, "mg_jr_PlayerScopedMigration_v2"));
+		}
 
 #if UNITY_WEBGL
         private static void OnClipboardReceived(string text, string userName)
@@ -184,7 +318,61 @@ namespace ClubPenguin.Net.Offline
 
             WriteImportedData(offlineDataExport, userName);
         }
-#else
+#elif UNITY_ANDROID && !UNITY_EDITOR
+		private const string CLIPBOARD_LABEL = "Club Penguin Island data";
+
+		private static void copyToAndroidClipboard(string text)
+		{
+			using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+			using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+			{
+				activity.Call("runOnUiThread", new AndroidJavaRunnable(() => setAndroidClipboardText(text)));
+			}
+		}
+
+		private static void setAndroidClipboardText(string text)
+		{
+			try
+			{
+				using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+				using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+				using (AndroidJavaObject clipboard = activity.Call<AndroidJavaObject>("getSystemService", "clipboard"))
+				using (AndroidJavaClass clipDataClass = new AndroidJavaClass("android.content.ClipData"))
+				using (AndroidJavaObject clip = clipDataClass.CallStatic<AndroidJavaObject>("newPlainText", CLIPBOARD_LABEL, text))
+				{
+					clipboard.Call("setPrimaryClip", clip);
+				}
+			}
+			catch (AndroidJavaException)
+			{
+			}
+		}
+
+		private static string readAndroidClipboard()
+		{
+			try
+			{
+				using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+				using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+				using (AndroidJavaObject clipboard = activity.Call<AndroidJavaObject>("getSystemService", "clipboard"))
+				using (AndroidJavaObject clip = clipboard.Call<AndroidJavaObject>("getPrimaryClip"))
+				{
+					if (clip == null || clip.Call<int>("getItemCount") == 0)
+					{
+						return null;
+					}
+					using (AndroidJavaObject item = clip.Call<AndroidJavaObject>("getItemAt", 0))
+					using (AndroidJavaObject text = item.Call<AndroidJavaObject>("coerceToText", activity))
+					{
+						return (text != null) ? text.Call<string>("toString") : null;
+					}
+				}
+			}
+			catch (AndroidJavaException)
+			{
+				return null;
+			}
+		}
 #endif
 
 		private static void WriteImportedData(OfflineDataExport offlineDataExport, string userName)

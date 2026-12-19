@@ -1,8 +1,10 @@
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Manimal.Common.Util
 {
-	public static class IdGenerator<T>
+	[AutoStaticsCleanup]
+	public static partial class IdGenerator<T>
 	{
 		private const int MinValue = 0;
 

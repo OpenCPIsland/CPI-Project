@@ -9,9 +9,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.MiniGames.Fishing
 {
+	[NoAutoStaticsCleanup]
 	public class ShowFishingRewardPopup
 	{
 		private readonly string prizeName;

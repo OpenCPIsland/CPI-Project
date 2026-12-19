@@ -1,5 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace Disney.LaunchPadFramework.Utility
 {
+	[NoAutoStaticsCleanup]
 	public static class StringHelper
 	{
 		private static string numberToStringFormatCode = "N";

@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [RequireComponent(typeof(UISprite))]
 [AddComponentMenu("NGUI/Examples/UI Cursor")]
-public class UICursor : MonoBehaviour
+public partial class UICursor : MonoBehaviour
 {
     public static UICursor instance;
 

@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class ByteReader
+[AutoStaticsCleanup]
+public partial class ByteReader
 {
 	private byte[] mBuffer;
 

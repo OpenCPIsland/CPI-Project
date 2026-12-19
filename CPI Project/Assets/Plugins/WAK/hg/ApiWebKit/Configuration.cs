@@ -4,10 +4,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
+using Unity.Scripting.LifecycleManagement;
 
 namespace hg.ApiWebKit
 {
-    public static class Configuration
+    [AutoStaticsCleanup]
+    public static partial class Configuration
     {
         private static Dictionary<string, object> settings = new Dictionary<string, object>
         {

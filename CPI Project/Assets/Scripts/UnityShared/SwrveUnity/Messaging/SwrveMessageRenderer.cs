@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SwrveUnity.Messaging
 {
-	public class SwrveMessageRenderer
+	[AutoStaticsCleanup]
+	public partial class SwrveMessageRenderer
 	{
 		protected static readonly Color ButtonPressedColor = new Color(0.5f, 0.5f, 0.5f);
 
@@ -10,6 +12,7 @@ namespace SwrveUnity.Messaging
 
 		protected static Rect WholeScreen = default(Rect);
 
+		[NoAutoStaticsCleanup]
 		public static ISwrveMessageAnimator Animator;
 
 		protected static Texture2D GetBlankTexture()

@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Tween/Spring Position")]
-public class SpringPosition : MonoBehaviour
+public partial class SpringPosition : MonoBehaviour
 {
 	public delegate void OnFinished();
 

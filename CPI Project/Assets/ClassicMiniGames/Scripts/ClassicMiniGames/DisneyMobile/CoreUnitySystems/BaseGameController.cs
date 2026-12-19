@@ -2,11 +2,13 @@ using DisneyMobile.CoreUnitySystems.Utility;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(ScriptableObject))]
-	public class BaseGameController : MonoBehaviour
+	public partial class BaseGameController : MonoBehaviour
 	{
 		private static BaseGameController m_gameController;
 

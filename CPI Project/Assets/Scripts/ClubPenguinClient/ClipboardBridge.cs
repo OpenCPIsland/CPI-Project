@@ -1,10 +1,12 @@
 using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Offline
 {
-    public class ClipboardBridge : MonoBehaviour
+    [AutoStaticsCleanup]
+    public partial class ClipboardBridge : MonoBehaviour
     {
         public static ClipboardBridge Instance { get; private set; }
 

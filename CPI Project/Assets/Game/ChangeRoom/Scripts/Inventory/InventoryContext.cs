@@ -5,10 +5,12 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner.Inventory
 {
-	public class InventoryContext : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class InventoryContext : MonoBehaviour
 	{
 		public StaticBreadcrumbDefinitionKey Breadcrumb;
 

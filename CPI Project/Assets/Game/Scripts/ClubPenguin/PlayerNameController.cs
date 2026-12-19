@@ -8,10 +8,12 @@ using System;
 using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class PlayerNameController : AvatarPositionTranslator
+	[AutoStaticsCleanup]
+	public partial class PlayerNameController : AvatarPositionTranslator
 	{
 		private struct PlayerNameTagAndRectTransform
 		{
@@ -262,7 +264,7 @@ namespace ClubPenguin
 		[Invokable("Settings.SetPlayerNamesActive", Description = "Shows or hides names under the penguins.")]
 		public static void SetPlayerNamesActive(bool value)
 		{
-            UnityEngine.Object.FindFirstObjectByType<PlayerNameController>()?.setPlayerNamesActive(value);
+            UnityEngine.Object.FindAnyObjectByType<PlayerNameController>()?.setPlayerNamesActive(value);
         }
 
 		private void OnDisable()

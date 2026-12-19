@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
-	public static class LanAccess
+	[AutoStaticsCleanup]
+	public static partial class LanAccess
 	{
 		private const int MaxFailures = 10;
 
@@ -18,6 +20,7 @@ namespace ClubPenguin.Net.Lan
 			public long BlockedUntil;
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly object gate = new object();
 
 		private static readonly Dictionary<string, Failures> failures = new Dictionary<string, Failures>();

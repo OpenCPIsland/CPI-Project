@@ -3,10 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class FileManager : MonoBehaviour, IConfigurable
+	[AutoStaticsCleanup]
+	public partial class FileManager : MonoBehaviour, IConfigurable
 	{
 		public string mDefaultKeyChainGroup;
 

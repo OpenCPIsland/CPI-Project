@@ -47,31 +47,34 @@ Shader "CpRemix/World/Water"
 			#pragma vertex vert
 			#pragma fragment frag
 			#pragma multi_compile_fog
+			#pragma multi_compile_instancing
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-			float _Shininess;
-			float _SpecIntensity;
-			float _ShoreTile;
-			float _ShoreWavesTimeScale;
-			float2 _ShoreWavesUVDirection;
-			float _DiffuseWavesBounce;
-			float _DiffuseTile;
-			float _DiffuseWavesTimeScale;
-			float2 _DiffuseWavesUVDirection;
-			float _SpecWavesBounce;
-			float _SpecTile;
-			float _SpecTimeScale;
-			float2 _SpecUVDirection;
-			float4 _Color;
+			CBUFFER_START(UnityPerMaterial)
+			    float _Shininess;
+			    float _SpecIntensity;
+			    float _ShoreTile;
+			    float _ShoreWavesTimeScale;
+			    float2 _ShoreWavesUVDirection;
+			    float _DiffuseWavesBounce;
+			    float _DiffuseTile;
+			    float _DiffuseWavesTimeScale;
+			    float2 _DiffuseWavesUVDirection;
+			    float _SpecWavesBounce;
+			    float _SpecTile;
+			    float _SpecTimeScale;
+			    float2 _SpecUVDirection;
+			    float4 _Color;
+			    float _ShoreFoamBrightness;
+			    float4 _ShoreWavesColor;
+			    float _ShoreWavesOpacity;
+			    float _ShoreTextureSampleAmnt;
+			    float4 _DiffuseWavesColor;
+			    float _DiffuseWavesOpacity;
+			    float4 _SpecWavesColor;
+			CBUFFER_END
 			sampler2D _WavesMap;
-			float _ShoreFoamBrightness;
-			float4 _ShoreWavesColor;
-			float _ShoreWavesOpacity;
-			float _ShoreTextureSampleAmnt;
-			float4 _DiffuseWavesColor;
-			float _DiffuseWavesOpacity;
-			float4 _SpecWavesColor;
 
 			struct v2f
 			{
@@ -95,10 +98,14 @@ Shader "CpRemix/World/Water"
 			float4 _glesColor : COLOR,
 			float3 _glesNormal : NORMAL,
 			float4 _glesMultiTexCoord0 : TEXCOORD0,
+			uint instanceID : SV_InstanceID,
 			out float4 gl_Position : SV_POSITION
 			)
 			{
 			  v2f o;
+			  #if UNITY_ANY_INSTANCING_ENABLED
+			  UnitySetupInstanceID(instanceID);
+			  #endif
 
 			  float diffuseWaveBounce = 1.0 + (_SinTime.w * _DiffuseWavesBounce);
 			  float specWaveBounce = 1.0 + (_SinTime.w * _SpecWavesBounce);

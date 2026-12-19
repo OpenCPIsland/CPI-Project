@@ -621,10 +621,12 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client
 {
-	public class SmartFoxGameServerClientShared
+	[AutoStaticsCleanup]
+	public partial class SmartFoxGameServerClientShared
 	{
 		private readonly string zone;
 

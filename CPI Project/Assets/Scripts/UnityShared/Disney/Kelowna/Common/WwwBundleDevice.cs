@@ -153,10 +153,12 @@ using System.Collections;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Networking;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
-	public class WwwBundleDevice : Device
+	[AutoStaticsCleanup]
+	public partial class WwwBundleDevice : Device
 	{
 		public const string DEVICE_TYPE = "www-bundle";
 
@@ -166,6 +168,7 @@ namespace Disney.Kelowna.Common
 
 		private ICPipeManifestService cpipeManifestService;
 
+		[NoAutoStaticsCleanup]
 		private static DevCacheableType<bool> delayLoading = new DevCacheableType<bool>("content.delayBundleLoading", true);
 
 		[Tweakable("Content.Delay Bundle Loading")]

@@ -10,9 +10,13 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
+using System.Collections.Generic;
+using UnityEngine.Assemblies;
 
 namespace DCPI.Platforms.SwrveManager.Utils
 {
+	[NoAutoStaticsCleanup]
 	public static class SwrveManagerUtils
 	{
 		private const int KEY_SIZE = 256;
@@ -110,9 +114,9 @@ namespace DCPI.Platforms.SwrveManager.Utils
 			{
 				return true;
 			}
-			Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+			IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
 			int i = 0;
-			for (int num = assemblies.Length; i < num; i++)
+			for (int num = assemblies.Count; i < num; i++)
 			{
 				Assembly assembly = assemblies[i];
 				andiType = assembly.GetType(ANDI_TYPE);

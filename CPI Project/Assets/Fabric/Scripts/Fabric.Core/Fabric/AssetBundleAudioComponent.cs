@@ -36,6 +36,7 @@ namespace Fabric
 
 		public override void Destroy()
 		{
+			SceneManager.sceneLoaded -= SceneLoaded;
 			UnLoad();
 			base.Destroy();
 		}
@@ -61,7 +62,14 @@ namespace Fabric
 				GameObject gameObject = null;
 				AssetBundle assetBundle = AssetBundle;
 				m_loadedFrom = AudioResourceLoadedFrom.None;
-				bool flag = assetBundle != null;
+				if (assetBundle != null)
+				{
+					gameObject = assetBundle.LoadAsset<GameObject>(str);
+					if (gameObject != null)
+					{
+						m_loadedFrom = AudioResourceLoadedFrom.AssetBundle;
+					}
+				}
 				if (!gameObject)
 				{
 					string path = _fallbackLocation + str;
@@ -75,7 +83,10 @@ namespace Fabric
 				{
 					m_streamLoader = Object.Instantiate(gameObject);
 					AudioSource component = m_streamLoader.GetComponent<AudioSource>();
-					base.AudioClip = component.clip;
+					if (component != null)
+					{
+						base.AudioClip = component.clip;
+					}
 				}
 			}
 			if (base.AudioSource != null)
@@ -129,7 +140,7 @@ namespace Fabric
 
 		protected override void StopAudioComponent(bool notifyParent)
 		{
-			base.StopAudioComponent();
+			base.StopAudioComponent(notifyParent);
 			UnLoad();
 		}
 

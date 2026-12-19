@@ -56,8 +56,9 @@ namespace ClubPenguin
 			Object.DontDestroyOnLoad(target);
 			AudioController.Initialize();
 			Service.Set(AudioController);
-			AudioController.SetMusicVolume(Service.Get<GameSettings>().MusicVolume.GetValue());
-			AudioController.SetSFXVolume(Service.Get<GameSettings>().SfxVolume.GetValue());
+			GameSettings gameSettings = Service.Get<GameSettings>();
+			AudioController.SetMusicVolume(gameSettings.MusicEnabled.GetValue() ? gameSettings.MusicVolume.GetValue() : 0f);
+			AudioController.SetSFXVolume(gameSettings.SfxEnabled.GetValue() ? gameSettings.SfxVolume.GetValue() : 0f);
 			Finished = true;
 		}
 	}

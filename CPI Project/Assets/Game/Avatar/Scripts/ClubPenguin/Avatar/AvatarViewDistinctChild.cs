@@ -3,17 +3,21 @@ using Disney.MobileNetwork;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Avatar
 {
+	[AutoStaticsCleanup]
 	[DisallowMultipleComponent]
-	public class AvatarViewDistinctChild : AvatarBaseAsync
+	public partial class AvatarViewDistinctChild : AvatarBaseAsync
 	{
 		private Renderer rend;
 
 		private OutfitService outfitService;
 
-		private readonly ViewPart partView = new ViewPart();
+		private ViewPart partView = new ViewPart();
+
+		private ViewPart loadingPartView;
 
 		private OutfitService.Request<EquipmentViewDefinition> currentEquipmentRequest;
 
@@ -110,22 +114,25 @@ namespace ClubPenguin.Avatar
 				if (newPart.Equipment != null)
 				{
 					cleanupLoading();
+					loadingPartView = new ViewPart();
 					EquipmentModelDefinition.Part eqPart = newPart.Equipment.Parts[newPart.Index];
 					KeyValuePair<TypedAssetContentKey<EquipmentViewDefinition>, Action<EquipmentViewDefinition>>[] content = new KeyValuePair<TypedAssetContentKey<EquipmentViewDefinition>, Action<EquipmentViewDefinition>>[1]
 					{
-						AvatarView.CreatePartContent(Model, partView, newPart, eqPart)
+						AvatarView.CreatePartContent(Model, loadingPartView, newPart, eqPart)
 					};
 					List<KeyValuePair<TypedAssetContentKey<Texture2D>, Action<Texture2D>>> list = new List<KeyValuePair<TypedAssetContentKey<Texture2D>, Action<Texture2D>>>();
 					if (newPart.Decals != null)
 					{
-						AvatarView.CreateDecalContent(partView, newPart, list);
+						AvatarView.CreateDecalContent(loadingPartView, newPart, list);
 					}
 					loadingEquipmentRequest = outfitService.Load(content, outfitService.EquipmentPartCache);
 					loadingDecalRequest = outfitService.Load(list, outfitService.DecalCache);
 				}
 				else
 				{
+					cleanupLoading();
 					cleanupCurrent();
+					partView = new ViewPart();
 					BodyViewDefinition bodyViewDefinition = Model.Definition.Slots[newPart.Index].LOD[Model.LodLevel];
 					bodyViewDefinition.ApplyToViewPart(partView);
 					setupRenderer();
@@ -136,6 +143,7 @@ namespace ClubPenguin.Avatar
 			else
 			{
 				base.gameObject.SetActive(false);
+				cleanupLoading();
 				cleanupCurrent();
 				stopWork();
 			}
@@ -148,7 +156,7 @@ namespace ClubPenguin.Avatar
 
 		public void Update()
 		{
-			if (base.IsBusy && loadingEquipmentRequest.Finished && loadingDecalRequest.Finished)
+			if (base.IsBusy && loadingEquipmentRequest != null && loadingDecalRequest != null && loadingEquipmentRequest.Finished && loadingDecalRequest.Finished)
 			{
 				cleanupCurrent();
 				switchLoadingRequestsToCurrent();
@@ -188,6 +196,7 @@ namespace ClubPenguin.Avatar
 
 		private void cleanupLoading()
 		{
+			loadingPartView = null;
 			if (loadingEquipmentRequest != null)
 			{
 				outfitService.Unload(loadingEquipmentRequest);
@@ -202,6 +211,8 @@ namespace ClubPenguin.Avatar
 
 		private void switchLoadingRequestsToCurrent()
 		{
+			partView = loadingPartView;
+			loadingPartView = null;
 			currentEquipmentRequest = loadingEquipmentRequest;
 			currentDecalRequest = loadingDecalRequest;
 			loadingEquipmentRequest = null;

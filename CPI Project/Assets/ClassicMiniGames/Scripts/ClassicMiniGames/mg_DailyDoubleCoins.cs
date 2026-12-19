@@ -2,8 +2,10 @@ using System;
 using System.Globalization;
 using MinigameFramework;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public static class ClassicMinigameDoubleCoins
+[AutoStaticsCleanup]
+public static partial class ClassicMinigameDoubleCoins
 {
 	private const string GAME_KEY = "ClassicMiniGames.DailyDoubleCoins.Game";
 	private const string DATE_KEY = "ClassicMiniGames.DailyDoubleCoins.Date";

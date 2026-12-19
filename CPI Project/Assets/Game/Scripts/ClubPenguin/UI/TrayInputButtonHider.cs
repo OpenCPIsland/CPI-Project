@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(TrayInputButton))]
 	public class TrayInputButtonHider : MonoBehaviour
 	{

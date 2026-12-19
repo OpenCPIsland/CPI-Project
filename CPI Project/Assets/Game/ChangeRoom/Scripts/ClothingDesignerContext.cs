@@ -5,10 +5,12 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner
 {
-	public class ClothingDesignerContext : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class ClothingDesignerContext : MonoBehaviour
 	{
 		private static EventDispatcher eventBus;
 

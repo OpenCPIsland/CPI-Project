@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 
 namespace hg.LitJson
 {
+	[NoAutoStaticsCleanup]
 	public class JsonReader
 	{
 		private static IDictionary<int, IDictionary<int, int[]>> parse_table;

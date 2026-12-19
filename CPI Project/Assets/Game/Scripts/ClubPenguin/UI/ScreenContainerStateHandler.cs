@@ -6,9 +6,11 @@ using System;
 using System.Collections;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(LayoutElementHeightTweener))]
 	public class ScreenContainerStateHandler : MonoBehaviour, IScreenContainerStateHandler
 	{
@@ -26,17 +28,11 @@ namespace ClubPenguin.UI
 
 		private RectTransform canvasRectTransform;
 
-		private float screenHeight = -1f;
-
 		private GameObject containerBG;
 
 		private bool isOpen;
 
 		public float DEFAULT_HEIGHT = 0.34f;
-
-		[SerializeField]
-		[Tooltip("Gap kept between the top of the on screen keyboard and the chat bar.")]
-		private float keyboardMargin = 16f;
 
 		[Tweakable("UI.ScreenContainer.ShouldAnimate")]
 		public static bool ShouldAnimate = false;
@@ -179,12 +175,7 @@ namespace ClubPenguin.UI
 
 		private void setScreenContainerHeight(float normalizedHeight)
 		{
-			setScreenContainerHeight(normalizedHeight, 0f);
-		}
-
-		private void setScreenContainerHeight(float normalizedHeight, float margin)
-		{
-			layoutElementTweener.Resize(canvasRectTransform.rect.height * normalizedHeight + margin);
+			layoutElementTweener.Resize(canvasRectTransform.rect.height * normalizedHeight);
 		}
 
 		private bool onKeyboardShown(KeyboardEvents.KeyboardShown evt)
@@ -193,7 +184,7 @@ namespace ClubPenguin.UI
 			if (evt.Height > 0)
 			{
 				float screenContainerHeight = (float)evt.Height / getScreenHeight();
-				setScreenContainerHeight(screenContainerHeight, keyboardMargin);
+				setScreenContainerHeight(screenContainerHeight);
 				if (ShouldAnimate)
 				{
 					layoutElementTweener.Open();
@@ -208,12 +199,7 @@ namespace ClubPenguin.UI
 
 		private float getScreenHeight()
 		{
-			if (screenHeight < 0f)
-			{
-				AccessibilityManager accessibilityManager = Service.Get<AccessibilityManager>();
-				screenHeight = accessibilityManager.GetScreenSizeWithSoftKeys().y;
-			}
-			return screenHeight;
+			return KeyboardController.GetSystemScreenHeight();
 		}
 
 		private bool onKeyboardHidden(KeyboardEvents.KeyboardHidden evt)

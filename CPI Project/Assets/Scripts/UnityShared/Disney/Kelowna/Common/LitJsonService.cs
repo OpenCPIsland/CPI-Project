@@ -2,9 +2,11 @@ using LitJson;
 using System;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
+	[NoAutoStaticsCleanup]
 	public class LitJsonService : JsonService
 	{
 		private static readonly MethodInfo toObjectMethod = typeof(JsonMapper).GetMethod("ReadValue", BindingFlags.Static | BindingFlags.NonPublic, null, new Type[2]

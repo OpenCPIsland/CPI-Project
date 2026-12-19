@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.Threading
 {
+	[NoAutoStaticsCleanup]
 	public class Dispatcher : DispatcherBase
 	{
 		[ThreadStatic]

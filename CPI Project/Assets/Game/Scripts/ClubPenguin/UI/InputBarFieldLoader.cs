@@ -1,9 +1,11 @@
 using Disney.Kelowna.Common;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class InputBarFieldLoader : MonoBehaviour
 	{
 		public Action<InputBarField> OnInputBarFieldLoaded;

@@ -35,11 +35,13 @@ Shader "CpRemix/World/Wave Osc Scroll with Alpha no add"
 			#pragma multi_compile_fog
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-			float3 _OscDir;
-			float4 _OscAxis;
-			float _OscSpeed;
-			float _XScrollSpeed;
-			float _YScrollSpeed;
+			CBUFFER_START(UnityPerMaterial)
+			    float3 _OscDir;
+			    float4 _OscAxis;
+			    float _OscSpeed;
+			    float _XScrollSpeed;
+			    float _YScrollSpeed;
+			CBUFFER_END
 			sampler2D _MainTex;
 
 			struct v2f

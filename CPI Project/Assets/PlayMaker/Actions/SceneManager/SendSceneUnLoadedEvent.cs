@@ -5,12 +5,14 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HutongGames.PlayMaker.Actions
 {
+	[AutoStaticsCleanup]
 	[ActionCategory(ActionCategory.Scene)]
 	[Tooltip("Send an event when a scene was unloaded.")]
-	public class SendSceneUnloadedEvent : FsmStateAction
+	public partial class SendSceneUnloadedEvent : FsmStateAction
 	{
 		[RequiredField]
 		[Tooltip("The event to send when scene was unloaded")]

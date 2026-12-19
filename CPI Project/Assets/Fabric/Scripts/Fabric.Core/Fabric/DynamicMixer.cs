@@ -8,6 +8,8 @@ namespace Fabric
 	{
 		private bool _isInitialised;
 
+		private int _groupComponentsVersion = -1;
+
 		private GroupComponent[] _groupComponents;
 
 		private List<Preset> _activePresets;
@@ -280,22 +282,27 @@ namespace Fabric
 			{
 				return;
 			}
-			for (int i = 0; i < _activePresets.Count; i++)
+			for (int i = _activePresets.Count - 1; i >= 0; i--)
 			{
 				Preset preset = _activePresets[i];
 				if (!preset._isPersistent)
 				{
 					preset.Reset();
-					_activePresets.Remove(preset);
+					_activePresets.RemoveAt(i);
 				}
 			}
 		}
 
 		private void Update()
 		{
-			if (!_isInitialised)
+			if (!_isInitialised || _groupComponentsVersion != FabricManager.GroupComponentsVersion)
 			{
-				_groupComponents = FabricManager.Instance.gameObject.GetComponentsInChildren<GroupComponent>();
+				if (FabricManager.Instance == null)
+				{
+					return;
+				}
+				_groupComponents = FabricManager.Instance.gameObject.GetComponentsInChildren<GroupComponent>(true);
+				_groupComponentsVersion = FabricManager.GroupComponentsVersion;
 				_isInitialised = true;
 			}
 			if (_presetList != null)
@@ -309,34 +316,38 @@ namespace Fabric
 					}
 				}
 			}
-			if (_groupComponents == null)
+			if (_groupComponents == null || _activePresets == null)
 			{
 				return;
+			}
+			for (int k = _activePresets.Count - 1; k >= 0; k--)
+			{
+				Preset preset2 = _activePresets[k];
+				if (preset2.HasEventNameSet() && !preset2.IsEventActive() && !preset2.IsDeactivating)
+				{
+					preset2.Deactivate();
+				}
+				if (!preset2.IsActive())
+				{
+					_activePresets.RemoveAt(k);
+				}
 			}
 			for (int j = 0; j < _groupComponents.Length; j++)
 			{
 				GroupComponent groupComponent = _groupComponents[j];
+				if (groupComponent == null)
+				{
+					continue;
+				}
 				float num = 0f;
 				float num2 = 1f;
 				for (int k = 0; k < _activePresets.Count; k++)
 				{
-					Preset preset2 = _activePresets[k];
-					if (preset2.HasEventNameSet() && !preset2.IsEventActive() && !preset2.IsDeactivating)
+					GroupPreset groupComponentByID = _activePresets[k].GetGroupComponentByID(groupComponent.GetEntityId());
+					if (groupComponentByID != null)
 					{
-						preset2.Deactivate();
-					}
-					if (preset2.IsActive())
-					{
-						GroupPreset groupComponentByID = preset2.GetGroupComponentByID(groupComponent.GetInstanceID());
-						if (groupComponentByID != null)
-						{
-							num += groupComponentByID.CalculateVolume();
-							num2 *= groupComponentByID.CalculatePitch();
-						}
-					}
-					else
-					{
-						_activePresets.Remove(preset2);
+						num += groupComponentByID.CalculateVolume();
+						num2 *= groupComponentByID.CalculatePitch();
 					}
 				}
 				float value = AudioTools.DBToLinear(num);

@@ -7,11 +7,13 @@ using Disney.MobileNetwork;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.Assertions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[AutoStaticsCleanup]
 	[RequireComponent(typeof(Canvas))]
-	public class InteractInWorldIconController : MonoBehaviour
+	public partial class InteractInWorldIconController : MonoBehaviour
 	{
 		public enum InteractInWorldIconType
 		{
@@ -82,7 +84,7 @@ namespace ClubPenguin.UI
 		public static void SetInteractInWorldIconType(InteractInWorldIconType type)
 		{
 			tweakableType = type;
-			InteractInWorldIconController interactInWorldIconController = Object.FindFirstObjectByType<InteractInWorldIconController>();
+			InteractInWorldIconController interactInWorldIconController = Object.FindAnyObjectByType<InteractInWorldIconController>();
 			if (interactInWorldIconController != null)
 			{
 				interactInWorldIconController.setState(type);

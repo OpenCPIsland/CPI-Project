@@ -6,9 +6,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner.Inventory
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(Animator))]
 	public class PenguinPreviewAnimations : MonoBehaviour
 	{

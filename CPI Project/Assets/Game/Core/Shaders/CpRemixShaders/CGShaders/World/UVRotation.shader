@@ -22,10 +22,12 @@ Shader "CpRemix/World/UV Rotation Unlit (No Fog)"
 			#pragma fragment frag
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float _RotationSpeed;
+			    float _PivotX;
+			    float _PivotY;
+			CBUFFER_END
 			// Shader properties
-			float _RotationSpeed;
-			float _PivotX;
-			float _PivotY;
 			sampler2D _MainTex;
 
 			struct v2f

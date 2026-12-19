@@ -5,9 +5,11 @@ using Disney.MobileNetwork;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class EditableItemController : MonoBehaviour
 	{
 		private static readonly PrefabContentKey editableItemPrefabContentKey = new PrefabContentKey("Prefabs/EditableItems/EditableItemPrefab");

@@ -40,8 +40,10 @@ Shader "CpRemix/Particles/UnlitVertexColorAlpha"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+            CBUFFER_END
             sampler2D _MainTex;
-            float4 _MainTex_ST;
 
             struct v2f
             {

@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[ExecuteInEditMode]
 	[AddComponentMenu("Fabric/FabricManager")]
-	public class FabricManager : MonoBehaviour
+	public partial class FabricManager : MonoBehaviour
 	{
 		public enum OnApplicationPauseBehavior
 		{
@@ -15,8 +17,6 @@ namespace Fabric
 			IgnorePauseFalse,
 			IgnoreAll
 		}
-
-		public delegate void SpringBoardHandler();
 
 		private static FabricManager _instance = null;
 
@@ -158,6 +158,7 @@ namespace Fabric
 		[SerializeField]
 		public AudioSourcePool _audioSourcePoolManager;
 
+		[NoAutoStaticsCleanup]
 		[NonSerialized]
 		[HideInInspector]
 		public static bool _componentPreviewerUpdateIsActive = false;
@@ -168,9 +169,9 @@ namespace Fabric
 		
 		private bool _isInitialised;
 
-		protected static SpringBoardHandler SpringBoardEventInvoker;
-		
 		private static bool _quitting = false;
+
+		internal static int GroupComponentsVersion;
 
 		[HideInInspector]
 		public AudioListener _audioListener
@@ -191,50 +192,19 @@ namespace Fabric
 			}
 		}
 
-		public static bool IsSpringBoardEventInvokerSet
-		{
-			get
-			{
-				return SpringBoardEventInvoker != null;
-			}
-		}
-
 		public static FabricManager Instance
 		{
 			get
 			{
 				if (_instance == null)
 				{
-                    GameObject[] array = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
-                    for (int i = 0; i < array.Length; i++)
-					{
-						_instance = array[i].GetComponent<FabricManager>();
-						if (_instance != null)
-						{
-							return _instance;
-						}
-					}
+					_instance = UnityEngine.Object.FindAnyObjectByType<FabricManager>();
 				}
 				return _instance;
 			}
 			set
 			{
 				_instance = value;
-			}
-		}
-
-		public static event SpringBoardHandler _onSpringBoard
-		{
-			add
-			{
-				SpringBoardEventInvoker = (SpringBoardHandler)Delegate.Combine(SpringBoardEventInvoker, value);
-			}
-			remove
-			{
-				if (SpringBoardEventInvoker != null)
-				{
-					SpringBoardEventInvoker = (SpringBoardHandler)Delegate.Remove(SpringBoardEventInvoker, value);
-				}
 			}
 		}
 
@@ -264,7 +234,10 @@ namespace Fabric
 
 		public void OnDestroy()
 		{
-			_instance = null;
+			if (_instance == this)
+			{
+				_instance = null;
+			}
 		}
 
 		private void OnApplicationPause(bool pause)
@@ -306,7 +279,7 @@ namespace Fabric
 			_instance = this;
 			if (_VRAudioManager.HasVRSolutions())
 			{
-				FabricAudioListener fabricAudioListener = UnityEngine.Object.FindFirstObjectByType<FabricAudioListener>();
+				FabricAudioListener fabricAudioListener = UnityEngine.Object.FindAnyObjectByType<FabricAudioListener>();
 				if (fabricAudioListener != null)
 				{
 					GameObject audioListener = _VRAudioManager.GetAudioListener();
@@ -353,7 +326,7 @@ namespace Fabric
 			if (Application.isEditor)
 			{
 				CodeProfiler.enabled = true;
-				FabricManager[] array = UnityEngine.Object.FindObjectsByType<FabricManager>(FindObjectsSortMode.None);
+				FabricManager[] array = UnityEngine.Object.FindObjectsByType<FabricManager>();
 				if (array.Length > 1)
 				{
 					DebugLog.Print("More than two FabricManager instances available!!!", DebugLevel.Error);
@@ -368,7 +341,7 @@ namespace Fabric
 
 		private void Start()
 		{
-			_audioListener = UnityEngine.Object.FindFirstObjectByType<AudioListener>();
+			_audioListener = UnityEngine.Object.FindAnyObjectByType<AudioListener>();
 			VolumeMeter component = base.gameObject.GetComponent<VolumeMeter>();
 			if (component != null)
 			{
@@ -447,8 +420,12 @@ namespace Fabric
 					UpdateHierarchy(component2);
 				}
 			}
-			for (int k = 0; k < list.Count; k++)
+			for (int k = list.Count - 1; k >= 0; k--)
 			{
+				if (k >= list.Count)
+				{
+					continue;
+				}
 				bool flag2 = false;
 				for (int l = 0; l < gameObject.transform.childCount; l++)
 				{
@@ -660,7 +637,7 @@ namespace Fabric
 				}
 				else
 				{
-					DebugLog.Print("Asset [" + component.name + "] name not found", DebugLevel.Error);
+					DebugLog.Print("Asset to load is null", DebugLevel.Error);
 				}
 			}
 			else
@@ -723,11 +700,12 @@ namespace Fabric
 					}
 				}
 				DebugLog.Print("GroupComponent [" + groupComponent.name + "] registred succesfuly");
+				GroupComponentsVersion++;
 				result = true;
 			}
 			else
 			{
-				DebugLog.Print("GroupComponent [" + groupComponent.name + "] failed to register", DebugLevel.Error);
+				DebugLog.Print("GroupComponent failed to register", DebugLevel.Error);
 			}
 			return result;
 		}
@@ -744,7 +722,7 @@ namespace Fabric
 			{
 				if (!ignoreFadeOut)
 				{
-					for (int i = 0; i < _groupComponentProxies.Count; i++)
+					for (int i = _groupComponentProxies.Count - 1; i >= 0; i--)
 					{
 						GroupComponentProxy groupComponentProxy = _groupComponentProxies[i];
 						if (groupComponentProxy._groupComponent == groupComponent)
@@ -763,7 +741,7 @@ namespace Fabric
 							else
 							{
 								_components.Remove(groupComponent);
-								_components.Remove(groupComponentProxy._groupComponent);
+								_components.Add(groupComponentProxy._groupComponent);
 							}
 							Component[] childComponents = groupComponent.GetChildComponents();
 							for (int j = 0; j < childComponents.Length; j++)
@@ -801,20 +779,26 @@ namespace Fabric
 					}
 					DebugLog.Print("GroupComponent [" + groupComponent.name + "] unregistered succesfuly");
 				}
+				GroupComponentsVersion++;
 				result = false;
 			}
 			else
 			{
-				DebugLog.Print("GroupComponent [" + groupComponent.name + "] failed to unregistred", DebugLevel.Error);
+				DebugLog.Print("GroupComponent failed to unregistred", DebugLevel.Error);
 			}
 			return result;
 		}
 
 		private void UpdateGroupComponentProxies(ref Context updateContext)
 		{
-			for (int i = 0; i < _groupComponentProxiesToDestroy.Count; i++)
+			for (int i = _groupComponentProxiesToDestroy.Count - 1; i >= 0; i--)
 			{
 				GroupComponentProxy groupComponentProxy = _groupComponentProxiesToDestroy[i];
+				if (groupComponentProxy == null || groupComponentProxy._groupComponent == null)
+				{
+					_groupComponentProxiesToDestroy.RemoveAt(i);
+					continue;
+				}
 				if (!groupComponentProxy._groupComponent.IsComponentActive())
 				{
 					if (groupComponentProxy._groupComponent.ParentComponent != null)
@@ -825,7 +809,7 @@ namespace Fabric
 					{
 						_components.Remove(groupComponentProxy._groupComponent);
 					}
-					_groupComponentProxiesToDestroy.Remove(groupComponentProxy);
+					_groupComponentProxiesToDestroy.RemoveAt(i);
 					UnityEngine.Object.Destroy(groupComponentProxy.gameObject);
 				}
 			}
@@ -1059,7 +1043,7 @@ namespace Fabric
 
 		public string GetLanguageName()
 		{
-			if (_activeLanguage < 0)
+			if (_activeLanguage < 0 || _activeLanguage >= _languages.Count)
 			{
 				return "Uknown Language";
 			}
@@ -1139,7 +1123,6 @@ namespace Fabric
 		}
 		
 		
-//////////////////////From Fabric 2.5.0 /////////////
 		[HideInInspector]
 		[SerializeField]
 		public bool _enableEditorPreviewer;

@@ -1,14 +1,17 @@
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HTTP
 {
-	public class ResponseCallbackDispatcher : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class ResponseCallbackDispatcher : MonoBehaviour
 	{
 		private static ResponseCallbackDispatcher singleton = null;
 
 		private static GameObject singletonGameObject = null;
 
+		[NoAutoStaticsCleanup]
 		private static object singletonLock = new object();
 
 		public Queue requests = Queue.Synchronized(new Queue());

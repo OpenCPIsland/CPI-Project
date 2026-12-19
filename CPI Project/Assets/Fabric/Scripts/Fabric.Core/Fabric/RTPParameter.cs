@@ -1,9 +1,11 @@
 using Fabric.TimelineComponent;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[NoAutoStaticsCleanup]
 	[Serializable]
 	public class RTPParameter
 	{
@@ -73,7 +75,7 @@ namespace Fabric
 			_value = _seekTarget;
 			_defaultValue = _value;
 			_direction = 1f;
-			_ID = Name.GetHashCode();
+			_ID = EventManager.GetIDFromEventName(Name);
 		}
 
 		public void Reset(bool randomise = false)

@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DisneyMobile.CoreUnitySystems
 {
-	public class UIManager : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class UIManager : MonoBehaviour
 	{
 		public class ScreenInfo
 		{

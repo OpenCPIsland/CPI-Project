@@ -8,10 +8,12 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class ScreenController : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class ScreenController : MonoBehaviour
 	{
 		[Tooltip("height of tray when this screen is shown, as a percentage of total screen height, set to -1 to use global default value specified via TrayController script")]
 		public float TrayHeight = -1f;

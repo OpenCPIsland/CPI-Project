@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner.ItemCustomizer
 {
+	[NoAutoStaticsCleanup]
 	public class CustomizerConstants
 	{
 		public static Vector2 TEXTURE_CENTER_UV = new Vector2(0.5f, 0.5f);

@@ -4,9 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Utils
 {
+	[NoAutoStaticsCleanup]
 	public class SmartFoxEncryptor
 	{
 		private const int InitializationVectorSize = 16;
@@ -15,15 +17,13 @@ namespace ClubPenguin.Net.Utils
 
 		private static readonly RandomNumberGenerator rng = new RNGCryptoServiceProvider();
 
-		private static readonly byte[] tempInitializationVector = new byte[16];
-
 		private readonly AesManaged symmetricAlgorithm;
 
 		public SmartFoxEncryptor(byte[] key)
 		{
 			if (key.Length != 32)
 			{
-				throw new ArgumentException("Invalid key: " + BitConverter.ToString(key) + ". Must be 32 bytes long.");
+				throw new ArgumentException("Invalid key length: " + key.Length + " bytes. Must be 32 bytes long.");
 			}
 			symmetricAlgorithm = new AesManaged
 			{
@@ -67,13 +67,19 @@ namespace ClubPenguin.Net.Utils
 
 		public byte[] Encrypt(byte[] bytes)
 		{
-			rng.GetBytes(tempInitializationVector);
-			symmetricAlgorithm.IV = tempInitializationVector;
-			ICryptoTransform cryptoTransform = symmetricAlgorithm.CreateEncryptor();
-			byte[] array = cryptoTransform.TransformFinalBlock(bytes, 0, bytes.Length);
-			byte[] array2 = new byte[16 + array.Length];
-			Array.Copy(tempInitializationVector, 0, array2, 0, 16);
-			Array.Copy(array, 0, array2, 16, array.Length);
+			byte[] initializationVector = new byte[InitializationVectorSize];
+			rng.GetBytes(initializationVector);
+			byte[] array;
+			lock (symmetricAlgorithm)
+			{
+				using (ICryptoTransform cryptoTransform = symmetricAlgorithm.CreateEncryptor(symmetricAlgorithm.Key, initializationVector))
+				{
+					array = cryptoTransform.TransformFinalBlock(bytes, 0, bytes.Length);
+				}
+			}
+			byte[] array2 = new byte[InitializationVectorSize + array.Length];
+			Array.Copy(initializationVector, 0, array2, 0, InitializationVectorSize);
+			Array.Copy(array, 0, array2, InitializationVectorSize, array.Length);
 			return array2;
 		}
 
@@ -81,12 +87,17 @@ namespace ClubPenguin.Net.Utils
 		{
 			if (bytes.Length <= 16)
 			{
-				throw new ArgumentException("Invalid byte array: " + BitConverter.ToString(bytes) + ". Must be over 16 bytes long.");
+				throw new ArgumentException("Invalid byte array length: " + bytes.Length + ". Must be over 16 bytes long.");
 			}
-			Array.Copy(bytes, 0, tempInitializationVector, 0, 16);
-			symmetricAlgorithm.IV = tempInitializationVector;
-			ICryptoTransform cryptoTransform = symmetricAlgorithm.CreateDecryptor();
-			return cryptoTransform.TransformFinalBlock(bytes, 16, bytes.Length - 16);
+			byte[] initializationVector = new byte[InitializationVectorSize];
+			Array.Copy(bytes, 0, initializationVector, 0, InitializationVectorSize);
+			lock (symmetricAlgorithm)
+			{
+				using (ICryptoTransform cryptoTransform = symmetricAlgorithm.CreateDecryptor(symmetricAlgorithm.Key, initializationVector))
+				{
+					return cryptoTransform.TransformFinalBlock(bytes, InitializationVectorSize, bytes.Length - InitializationVectorSize);
+				}
+			}
 		}
 	}
 }

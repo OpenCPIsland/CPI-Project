@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public static class Localization
+[AutoStaticsCleanup]
+public static partial class Localization
 {
 	public static bool localizationHasBeenSet = false;
 

@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class PlaceableObject : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class PlaceableObject : MonoBehaviour
 	{
 		public enum SelectedState
 		{

@@ -1,7 +1,9 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public abstract class UIRect : MonoBehaviour
+[AutoStaticsCleanup]
+public abstract partial class UIRect : MonoBehaviour
 {
 	[Serializable]
 	public class AnchorPoint

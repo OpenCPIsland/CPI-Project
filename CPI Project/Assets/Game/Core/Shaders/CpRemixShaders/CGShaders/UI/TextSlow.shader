@@ -14,6 +14,7 @@ Shader "CpRemix/UI/TextSlow"
 
         [KeywordEnum(Off,Sine)] _OscMode ("Oscillation Mode", Float) = 0
         _Oscillation ("X Speed, X Amp, Y Speed, Y Amp", Vector) = (1,0.01,1,0.01)
+        [HideInInspector] _TextureSampleAdd ("Texture Sample Add", Vector) = (0,0,0,0)
     }
 
     SubShader
@@ -57,15 +58,17 @@ Shader "CpRemix/UI/TextSlow"
             #pragma multi_compile_local _OSCMODE_OFF _OSCMODE_SINE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float4 _Color;
+                float4 _TextureSampleAdd;
+                float4 _Oscillation;
+            CBUFFER_END
 
             TEXTURE2D(_MainTex);
 
             SAMPLER(sampler_MainTex);
-            float4 _MainTex_ST;
 
-            float4 _Color;
-            float4 _TextureSampleAdd;
-            float4 _Oscillation;
 
             struct appdata
             {

@@ -3,10 +3,12 @@ using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Launcher
 {
-	public class AppWindowListener : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class AppWindowListener : MonoBehaviour
 	{
 		public static bool QuitWithoutPrompt;
 
@@ -26,6 +28,16 @@ namespace ClubPenguin.Launcher
 
 		private bool isQuitting = false;
 
+		private void OnEnable()
+		{
+			Application.wantsToQuit += onApplicationWantsToQuit;
+		}
+
+		private void OnDisable()
+		{
+			Application.wantsToQuit -= onApplicationWantsToQuit;
+		}
+
 		private void Start()
 		{
 			Service.Get<EventDispatcher>().AddListener<AppWindowUtilEvents.WindowCloseClickedEvent>(onWindowCloseClicked);
@@ -37,13 +49,10 @@ namespace ClubPenguin.Launcher
 			return true;
 		}
 
-		private void OnApplicationQuit()
+		private bool onApplicationWantsToQuit()
 		{
 			Debug.LogWarning("AppWindowListener OnApplicationQuit()");
-			if (!QuitWithoutPrompt && (showQuitPrompt() || !isQuitting))
-			{
-				Application.CancelQuit();
-			}
+			return QuitWithoutPrompt || (!showQuitPrompt() && isQuitting);
 		}
 
 		private bool showQuitPrompt()

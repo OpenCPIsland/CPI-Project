@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[ExecuteInEditMode]
-	public class AudioSourcePool : MonoBehaviour
+	public partial class AudioSourcePool : MonoBehaviour
 	{
 		public interface IAudioSourcePoolListener
 		{
@@ -20,13 +22,6 @@ namespace Fabric
 		private float _fadeInTime;
 
 		private float _fadeOutTime = 0.5f;
-
-		private static AudioSourcePool _instance;
-
-		private void OnEnable()
-		{
-			AudioSourcePool audioSourcePool = _instance = FabricManager.Instance.AudioSourcePoolManager;
-		}
 
 		public static AudioSourcePool Create()
 		{
@@ -60,7 +55,7 @@ namespace Fabric
 
 		public void Resize(int count)
 		{
-			if (count > 0 && count != _audioVoicePool.Count)
+			if (count > 0 && (_audioVoicePool == null || count != _audioVoicePool.Count))
 			{
 				AudioVoice[] componentsInChildren = GetComponentsInChildren<AudioVoice>(true);
 				AudioVoice[] array = componentsInChildren;
@@ -68,6 +63,9 @@ namespace Fabric
 				{
 					Object.DestroyImmediate(audioVoice.gameObject);
 				}
+				_audioVoicePool = new Queue<AudioVoice>(count);
+				_allocatedList = new List<AudioVoice>(count);
+				_freeingVoicesList = new List<AudioVoice>(count);
 				CreateVoicePool(count);
 			}
 		}
@@ -132,34 +130,48 @@ namespace Fabric
 		{
 			if (_audioVoicePool != null)
 			{
-				for (int i = 0; i < _audioVoicePool.Count; i++)
+				while (_audioVoicePool.Count > 0)
 				{
-					Object.DestroyImmediate(_audioVoicePool.Dequeue());
+					DestroyVoice(_audioVoicePool.Dequeue());
 				}
 			}
 			if (_allocatedList != null)
 			{
 				for (int j = 0; j < _allocatedList.Count; j++)
 				{
-					Object.DestroyImmediate(_allocatedList[j]);
+					DestroyVoice(_allocatedList[j]);
 				}
+				_allocatedList.Clear();
 			}
 			if (_freeingVoicesList != null)
 			{
 				for (int k = 0; k < _freeingVoicesList.Count; k++)
 				{
-					Object.DestroyImmediate(_allocatedList[k]);
+					DestroyVoice(_freeingVoicesList[k]);
 				}
+				_freeingVoicesList.Clear();
+			}
+		}
+
+		private static void DestroyVoice(AudioVoice audioVoice)
+		{
+			if (audioVoice != null)
+			{
+				Object.DestroyImmediate(audioVoice.gameObject);
 			}
 		}
 
 		public AudioSource Alloc(Component component)
 		{
-			if (_audioVoicePool == null || _audioVoicePool.Count == 0)
+			if (_audioVoicePool == null)
 			{
 				return null;
 			}
-			AudioVoice audioVoice = _audioVoicePool.Dequeue();
+			AudioVoice audioVoice = null;
+			while (audioVoice == null && _audioVoicePool.Count > 0)
+			{
+				audioVoice = _audioVoicePool.Dequeue();
+			}
 			if (audioVoice == null)
 			{
 				return null;
@@ -187,14 +199,14 @@ namespace Fabric
 		{
 			if (_freeingVoicesList != null)
 			{
-				for (int i = 0; i < _freeingVoicesList.Count; i++)
+				for (int i = _freeingVoicesList.Count - 1; i >= 0; i--)
 				{
 					AudioVoice audioVoice = _freeingVoicesList[i];
 					audioVoice.UpdateInternal();
 					if (!audioVoice.IsPlaying())
 					{
 						Generic.SetGameObjectActive(audioVoice.gameObject, false);
-						_freeingVoicesList.Remove(audioVoice);
+						_freeingVoicesList.RemoveAt(i);
 						_audioVoicePool.Enqueue(audioVoice);
 					}
 				}
@@ -253,16 +265,6 @@ namespace Fabric
 				{
 					return _allocatedList[i];
 				}
-			}
-			return null;
-		}
-
-		private AudioSource FindAudioSource(AudioVoice audioVoice)
-		{
-			int num = _allocatedList.IndexOf(audioVoice);
-			if (num >= 0)
-			{
-				return _allocatedList[num]._audioSource;
 			}
 			return null;
 		}

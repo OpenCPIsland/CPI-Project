@@ -7,10 +7,12 @@ using System.Collections;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Gui
 {
-	public class TrayController : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class TrayController : MonoBehaviour
 	{
 		private enum TrayState
 		{

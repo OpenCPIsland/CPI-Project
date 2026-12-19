@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[AddComponentMenu("Fabric/Utils/InGameMixer")]
-	public class InGameMixer : MonoBehaviour
+	public partial class InGameMixer : MonoBehaviour
 	{
 		private Vector2 scrollPosition = default(Vector2);
 
@@ -13,8 +15,10 @@ namespace Fabric
 
 		private float slotHeight = 500f;
 
+		[NoAutoStaticsCleanup]
 		private static GUIStyle thumbStyle = new GUIStyle();
 
+		[NoAutoStaticsCleanup]
 		private static GUIStyle backgroundStyle = new GUIStyle();
 
 		public float scale = 1f;
@@ -202,19 +206,9 @@ namespace Fabric
 		private void Update()
 		{
 			// Use the new Input System for key press detection
-			if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
+			if (Debug.isDebugBuild && Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
 			{
-				if (toggleMixer)
-				{
-					toggleMixer = false;
-					Debug.Log("Mixer off");
-				}
-				else
-				{
-					toggleMixer = true;
-					Debug.Log("Mixer On");
-				}
-				Debug.Log("Mixer toggled");
+				toggleMixer = !toggleMixer;
 			}
 		}
 	}

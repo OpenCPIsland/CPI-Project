@@ -1,8 +1,10 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Tweaker.AssemblyScanner
 {
-	public class BoundInstance<T> : IBoundInstance where T : class
+	[AutoStaticsCleanup]
+	public partial class BoundInstance<T> : IBoundInstance where T : class
 	{
 		private readonly uint uniqueId;
 

@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Internal/Draw Call")]
 [ExecuteInEditMode]
-public class UIDrawCall : MonoBehaviour
+public partial class UIDrawCall : MonoBehaviour
 {
 	public enum Clipping
 	{
@@ -92,6 +94,7 @@ public class UIDrawCall : MonoBehaviour
 
 	private static List<int[]> mCache = new List<int[]>(10);
 
+	[NoAutoStaticsCleanup]
 	private static string[] ClipRange = new string[4]
 	{
 		"_ClipRange0",
@@ -100,6 +103,7 @@ public class UIDrawCall : MonoBehaviour
 		"_ClipRange4"
 	};
 
+	[NoAutoStaticsCleanup]
 	private static string[] ClipArgs = new string[4]
 	{
 		"_ClipArgs0",

@@ -1,10 +1,12 @@
 using ClubPenguin.Cinematography;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class ModelRenderer
+	[AutoStaticsCleanup]
+	public partial class ModelRenderer
 	{
 		public enum OrthographicOption
 		{
@@ -164,7 +166,6 @@ namespace ClubPenguin
 			camera.backgroundColor = new Color(1f, 1f, 1f, 0f);
 			camera.orthographic = config.IsOrthographic;
 			camera.fieldOfView = config.FieldOfView;
-			camera.useOcclusionCulling = config.UseOcclusionCulling;
 			CameraCullingMaskHelper.SetSingleLayer(camera, "IconRender");
 			if (config.UseSolidBackground)
 			{

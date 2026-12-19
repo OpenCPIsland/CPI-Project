@@ -30,8 +30,10 @@ Shader "CpRemix/Particles/Alpha Blended No Fog"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+            CBUFFER_END
             sampler2D _MainTex;
-            float4 _MainTex_ST;
 
             struct appdata_t
             {

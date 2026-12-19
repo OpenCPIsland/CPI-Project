@@ -1,9 +1,11 @@
 using Disney.Kelowna.Common.DataModel;
 using Disney.MobileNetwork;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Igloo
 {
+	[NoAutoStaticsCleanup]
 	public static class IglooButtonUtils
 	{
 		private enum ButtonState

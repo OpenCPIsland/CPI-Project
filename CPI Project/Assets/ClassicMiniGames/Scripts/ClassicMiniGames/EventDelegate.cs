@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 [Serializable]
 public class EventDelegate
 {
@@ -34,13 +36,13 @@ public class EventDelegate
 					cached = true;
 					fieldInfo = null;
 					propInfo = null;
-					if (obj != null && !string.IsNullOrEmpty(field))
+					if (obj != null && !string.IsNullOrEmpty(this.field))
 					{
 						Type type = obj.GetType();
-						propInfo = type.GetProperty(field);
+						propInfo = type.GetProperty(this.field);
 						if (propInfo == null)
 						{
-							fieldInfo = type.GetField(field);
+							fieldInfo = type.GetField(this.field);
 						}
 					}
 				}

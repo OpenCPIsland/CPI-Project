@@ -3,8 +3,10 @@ using System.Diagnostics;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
+using Unity.Scripting.LifecycleManagement;
 
-public static class NGUITools
+[AutoStaticsCleanup]
+public static partial class NGUITools
 {
     private static AudioListener mListener;
 
@@ -12,6 +14,7 @@ public static class NGUITools
 
     private static float mGlobalVolume = 1f;
 
+    [NoAutoStaticsCleanup]
     private static Vector3[] mSides = new Vector3[4];
 
     private static string GetPlatformKey(string key)
@@ -89,7 +92,7 @@ public static class NGUITools
         {
             if (mListener == null || !GetActive(mListener))
             {
-                AudioListener[] array = UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+                AudioListener[] array = UnityEngine.Object.FindObjectsByType<AudioListener>();
                 if (array != null)
                 {
                     for (int i = 0; i < array.Length; i++)
@@ -106,7 +109,7 @@ public static class NGUITools
                     Camera camera = Camera.main;
                     if (camera == null)
                     {
-                        camera = UnityEngine.Object.FindFirstObjectByType<Camera>();
+                        camera = UnityEngine.Object.FindAnyObjectByType<Camera>();
                     }
                     if (camera != null)
                     {
@@ -189,7 +192,7 @@ public static class NGUITools
 
     public static T[] FindActive<T>() where T : Component
     {
-        return UnityEngine.Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+        return UnityEngine.Object.FindObjectsByType<T>();
     }
 
     public static Camera FindCameraForLayer(int layer)
@@ -821,7 +824,7 @@ public static class NGUITools
 
     public static void Broadcast(string funcName)
     {
-        GameObject[] array = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        GameObject[] array = UnityEngine.Object.FindObjectsByType<GameObject>();
         int i = 0;
         for (int num = array.Length; i < num; i++)
         {
@@ -831,7 +834,7 @@ public static class NGUITools
 
     public static void Broadcast(string funcName, object param)
     {
-        GameObject[] array = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        GameObject[] array = UnityEngine.Object.FindObjectsByType<GameObject>();
         int i = 0;
         for (int num = array.Length; i < num; i++)
         {

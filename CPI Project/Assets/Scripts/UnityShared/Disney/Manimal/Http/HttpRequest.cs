@@ -9,9 +9,11 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Manimal.Http
 {
+	[NoAutoStaticsCleanup]
 	public class HttpRequest : IHttpRequest
 	{
 		private class TimeOutState

@@ -11,9 +11,11 @@ using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	public class SceneTransitionService : MonoBehaviour
 	{
 		public enum SceneArgs

@@ -63,7 +63,7 @@ namespace Fabric.TimelineComponent
 		{
 			_value = _seekTarget;
 			_defaultValue = _value;
-			_ID = _name.GetHashCode();
+			_ID = EventManager.GetIDFromEventName(_name);
 		}
 
 		public void Reset()

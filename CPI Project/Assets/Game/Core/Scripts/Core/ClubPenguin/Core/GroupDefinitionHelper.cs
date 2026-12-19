@@ -1,10 +1,12 @@
 using ClubPenguin.Core.StaticGameData;
 using Disney.MobileNetwork;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Core
 {
-	public static class GroupDefinitionHelper
+	[AutoStaticsCleanup]
+	public static partial class GroupDefinitionHelper
 	{
 		private static Dictionary<string, GroupDefinition> _groups = null;
 

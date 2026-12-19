@@ -12,9 +12,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	public class MembershipController : MonoBehaviour
 	{
 		private const string ARE_YOU_SURE_TRIAL_PROMPT_ID = "MembershipAreYouSureTrialPrompt";

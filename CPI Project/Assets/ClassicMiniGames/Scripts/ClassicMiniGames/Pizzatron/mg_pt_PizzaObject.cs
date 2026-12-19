@@ -1,8 +1,10 @@
 using System.Linq;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Pizzatron
 {
+	[NoAutoStaticsCleanup]
 	public class mg_pt_PizzaObject : MonoBehaviour
 	{
 		private const float SPLOTCH_RADIUS_PERCENT = 0.2f;

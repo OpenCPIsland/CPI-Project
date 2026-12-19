@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
@@ -564,6 +565,7 @@ namespace ClubPenguin.Net.Lan
 		}
 	}
 
+	[NoAutoStaticsCleanup]
 	public sealed class LanBots
 	{
 		private sealed class LastSample
@@ -2103,7 +2105,8 @@ namespace ClubPenguin.Net.Lan
 		}
 	}
 
-	public sealed class LanBot
+	[AutoStaticsCleanup]
+	public sealed partial class LanBot
 	{
 		private const byte ActMove = 0;
 
@@ -2415,10 +2418,12 @@ namespace ClubPenguin.Net.Lan
 
 		private static readonly string[] Snacks = new string[32] { "PizzaSingle", "SpicyPizzaSingle", "PizzaPlanetSingle", "HotChocolateSingle", "SquidStickSingle", "SeaweedSmoothieSingle", "RainbowSmoothieSingle", "FishdogSingle", "StinkyCheeseSingle", "CandyCaneSingle", "FluffyCakeSingle", "IceCreamSingle", "Popscorn", "BirthdayCakeSingle", "20thBirthdayCakeSingle", "ZootopiaPawpsicle", "FindingDoryBubbleWand", "MonstersScareCanister", "FrozenSnowflake", "FireHydrant", "Firework", "SuperFirework", "HolidayFirework", "GlowStickYellow", "GlowStickPink", "GlowStickRainbow", "GlowStickMint", "HalloweenBasketOrange", "HalloweenBasketPurple", "HalloweenBasketGreen", "Science_BeakerSingle", "Science_BeakerGreenSingle" };
 
+		[NoAutoStaticsCleanup]
 		private static readonly HashSet<string> HeldSnacks = new HashSet<string> { "PizzaPlanetSingle" };
 
 		private static readonly string[] Trays = new string[23] { "BirthdayCakeGroup", "HotChocolateGroup", "PizzaGroup", "SquidStickGroup", "StinkyCheeseTray", "FishdogGroup", "GlowstickPack", "PizzaPlanetGroup", "SeaweedSmoothieTray", "SpicyPizzaGroup", "HalloweenBasketTray", "HotChocolateGroupNonMember", "PizzaGroupNonMember", "SquidStickGroupNonMember", "CandyCane", "FluffyCakeTray", "RainbowSmoothieTray", "BirthdayCakeGroupNonMember", "IceCreamTray", "PopscornTray", "20thBirthdayCakeGroup", "Science_BeakerGroup", "Science_BeakerGreenGroup" };
 
+		[NoAutoStaticsCleanup]
 		private static readonly HashSet<string> TraySet = new HashSet<string>(Trays);
 
 		private bool snackHeld;
@@ -2622,6 +2627,7 @@ namespace ClubPenguin.Net.Lan
 			}
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly HashSet<string> GreetingWords = new HashSet<string>
 		{
 			"hi",
@@ -5177,7 +5183,8 @@ namespace ClubPenguin.Net.Lan
 		}
 	}
 
-	internal static class LanBotRunParams
+	[AutoStaticsCleanup]
+	internal static partial class LanBotRunParams
 	{
 		public static volatile float JogSpeedF = 3.25f;
 

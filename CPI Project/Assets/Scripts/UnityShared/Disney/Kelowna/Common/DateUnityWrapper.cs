@@ -32,6 +32,10 @@ namespace Disney.Kelowna.Common
 
 		public void OnAfterDeserialize()
 		{
+			if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > DateTime.DaysInMonth(year, month))
+			{
+				return;
+			}
 			TimeStampInMilliseconds = new DateTime(year, month, day).GetTimeInMilliseconds();
 		}
 

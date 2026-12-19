@@ -9,9 +9,11 @@ using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class ItemRewardPopupHalf : AnimatedPopup
 	{
 		private const string CLAIM_TOKEN = "Rewards.PopupLite.ClaimItem";

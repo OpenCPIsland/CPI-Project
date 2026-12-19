@@ -1,9 +1,12 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Tweaker.UI
 {
-	public struct CubeCoord
+	[AutoStaticsCleanup]
+	public partial struct CubeCoord
 	{
+		[NoAutoStaticsCleanup]
 		public static CubeCoord[] Directions = new CubeCoord[6]
 		{
 			new CubeCoord(1, -1, 0),
@@ -14,6 +17,7 @@ namespace Tweaker.UI
 			new CubeCoord(0, -1, 1)
 		};
 
+		[NoAutoStaticsCleanup]
 		public static CubeCoord Origin = new CubeCoord(0, 0, 0);
 
 		public int x;

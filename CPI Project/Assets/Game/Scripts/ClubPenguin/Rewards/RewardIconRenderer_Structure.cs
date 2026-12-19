@@ -4,9 +4,11 @@ using Disney.MobileNetwork;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class RewardIconRenderer_Structure : IRewardIconRenderer
 	{
 		private static PrefabContentKey structureInstanceKey = new PrefabContentKey("Rewards/RewardPopup/RewardDecorationStructureInstancesItem");

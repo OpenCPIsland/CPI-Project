@@ -4,9 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DeviceDB
 {
+	[NoAutoStaticsCleanup]
 	internal static class BinarySerializer
 	{
 		private enum FieldTypeId : byte

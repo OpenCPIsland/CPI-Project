@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
 
 namespace Disney.MobileNetwork
 {
-	public static class Service
+	[AutoStaticsCleanup]
+	public static partial class Service
 	{
+		[NoAutoStaticsCleanup]
 		private static List<IServiceWrapper> serviceWrapperList;
 
 		public static IEnumerable<object> AllServices
@@ -44,6 +48,12 @@ namespace Disney.MobileNetwork
 		public static bool IsSet<T>()
 		{
 			return ServiceWrapper<T>.instance != null;
+		}
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetOnPlayModeStart()
+		{
+			ResetAll();
 		}
 
 		public static void ResetAll()

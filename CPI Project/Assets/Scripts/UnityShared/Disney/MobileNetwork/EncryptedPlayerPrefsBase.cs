@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.MobileNetwork
 {
-	internal abstract class EncryptedPlayerPrefsBase : IEncryptedPlayerPrefs
+	[AutoStaticsCleanup]
+	internal abstract partial class EncryptedPlayerPrefsBase : IEncryptedPlayerPrefs
 	{
 		protected string[] m_secondLevel;
 

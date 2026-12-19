@@ -731,6 +731,10 @@ case LocomotionAction.Sprint:
 					}
 				}
 				timeSinceLastPhysicsCheck = 0f;
+				if (base.transform.parent != null)
+				{
+					Physics.SyncTransforms();
+				}
 				prevPosition = base.transform.position;
 				characterController.Move(vector2 * Time.deltaTime);
 			}

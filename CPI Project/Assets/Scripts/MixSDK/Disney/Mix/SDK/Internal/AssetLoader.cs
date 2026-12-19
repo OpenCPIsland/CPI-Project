@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
-	public class AssetLoader : IAssetLoader
+	[AutoStaticsCleanup]
+	public partial class AssetLoader : IAssetLoader
 	{
 		private enum WwwCallResult
 		{
@@ -25,6 +27,7 @@ namespace Disney.Mix.SDK.Internal
 
 		private const int MaxServerErrorAttempts = 1;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, string> emptyHeaders = new Dictionary<string, string>();
 
 		private readonly AbstractLogger logger;

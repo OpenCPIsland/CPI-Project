@@ -572,6 +572,14 @@ public class GUIDReplacer : EditorWindow
                 continue;
             }
 
+            bool wasSingle = importer.spriteImportMode != SpriteImportMode.Multiple;
+            if (wasSingle)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Multiple;
+                importer.SaveAndReimport();
+            }
+
             var factory = new SpriteDataProviderFactories();
             factory.Init();
             var dataProvider = factory.GetSpriteEditorDataProviderFromObject(importer);
@@ -584,7 +592,7 @@ public class GUIDReplacer : EditorWindow
 
             dataProvider.InitSpriteEditorDataProvider();
 
-            List<SpriteRect> spriteRects = new List<SpriteRect>(dataProvider.GetSpriteRects());
+            List<SpriteRect> spriteRects = wasSingle ? new List<SpriteRect>() : new List<SpriteRect>(dataProvider.GetSpriteRects());
             Dictionary<string, SpriteRect> existingSprites = spriteRects.ToDictionary(x => x.name, x => x);
 
             var pathsForThisTexture = foundAssetPaths.Where(p =>
@@ -621,6 +629,7 @@ public class GUIDReplacer : EditorWindow
                     else
                     {
                         spriteRect.rect = sprite.rect;
+                        spriteRect.alignment = SpriteAlignment.Custom;
                         spriteRect.pivot = new Vector2(sprite.pivot.x / sprite.rect.width, sprite.pivot.y / sprite.rect.height);
                         spriteRect.border = sprite.border;
                     }
@@ -2050,13 +2059,13 @@ public class GUIDReplacer : EditorWindow
         }
 
         string[] materialGuids = AssetDatabase.FindAssets("t:Material", new[] { "Assets" });
-        HashSet<int> processedMaterials = new HashSet<int>();
+        HashSet<EntityId> processedMaterials = new HashSet<EntityId>();
         foreach (string materialGuid in materialGuids)
         {
             string assetPath = AssetDatabase.GUIDToAssetPath(materialGuid);
             foreach (Material material in AssetDatabase.LoadAllAssetsAtPath(assetPath).OfType<Material>())
             {
-                if (!processedMaterials.Add(material.GetInstanceID()))
+                if (!processedMaterials.Add(material.GetEntityId()))
                     continue;
 
                 bool materialModified = false;

@@ -6,6 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using ClubPenguin.Analytics;
 using DevonLocalization.Core;
+using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
@@ -93,6 +94,12 @@ namespace ClubPenguin.Launcher
 		private Process startWindowsClientInstallProcess()
 		{
 			string clientDownloadLocation = LauncherPaths.GetClientDownloadLocation();
+			string expectedHash = Service.Get<LoadingHandler>().ClientManifestEntry.ContentHash;
+			if (string.IsNullOrEmpty(expectedHash) || !File.Exists(clientDownloadLocation) || !string.Equals(ContentHash.CalculateHashForFile(false, clientDownloadLocation), expectedHash, StringComparison.Ordinal))
+			{
+				showError("Client installer '" + clientDownloadLocation + "' failed its hash check, not running it.");
+				return null;
+			}
 			setupLogPath = Path.Combine(Application.temporaryCachePath, "setup.log");
 			string clientInstallResponseFileLocation = LauncherPaths.GetClientInstallResponseFileLocation();
 			clientInstallResponseFileLocation = clientInstallResponseFileLocation.Replace('/', '\\');

@@ -4,9 +4,19 @@ namespace Foundation.Unity
 {
 	public static class ComponentExtensions
 	{
+		private static bool isRuntimeInstance(Object obj)
+		{
+#if UNITY_EDITOR
+			return !UnityEditor.EditorUtility.IsPersistent(obj);
+#else
+			string name = obj.name;
+			return name.EndsWith(" (Instance)") || name.EndsWith("(Clone)");
+#endif
+		}
+
 		public static void DestroyIfInstance(Object obj)
 		{
-			if (obj != null && obj.GetInstanceID() < 0)
+			if (obj != null && isRuntimeInstance(obj))
 			{
 				Object.Destroy(obj);
 			}
@@ -14,7 +24,7 @@ namespace Foundation.Unity
 
 		public static void DestroyIfAsset(Object obj)
 		{
-			if (obj != null && obj.GetInstanceID() >= 0 && obj.GetType() != typeof(GameObject))
+			if (obj != null && !isRuntimeInstance(obj) && obj.GetType() != typeof(GameObject))
 			{
 				Resources.UnloadAsset(obj);
 			}
@@ -24,7 +34,7 @@ namespace Foundation.Unity
 		{
 			if (obj != null)
 			{
-				if (obj.GetInstanceID() < 0)
+				if (isRuntimeInstance(obj))
 				{
 					Object.Destroy(obj);
 				}

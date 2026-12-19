@@ -31,6 +31,9 @@ Shader "CpRemix/UI/TextureWithMaskAndDetail"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+            CBUFFER_END
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -39,7 +42,6 @@ Shader "CpRemix/UI/TextureWithMaskAndDetail"
             TEXTURE2D(_DetailTex);
             SAMPLER(sampler_DetailTex);
 
-            half4 _Color;
 
             struct appdata
             {

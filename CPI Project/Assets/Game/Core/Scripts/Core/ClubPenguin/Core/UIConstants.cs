@@ -1,7 +1,10 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace ClubPenguin.Core
 {
 	public static class UIConstants
 	{
+		[NoAutoStaticsCleanup]
 		public static class LayerSortingOrders
 		{
 			public static int HUD = 2;
@@ -21,6 +24,7 @@ namespace ClubPenguin.Core
 			public static int SYSTEM = 9;
 		}
 
+		[NoAutoStaticsCleanup]
 		public static class Tags
 		{
 			public static string GUI_CAMERA = "UICamera";

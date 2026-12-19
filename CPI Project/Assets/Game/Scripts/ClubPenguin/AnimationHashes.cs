@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public static class AnimationHashes
+	[AutoStaticsCleanup]
+	public static partial class AnimationHashes
 	{
 		[StructLayout(LayoutKind.Sequential, Size = 1)]
 		public struct Params

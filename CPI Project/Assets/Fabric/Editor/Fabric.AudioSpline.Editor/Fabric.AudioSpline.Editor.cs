@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 [assembly: AssemblyProduct("Fabric.AudioSpline.Editor")]
-[assembly: AssemblyCopyright("Copyright © TazMan-Audio 2026")]
+[assembly: AssemblyCopyright("Copyright © TazMan-Audio 2027")]
 [assembly: RuntimeCompatibility(WrapNonExceptionThrows = true)]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
@@ -16,8 +16,8 @@ using UnityEngine;
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyTitle("Fabric.AudioSpline.Editor")]
 [assembly: Guid("2bf2dc8d-1d42-4603-9a10-0d9d0fd143eb")]
-[assembly: AssemblyFileVersion("4.0.1.0")]
-[assembly: AssemblyVersion("4.0.1.0")]
+[assembly: AssemblyFileVersion("5.0.0.0")]
+[assembly: AssemblyVersion("5.0.0.0")]
 namespace Fabric
 {
 	public class DefaultHandles
@@ -26,15 +26,11 @@ namespace Fabric
 		{
 			get
 			{
-				Type typeFromHandle = typeof(Tools);
-				FieldInfo field = typeFromHandle.GetField("s_Hidden", BindingFlags.Static | BindingFlags.NonPublic);
-				return (bool)field.GetValue(null);
+				return Tools.hidden;
 			}
 			set
 			{
-				Type typeFromHandle = typeof(Tools);
-				FieldInfo field = typeFromHandle.GetField("s_Hidden", BindingFlags.Static | BindingFlags.NonPublic);
-				field.SetValue(null, value);
+				Tools.hidden = value;
 			}
 		}
 	}
@@ -144,19 +140,16 @@ namespace Fabric
 			}
 		}
 
+		private const int HANDLE_CONTROL_HINT = 0x46415350;
+
 		private void OnSceneGUI()
 		{
-			//IL_006f: Unknown result type (might be due to invalid IL or missing references)
-			//IL_0076: Expected O, but got Unknown
-			//IL_0097: Unknown result type (might be due to invalid IL or missing references)
-			//IL_009e: Expected O, but got Unknown
-			int hashCode = GetHashCode();
 			for (int i = 0; i < _audioSpline._CRSpline.pts.Length; i++)
 			{
 				Vector3 vector = _audioSpline._CRSpline.pts[i].transform.position;
 				Handles.Label(vector, _audioSpline._CRSpline.pts[i].name);
 				float handleSize = HandleUtility.GetHandleSize(vector);
-				int controlID = GUIUtility.GetControlID(hashCode, FocusType.Passive);
+				int controlID = GUIUtility.GetControlID(HANDLE_CONTROL_HINT, FocusType.Passive);
 				bool flag = UnityEngine.Event.current.type == EventType.Used;
 				Handles.CapFunction val = Handles.SphereHandleCap;
 				if (i == 0 || i == _audioSpline._CRSpline.pts.Length - 1)
@@ -168,7 +161,7 @@ namespace Fabric
 				{
 					vector = Handles.PositionHandle(vector, Quaternion.identity);
 				}
-				int controlID2 = GUIUtility.GetControlID(hashCode, FocusType.Passive);
+				int controlID2 = GUIUtility.GetControlID(HANDLE_CONTROL_HINT, FocusType.Passive);
 				bool flag2 = !flag && UnityEngine.Event.current.type == EventType.Used;
 				if ((controlID < GUIUtility.hotControl && GUIUtility.hotControl < controlID2) || flag2)
 				{
@@ -184,13 +177,6 @@ namespace Fabric
 
 		public override void OnInspectorGUI()
 		{
-			GUILayout.BeginHorizontal("Box");
-			GUILayout.FlexibleSpace();
-			if (GUILayout.Button("?", GUILayout.MaxHeight(15f), GUILayout.MaxWidth(20f)))
-			{
-				Application.OpenURL("http://tazman-audio.screenstepslive.com/s/Docs/m/Fabric/l/290618-audiospline");
-			}
-			GUILayout.EndHorizontal();
 			if (!(_audioSpline == null))
 			{
 				GUILayout.BeginVertical("Box");

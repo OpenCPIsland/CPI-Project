@@ -3,9 +3,11 @@ using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using HutongGames.PlayMaker;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	[ActionCategory("Cinematography")]
 	public class IrisInOutAction : FsmStateAction
 	{

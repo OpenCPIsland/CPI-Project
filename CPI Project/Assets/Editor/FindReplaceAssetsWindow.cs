@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Disney.Kelowna.Common;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public class FindReplaceAssetsWindow : EditorWindow
@@ -10,8 +11,13 @@ public class FindReplaceAssetsWindow : EditorWindow
 	private static readonly HashSet<string> TextExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 	{
 		".asmdef", ".asmref", ".asset", ".c", ".cginc", ".compute", ".config", ".csv", ".cs", ".glsl",
-		".h", ".hlsl", ".html", ".ini", ".js", ".md", ".shader", ".sql", ".text",
-		".txt", ".uss", ".uxml", ".xml", ".yaml", ".yml"
+		".h", ".hlsl", ".html", ".ini", ".js", ".md", ".prefab", ".shader", ".sql", ".text",
+		".txt", ".unity", ".uss", ".uxml", ".xml", ".yaml", ".yml"
+	};
+
+	private static readonly HashSet<string> SerializedYamlExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+	{
+		".prefab", ".unity"
 	};
 
 	private string findText = "";
@@ -30,7 +36,7 @@ public class FindReplaceAssetsWindow : EditorWindow
 		findText = EditorGUILayout.TextField("Find", findText);
 		replaceText = EditorGUILayout.TextField("Replace with", replaceText);
 
-		EditorGUILayout.HelpBox("Scans common text file types. Binary assets are skipped.", MessageType.Info);
+		EditorGUILayout.HelpBox("Scans common text file types, including prefabs and scenes. Binary assets and open scenes with unsaved changes are skipped.", MessageType.Info);
 		if (!string.IsNullOrEmpty(resultText))
 			EditorGUILayout.LabelField(resultText);
 
@@ -104,6 +110,22 @@ public class FindReplaceAssetsWindow : EditorWindow
 				if (count == 0)
 					continue;
 
+				string extension = Path.GetExtension(file);
+				if (SerializedYamlExtensions.Contains(extension))
+				{
+					if (!original.StartsWith("%YAML", StringComparison.Ordinal))
+					{
+						skippedFiles.Add(file + ": not serialized as text.");
+						continue;
+					}
+
+					if (string.Equals(extension, ".unity", StringComparison.OrdinalIgnoreCase) && IsDirtyOpenScene(file))
+					{
+						skippedFiles.Add(file + ": scene is open with unsaved changes. Save it and run again.");
+						continue;
+					}
+				}
+
 				File.WriteAllText(file, original.Replace(findText, replaceText));
 				changedFiles++;
 				replacements += count;
@@ -128,6 +150,22 @@ public class FindReplaceAssetsWindow : EditorWindow
 			resultText += " Could not process " + skippedFiles.Count + " file(s); see the Console.";
 			Debug.LogWarning("Find and Replace could not process:\n" + string.Join("\n", skippedFiles.ToArray()));
 		}
+	}
+
+	private static bool IsDirtyOpenScene(string file)
+	{
+		string fullPath = Path.GetFullPath(file);
+		for (int i = 0; i < EditorSceneManager.sceneCount; i++)
+		{
+			UnityEngine.SceneManagement.Scene scene = EditorSceneManager.GetSceneAt(i);
+			if (!scene.isDirty || string.IsNullOrEmpty(scene.path))
+				continue;
+
+			string scenePath = Path.GetFullPath(Path.Combine(Directory.GetParent(Application.dataPath).FullName, scene.path));
+			if (string.Equals(scenePath, fullPath, StringComparison.OrdinalIgnoreCase))
+				return true;
+		}
+		return false;
 	}
 
 	private static int ReplaceClientInfoStrings(ClientInfo clientInfo, string findText, string replaceText)

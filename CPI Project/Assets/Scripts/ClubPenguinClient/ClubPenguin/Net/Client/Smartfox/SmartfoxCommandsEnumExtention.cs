@@ -2,9 +2,11 @@ using Disney.LaunchPadFramework;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client.Smartfox
 {
+	[NoAutoStaticsCleanup]
 	internal static class SmartfoxCommandsEnumExtention
 	{
 		private static Dictionary<SmartfoxCommand, string> commandMap;

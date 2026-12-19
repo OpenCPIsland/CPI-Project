@@ -2,10 +2,12 @@ using Disney.LaunchPadFramework;
 using System;
 using System.Runtime.InteropServices;
 using UnityEngine.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.MobileNetwork
 {
-    public class MemoryMonitorWindowsManager : MemoryMonitorManager
+    [AutoStaticsCleanup]
+    public partial class MemoryMonitorWindowsManager : MemoryMonitorManager
     {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
         public static bool Enabled = true;

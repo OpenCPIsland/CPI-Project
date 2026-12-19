@@ -6,10 +6,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
-	public class CustomGraphicsService
+	[AutoStaticsCleanup]
+	public partial class CustomGraphicsService
 	{
 		public const string RenderScalePlayerPrefsKey = "cp.RenderScale";
 		private const float DefaultRenderScale = 1f;

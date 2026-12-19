@@ -1,10 +1,12 @@
 using AnimationOrTween;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
 [AddComponentMenu("NGUI/Interaction/Play Animation")]
-public class UIPlayAnimation : MonoBehaviour
+public partial class UIPlayAnimation : MonoBehaviour
 {
 	public static UIPlayAnimation current = null;
 

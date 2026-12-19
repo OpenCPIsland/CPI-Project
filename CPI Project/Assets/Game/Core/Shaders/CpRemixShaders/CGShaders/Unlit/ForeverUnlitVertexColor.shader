@@ -26,6 +26,9 @@ Shader "Unlit/ForeverUnlitVertexColor" {
 			#pragma fragment frag
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			CBUFFER_START(UnityPerMaterial)
+			    float4 _MainTex_ST;
+			CBUFFER_END
 			struct v2f
 			{
 				float2 texcoord : TEXCOORD0;
@@ -37,7 +40,6 @@ Shader "Unlit/ForeverUnlitVertexColor" {
 				float4 sv_target : SV_Target0;
 			};
 			// $Globals ConstantBuffers for Vertex Shader
-			float4 _MainTex_ST;
 			// $Globals ConstantBuffers for Fragment Shader
 			// Custom ConstantBuffers for Vertex Shader
 			// Custom ConstantBuffers for Fragment Shader

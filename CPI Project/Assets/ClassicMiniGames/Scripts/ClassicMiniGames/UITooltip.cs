@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/UI/Tooltip")]
-public class UITooltip : MonoBehaviour
+public partial class UITooltip : MonoBehaviour
 {
 	protected static UITooltip mInstance;
 

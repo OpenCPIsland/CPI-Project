@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Consolation
 {
-	internal class Console : MonoBehaviour
+	[AutoStaticsCleanup]
+	internal partial class Console : MonoBehaviour
 	{
 		private struct Log
 		{
@@ -23,6 +25,7 @@ namespace Consolation
 		private bool collapse;
 		private float visibilityChanged = 0f;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<LogType, Color> logTypeColors = new Dictionary<LogType, Color>
 		{
 			{ LogType.Assert, Color.white },

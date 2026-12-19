@@ -38,7 +38,7 @@ namespace Disney.Kelowna.Common
 
 		private readonly Dictionary<string, Item> cache = new Dictionary<string, Item>();
 
-		private readonly Dictionary<int, SubItem> subCache = new Dictionary<int, SubItem>();
+		private readonly Dictionary<EntityId, SubItem> subCache = new Dictionary<EntityId, SubItem>();
 
 		private readonly Action<T, List<UnityEngine.Object>> releaseDelegate;
 
@@ -135,7 +135,7 @@ namespace Disney.Kelowna.Common
 				{
 					if (!(item == null))
 					{
-						int instanceID = item.GetInstanceID();
+						EntityId instanceID = item.GetEntityId();
 						if (!subCache.ContainsKey(instanceID))
 						{
 							SubItem subItem = new SubItem();
@@ -201,7 +201,7 @@ namespace Disney.Kelowna.Common
 				{
 					if (!(item == null))
 					{
-						int instanceID = item.GetInstanceID();
+						EntityId instanceID = item.GetEntityId();
 						SubItem value;
 						if (subCache.TryGetValue(instanceID, out value))
 						{
@@ -233,7 +233,7 @@ namespace Disney.Kelowna.Common
 				stringBuilder.AppendFormat("{0}: {1}\n", item.Key, item.Value.RefCount);
 			}
 			stringBuilder.AppendLine("Sub Cache:");
-			foreach (KeyValuePair<int, SubItem> item2 in subCache)
+			foreach (KeyValuePair<EntityId, SubItem> item2 in subCache)
 			{
 				stringBuilder.AppendFormat("{0}: {1}\n", item2.Value.Value, item2.Value.RefCount);
 			}

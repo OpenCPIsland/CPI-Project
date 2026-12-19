@@ -1,7 +1,9 @@
 using Disney.Kelowna.Common;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class RewardPopupConstants
 	{
 		public const string TWEEN_DESTINATION_CUSTOMIZER = "MainNavButton_Profile";

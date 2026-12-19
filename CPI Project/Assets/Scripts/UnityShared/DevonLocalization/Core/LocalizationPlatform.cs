@@ -1,7 +1,11 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace DevonLocalization.Core
 {
-	public class LocalizationPlatform
+	[AutoStaticsCleanup]
+	public partial class LocalizationPlatform
 	{
+		[NoAutoStaticsCleanup]
 		private static string[] PLATFORMS = new string[4]
 		{
 			"Global",

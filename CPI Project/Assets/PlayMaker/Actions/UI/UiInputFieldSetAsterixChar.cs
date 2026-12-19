@@ -1,7 +1,10 @@
-﻿// (c) Copyright HutongGames, LLC 2010-2018. All rights reserved.
+﻿using Unity.Scripting.LifecycleManagement;
+
+// (c) Copyright HutongGames, LLC 2010-2018. All rights reserved.
 
 namespace HutongGames.PlayMaker.Actions
 {
+	[NoAutoStaticsCleanup]
 	[ActionCategory(ActionCategory.UI)]
 	[Tooltip("Sets the Asterix Character of a UI InputField component.")]
 	public class UiInputFieldSetAsterixChar : ComponentAction<UnityEngine.UI.InputField>

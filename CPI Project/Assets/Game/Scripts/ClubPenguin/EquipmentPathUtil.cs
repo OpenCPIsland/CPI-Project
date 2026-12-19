@@ -1,7 +1,9 @@
 using Disney.Kelowna.Common;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	public static class EquipmentPathUtil
 	{
 		private static readonly Texture2DContentKey decalContentKey = new Texture2DContentKey("decals/*");

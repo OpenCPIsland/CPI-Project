@@ -3,11 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
 [AddComponentMenu("NGUI/UI/NGUI Event System (UICamera)")]
 [RequireComponent(typeof(Camera))]
-public class UICamera : MonoBehaviour
+public partial class UICamera : MonoBehaviour
 {
     public enum ControlScheme
     {
@@ -60,6 +62,7 @@ public class UICamera : MonoBehaviour
     }
 
     public static BetterList<UICamera> list = new BetterList<UICamera>();
+    [NoAutoStaticsCleanup]
     public static OnScreenResize onScreenResize;
 
     public EventType eventType = EventType.UI_3D;
@@ -84,7 +87,9 @@ public class UICamera : MonoBehaviour
     public KeyCode submitKey1 = KeyCode.JoystickButton0;
     public KeyCode cancelKey0 = KeyCode.Escape;
     public KeyCode cancelKey1 = KeyCode.JoystickButton1;
+    [NoAutoStaticsCleanup]
     public static OnCustomInput onCustomInput;
+    [NoAutoStaticsCleanup]
     public static bool showTooltips = true;
     public static Vector2 lastTouchPosition = Vector2.zero;
     public static Vector3 lastWorldPosition = Vector3.zero;
@@ -96,12 +101,15 @@ public class UICamera : MonoBehaviour
     public static KeyCode currentKey = KeyCode.None;
     public static MouseOrTouch currentTouch = null;
     public static bool inputHasFocus = false;
+    [NoAutoStaticsCleanup]
     public static GameObject genericEventHandler;
+    [NoAutoStaticsCleanup]
     public static GameObject fallThrough;
 
     private static GameObject mCurrentSelection = null;
     private static GameObject mNextSelection = null;
     private static ControlScheme mNextScheme = ControlScheme.Controller;
+    [NoAutoStaticsCleanup]
     private static MouseOrTouch[] mMouse = new MouseOrTouch[3]
     {
         new MouseOrTouch(),
@@ -109,6 +117,7 @@ public class UICamera : MonoBehaviour
         new MouseOrTouch()
     };
     private static GameObject mHover;
+    [NoAutoStaticsCleanup]
     public static MouseOrTouch controller = new MouseOrTouch();
     private static float mNextEvent = 0f;
     private static Dictionary<int, MouseOrTouch> mTouches = new Dictionary<int, MouseOrTouch>();

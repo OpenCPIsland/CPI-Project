@@ -23,9 +23,11 @@ using Disney.MobileNetwork;
 using System;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(InitContentSystemAction))]
 	[RequireComponent(typeof(InitCoreServicesAction))]
 	public class InitGameDataAction : InitActionComponent

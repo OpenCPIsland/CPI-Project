@@ -19,9 +19,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class DailyChallengesSideMenu : MonoBehaviour
 	{
 		[Serializable]
@@ -123,9 +125,27 @@ namespace ClubPenguin.UI
 
 		private bool tabVisible = true;
 
+		private const int OVERLAY_SORTING_ORDER = 4;
+
+		private Canvas overlayCanvas;
+
+		private Canvas sourceCanvas;
+
+		private Transform originalParent;
+
+		private int originalSiblingIndex;
+
+		private bool raisedAboveHud;
+
+		private const string CELLPHONE_BUTTON_ELEMENT_ID = "CellphoneButton";
+
 		private const string JOYSTICK_ELEMENT_ID = "Joystick";
 
 		private const string CONTROLS_BUTTONS_GROUP_ID = "ControlsButtons";
+
+		private const string MAIN_NAV_BUTTONS_GROUP_ID = "MainNavButtons";
+
+		private bool cellPhoneHudHidden;
 
 		private bool hidJoystick;
 
@@ -201,6 +221,9 @@ namespace ClubPenguin.UI
 			dispatcher.AddListener<TaskEvents.TaskUpdated>(onTaskUpdated, EventDispatcher.Priority.LAST);
 			dispatcher.AddListener<TaskEvents.TaskRewardClaimed>(onTaskRewardClaimed, EventDispatcher.Priority.LAST);
 			dispatcher.AddListener<CatalogServiceProxyEvents.ChallengesReponse>(onThemesRetrieved);
+			dispatcher.AddListener<HudEvents.HideCellPhoneHud>(onHideCellPhoneHud);
+			dispatcher.AddListener<HudEvents.ShowCellPhoneHud>(onShowCellPhoneHud);
+			dispatcher.AddListener<SceneTransitionEvents.TransitionStart>(onSceneTransitionStart);
 			hasShownMemberNotification = PlayerPrefs.GetInt(HAS_SHOWN_MEMBER_NOTIFICATION_KEY, 0) == 1;
 			CloseButton.gameObject.SetActive(false);
 			updateCountdownTimer();
@@ -212,6 +235,10 @@ namespace ClubPenguin.UI
 		private void OnDestroy()
 		{
 			restoreMobileControls();
+			if (overlayCanvas != null && !raisedAboveHud)
+			{
+				UnityEngine.Object.Destroy(overlayCanvas.gameObject);
+			}
 			if (tweener != null)
 			{
 				tweener.OnComplete -= onTweenerComplete;
@@ -231,6 +258,9 @@ namespace ClubPenguin.UI
 				dispatcher.RemoveListener<TaskEvents.TaskUpdated>(onTaskUpdated);
 				dispatcher.RemoveListener<TaskEvents.TaskRewardClaimed>(onTaskRewardClaimed);
 				dispatcher.RemoveListener<CatalogServiceProxyEvents.ChallengesReponse>(onThemesRetrieved);
+				dispatcher.RemoveListener<HudEvents.HideCellPhoneHud>(onHideCellPhoneHud);
+				dispatcher.RemoveListener<HudEvents.ShowCellPhoneHud>(onShowCellPhoneHud);
+				dispatcher.RemoveListener<SceneTransitionEvents.TransitionStart>(onSceneTransitionStart);
 			}
 			if (Service.IsSet<BackButtonController>())
 			{
@@ -239,8 +269,46 @@ namespace ClubPenguin.UI
 			CoroutineRunner.StopAllForOwner(this);
 		}
 
+		private bool isCellPhoneButtonDisabled()
+		{
+			if (cellPhoneHudHidden)
+			{
+				return true;
+			}
+			if (!Service.IsSet<UIElementDisablerManager>())
+			{
+				return false;
+			}
+			UIElementDisablerManager disablerManager = Service.Get<UIElementDisablerManager>();
+			return disablerManager.IsUIElementDisabled(CELLPHONE_BUTTON_ELEMENT_ID) || disablerManager.IsUIElementGroupDisabled(MAIN_NAV_BUTTONS_GROUP_ID);
+		}
+
+		private bool onHideCellPhoneHud(HudEvents.HideCellPhoneHud evt)
+		{
+			cellPhoneHudHidden = true;
+			updateTabVisibility(false);
+			return false;
+		}
+
+		private bool onShowCellPhoneHud(HudEvents.ShowCellPhoneHud evt)
+		{
+			cellPhoneHudHidden = false;
+			updateTabVisibility(false);
+			return false;
+		}
+
+		private bool onSceneTransitionStart(SceneTransitionEvents.TransitionStart evt)
+		{
+			cellPhoneHudHidden = false;
+			return false;
+		}
+
 		private void Update()
 		{
+			if (raisedAboveHud && overlayCanvas != null && sourceCanvas != null)
+			{
+				overlayCanvas.scaleFactor = sourceCanvas.scaleFactor;
+			}
 			updateRootScale();
 			updateCloseButtonArea();
 			updateTabVisibility(false);
@@ -299,7 +367,7 @@ namespace ClubPenguin.UI
 			{
 				return;
 			}
-			ControlsController controlsController = UnityEngine.Object.FindFirstObjectByType<ControlsController>();
+			ControlsController controlsController = UnityEngine.Object.FindAnyObjectByType<ControlsController>();
 			if (controlsController == null)
 			{
 				return;
@@ -434,7 +502,7 @@ namespace ClubPenguin.UI
 
 		private void updateTabVisibility(bool force)
 		{
-			bool show = (!Service.IsSet<QuestService>() || Service.Get<QuestService>().ActiveQuest == null) && !isInHiddenScene();
+			bool show = !DailyChallengesStyleSettings.UseCellPhone && !isCellPhoneButtonDisabled() && (!Service.IsSet<QuestService>() || Service.Get<QuestService>().ActiveQuest == null) && !isInHiddenScene();
 			if (!force && show == tabVisible)
 			{
 				return;
@@ -522,6 +590,7 @@ namespace ClubPenguin.UI
 			{
 				Service.Get<BackButtonController>().Add(onBackButtonClicked);
 			}
+			raiseAboveHud();
 			CloseButton.gameObject.SetActive(true);
 			updateCloseButtonArea();
 			playSound(OPEN_SOUND);
@@ -611,10 +680,63 @@ namespace ClubPenguin.UI
 			}
 		}
 
+		private void raiseAboveHud()
+		{
+			if (raisedAboveHud || rootTransform == null || rootTransform.parent == null)
+			{
+				return;
+			}
+			if (sourceCanvas == null)
+			{
+				sourceCanvas = rootTransform.parent.GetComponentInParent<Canvas>();
+			}
+			if (sourceCanvas == null)
+			{
+				return;
+			}
+			if (overlayCanvas == null)
+			{
+				GameObject overlayObject = new GameObject("DailyChallengesOverlayCanvas", typeof(RectTransform));
+				overlayObject.layer = rootTransform.gameObject.layer;
+				overlayObject.transform.SetParent(sourceCanvas.transform.parent, false);
+				overlayCanvas = overlayObject.AddComponent<Canvas>();
+				overlayCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+				overlayCanvas.sortingOrder = OVERLAY_SORTING_ORDER;
+				overlayObject.AddComponent<GraphicRaycaster>();
+			}
+			overlayCanvas.gameObject.SetActive(true);
+			overlayCanvas.scaleFactor = sourceCanvas.scaleFactor;
+			originalParent = rootTransform.parent;
+			originalSiblingIndex = rootTransform.GetSiblingIndex();
+			rootTransform.SetParent(overlayCanvas.transform, false);
+			raisedAboveHud = true;
+			lastParentWidth = 0f;
+		}
+
+		private void lowerToHud()
+		{
+			if (!raisedAboveHud)
+			{
+				return;
+			}
+			raisedAboveHud = false;
+			if (rootTransform != null && originalParent != null)
+			{
+				rootTransform.SetParent(originalParent, false);
+				rootTransform.SetSiblingIndex(originalSiblingIndex);
+			}
+			if (overlayCanvas != null)
+			{
+				overlayCanvas.gameObject.SetActive(false);
+			}
+			lastParentWidth = 0f;
+		}
+
 		private void onTweenerComplete()
 		{
 			if (!tweener.IsOpen)
 			{
+				lowerToHud();
 				clearList();
 				DisabledWhenClosed.SetActive(false);
 				OpenButtonIcon.SetActive(true);

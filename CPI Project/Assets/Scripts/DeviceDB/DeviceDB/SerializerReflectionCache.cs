@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DeviceDB
 {
-	internal static class SerializerReflectionCache
+	[AutoStaticsCleanup]
+	internal static partial class SerializerReflectionCache
 	{
 		private static readonly Dictionary<Type, SerializedTypeReflection> typeReflectionsByType = new Dictionary<Type, SerializedTypeReflection>();
 

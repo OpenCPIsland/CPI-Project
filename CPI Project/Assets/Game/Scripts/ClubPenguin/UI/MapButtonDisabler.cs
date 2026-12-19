@@ -4,9 +4,11 @@ using Disney.MobileNetwork;
 using Disney.Native;
 using UnityEngine.UI;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.UI
 {
+	[NoAutoStaticsCleanup]
 	public class MapButtonDisabler : UIElementDisabler
 	{
 		private static readonly DPrompt exitPromptData = new DPrompt("GlobalUI.Prompts.exitGameTitle", "GlobalUI.Prompts.exitGameBody", DPrompt.ButtonFlags.CANCEL | DPrompt.ButtonFlags.OK);

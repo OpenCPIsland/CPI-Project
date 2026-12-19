@@ -1,8 +1,10 @@
 using MinigameFramework;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeanCounter
 {
-	public class mg_bc_ScoreController
+	[AutoStaticsCleanup]
+	public partial class mg_bc_ScoreController
 	{
 		private const int SCORE_PER_COIN = 10;
 

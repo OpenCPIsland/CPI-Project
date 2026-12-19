@@ -3,9 +3,11 @@ using Disney.MobileNetwork;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Avatar
 {
+	[NoAutoStaticsCleanup]
 	[DisallowMultipleComponent]
 	[RequireComponent(typeof(Animator))]
 	public abstract class AvatarView : AvatarBaseAsync

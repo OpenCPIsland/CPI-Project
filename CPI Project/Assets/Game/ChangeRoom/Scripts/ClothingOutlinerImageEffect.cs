@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
+[NoAutoStaticsCleanup]
 [ExecuteInEditMode]
 internal class ClothingOutlinerImageEffect : MonoBehaviour
 {

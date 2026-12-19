@@ -1,8 +1,10 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SmoothieSmash
 {
+	[NoAutoStaticsCleanup]
 	public class mg_ss_GoldenAppleRotationObject : MonoBehaviour
 	{
 		private static string ANIM_TRIGGER_SPARKLE = "Sparkle";

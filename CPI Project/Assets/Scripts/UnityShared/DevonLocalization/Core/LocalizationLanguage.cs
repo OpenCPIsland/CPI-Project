@@ -1,10 +1,13 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DevonLocalization.Core
 {
-	public static class LocalizationLanguage
+	[AutoStaticsCleanup]
+	public static partial class LocalizationLanguage
 	{
+		[NoAutoStaticsCleanup]
 		private static string[] LANGUAGES = new string[6]
 		{
 			"none",
@@ -15,6 +18,7 @@ namespace DevonLocalization.Core
 			"oversized"
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] ISO639_LANGUAGE_STRINGS = new string[6]
 		{
 			"en-US",
@@ -25,6 +29,7 @@ namespace DevonLocalization.Core
 			"en-US"
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] CULTURE_LANGUAGE_STRINGS = new string[6]
 		{
 			"en-US",
@@ -35,6 +40,7 @@ namespace DevonLocalization.Core
 			"en-US"
 		};
 
+		[NoAutoStaticsCleanup]
 		private static string[] OneID_LANGUAGE_STRINGS = new string[6]
 		{
 			"en-US",

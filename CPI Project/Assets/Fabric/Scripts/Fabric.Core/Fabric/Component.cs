@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.Audio;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
-	public abstract class Component : MonoBehaviour, IEventListener, IRTPPropertyListener
+	[AutoStaticsCleanup]
+	public abstract partial class Component : MonoBehaviour, IEventListener, IRTPPropertyListener
 	{
 		public enum NotifyParentType
 		{
@@ -1676,7 +1678,7 @@ namespace Fabric
 						EventListener eventListener3 = _eventListeners[m];
 						eventListener3._eventID = EventManager.GetIDFromEventName(eventListener3._eventName);
 						EventManager.Instance.RegisterListener(this, eventListener3._eventName);
-						UnityEngine.Object.Destroy(base.gameObject.GetComponent<EventListener>());
+						UnityEngine.Object.Destroy(eventListener3);
 					}
 					base.gameObject.GetComponent<Component>()._maxInstances = 1;
 					_componentInstances = new ComponentInstance[1];
@@ -2368,7 +2370,7 @@ namespace Fabric
 			if (_pitchRandomization > 0f)
 			{
 				int num = (int)(12f * Mathf.Log(_pitchRandomization + 1f, 2f));
-				int num2 = _random.Next(-num, num);
+				int num2 = _random.Next(-num, num + 1);
 				float f = Mathf.Pow(2f, 0.0833333358f);
 				_pitchOffset = Mathf.Pow(f, num2);
 			}
@@ -3952,7 +3954,7 @@ namespace Fabric
 		{
 			FabricManager.CleanUpPreviewGameObjects();
 			GameObject gameObject = null;
-			AudioListener audioListener = UnityEngine.Object.FindFirstObjectByType<AudioListener>();
+			AudioListener audioListener = UnityEngine.Object.FindAnyObjectByType<AudioListener>();
 			if (audioListener == null && sceneViewCamera != null)
 			{
 				audioListener = sceneViewCamera.GetComponent<AudioListener>();

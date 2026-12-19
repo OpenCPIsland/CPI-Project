@@ -74,35 +74,53 @@ Shader "CpRemix/Equipment Bake"
             #pragma target 4.0
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float _Decal1Scale;
+                float _Decal1UOffset;
+                float _Decal1VOffset;
+                float _Decal1RotationRads;
+                float _Decal2Scale;
+                float _Decal2UOffset;
+                float _Decal2VOffset;
+                float _Decal2RotationRads;
+                float _Decal3Scale;
+                float _Decal3UOffset;
+                float _Decal3VOffset;
+                float _Decal3RotationRads;
+                float _Decal4Scale;
+                float _Decal4UOffset;
+                float _Decal4VOffset;
+                float _Decal4RotationRads;
+                float _Decal5Scale;
+                float _Decal5UOffset;
+                float _Decal5VOffset;
+                float _Decal5RotationRads;
+                float _Decal6Scale;
+                float _Decal6UOffset;
+                float _Decal6VOffset;
+                float _Decal6RotationRads;
+                float _AtlasOffsetU;
+                float _AtlasOffsetV;
+                float _AtlasOffsetScaleU;
+                float _AtlasOffsetScaleV;
+                float3 _Decal1Color;
+                float _Decal1Repeat;
+                float3 _Decal2Color;
+                float _Decal2Repeat;
+                float3 _Decal3Color;
+                float _Decal3Repeat;
+                float3 _Decal4Color;
+                float _Decal4Repeat;
+                float3 _Decal5Color;
+                float _Decal5Repeat;
+                float3 _Decal6Color;
+                float _Decal6Repeat;
+                float3 _BodyRedChannelColor;
+                float3 _BodyGreenChannelColor;
+                float3 _BodyBlueChannelColor;
+                float3 _EmissiveColorTint;
+            CBUFFER_END
 
-            float _Decal1Scale;
-            float _Decal1UOffset;
-            float _Decal1VOffset;
-            float _Decal1RotationRads;
-            float _Decal2Scale;
-            float _Decal2UOffset;
-            float _Decal2VOffset;
-            float _Decal2RotationRads;
-            float _Decal3Scale;
-            float _Decal3UOffset;
-            float _Decal3VOffset;
-            float _Decal3RotationRads;
-            float _Decal4Scale;
-            float _Decal4UOffset;
-            float _Decal4VOffset;
-            float _Decal4RotationRads;
-            float _Decal5Scale;
-            float _Decal5UOffset;
-            float _Decal5VOffset;
-            float _Decal5RotationRads;
-            float _Decal6Scale;
-            float _Decal6UOffset;
-            float _Decal6VOffset;
-            float _Decal6RotationRads;
-            float _AtlasOffsetU;
-            float _AtlasOffsetV;
-            float _AtlasOffsetScaleU;
-            float _AtlasOffsetScaleV;
 
             struct appdata
             {
@@ -188,18 +206,6 @@ Shader "CpRemix/Equipment Bake"
             Texture2D _Decal6Tex;
             SamplerState sampler_Decal6Tex;
 
-            float3 _Decal1Color;
-            float _Decal1Repeat;
-            float3 _Decal2Color;
-            float _Decal2Repeat;
-            float3 _Decal3Color;
-            float _Decal3Repeat;
-            float3 _Decal4Color;
-            float _Decal4Repeat;
-            float3 _Decal5Color;
-            float _Decal5Repeat;
-            float3 _Decal6Color;
-            float _Decal6Repeat;
 
             float DecalMask(float2 uv, float repeatToggle)
             {
@@ -287,11 +293,53 @@ Shader "CpRemix/Equipment Bake"
             #pragma fragment frag
             #pragma target 4.0
 
-            float _AtlasOffsetU;
-            float _AtlasOffsetV;
-            float _AtlasOffsetScaleU;
-            float _AtlasOffsetScaleV;
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float _Decal1Scale;
+                float _Decal1UOffset;
+                float _Decal1VOffset;
+                float _Decal1RotationRads;
+                float _Decal2Scale;
+                float _Decal2UOffset;
+                float _Decal2VOffset;
+                float _Decal2RotationRads;
+                float _Decal3Scale;
+                float _Decal3UOffset;
+                float _Decal3VOffset;
+                float _Decal3RotationRads;
+                float _Decal4Scale;
+                float _Decal4UOffset;
+                float _Decal4VOffset;
+                float _Decal4RotationRads;
+                float _Decal5Scale;
+                float _Decal5UOffset;
+                float _Decal5VOffset;
+                float _Decal5RotationRads;
+                float _Decal6Scale;
+                float _Decal6UOffset;
+                float _Decal6VOffset;
+                float _Decal6RotationRads;
+                float _AtlasOffsetU;
+                float _AtlasOffsetV;
+                float _AtlasOffsetScaleU;
+                float _AtlasOffsetScaleV;
+                float3 _Decal1Color;
+                float _Decal1Repeat;
+                float3 _Decal2Color;
+                float _Decal2Repeat;
+                float3 _Decal3Color;
+                float _Decal3Repeat;
+                float3 _Decal4Color;
+                float _Decal4Repeat;
+                float3 _Decal5Color;
+                float _Decal5Repeat;
+                float3 _Decal6Color;
+                float _Decal6Repeat;
+                float3 _BodyRedChannelColor;
+                float3 _BodyGreenChannelColor;
+                float3 _BodyBlueChannelColor;
+                float3 _EmissiveColorTint;
+            CBUFFER_END
 
             struct appdata
             {
@@ -316,9 +364,6 @@ Shader "CpRemix/Equipment Bake"
 
             Texture2D _BodyColorsMaskTex;
             SamplerState sampler_BodyColorsMaskTex;
-            float3 _BodyRedChannelColor;
-            float3 _BodyGreenChannelColor;
-            float3 _BodyBlueChannelColor;
 
             float4 frag(v2f i) : SV_Target
             {
@@ -348,11 +393,53 @@ Shader "CpRemix/Equipment Bake"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float _Decal1Scale;
+                float _Decal1UOffset;
+                float _Decal1VOffset;
+                float _Decal1RotationRads;
+                float _Decal2Scale;
+                float _Decal2UOffset;
+                float _Decal2VOffset;
+                float _Decal2RotationRads;
+                float _Decal3Scale;
+                float _Decal3UOffset;
+                float _Decal3VOffset;
+                float _Decal3RotationRads;
+                float _Decal4Scale;
+                float _Decal4UOffset;
+                float _Decal4VOffset;
+                float _Decal4RotationRads;
+                float _Decal5Scale;
+                float _Decal5UOffset;
+                float _Decal5VOffset;
+                float _Decal5RotationRads;
+                float _Decal6Scale;
+                float _Decal6UOffset;
+                float _Decal6VOffset;
+                float _Decal6RotationRads;
+                float _AtlasOffsetU;
+                float _AtlasOffsetV;
+                float _AtlasOffsetScaleU;
+                float _AtlasOffsetScaleV;
+                float3 _Decal1Color;
+                float _Decal1Repeat;
+                float3 _Decal2Color;
+                float _Decal2Repeat;
+                float3 _Decal3Color;
+                float _Decal3Repeat;
+                float3 _Decal4Color;
+                float _Decal4Repeat;
+                float3 _Decal5Color;
+                float _Decal5Repeat;
+                float3 _Decal6Color;
+                float _Decal6Repeat;
+                float3 _BodyRedChannelColor;
+                float3 _BodyGreenChannelColor;
+                float3 _BodyBlueChannelColor;
+                float3 _EmissiveColorTint;
+            CBUFFER_END
 
-            float _AtlasOffsetU;
-            float _AtlasOffsetV;
-            float _AtlasOffsetScaleU;
-            float _AtlasOffsetScaleV;
 
             struct appdata
             {
@@ -395,7 +482,6 @@ Shader "CpRemix/Equipment Bake"
 
             Texture2D _DetailAndMatcapMaskAndEmissive;
             SamplerState sampler_DetailAndMatcapMaskAndEmissive;
-            float3 _EmissiveColorTint;
 
             float4 frag(v2f i) : SV_Target
             {

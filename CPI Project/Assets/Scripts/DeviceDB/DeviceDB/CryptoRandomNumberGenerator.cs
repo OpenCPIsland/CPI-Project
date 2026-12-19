@@ -1,7 +1,9 @@
 using System.Security.Cryptography;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DeviceDB
 {
+	[NoAutoStaticsCleanup]
 	internal static class CryptoRandomNumberGenerator
 	{
 		private static readonly RandomNumberGenerator rng = new RNGCryptoServiceProvider();

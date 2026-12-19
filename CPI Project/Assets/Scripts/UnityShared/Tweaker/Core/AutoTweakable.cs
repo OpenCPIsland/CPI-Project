@@ -1,8 +1,10 @@
 using System;
 using Tweaker.AssemblyScanner;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Tweaker.Core
 {
+	[NoAutoStaticsCleanup]
 	public class AutoTweakable : IDisposable
 	{
 		private static AutoTweakableProcessor s_processor;

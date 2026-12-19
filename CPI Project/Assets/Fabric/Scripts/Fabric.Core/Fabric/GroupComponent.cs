@@ -1,11 +1,13 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
+	[AutoStaticsCleanup]
 	[ExecuteInEditMode]
 	[AddComponentMenu("Fabric/Components/GroupComponent")]
-	public class GroupComponent : Component
+	public partial class GroupComponent : Component
 	{
 		private bool _solo;
 

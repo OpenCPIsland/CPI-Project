@@ -1,13 +1,16 @@
 using DI.HTTP.Security.Pinning;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.HTTP.Threaded
 {
-	public class ThreadedHTTPFactory : IHTTPFactory
+	[NoAutoStaticsCleanup]
+	public partial class ThreadedHTTPFactory : IHTTPFactory
 	{
 		public static bool LogAllRequests = false;
 
 		public static bool VerboseLogging = false;
 
+		[AutoStaticsCleanup]
 		private static ThreadedHTTPFactory factory = null;
 
 		private IPinset pinset = null;

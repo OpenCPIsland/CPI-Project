@@ -34,6 +34,10 @@ namespace ClubPenguin.UI
 
 		private void OnDestroy()
 		{
+			if (trayNotificationManager == null)
+			{
+				return;
+			}
 			TrayNotificationManager obj = trayNotificationManager;
 			obj.NotificationStart = (Action<DNotification>)Delegate.Remove(obj.NotificationStart, new Action<DNotification>(onNotificationStart));
 			TrayNotificationManager obj2 = trayNotificationManager;

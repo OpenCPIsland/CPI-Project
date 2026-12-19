@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
-	public class ClientInfo : ScriptableObject
+	[AutoStaticsCleanup]
+	public partial class ClientInfo : ScriptableObject
 	{
 		public const string CLIENT_INFO_RUNTIME_PATH = "Configuration/client_info";
 

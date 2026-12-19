@@ -1,7 +1,9 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [ExecuteInEditMode]
-public class EasyButton : MonoBehaviour
+public partial class EasyButton : MonoBehaviour
 {
 	public delegate void ButtonUpHandler(string buttonName);
 

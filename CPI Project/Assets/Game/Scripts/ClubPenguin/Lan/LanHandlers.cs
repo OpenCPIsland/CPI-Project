@@ -5,9 +5,11 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
+	[AutoStaticsCleanup]
 	public sealed partial class LanServer
 	{
 		private const int MaxChatLength = 200;
@@ -18,6 +20,7 @@ namespace ClubPenguin.Net.Lan
 
 		private const int MaxLocomotionObjectBytes = 1024;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<int, KeyValuePair<string, string>> PropCatalog = new Dictionary<int, KeyValuePair<string, string>>
 		{
 			{ 11, P("GearDrums", "durable") },

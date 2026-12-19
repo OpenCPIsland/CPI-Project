@@ -1,7 +1,9 @@
 using EasyTouchPlugin;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
-public class VirtualScreen : EasyTouchPlugin.MonoSingleton<VirtualScreen>
+[AutoStaticsCleanup]
+public partial class VirtualScreen : EasyTouchPlugin.MonoSingleton<VirtualScreen>
 {
 	public delegate void On_ScreenResizeHandler();
 
@@ -35,6 +37,7 @@ public class VirtualScreen : EasyTouchPlugin.MonoSingleton<VirtualScreen>
 
 	private float oldRealHeight;
 
+	[NoAutoStaticsCleanup]
 	public static event On_ScreenResizeHandler On_ScreenResize;
 
 	private void Awake()

@@ -3,10 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine.Assemblies;
 
 namespace ClubPenguin.Net.Domain
 {
-	public class RewardableLoader
+	[AutoStaticsCleanup]
+	public partial class RewardableLoader
 	{
 		private static Dictionary<string, Type> rewardableTypeMap;
 
@@ -78,8 +81,8 @@ namespace ClubPenguin.Net.Domain
 			rewardableTypeMap = new Dictionary<string, Type>();
 			rewardableIdentifierMap = new Dictionary<Type, string>();
 			Type typeFromHandle = typeof(IRewardable);
-			Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-			int num = assemblies.Length;
+			IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
+			int num = assemblies.Count;
 			for (int i = 0; i < num; i++)
 			{
 				Assembly assembly = assemblies[i];

@@ -1,11 +1,14 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace hg.ApiWebKit.apis
 {
-	public abstract class Singleton<T> : SingletonBehavior where T : SingletonBehavior
+	[AutoStaticsCleanup]
+	public abstract partial class Singleton<T> : SingletonBehavior where T : SingletonBehavior
 	{
 		private static T _instance;
 
+		[NoAutoStaticsCleanup]
 		private static object _lock = new object();
 
 		private static bool applicationIsQuitting = false;
@@ -23,8 +26,8 @@ namespace hg.ApiWebKit.apis
 				{
 					if ((Object)_instance == (Object)null)
 					{
-				_instance = Object.FindFirstObjectByType<T>();
-				if (Object.FindObjectsByType<T>(FindObjectsSortMode.None).Length > 1)
+				_instance = Object.FindAnyObjectByType<T>();
+				if (Object.FindObjectsByType<T>().Length > 1)
 						{
 							Debug.LogError("[Singleton] Something went really wrong  - there should never be more than 1 singleton! Reopenning the scene might fix it.");
 							return _instance;

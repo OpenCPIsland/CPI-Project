@@ -195,6 +195,19 @@ namespace ClubPenguin.Net
 			aPICall.Execute();
 		}
 
+		public void SetPlaytime(long totalSeconds, System.Action<long> onComplete)
+		{
+			APICall<SetPlaytimeOperation> aPICall = clubPenguinClient.PlayerApi.SetPlaytime(totalSeconds);
+			aPICall.OnResponse += delegate(SetPlaytimeOperation operation, HttpResponse response)
+			{
+				if (onComplete != null)
+				{
+					onComplete(operation.ResponseBody.TotalSeconds);
+				}
+			};
+			aPICall.Execute();
+		}
+
 		public void EquipDispensable(int id)
 		{
 			clubPenguinClient.GameServer.EquipDispensable(id);

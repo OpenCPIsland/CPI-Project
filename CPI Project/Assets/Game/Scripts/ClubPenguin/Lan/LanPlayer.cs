@@ -1,9 +1,11 @@
 #if !UNITY_WEBGL
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Lan
 {
-	public sealed class LanPlayer
+	[AutoStaticsCleanup]
+	public sealed partial class LanPlayer
 	{
 		private static int nextUserId = 1;
 

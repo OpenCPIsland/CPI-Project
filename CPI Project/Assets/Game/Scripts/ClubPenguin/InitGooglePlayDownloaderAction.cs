@@ -7,9 +7,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	[RequireComponent(typeof(InitConfiguratorAction))]
 	[RequireComponent(typeof(InitCoreServicesAction))]
 	public class InitGooglePlayDownloaderAction : InitActionComponent

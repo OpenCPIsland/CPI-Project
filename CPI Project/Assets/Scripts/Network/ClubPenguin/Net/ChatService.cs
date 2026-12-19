@@ -3,10 +3,12 @@ using ClubPenguin.Net.Domain;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using hg.ApiWebKit.core.http;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net
 {
-	public class ChatService : BaseNetworkService, IChatService, INetworkService
+	[AutoStaticsCleanup]
+	public partial class ChatService : BaseNetworkService, IChatService, INetworkService
 	{
 		protected override void setupListeners()
 		{

@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.Assemblies;
 
 namespace ClubPenguin.Net.Client
 {
@@ -154,8 +155,8 @@ namespace ClubPenguin.Net.Client
 
         private static Type FindType(string fullName)
         {
-            Assembly[] asms = AppDomain.CurrentDomain.GetAssemblies();
-            for (int i = 0; i < asms.Length; i++)
+            IReadOnlyList<Assembly> asms = CurrentAssemblies.GetLoadedAssemblies();
+            for (int i = 0; i < asms.Count; i++)
             {
                 try
                 {

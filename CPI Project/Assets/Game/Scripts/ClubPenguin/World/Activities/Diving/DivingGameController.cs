@@ -18,10 +18,12 @@ using System.Collections;
 using System.Collections.Generic;
 using Tweaker.Core;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.World.Activities.Diving
 {
-    public class DivingGameController : MonoBehaviour
+    [NoAutoStaticsCleanup]
+    public partial class DivingGameController : MonoBehaviour
     {
         public enum DivingState
         {
@@ -66,6 +68,7 @@ namespace ClubPenguin.World.Activities.Diving
 
         public DivingState State;
 
+        [AutoStaticsCleanup]
         [Tweakable("Avatar.DivingUnlimitedAir", Description = "This turns on unlimited air for BOTH local and remote players on your screen.")]
         [PublicTweak]
         public static bool DivingUnlimitedAir = false;

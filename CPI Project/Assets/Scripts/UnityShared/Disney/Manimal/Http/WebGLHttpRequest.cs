@@ -9,9 +9,11 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Manimal.Http
 {
+	[NoAutoStaticsCleanup]
 	public class WebGLHttpRequest : IHttpRequest
 	{
 		private class WebGLAsyncResult : IAsyncResult

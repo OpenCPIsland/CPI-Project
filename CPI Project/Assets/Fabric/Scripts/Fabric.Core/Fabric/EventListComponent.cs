@@ -45,7 +45,7 @@ namespace Fabric
 
 		public void AddEventNamesFromFile(string filename)
 		{
-			StreamReader streamReader = new StreamReader(filename, Encoding.Default);
+			StreamReader streamReader = new StreamReader(filename, Encoding.UTF8);
 			if (streamReader == null)
 			{
 				return;
@@ -82,7 +82,7 @@ namespace Fabric
 
 		public void RemoveEventNamesFromFile(string filename)
 		{
-			StreamReader streamReader = new StreamReader(filename, Encoding.Default);
+			StreamReader streamReader = new StreamReader(filename, Encoding.UTF8);
 			if (streamReader == null)
 			{
 				return;

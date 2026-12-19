@@ -4,11 +4,13 @@ using Disney.Kelowna.Common.DataModel;
 using Disney.MobileNetwork;
 using HutongGames.PlayMaker;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Adventure
 {
+    [AutoStaticsCleanup]
     [ActionCategory("Props")]
-    public class WaitForPlayerHeldItemChange : FsmStateAction
+    public partial class WaitForPlayerHeldItemChange : FsmStateAction
     {
         public FsmString ObjectId;
         public FsmEvent RetrievedEvent;

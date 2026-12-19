@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Avatar
 {
-	public abstract class TexturedMaterialProperties : BaseMaterialProperties
+	[AutoStaticsCleanup]
+	public abstract partial class TexturedMaterialProperties : BaseMaterialProperties
 	{
 		private static Material bakeMaterial;
 

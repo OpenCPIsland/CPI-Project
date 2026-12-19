@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Benchmarking
 {
-	public class PerformanceTestManager : MonoBehaviour
+	[AutoStaticsCleanup]
+	public partial class PerformanceTestManager : MonoBehaviour
 	{
 		public int RandomSeed = 0;
 
@@ -22,7 +24,7 @@ namespace ClubPenguin.Benchmarking
 		{
 			if (TestRunner == null)
 			{
-				   TestRunner = Object.FindFirstObjectByType<PerformanceTestRunner>();
+				   TestRunner = Object.FindAnyObjectByType<PerformanceTestRunner>();
 				if (TestRunner == null)
 				{
 					GameObject gameObject = new GameObject("__TestRunner");

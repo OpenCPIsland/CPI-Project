@@ -1,7 +1,11 @@
+using Unity.Scripting.LifecycleManagement;
+
 namespace Disney.MobileNetwork
 {
-	public class EncryptedPlayerPrefs
+	[AutoStaticsCleanup]
+	public partial class EncryptedPlayerPrefs
 	{
+		[NoAutoStaticsCleanup]
 		private static IEncryptedPlayerPrefs s_impl = new EncryptedPlayerPrefsLight();
 
 		private static IEncryptedPlayerPrefs s_priorImpl;

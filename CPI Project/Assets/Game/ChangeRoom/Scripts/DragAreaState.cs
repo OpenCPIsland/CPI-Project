@@ -156,12 +156,14 @@ using ClubPenguin.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TouchPhase = UnityEngine.TouchPhase;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner
 {
-    public abstract class DragAreaState
+    public abstract partial class DragAreaState
     {
-        public struct ITouch
+        [AutoStaticsCleanup]
+        public partial struct ITouch
         {
             public TouchPhase phase;
             public Vector2 position;

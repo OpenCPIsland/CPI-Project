@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
+[AutoStaticsCleanup]
 [AddComponentMenu("NGUI/Interaction/Button")]
-public class UIButton : UIButtonColor
+public partial class UIButton : UIButtonColor
 {
 	public static UIButton current;
 

@@ -1,9 +1,11 @@
 using System;
 using System.Globalization;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Manimal.Common.Diagnostics
 {
+	[NoAutoStaticsCleanup]
 	public class BasicLogEntryFormatter : ILogEntryFormatter
 	{
 		private static readonly ILogEntryFormatter _instance = new BasicLogEntryFormatter();

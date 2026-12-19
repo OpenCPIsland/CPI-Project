@@ -2,11 +2,14 @@ using Disney.Mix.SDK.Internal.GuestControllerDomain;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Mix.SDK.Internal
 {
-	public static class GuestControllerErrorParser
+	[AutoStaticsCleanup]
+	public static partial class GuestControllerErrorParser
 	{
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> registerErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("GUEST_GATED_EMBARGOED", typeof(RegisterEmbargoedCountryResult)),
@@ -14,6 +17,7 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("RATE_LIMITED", typeof(RegisterRateLimitedResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> registerProfileInputNameErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("profile.email", typeof(InvalidEmailError)),
@@ -28,6 +32,7 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("profile.authCredential.password", typeof(PasswordMatchesOtherProfileInfoError))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> registerProfileCodeErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("UNABLE_TO_SEND_PARENT_NOTIFICATION", typeof(InvalidParentEmailError)),
@@ -40,6 +45,7 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("INVALID_VALUE_PASSWORD_TOO_COMMON", typeof(PasswordTooCommonError))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> loginErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("MISSING_VALUE", typeof(LoginMissingInfoResult)),
@@ -57,17 +63,20 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("GUEST_GATED_LOCATION", typeof(LoginFailedGatedLocationResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> validateErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("GUEST_GATED_LOCATION", typeof(ValidateNewAccountGatedLocationResult)),
 			new KeyValuePair<string, Type>("GUEST_GATED_EMBARGOED", typeof(ValidateNewAccountEmbargoedCountryResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> regConfigErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("GUEST_GATED_EMBARGOED", typeof(GetRegistrationConfigurationEmbargoedCountryResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> refreshErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("AUTHORIZATION_CREDENTIALS", typeof(RefreshAuthenticationFailedError)),
@@ -83,6 +92,7 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("GUEST_GATED_LOCATION", typeof(RefreshTokenGatedLocationError))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> restoreErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("AUTHORIZATION_CREDENTIALS", typeof(RestoreLastSessionFailedAuthenticationResult)),
@@ -99,6 +109,7 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("AUTHORIZATION_INVALID_OR_EXPIRED_TOKEN", typeof(RestoreLastSessionFailedInvalidOrExpiredTokenResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> validationErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("INVALID_VALUE_PASSWORD_MISSING_EXPECTED_CHARS", typeof(ValidateNewAccountPassswordMissingCharactersError)),
@@ -117,6 +128,7 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("RATE_LIMITED", typeof(ValidateNewAccountRateLimitedError))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> verifyAdultErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("VERIFICATION_ADDITIONAL_INFORMATION_REQUIRED", typeof(VerifyAdultFailedQuestionsResult)),
@@ -127,12 +139,14 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("SWID_AUTHORIZATION_FAILED", typeof(VerifyAdultFailedInvalidDataResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> linkChildErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("OPC_MAX_PARENTS", typeof(LinkChildFailedMaxParentsResult)),
 			new KeyValuePair<string, Type>("FORBIDDEN_VALUE", typeof(LinkChildFailedNotChildResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> permissionErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("ACTIVITY_PERMISSION_ALREADY_APPROVED", typeof(PermissionAlreadyApprovedResult)),
@@ -144,21 +158,25 @@ namespace Disney.Mix.SDK.Internal
 			new KeyValuePair<string, Type>("AUTHORIZATION_CREDENTIALS", typeof(PermissionFailedInvalidResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> recoverUsernameErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("RATE_LIMITED", typeof(SendUsernameRecoveryRateLimitedResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> recoverPasswordErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("RATE_LIMITED", typeof(SendPasswordRecoveryRateLimitedResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> upgradeNrtErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("RATE_LIMITED", typeof(SendNonRegisteredTransactorUpgradeRateLimitedResult))
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly List<KeyValuePair<string, Type>> resolveMaseErrors = new List<KeyValuePair<string, Type>>
 		{
 			new KeyValuePair<string, Type>("RATE_LIMITED", typeof(SendMultipleAccountsResolutionRateLimitedResult))

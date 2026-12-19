@@ -40,7 +40,7 @@ namespace Fabric
 			}
 			samples = new float[2, 256];
 			tempSamples = new float[256];
-			listener = UnityEngine.Object.FindFirstObjectByType<AudioListener>();
+			listener = UnityEngine.Object.FindAnyObjectByType<AudioListener>();
 			CollectAudioComponents();
 		}
 
@@ -87,30 +87,15 @@ namespace Fabric
 				return 1f;
 			case AudioRolloffMode.Linear:
 			{
-				float num = (minDistance < maxDistance) ? ((maxDistance - distance) / (maxDistance - minDistance)) : 1f;
-				if (rolloffMode != AudioRolloffMode.Linear)
-				{
-					return num * num;
-				}
-				return num;
+				return (minDistance < maxDistance) ? ((maxDistance - distance) / (maxDistance - minDistance)) : 1f;
 			}
 			default:
 				if (!(distance > 0f))
 				{
 					return 1f;
 				}
-				return minDistance / scaledRolloffDistance(distance, minDistance, maxDistance);
+				return minDistance / distance;
 			}
-		}
-
-		private float scaledRolloffDistance(float distance, float minDistance, float maxDistance)
-		{
-			float num = 1f;
-			if (!(distance > minDistance) || num == 1f)
-			{
-				return distance;
-			}
-			return (distance - minDistance) * num + minDistance;
 		}
 
 		private void VolumeMeterProcess(ref VolumeMeterState outState)
@@ -191,6 +176,9 @@ namespace Fabric
 					{
 						num = audioSource.volume;
 					}
+#if UNITY_WEBGL && !UNITY_EDITOR
+					continue;
+#else
 					for (int j = 0; j < 2; j++)
 					{
 						audioSource.GetOutputData(tempSamples, j);
@@ -199,6 +187,7 @@ namespace Fabric
 							samples[j, k] += tempSamples[k] * num;
 						}
 					}
+#endif
 				}
 				VolumeMeterProcess(ref volumeMeterState);
 			}

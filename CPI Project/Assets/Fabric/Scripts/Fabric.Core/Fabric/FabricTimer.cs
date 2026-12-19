@@ -1,8 +1,10 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Fabric
 {
-	public class FabricTimer
+	[AutoStaticsCleanup]
+	public partial class FabricTimer
 	{
 		public static ICustomTimer customTimer = null;
 

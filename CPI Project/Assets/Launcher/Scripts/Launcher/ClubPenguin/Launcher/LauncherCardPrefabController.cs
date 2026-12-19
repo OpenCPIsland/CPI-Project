@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 
 namespace ClubPenguin.Launcher
@@ -23,7 +24,7 @@ namespace ClubPenguin.Launcher
 
 		private bool wwwInProgress = false;
 
-		private WWW www;
+		private UnityWebRequest request;
 
 		private void Update()
 		{
@@ -32,14 +33,25 @@ namespace ClubPenguin.Launcher
 				if (!wwwInProgress)
 				{
 					Debug.Log("get image MainImageURL=" + MainImageURL);
-					www = new WWW(MainImageURL);
+					request = UnityWebRequestTexture.GetTexture(MainImageURL);
+					request.SendWebRequest();
 					wwwInProgress = true;
 				}
-				if (www.error == null && www.isDone)
+				if (request.isDone)
 				{
-					MainImage.sprite = Sprite.Create(www.texture, new Rect(0f, 0f, www.texture.width, www.texture.height), new Vector2(0f, 0f));
+					if (request.result != UnityWebRequest.Result.Success)
+					{
+						Debug.LogError("Unable to load launcher card image: " + request.error);
+					}
+					else
+					{
+						Texture2D texture = DownloadHandlerTexture.GetContent(request);
+						MainImage.sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0f, 0f));
+					}
 					imageLoaded = true;
 					wwwInProgress = false;
+					request.Dispose();
+					request = null;
 				}
 			}
 		}

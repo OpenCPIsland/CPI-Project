@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using MixAvatar;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace CpRemixShaders
 {
-	public class EquipmentTextureBaker : IMaterialToTextureBaker
+	[AutoStaticsCleanup]
+	public partial class EquipmentTextureBaker : IMaterialToTextureBaker
 	{
 		public Color BodyRedChannelColor = Color.red;
 

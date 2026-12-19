@@ -3,9 +3,11 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class RewardIconRenderer_ConsumableInstance : IRewardIconRenderer
 	{
 		private static PrefabContentKey prefabContentKey = new PrefabContentKey("Rewards/RewardPopup/RewardConsumablesItem");

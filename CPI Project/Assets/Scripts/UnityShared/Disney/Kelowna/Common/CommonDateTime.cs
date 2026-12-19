@@ -1,8 +1,10 @@
 using System;
 using System.Globalization;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Disney.Kelowna.Common
 {
+	[NoAutoStaticsCleanup]
 	public static class CommonDateTime
 	{
 		private static TimeSpan pacificStandardTimeOffset = new TimeSpan(-8, 0, 0);

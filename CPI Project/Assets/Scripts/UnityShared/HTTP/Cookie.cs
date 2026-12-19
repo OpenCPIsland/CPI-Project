@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HTTP
 {
+	[NoAutoStaticsCleanup]
 	public class Cookie
 	{
 		public string name = null;

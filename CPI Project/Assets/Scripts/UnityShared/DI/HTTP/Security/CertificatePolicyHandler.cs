@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DI.HTTP.Security
 {
@@ -57,7 +58,8 @@ namespace DI.HTTP.Security
     }
 #else
     // Modern implementation for Unity/.NET Standard 2.1+
-    public class CertificatePolicyHandler
+    [AutoStaticsCleanup]
+    public partial class CertificatePolicyHandler
     {
         private static CertificatePolicyHandler instance = null;
 

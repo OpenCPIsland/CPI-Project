@@ -1,15 +1,18 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client
 {
-	public static class LanCfc
+	[AutoStaticsCleanup]
+	public static partial class LanCfc
 	{
 		private const string DeviceTotalKey = "ol.CFCDonationTotal.device";
 
 		public const long MaxTotal = 999999999L;
 
+		[NoAutoStaticsCleanup]
 		private static readonly object sync = new object();
 
 		private static bool ready;

@@ -5,8 +5,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
+using Unity.Scripting.LifecycleManagement;
 
-public class ResourceManager : MonoBehaviour, IConfigurable
+[NoAutoStaticsCleanup]
+public partial class ResourceManager : MonoBehaviour, IConfigurable
 {
     private const string CatalogFileName = "AppResourceCatalog.txt";
 
@@ -24,8 +26,10 @@ public class ResourceManager : MonoBehaviour, IConfigurable
 
     public DelegateAllRequiredResourceReadyCallback RequiredReadyCallback = null;
 
+    [AutoStaticsCleanup]
     private static ResourceManager m_instance = null;
 
+    [AutoStaticsCleanup]
     private static bool WifiOnly = false;
 
     public bool ResourceVersioncheckInProgress = false;

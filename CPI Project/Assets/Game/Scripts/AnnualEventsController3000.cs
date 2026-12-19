@@ -8,8 +8,10 @@ using Disney.Kelowna.Common;
 using Disney.MobileNetwork;
 using ClubPenguin.Core;
 using ClubPenguin.Net;
+using Unity.Scripting.LifecycleManagement;
 
-public class AnnualEventsController3000 : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class AnnualEventsController3000 : MonoBehaviour
 {
     public static AnnualEventsController3000 Instance { get; private set; }
 
@@ -37,6 +39,69 @@ public class AnnualEventsController3000 : MonoBehaviour
     public string LocalPartyState
     {
         get { return (int)overrideMode + ":" + (forcedEventKey ?? ""); }
+    }
+
+    public event Action PartyChanged;
+
+    private EventInfo activeParty;
+
+    private readonly List<EventInfo> activeParties = new List<EventInfo>();
+    private string lastPartySignature;
+
+    public EventInfo ActiveParty
+    {
+        get { return activeParty; }
+    }
+
+    public IList<EventInfo> ActiveParties
+    {
+        get { return activeParties; }
+    }
+
+    public bool IsLanPartyActive
+    {
+        get { return lanPartyActive; }
+    }
+
+    public bool IsPartySwitchLocked
+    {
+        get { return lanPartyActive || ServerControlsParties; }
+    }
+
+    public bool IsEffectiveAutomatic
+    {
+        get
+        {
+            if (lanPartyActive)
+            {
+                return lanPartyMode == OverrideMode.Automatic;
+            }
+            if (ServerControlsParties)
+            {
+                return serverSchedule.mode == "auto";
+            }
+            return overrideMode == OverrideMode.Automatic;
+        }
+    }
+
+    public bool IsLocalAutomatic
+    {
+        get { return overrideMode == OverrideMode.Automatic; }
+    }
+
+    public bool IsLocalRegular
+    {
+        get { return overrideMode == OverrideMode.ForceRegular; }
+    }
+
+    public string LocalForcedPartyKey
+    {
+        get { return overrideMode == OverrideMode.ForceEvent ? forcedEventKey : null; }
+    }
+
+    public string GetEventKey(EventInfo info)
+    {
+        return BuildEventKey(info);
     }
 
     private string EffectivePartyState()
@@ -138,6 +203,13 @@ public class AnnualEventsController3000 : MonoBehaviour
         [Tooltip("If enabled, this event will be excluded from annual events. Use this for the party switcher.")]
         public bool excludeFromDateSystem = false;
 
+        [Tooltip("Side events can run at the same time as a main party (example: fireworks during a summer party).")]
+        public bool sideEvent = false;
+
+        [Header("Party Switcher")]
+        [Tooltip("Name shown in the Party Switcher menu (not localized). Example: Halloween Party 2018.")]
+        public string displayName;
+
         [Tooltip("Start date of the event (set at midnight). Example: October 31 00:00.")]
         public int startMonth;
         public int startDay;
@@ -194,6 +266,8 @@ public class AnnualEventsController3000 : MonoBehaviour
 
     private ServerSchedule serverSchedule;
     private bool fetching;
+    private bool fetchRequested = true;
+    private string lastRoomKey;
     private int fetchFailures;
     private string lastFetchFailure;
     private string lastApplied;
@@ -324,11 +398,19 @@ public class AnnualEventsController3000 : MonoBehaviour
             ApplyEvents();
         }
 
-        if (!fetching && Time.time >= nextFetchTime && settingsSeen && !IsOffline())
+        string roomKey = CurrentRoomKey();
+        if (roomKey != null && roomKey != lastRoomKey)
+        {
+            lastRoomKey = roomKey;
+            fetchRequested = true;
+        }
+
+        if (fetchRequested && !fetching && Time.time >= nextFetchTime && settingsSeen && !IsOffline())
         {
             string url = ServerScheduleUrl();
             if (url != null)
             {
+                fetchRequested = false;
                 fetching = true;
                 StartCoroutine(FetchServerSchedule(url));
             }
@@ -339,11 +421,48 @@ public class AnnualEventsController3000 : MonoBehaviour
         }
     }
 
+    private static string CurrentRoomKey()
+    {
+        if (Service.IsSet<ClubPenguin.SceneTransitionService>() && Service.Get<ClubPenguin.SceneTransitionService>().IsTransitioning)
+        {
+            return null;
+        }
+        string zoneScene = "";
+        bool igloo = false;
+        if (Service.IsSet<ClubPenguin.ZoneTransitionService>())
+        {
+            ClubPenguin.ZoneTransitionService zones = Service.Get<ClubPenguin.ZoneTransitionService>();
+            if (zones.IsTransitioning)
+            {
+                return null;
+            }
+            igloo = zones.IsInIgloo;
+            if (zones.CurrentZone != null && zones.CurrentZone.SceneName != null)
+            {
+                zoneScene = zones.CurrentZone.SceneName;
+            }
+        }
+        return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + "|" + zoneScene + "|" + igloo;
+    }
+
     private static string ServerScheduleUrl()
     {
         try
         {
-            return ContentHelper.GetCdnUrl() + SERVER_SCHEDULE_PATH;
+            if (!Service.IsSet<ClubPenguin.GameSettings>())
+            {
+                return null;
+            }
+            string host = Service.Get<ClubPenguin.GameSettings>().CPAPIServicehost.Value;
+            if (string.IsNullOrEmpty(host))
+            {
+                return null;
+            }
+            if (host.IndexOf("://", StringComparison.Ordinal) < 0)
+            {
+                host = "https://" + host;
+            }
+            return host.TrimEnd('/') + "/" + SERVER_SCHEDULE_PATH;
         }
         catch (Exception)
         {
@@ -360,7 +479,9 @@ public class AnnualEventsController3000 : MonoBehaviour
             using (UnityWebRequest request = UnityWebRequest.Get(url))
             {
                 request.timeout = 10;
+                Debug.Log("[AnnualEvents] Fetching party schedule from: " + url);
                 yield return request.SendWebRequest();
+                Debug.Log("[AnnualEvents] Party schedule response " + request.responseCode + " (" + request.result + ") from: " + url);
                 if (request.responseCode == 404)
                 {
                     noSchedule = true;
@@ -410,8 +531,6 @@ public class AnnualEventsController3000 : MonoBehaviour
         finally
         {
             if (failure != null) fetchFailures++;
-            bool retrySoon = failure != null && serverSchedule == null && fetchFailures < 3;
-            nextFetchTime = Time.time + (retrySoon ? 60f : refreshInterval);
             fetching = false;
         }
     }
@@ -519,7 +638,7 @@ public class AnnualEventsController3000 : MonoBehaviour
         overrideMode = OverrideMode.ForceEvent;
 
         string best = FindBestEventKeyToForce(DateTimeOffset.UtcNow, DateTime.UtcNow.Year);
-        
+
         if (string.IsNullOrEmpty(best))
         {
             foreach (var e in events)
@@ -709,6 +828,8 @@ public class AnnualEventsController3000 : MonoBehaviour
     {
         activeSceneKeys.Clear();
         seenScenes.Clear();
+        EventInfo mainParty = null;
+        activeParties.Clear();
 
         bool server = ServerControlsParties && !lanPartyActive;
         OverrideMode mode = lanPartyActive ? lanPartyMode : overrideMode;
@@ -778,7 +899,7 @@ public class AnnualEventsController3000 : MonoBehaviour
         foreach (var eventInfo in events)
         {
             string currentEventKey = BuildEventKey(eventInfo);
-            
+
             bool excluded;
             int evStartMonth, evStartDay, evEndMonth, evEndDay;
             GetEventDates(eventInfo, out excluded, out evStartMonth, out evStartDay, out evEndMonth, out evEndDay);
@@ -790,7 +911,7 @@ public class AnnualEventsController3000 : MonoBehaviour
 
             string path = $"definitions/scheduledeventdates/date_{eventInfo.eventID}_{eventInfo.eventName}";
             var eventAsset = Resources.Load<ScriptableObject>(path);
-            
+
             if (eventAsset == null)
             {
                 path = $"definitions/scheduledeventdates/holiday/date_{eventInfo.eventID}_{eventInfo.eventName}";
@@ -816,7 +937,7 @@ public class AnnualEventsController3000 : MonoBehaviour
                         if (startDate != null && endDate != null)
                         {
                             bool isEventActive = false;
-                            
+
                             if (mode == OverrideMode.ForceEvent && currentEventKey == forced)
                             {
                                 isEventActive = true;
@@ -829,10 +950,10 @@ public class AnnualEventsController3000 : MonoBehaviour
                             {
                                 isEventActive = false;
                             }
-                            
+
                             int startYear, endYear;
                             int startMonth, startDay, endMonth, endDay;
-                            
+
                             if (mode == OverrideMode.ForceEvent)
                             {
                                 if (isEventActive)
@@ -842,7 +963,7 @@ public class AnnualEventsController3000 : MonoBehaviour
                                     startYear = from.Year;
                                     startMonth = from.Month;
                                     startDay = from.Day;
-                                    
+
                                     DateTime endDateCalc = today.AddDays(2);
                                     endYear = endDateCalc.Year;
                                     endMonth = endDateCalc.Month;
@@ -919,6 +1040,16 @@ public class AnnualEventsController3000 : MonoBehaviour
                                 isActive = scheduleActive;
                             }
 
+                            if (isActive && !eventInfo.sideEvent && mainParty == null)
+                            {
+                                mainParty = eventInfo;
+                            }
+
+                            if (isActive && !activeParties.Contains(eventInfo))
+                            {
+                                activeParties.Add(eventInfo);
+                            }
+
                             foreach (var mapping in eventInfo.SceneAudioMappings)
                             {
                                 if (isActive)
@@ -951,6 +1082,26 @@ public class AnnualEventsController3000 : MonoBehaviour
         }
 
         ApplySceneAudioKeys();
+
+        activeParty = mainParty;
+        if (mainParty != null && activeParties.Remove(mainParty))
+        {
+            activeParties.Insert(0, mainParty);
+        }
+        string partyKeys = "";
+        for (int i = 0; i < activeParties.Count; i++)
+        {
+            partyKeys += BuildEventKey(activeParties[i]) + ";";
+        }
+        string signature = (server ? "s" : "l") + (lanPartyActive ? "1" : "0") + EffectivePartyState() + "#" + (mainParty != null ? BuildEventKey(mainParty) : "") + "#" + partyKeys;
+        if (signature != lastPartySignature)
+        {
+            lastPartySignature = signature;
+            if (PartyChanged != null)
+            {
+                PartyChanged();
+            }
+        }
     }
 
     private void ApplySceneAudioKeys()

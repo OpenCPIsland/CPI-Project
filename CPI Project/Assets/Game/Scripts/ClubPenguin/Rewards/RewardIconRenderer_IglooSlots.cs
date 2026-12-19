@@ -1,9 +1,11 @@
 using Disney.Kelowna.Common;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Rewards
 {
+	[NoAutoStaticsCleanup]
 	public class RewardIconRenderer_IglooSlots : IRewardIconRenderer
 	{
 		private static PrefabContentKey prefabContentKey = new PrefabContentKey("Rewards/RewardPopup/RewardIglooSlotItem");

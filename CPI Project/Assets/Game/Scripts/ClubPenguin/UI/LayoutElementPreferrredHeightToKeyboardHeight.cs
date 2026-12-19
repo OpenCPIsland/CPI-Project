@@ -13,8 +13,6 @@ namespace ClubPenguin.UI
 
 		private Canvas parentCanvas;
 
-		private float screenHeight = -1f;
-
 		private void Start()
 		{
 			layoutElement = GetComponent<LayoutElement>();
@@ -52,12 +50,7 @@ namespace ClubPenguin.UI
 
 		private float getScreenHeight()
 		{
-			if (screenHeight < 0f)
-			{
-				AccessibilityManager accessibilityManager = Service.Get<AccessibilityManager>();
-				screenHeight = accessibilityManager.GetScreenSizeWithSoftKeys().y;
-			}
-			return screenHeight;
+			return KeyboardController.GetSystemScreenHeight();
 		}
 	}
 }

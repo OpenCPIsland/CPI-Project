@@ -1,8 +1,10 @@
 using ClubPenguin.ClothingDesigner.ItemCustomizer;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.ClothingDesigner
 {
+	[NoAutoStaticsCleanup]
 	public class CustomizerGestureModel
 	{
 		public static Vector2 NOT_ON_SCREEN = new Vector2(-1f, -1f);

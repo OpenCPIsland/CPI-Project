@@ -7,10 +7,12 @@ using DevonLocalization.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin.Net.Client
 {
-	public static class LanDirectory
+	[AutoStaticsCleanup]
+	public static partial class LanDirectory
 	{
 		public sealed class Entry
 		{
@@ -37,6 +39,7 @@ namespace ClubPenguin.Net.Client
 			public Dictionary<string, long> MascotXP;
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly object sync = new object();
 
 		private static List<Entry> entries = new List<Entry>();
@@ -128,7 +131,7 @@ namespace ClubPenguin.Net.Client
 		{
 			lock (sync)
 			{
-				entries = list ?? new List<Entry>();
+				entries = (list ?? new List<Entry>()).Where((Entry x) => x != null && !string.IsNullOrEmpty(x.Swid)).ToList();
 				HashSet<string> live = new HashSet<string>(from x in entries
 					where x.Swid != null
 					select x.Swid);
@@ -167,6 +170,10 @@ namespace ClubPenguin.Net.Client
 				string ownName = LocalName();
 				foreach (Entry e in list)
 				{
+					if (e == null || string.IsNullOrEmpty(e.Swid))
+					{
+						continue;
+					}
 					if (e.Swid == localSwid || (ownName != null && string.Equals(e.Name, ownName, StringComparison.OrdinalIgnoreCase)))
 					{
 						continue;

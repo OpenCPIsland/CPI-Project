@@ -4,9 +4,11 @@ using Disney.MobileNetwork;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace ClubPenguin
 {
+	[NoAutoStaticsCleanup]
 	public class RemotePlayerBotConsumableHelper : MonoBehaviour
 	{
 		private List<long>[] currentBotArray;

@@ -71,6 +71,48 @@ Shader "CpRemix/Combined Avatar Depth"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Decal1Color;
+                float4 _Decal2Color;
+                float4 _Decal3Color;
+                float4 _Decal4Color;
+                float4 _Decal5Color;
+                float4 _Decal6Color;
+                float _Decal1Scale;
+                float _Decal1UOffset;
+                float _Decal1VOffset;
+                float _Decal1RotationRads;
+                float _Decal1Repeat;
+                float _Decal2Scale;
+                float _Decal2UOffset;
+                float _Decal2VOffset;
+                float _Decal2RotationRads;
+                float _Decal2Repeat;
+                float _Decal3Scale;
+                float _Decal3UOffset;
+                float _Decal3VOffset;
+                float _Decal3RotationRads;
+                float _Decal3Repeat;
+                float _Decal4Scale;
+                float _Decal4UOffset;
+                float _Decal4VOffset;
+                float _Decal4RotationRads;
+                float _Decal4Repeat;
+                float _Decal5Scale;
+                float _Decal5UOffset;
+                float _Decal5VOffset;
+                float _Decal5RotationRads;
+                float _Decal5Repeat;
+                float _Decal6Scale;
+                float _Decal6UOffset;
+                float _Decal6VOffset;
+                float _Decal6RotationRads;
+                float _Decal6Repeat;
+                float _UseEquipmentTextures;
+                float3 _BodyRedChannelColor;
+                float3 _BodyGreenChannelColor;
+                float3 _BodyBlueChannelColor;
+            CBUFFER_END
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -97,47 +139,7 @@ Shader "CpRemix/Combined Avatar Depth"
             TEXTURE2D(_SurfaceReflectionsRGB);
             SAMPLER(sampler_SurfaceReflectionsRGB);
 
-            float4 _Decal1Color;
-            float4 _Decal2Color;
-            float4 _Decal3Color;
-            float4 _Decal4Color;
-            float4 _Decal5Color;
-            float4 _Decal6Color;
-            float _Decal1Scale;
-            float _Decal1UOffset;
-            float _Decal1VOffset;
-            float _Decal1RotationRads;
-            float _Decal1Repeat;
-            float _Decal2Scale;
-            float _Decal2UOffset;
-            float _Decal2VOffset;
-            float _Decal2RotationRads;
-            float _Decal2Repeat;
-            float _Decal3Scale;
-            float _Decal3UOffset;
-            float _Decal3VOffset;
-            float _Decal3RotationRads;
-            float _Decal3Repeat;
-            float _Decal4Scale;
-            float _Decal4UOffset;
-            float _Decal4VOffset;
-            float _Decal4RotationRads;
-            float _Decal4Repeat;
-            float _Decal5Scale;
-            float _Decal5UOffset;
-            float _Decal5VOffset;
-            float _Decal5RotationRads;
-            float _Decal5Repeat;
-            float _Decal6Scale;
-            float _Decal6UOffset;
-            float _Decal6VOffset;
-            float _Decal6RotationRads;
-            float _Decal6Repeat;
-            float _UseEquipmentTextures;
 
-            float3 _BodyRedChannelColor;
-            float3 _BodyGreenChannelColor;
-            float3 _BodyBlueChannelColor;
 
             float  _SurfaceYCoord;
             float  _DeepestYCoord;

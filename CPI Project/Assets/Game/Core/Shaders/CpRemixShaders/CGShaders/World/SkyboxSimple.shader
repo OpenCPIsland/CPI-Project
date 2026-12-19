@@ -27,9 +27,11 @@ Shader "CpRemix/Skybox/Simple Cubemap Shader"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+            CBUFFER_END
             samplerCUBE _cubemap;
             sampler2D _MainTex;
-            half4 _Color;
 
             struct v2f
             {
