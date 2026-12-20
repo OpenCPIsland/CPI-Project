@@ -11,10 +11,6 @@ public class mg_sd_GameScreen : MinigameScreen
 
 	private GameObject m_gameBoard;
 
-	private TMP_Text m_sushiCount;
-
-	private TMP_Text m_coinsCount;
-
 	private int m_shownSushi = -1;
 
 	private int m_shownCoins = -1;
@@ -55,18 +51,6 @@ public class mg_sd_GameScreen : MinigameScreen
 	{
 		base.LoadUI(propertyList);
 		m_minigame = MinigameManager.GetActive<mg_SushiDrop>();
-		TMP_Text[] componentsInChildren = base.gameObject.GetComponentsInChildren<TMP_Text>(true);
-		foreach (TMP_Text tMP_Text in componentsInChildren)
-		{
-			if (tMP_Text.gameObject.name == "mg_sd_sushi_count")
-			{
-				m_sushiCount = tMP_Text;
-			}
-			else if (tMP_Text.gameObject.name == "mg_sd_coins_count")
-			{
-				m_coinsCount = tMP_Text;
-			}
-		}
 		m_gameBoard = m_minigame.Resources.GetInstancedResource(mg_sd_EResourceList.GAME_ASSET_BACKGROUND);
 		m_gameBoard.transform.SetParent(m_minigame.transform, false);
 		m_minigame.Logic = m_gameBoard.GetComponent<mg_sd_GameLogic>();
@@ -139,13 +123,9 @@ public class mg_sd_GameScreen : MinigameScreen
 
 	private TMP_FontAsset GetLabelFont()
 	{
-		if (m_coinsCount != null)
+		if (m_minigame != null && m_minigame.Logic != null)
 		{
-			return m_coinsCount.font;
-		}
-		if (m_sushiCount != null)
-		{
-			return m_sushiCount.font;
+			return m_minigame.Logic.HudFont;
 		}
 		return null;
 	}
@@ -156,28 +136,9 @@ public class mg_sd_GameScreen : MinigameScreen
 		{
 			return;
 		}
-		Sprite sprite = null;
-		Sprite sprite2 = null;
-		Image[] componentsInChildren = base.gameObject.GetComponentsInChildren<Image>(true);
-		foreach (Image image in componentsInChildren)
-		{
-			if (image.gameObject.name == "mg_sd_sushi_icon")
-			{
-				sprite = image.sprite;
-			}
-			else if (image.gameObject.name == "mg_sd_coin_icon")
-			{
-				sprite2 = image.sprite;
-			}
-		}
-		Transform[] componentsInChildren2 = base.gameObject.GetComponentsInChildren<Transform>(true);
-		foreach (Transform hudChild in componentsInChildren2)
-		{
-			if (hudChild.name == "mg_sd_hud_left" || hudChild.name == "mg_sd_hud_right")
-			{
-				hudChild.gameObject.SetActive(false);
-			}
-		}
+		mg_sd_GameLogic logic = m_minigame.Logic;
+		Sprite sprite = (logic != null) ? logic.HudSushiIcon : null;
+		Sprite sprite2 = (logic != null) ? logic.HudCoinIcon : null;
 		m_hudTop = CreateRect("mg_sd_hud_top", base.transform);
 		m_hudTop.anchorMin = new Vector2(0.5f, 1f);
 		m_hudTop.anchorMax = new Vector2(0.5f, 1f);

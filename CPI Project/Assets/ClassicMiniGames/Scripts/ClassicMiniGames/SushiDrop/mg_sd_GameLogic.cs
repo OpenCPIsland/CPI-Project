@@ -60,8 +60,6 @@ namespace SushiDrop
 
 		public float WaterLineY = 12.23f;
 
-		public float DropZoneBottomY = 11.5f;
-
 		public float BubbleAreaBottomY = -9.5f;
 
 		public float DropMinX = -4.4f;
@@ -135,6 +133,12 @@ namespace SushiDrop
 		public Sprite PrizeOkButton;
 
 		public Sprite PrizeOkButtonPressed;
+
+		public TMPro.TMP_FontAsset HudFont;
+
+		public Sprite HudSushiIcon;
+
+		public Sprite HudCoinIcon;
 
 		private mg_SushiDrop m_minigame;
 

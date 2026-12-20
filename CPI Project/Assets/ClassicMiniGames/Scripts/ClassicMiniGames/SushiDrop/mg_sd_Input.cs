@@ -122,12 +122,6 @@ namespace SushiDrop
 			return current != null && (current.downArrowKey.wasPressedThisFrame || current.sKey.wasPressedThisFrame || current.bKey.wasPressedThisFrame);
 		}
 
-		public static bool CollectPressed()
-		{
-			Keyboard current = Keyboard.current;
-			return current != null && (current.upArrowKey.wasPressedThisFrame || current.wKey.wasPressedThisFrame);
-		}
-
 		public static bool ConfirmPressed()
 		{
 			Keyboard current = Keyboard.current;
