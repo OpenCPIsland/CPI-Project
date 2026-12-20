@@ -27,6 +27,9 @@ namespace MinigameFramework
 			case EMinigameTypes.JETPACK_REBOOT:
 				result = "mg_jr_LoadScene";
 				break;
+			case EMinigameTypes.SUSHI_DROP:
+				result = "mg_sd_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;

@@ -60,6 +60,11 @@ public class HarnessUIPanel : MonoBehaviour
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.JETPACK_REBOOT);
 	}
 
+	public void OnSushiDropPressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SUSHI_DROP);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -130,6 +135,11 @@ public class HarnessUIPanel : MonoBehaviour
 	{
 		Debug.Log("Jetpack Boost!");
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.JETPACK_REBOOT);
+	}
+
+	public void OnSushiDropPressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SUSHI_DROP);
 	}
 
 	public void OnExitPressed()

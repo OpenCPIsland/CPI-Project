@@ -19,7 +19,8 @@ public static partial class ClassicMinigameDoubleCoins
 		"mg_JetpackReboot",
 		"mg_PuffleRoundup",
 		"mg_Pizzatron",
-		"mg_SmoothieSmash"
+		"mg_SmoothieSmash",
+		"mg_SushiDrop"
 	};
 
 	public static string GetActiveGameId()
@@ -60,6 +61,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 	public GameObject puffleRoundupObject;
 	public GameObject pizzatronObject;
 	public GameObject smoothieSmashObject;
+	public GameObject sushiDropObject;
 
 	private DateTime m_nextUtcDay;
 	private bool m_previousForceAllGames;
@@ -97,6 +99,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 		SetGameObjectActive(puffleRoundupObject, forceAllGames || activeGameId == "mg_PuffleRoundup");
 		SetGameObjectActive(pizzatronObject, forceAllGames || activeGameId == "mg_Pizzatron");
 		SetGameObjectActive(smoothieSmashObject, forceAllGames || activeGameId == "mg_SmoothieSmash");
+		SetGameObjectActive(sushiDropObject, forceAllGames || activeGameId == "mg_SushiDrop");
 		m_nextUtcDay = utcDate.AddDays(1);
 	}
 

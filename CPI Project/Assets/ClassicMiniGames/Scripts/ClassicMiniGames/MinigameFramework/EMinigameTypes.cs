@@ -7,6 +7,7 @@ namespace MinigameFramework
 		PUFFLE_ROUNDUP,
 		PIZZATRON,
 		SMOOTHIE_SMASH,
-		JETPACK_REBOOT
+		JETPACK_REBOOT,
+		SUSHI_DROP
 	}
 }
