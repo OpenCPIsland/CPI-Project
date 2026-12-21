@@ -287,6 +287,10 @@ namespace PuffleRescue
 
 		private const int ORDER_ABOVE = 30;
 
+		private const float OCTO_CHARGE_SPEED = 0.5f;
+
+		private const float OCTO_ZAP_SPEED = 0.4f;
+
 		private const int TELEPORT_MOVE_TICK = 41;
 
 		private const int TELEPORT_TICKS = 96;
@@ -2457,6 +2461,7 @@ namespace PuffleRescue
 						m_playerRiding = false;
 						octopus.State = "attack";
 						octopus.FacingLeft = octopus.X > m_px;
+						octopus.Anim.Speed = OCTO_ZAP_SPEED;
 						octopus.Anim.Play("octo_Zap");
 						octopus.Eyes.Hide();
 					}
@@ -2466,6 +2471,8 @@ namespace PuffleRescue
 					if (!m_playerAbove && !m_platformPause && octopus.State != "charging")
 					{
 						octopus.State = "charging";
+						octopus.Anim.Speed = OCTO_CHARGE_SPEED;
+						octopus.Eyes.Speed = 0f;
 						octopus.Anim.Play("octo_Charge");
 						octopus.Eyes.Play("octo_Eyes");
 					}
@@ -2473,13 +2480,35 @@ namespace PuffleRescue
 				else if (octopus.State == "charging" || (octopus.State == "attack" && octopus.Anim.IsDone))
 				{
 					octopus.State = "idle";
+					octopus.Anim.Speed = 1f;
 					octopus.Anim.Play("octo_Passive");
 					octopus.Eyes.Hide();
 				}
 				Vector3 localScale = octopus.Root.localScale;
 				localScale.x = octopus.FacingLeft ? (-1f) : 1f;
 				octopus.Root.localScale = localScale;
+				if (octopus.State == "charging")
+				{
+					LookAtPlayer(octopus);
+				}
 			}
+		}
+
+		private void LookAtPlayer(Octopus _octopus)
+		{
+			float num = FindAngle(_octopus.X + 25f, _octopus.Y + 25f, m_px + 25f, m_py + 25f);
+			bool flag = !_octopus.FacingLeft;
+			int num2;
+			if (num > 0f)
+			{
+				num2 = ((num < 23f) ? (flag ? 2 : 6) : ((num < 68f) ? (flag ? 3 : 5) : ((num < 113f) ? 4 : ((num < 158f) ? (flag ? 5 : 3) : (flag ? 6 : 2)))));
+			}
+			else
+			{
+				num2 = ((num > -23f) ? (flag ? 2 : 6) : ((num > -68f) ? (flag ? 1 : 7) : ((num > -113f) ? 0 : ((num > -158f) ? (flag ? 7 : 1) : (flag ? 6 : 2)))));
+			}
+			_octopus.Eyes.Speed = 0f;
+			_octopus.Eyes.Play("octo_Eyes", ((float)num2 + 0.5f) / 8f);
 		}
 
 		private void CollectPuffle()
