@@ -9,6 +9,10 @@ public class mg_pres_GameScreen : MinigameScreen
 {
 	private GameObject[] m_lives = new GameObject[5];
 
+	private Sprite m_lifeEmpty;
+
+	private Sprite m_lifeFull;
+
 	private GameObject[] m_holders = new GameObject[3];
 
 	private GameObject[] m_puffles = new GameObject[3];
@@ -232,10 +236,32 @@ public class mg_pres_GameScreen : MinigameScreen
 	{
 		for (int i = 0; i < m_lives.Length; i++)
 		{
-			if (m_lives[i] != null)
+			if (m_lives[i] == null)
 			{
-				m_lives[i].SetActive(i < _lives);
+				continue;
 			}
+			bool flag = i < _lives;
+			Image component = m_lives[i].GetComponent<Image>();
+			if (component != null)
+			{
+				if (m_lifeEmpty == null)
+				{
+					m_lifeEmpty = Resources.Load<Sprite>("PuffleRescue/mg_pres_life_empty");
+				}
+				if (m_lifeFull == null)
+				{
+					m_lifeFull = component.sprite;
+				}
+				if (m_lifeEmpty != null)
+				{
+					component.sprite = (flag ? m_lifeFull : m_lifeEmpty);
+				}
+			}
+			foreach (Transform item in m_lives[i].transform)
+			{
+				item.gameObject.SetActive(flag);
+			}
+			m_lives[i].SetActive(flag || m_lifeEmpty != null);
 		}
 	}
 
