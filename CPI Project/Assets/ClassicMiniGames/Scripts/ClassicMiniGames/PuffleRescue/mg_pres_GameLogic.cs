@@ -897,6 +897,7 @@ namespace PuffleRescue
 			m_checkPointY = Mathf.FloorToInt(m_py / TS);
 			m_pufflePoints += carryN;
 			m_scoreN += (10 + m_pufflePoints) * PointsFactor * carryN;
+			ShowPoints((10 + m_pufflePoints) * PointsFactor * carryN);
 			m_platformSpeed[m_levelN] += carryN;
 			m_minigame.PlaySFX(mg_pres_Constants.SFX_START_PAD);
 			if (m_pufflesSaved == m_puffleGoal)
@@ -1435,6 +1436,7 @@ namespace PuffleRescue
 					m_checkPointY = Mathf.FloorToInt(puffle.Y / TS);
 					m_carryN++;
 					m_scoreN += (10 + m_pufflePoints) * 3;
+					ShowPoints((10 + m_pufflePoints) * 3);
 					m_pufflesSaved++;
 					m_pufflePoints++;
 					Object.Destroy(puffle.Root);

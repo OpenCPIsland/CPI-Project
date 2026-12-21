@@ -135,6 +135,30 @@ public class mg_pres_GameScreen : MinigameScreen
 		}
 	}
 
+	internal void ShowPoints(int _points, Vector3 _world, Camera _camera)
+	{
+		if (m_score == null || _camera == null || m_score.canvas == null)
+		{
+			return;
+		}
+		Canvas rootCanvas = m_score.canvas.rootCanvas;
+		GameObject gameObject = new GameObject("mg_pres_points", typeof(RectTransform));
+		gameObject.transform.SetParent(rootCanvas.transform, false);
+		TextMeshProUGUI textMeshProUGUI = gameObject.AddComponent<TextMeshProUGUI>();
+		textMeshProUGUI.font = m_score.font;
+		textMeshProUGUI.fontSize = 38f;
+		textMeshProUGUI.enableAutoSizing = false;
+		textMeshProUGUI.textWrappingMode = TextWrappingModes.NoWrap;
+		textMeshProUGUI.alignment = TextAlignmentOptions.Center;
+		textMeshProUGUI.color = Color.white;
+		textMeshProUGUI.raycastTarget = false;
+		textMeshProUGUI.text = "+ " + _points;
+		textMeshProUGUI.outlineWidth = 0.25f;
+		textMeshProUGUI.outlineColor = new Color32(0, 0, 0, byte.MaxValue);
+		((RectTransform)gameObject.transform).sizeDelta = new Vector2(240f, 60f);
+		gameObject.AddComponent<mg_pres_PointsPopup>().Setup(_world, _camera, rootCanvas, textMeshProUGUI);
+	}
+
 	public override void UnloadUI()
 	{
 		if (m_minigame != null && m_minigame.Logic != null)

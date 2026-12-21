@@ -287,9 +287,9 @@ namespace PuffleRescue
 
 		private const int ORDER_ABOVE = 30;
 
-		private const float OCTO_CHARGE_SPEED = 0.5f;
+		private const float OCTO_CHARGE_SPEED = 0.66f;
 
-		private const float OCTO_ZAP_SPEED = 0.4f;
+		private const float OCTO_ZAP_SPEED = 0.8f;
 
 		private const int TELEPORT_MOVE_TICK = 41;
 
@@ -2511,10 +2511,19 @@ namespace PuffleRescue
 			_octopus.Eyes.Play("octo_Eyes", ((float)num2 + 0.5f) / 8f);
 		}
 
+		private void ShowPoints(int _points)
+		{
+			if (m_screen != null && m_world != null)
+			{
+				m_screen.ShowPoints(_points, m_world.transform.TransformPoint(ToWorld(m_px, m_py)), m_minigame.MainCamera);
+			}
+		}
+
 		private void CollectPuffle()
 		{
 			m_carryN++;
 			m_scoreN += (10 + m_pufflePoints) * PointsFactor;
+			ShowPoints((10 + m_pufflePoints) * PointsFactor);
 			m_pufflesSaved++;
 			m_pufflePoints++;
 			m_minigame.PlaySFX(mg_pres_Constants.SFX_PUFFLE_PICKUP);
