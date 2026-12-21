@@ -436,6 +436,38 @@ namespace PuffleRescue
 					}
 				}
 			}
+			for (int num3 = 0; num3 < m_rows; num3++)
+			{
+				SpawnEndCap(levelMap[num3, 0], -1, num3, true);
+				SpawnEndCap(levelMap[num3, m_cols - 1], m_cols, num3, false);
+			}
+			for (int num4 = 0; num4 < m_cols; num4++)
+			{
+				if (IsShelf(levelMap[0, num4]))
+				{
+					SpawnEdge(4, num4, -1);
+				}
+				if (IsShelf(levelMap[m_rows - 1, num4]))
+				{
+					SpawnEdge(6, num4, m_rows);
+				}
+			}
+			if (IsShelf(levelMap[0, 0]))
+			{
+				SpawnEdge(20, -1, -1);
+			}
+			if (IsShelf(levelMap[0, m_cols - 1]))
+			{
+				SpawnEdge(17, m_cols, -1);
+			}
+			if (IsShelf(levelMap[m_rows - 1, 0]))
+			{
+				SpawnEdge(19, -1, m_rows);
+			}
+			if (IsShelf(levelMap[m_rows - 1, m_cols - 1]))
+			{
+				SpawnEdge(18, m_cols, m_rows);
+			}
 			for (int k = 0; k < m_cols; k++)
 			{
 				for (int l = 0; l < m_rows; l++)
@@ -1572,6 +1604,49 @@ namespace PuffleRescue
 		private void SpawnGlow(float _x, float _y)
 		{
 			Spawn(mg_pres_EResourceList.GAME_ASSET_GLOW, _x, _y, 2f).GetComponentInChildren<Animator>().Play("Play", 0, 0f);
+		}
+
+		private static bool IsShelf(int _frame)
+		{
+			switch (_frame)
+			{
+			case 1:
+			case 2:
+			case 3:
+			case 13:
+			case 15:
+			case 16:
+			case 21:
+				return true;
+			default:
+				return false;
+			}
+		}
+
+		private void SpawnEndCap(int _frame, int _col, int _row, bool _left)
+		{
+			if (_frame == 4)
+			{
+				SpawnEdge(_left ? 20 : 17, _col, _row);
+			}
+			else if (_frame == 6)
+			{
+				SpawnEdge(_left ? 19 : 18, _col, _row);
+			}
+			else if (IsShelf(_frame))
+			{
+				SpawnEdge(_left ? 8 : 7, _col, _row);
+			}
+		}
+
+		private void SpawnEdge(int _frame, int _col, int _row)
+		{
+			string value;
+			if (EDGE_ART.TryGetValue(_frame, out value))
+			{
+				GameObject gameObject = Spawn(mg_pres_EResourceList.GAME_ASSET_EDGE, _col * TS, _row * TS);
+				gameObject.GetComponentInChildren<Animator>().Play(value, 0, 0f);
+			}
 		}
 
 		private void SetTileFrame(Tile _tile, int _frame)
