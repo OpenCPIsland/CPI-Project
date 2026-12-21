@@ -1,0 +1,16 @@
+namespace PuffleRescue
+{
+	public enum mg_pres_EResourceList
+	{
+		GAME_ASSET_SOUNDS,
+		GAME_ASSET_TILE,
+		GAME_ASSET_EDGE,
+		GAME_ASSET_FLOE,
+		GAME_ASSET_BUOY,
+		GAME_ASSET_SHARK,
+		GAME_ASSET_PUFFLE,
+		GAME_ASSET_PENGUIN,
+		GAME_ASSET_SPLASH,
+		GAME_ASSET_GLOW
+	}
+}

@@ -65,6 +65,11 @@ public class HarnessUIPanel : MonoBehaviour
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SUSHI_DROP);
 	}
 
+	public void OnPuffleRescuePressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_RESCUE);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -140,6 +145,11 @@ public class HarnessUIPanel : MonoBehaviour
 	public void OnSushiDropPressed()
 	{
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SUSHI_DROP);
+	}
+
+	public void OnPuffleRescuePressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_RESCUE);
 	}
 
 	public void OnExitPressed()

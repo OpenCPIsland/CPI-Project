@@ -30,6 +30,9 @@ namespace MinigameFramework
 			case EMinigameTypes.SUSHI_DROP:
 				result = "mg_sd_LoadScene";
 				break;
+			case EMinigameTypes.PUFFLE_RESCUE:
+				result = "mg_pres_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;
