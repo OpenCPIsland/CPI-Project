@@ -1,4 +1,0 @@
-on(release){
-   quitGame();
-   gameOver();
-}
