@@ -49,7 +49,7 @@ namespace ClubPenguin.Launcher
 
 		private void getManifest()
 		{
-			CdnGet cdnGet = new CdnGet("InstallerManifest.json", onDownloadComplete);
+			CdnGet cdnGet = new CdnGet("https://cdn.opencpisland.com/InstallerManifest.json", onDownloadComplete);
 			cdnGet.TimeoutSeconds = 35;
 			cdnGet.Execute();
 		}

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 
 namespace Disney.Kelowna.Common
@@ -13,7 +14,11 @@ namespace Disney.Kelowna.Common
 
 		private readonly string mutexName;
 
-		private readonly Mutex mutex;
+		private Mutex mutex;
+
+		// Fallback lock used when named mutexes are not supported (e.g. IL2CPP
+		// builds throw NotSupportedException from the named Mutex constructor).
+		private FileStream lockFileStream;
 
 		private bool isMutexSignalled = false;
 
@@ -31,33 +36,92 @@ namespace Disney.Kelowna.Common
 
 		private SingleInstanceApplication(string mutexName, bool createServerInstance)
 		{
+			this.mutexName = mutexName;
+
+			bool acquired;
 			try
 			{
-				this.mutexName = mutexName;
 				mutex = new Mutex(false, this.mutexName);
-				isMutexSignalled = mutex.WaitOne(10, false);
-				isAnotherProcessRunning = !isMutexSignalled;
-				if (createServerInstance)
+				acquired = mutex.WaitOne(10, false);
+			}
+			catch (NotSupportedException)
+			{
+				// Named mutexes unsupported on this platform/runtime. Fall back to
+				// an exclusively-held lock file instead of crashing startup.
+				if (mutex != null)
 				{
-					if (!isMutexSignalled)
-					{
-						mutex = null;
-					}
-				}
-				else
-				{
-					if (isMutexSignalled)
-					{
-						isMutexSignalled = false;
-						mutex.ReleaseMutex();
-					}
+					mutex.Dispose();
 					mutex = null;
 				}
+				lockFileStream = TryAcquireLockFile(this.mutexName);
+				acquired = lockFileStream != null;
 			}
-			catch (Exception)
+
+			isMutexSignalled = acquired;
+			isAnotherProcessRunning = !acquired;
+
+			if (createServerInstance)
 			{
-				throw;
+				if (!acquired)
+				{
+					ReleaseLockHandle();
+				}
 			}
+			else if (acquired)
+			{
+				ReleaseLockHandle();
+			}
+		}
+
+		private static FileStream TryAcquireLockFile(string name)
+		{
+			try
+			{
+				char[] invalidChars = Path.GetInvalidFileNameChars();
+				char[] safeName = name.ToCharArray();
+				for (int i = 0; i < safeName.Length; i++)
+				{
+					if (Array.IndexOf(invalidChars, safeName[i]) >= 0)
+					{
+						safeName[i] = '_';
+					}
+				}
+				string path = Path.Combine(Path.GetTempPath(), new string(safeName) + ".lock");
+				return new FileStream(path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+			}
+			catch (IOException)
+			{
+				return null;
+			}
+			catch (UnauthorizedAccessException)
+			{
+				return null;
+			}
+		}
+
+		private void ReleaseLockHandle()
+		{
+			if (mutex != null)
+			{
+				if (isMutexSignalled)
+				{
+					try
+					{
+						mutex.ReleaseMutex();
+					}
+					catch (ApplicationException)
+					{
+					}
+				}
+				mutex.Dispose();
+				mutex = null;
+			}
+			if (lockFileStream != null)
+			{
+				lockFileStream.Dispose();
+				lockFileStream = null;
+			}
+			isMutexSignalled = false;
 		}
 
 		~SingleInstanceApplication()
@@ -80,14 +144,7 @@ namespace Disney.Kelowna.Common
 		{
 			if (!disposed)
 			{
-				if (disposing)
-				{
-				}
-				if (mutex != null && isMutexSignalled)
-				{
-					isMutexSignalled = false;
-					mutex.ReleaseMutex();
-				}
+				ReleaseLockHandle();
 				disposed = true;
 			}
 		}

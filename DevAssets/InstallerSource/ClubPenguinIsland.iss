@@ -33,6 +33,10 @@ ArchitecturesAllowed=x64compatible
 ; the 64-bit view of the registry.
 ArchitecturesInstallIn64BitMode=x64compatible
 ChangesAssociations=yes
+; Silent installs (e.g. launched by the launcher with /VERYSILENT) must not
+; stop on "application is running" or restart prompts.
+CloseApplications=yes
+RestartApplications=no
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=G:\Unity Projects\Disney\Kelowna\SharedAssets\LegalText.txt

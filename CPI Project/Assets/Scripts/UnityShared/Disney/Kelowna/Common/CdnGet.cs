@@ -144,26 +144,40 @@ namespace Disney.Kelowna.Common
 			}
 		}
 
-		private IEnumerator get()
-		{
-			ICPipeManifestService cpipeManifestService = Service.Get<ICPipeManifestService>();
-			CPipeManifestResponse cpipeManifestResponse = new CPipeManifestResponse();
-			yield return cpipeManifestService.LookupAssetUrl(cpipeManifestResponse, contentPath);
-			if (string.IsNullOrEmpty(cpipeManifestResponse.FullAssetUrl))
-			{
-				Log.LogErrorFormatted(this, "ERROR: CdnGet - contentPath '{0}' NOT FOUND!", contentPath);
-				yield break;
-			}
-			switch (mode)
-			{
-			case ModeEnum.GetString:
-				yield return getString(cpipeManifestResponse.FullAssetUrl);
-				break;
-			case ModeEnum.GetFile:
-				yield return getFile(cpipeManifestResponse.FullAssetUrl);
-				break;
-			}
-		}
+private IEnumerator get()
+{
+    string fullAssetUrl;
+    if (contentPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+        contentPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+    {
+        fullAssetUrl = contentPath;
+    }
+    else
+    {
+        ICPipeManifestService cpipeManifestService = Service.Get<ICPipeManifestService>();
+        CPipeManifestResponse cpipeManifestResponse = new CPipeManifestResponse();
+        yield return cpipeManifestService.LookupAssetUrl(cpipeManifestResponse, contentPath);
+        fullAssetUrl = cpipeManifestResponse.FullAssetUrl;
+    }
+    if (string.IsNullOrEmpty(fullAssetUrl))
+    {
+        Log.LogErrorFormatted(this, "ERROR: CdnGet - contentPath '{0}' NOT FOUND!", contentPath);
+        if (mode == ModeEnum.GetString && onGetStringComplete != null)
+            onGetStringComplete(false, null, "content path not found");
+        else if (mode == ModeEnum.GetFile && onGetFileComplete != null)
+            onGetFileComplete(false, saveToFilename, "content path not found");
+        yield break;
+    }
+    switch (mode)
+    {
+    case ModeEnum.GetString:
+        yield return getString(fullAssetUrl);
+        break;
+    case ModeEnum.GetFile:
+        yield return getFile(fullAssetUrl);
+        break;
+    }
+}
 
 		private IEnumerator getString(string fullAssetUrl)
 		{

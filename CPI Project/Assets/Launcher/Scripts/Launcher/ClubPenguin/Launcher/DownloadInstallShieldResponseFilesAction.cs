@@ -39,33 +39,50 @@ namespace ClubPenguin.Launcher
 			{
 				Service.Get<ICPSwrveService>().StartTimer("start_downloading_response_files", "start_downloading_response_files");
 			}
-			if (clientNeedsUpdate)
-			{
-				latestClientEntry = Service.Get<LoadingHandler>().ClientManifestEntry;
-				string clientInstallResponseFileLocation = LauncherPaths.GetClientInstallResponseFileLocation();
-				CdnGet cdnGet = new CdnGet(latestClientEntry.InstallResponseFileUrl, clientInstallResponseFileLocation, onClientInstallResponseFileComplete);
-				cdnGet.Execute();
-				string clientUninstallResponseFileLocation = LauncherPaths.GetClientUninstallResponseFileLocation();
-				string tempLocation = LauncherPaths.GetTempLocation(clientUninstallResponseFileLocation);
-				CdnGet cdnGet2 = new CdnGet(latestClientEntry.UninstallResponseFileUrl, tempLocation, onClientUninstallResponseFileComplete);
-				cdnGet2.Execute();
-			}
-			else
-			{
-				clientInstallResponseFileDownloadComplete = true;
-				clientUninstallResponseFileDownloadComplete = true;
-			}
-			if (launcherNeedsUpdate)
-			{
-				latestLauncherEntry = Service.Get<LoadingHandler>().LauncherManifestEntry;
-				string launcherInstallResponseFileLocation = LauncherPaths.GetLauncherInstallResponseFileLocation();
-				CdnGet cdnGet3 = new CdnGet(latestLauncherEntry.InstallResponseFileUrl, launcherInstallResponseFileLocation, onLauncherInstallResponseFileComplete);
-				cdnGet3.Execute();
-			}
-			else
-			{
-				launcherInstallResponseFileDownloadComplete = true;
-			}
+if (clientNeedsUpdate)
+{
+    latestClientEntry = Service.Get<LoadingHandler>().ClientManifestEntry;
+    if (string.IsNullOrEmpty(latestClientEntry.InstallResponseFileUrl))
+    {
+        clientInstallResponseFileDownloadComplete = true;
+    }
+    else
+    {
+        string loc = LauncherPaths.GetClientInstallResponseFileLocation();
+        new CdnGet(latestClientEntry.InstallResponseFileUrl, loc, onClientInstallResponseFileComplete).Execute();
+    }
+    if (string.IsNullOrEmpty(latestClientEntry.UninstallResponseFileUrl))
+    {
+        clientUninstallResponseFileDownloadComplete = true;
+    }
+    else
+    {
+        string uloc = LauncherPaths.GetClientUninstallResponseFileLocation();
+        new CdnGet(latestClientEntry.UninstallResponseFileUrl, LauncherPaths.GetTempLocation(uloc), onClientUninstallResponseFileComplete).Execute();
+    }
+}
+else
+{
+    clientInstallResponseFileDownloadComplete = true;
+    clientUninstallResponseFileDownloadComplete = true;
+}
+if (launcherNeedsUpdate)
+{
+    latestLauncherEntry = Service.Get<LoadingHandler>().LauncherManifestEntry;
+    if (string.IsNullOrEmpty(latestLauncherEntry.InstallResponseFileUrl))
+    {
+        launcherInstallResponseFileDownloadComplete = true;
+    }
+    else
+    {
+        string lloc = LauncherPaths.GetLauncherInstallResponseFileLocation();
+        new CdnGet(latestLauncherEntry.InstallResponseFileUrl, lloc, onLauncherInstallResponseFileComplete).Execute();
+    }
+}
+else
+{
+    launcherInstallResponseFileDownloadComplete = true;
+}
 			while (!clientInstallResponseFileDownloadComplete || !clientUninstallResponseFileDownloadComplete || !launcherInstallResponseFileDownloadComplete)
 			{
 				yield return null;

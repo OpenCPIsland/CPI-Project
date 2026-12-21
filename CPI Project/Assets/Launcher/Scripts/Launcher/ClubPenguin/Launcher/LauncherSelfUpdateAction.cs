@@ -93,23 +93,28 @@ namespace ClubPenguin.Launcher
 		private void runWindowsSelfUpdater(string launcherDownloadLocation)
 		{
 			setupLogPath = Path.Combine(Application.temporaryCachePath, "launcher-self-update.log");
-			string launcherInstallResponseFileLocation = LauncherPaths.GetLauncherInstallResponseFileLocation();
-			string arguments = ((!string.IsNullOrEmpty(setupLogPath)) ? string.Format("/s /f1\"{0}\" /f2\"{1}\" /v/qn", launcherInstallResponseFileLocation.Replace('/', '\\'), setupLogPath.Replace('/', '\\')) : string.Format("/s /f1\"{0}\" /v/qn", launcherInstallResponseFileLocation.Replace('/', '\\')));
-			ProcessStartInfo processStartInfo = new ProcessStartInfo();
-			processStartInfo.FileName = launcherDownloadLocation;
-			processStartInfo.Arguments = arguments;
-			Process process = new Process();
-			process.StartInfo = processStartInfo;
-			process.EnableRaisingEvents = true;
+			// Inno Setup silent-install switches (see InstallAction). The old
+			// InstallShield-style /s /f1... /f2... /v/qn arguments are ignored by Inno.
+			string arguments = string.Format("/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=\"{0}\"", setupLogPath);
+			Process process = null;
 			try
 			{
-				process.Start();
-				process.Close();
+				// ShellExecuteEx via P/Invoke (see InstallAction): Unity's IL2CPP
+				// Process.Start icall fails for the Inno setup executables and
+				// never triggers UAC. This launches elevated when required.
+				process = InstallAction.LaunchInstallerElevated(launcherDownloadLocation, arguments, Path.GetDirectoryName(launcherDownloadLocation));
+				if (process != null)
+				{
+					process.Close();
+				}
 				selfUpdaterActivated = true;
 			}
 			catch (Win32Exception ex)
 			{
-				process.Close();
+				if (process != null)
+				{
+					process.Close();
+				}
 				showExceptionError(ex);
 			}
 		}

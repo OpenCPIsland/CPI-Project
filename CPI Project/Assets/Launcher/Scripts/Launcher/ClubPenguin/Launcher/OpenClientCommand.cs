@@ -18,7 +18,7 @@ namespace ClubPenguin.Launcher
 		{
 			get
 			{
-				return !process.HasExited;
+				return process != null && !process.HasExited;
 			}
 		}
 
@@ -32,8 +32,10 @@ namespace ClubPenguin.Launcher
 				LaunchData launchData = new LaunchData();
 				launchData.MusicVolume = settingsDataService.MusicVolume;
 				launchData.SFXVolume = settingsDataService.SFXVolume;
-				launchData.ScreenWidth = settingsDataService.ScreenWidth;
-				launchData.ScreenHeight = settingsDataService.ScreenHeight;
+				// Resolution is not the launcher's business: leave the game's
+				// own settings/display defaults in charge (0 = unset).
+				launchData.ScreenWidth = 0;
+				launchData.ScreenHeight = 0;
 				launchData.Language = ((settingsDataService.Language == Language.none) ? null : settingsDataService.Language.ToString());
 				text = LaunchDataHelper.GetLaunchDataWritePath();
 				JsonPersistenceUtility.WriteJsonData(text, launchData);
@@ -41,23 +43,25 @@ namespace ClubPenguin.Launcher
 			process = new Process();
 			process.EnableRaisingEvents = true;
 			StringBuilder stringBuilder = new StringBuilder();
-			if (settingsDataService.IsFullscreen > -1)
-			{
-				CommandLineArgsUtils.AppendArg(stringBuilder, "screen-fullscreen", settingsDataService.IsFullscreen);
-			}
-			if (settingsDataService.ScreenWidth > 0 && settingsDataService.ScreenHeight > 0)
-			{
-				CommandLineArgsUtils.AppendArg(stringBuilder, "screen-width", settingsDataService.ScreenWidth);
-				CommandLineArgsUtils.AppendArg(stringBuilder, "screen-height", settingsDataService.ScreenHeight);
-			}
+			// No screen-fullscreen/screen-width/screen-height arguments: the
+			// launcher must not override the game's resolution/display mode.
 			if (!string.IsNullOrEmpty(text))
 			{
 				CommandLineArgsUtils.AppendArg(stringBuilder, "launchDataPath", text);
 			}
-			setupWindowsProcess(clientCurrentlyInstalledLocation, stringBuilder.ToString());
 			try
 			{
-				process.Start();
+				// Launch via InstallAction's direct ShellExecuteEx helper instead
+				// of Process.Start: Unity's IL2CPP Process icall fails the same
+				// way it did for the installer. The game itself must not elevate.
+				string exePath = Path.Combine(clientCurrentlyInstalledLocation, "CP Island.exe").Replace('/', '\\');
+				process = InstallAction.LaunchInstallerElevated(exePath, stringBuilder.ToString(), clientCurrentlyInstalledLocation.Replace('/', '\\'), false);
+				if (process == null)
+				{
+					// ShellExecuteEx succeeded (no exception) but no process
+					// handle could be obtained; the client may still have launched.
+					UnityEngine.Debug.LogWarning("OpenClientCommand: launched '" + exePath + "' but no process handle was returned by ShellExecuteEx.");
+				}
 				Service.Get<ICPSwrveService>().Action("launch_cpi");
 			}
 			catch (Win32Exception ex)
@@ -65,12 +69,6 @@ namespace ClubPenguin.Launcher
 				Log.LogError(this, "Error starting client. Please see the exception below.");
 				Log.LogException(this, ex);
 			}
-		}
-
-		private void setupWindowsProcess(string installLocation, string args)
-		{
-			process.StartInfo.FileName = Path.Combine(installLocation, "ClubPenguinIsland.exe").Replace('/', '\\');
-			process.StartInfo.Arguments = args;
 		}
 
 		private void setupMacProcess(string installLocation, StringBuilder args)

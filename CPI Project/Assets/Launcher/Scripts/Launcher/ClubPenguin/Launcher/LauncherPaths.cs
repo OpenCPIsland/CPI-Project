@@ -8,7 +8,7 @@ namespace ClubPenguin.Launcher
 {
 	public static class LauncherPaths
 	{
-		public const string WINDOWS_EXE_FILENAME = "ClubPenguinIsland.exe";
+		public const string WINDOWS_EXE_FILENAME = "CP Island.exe";
 
 		public const string WINDOWS_PRODUCT_GUID = "F77CC12D-3096-40F1-8D24-A3EE6AEC72B4";
 
@@ -78,13 +78,18 @@ namespace ClubPenguin.Launcher
 
 		public static string GetClientInstallDirectory()
 		{
-			return Path.Combine(getWindowsDirectory(), "Client");
+			// The client installer (Inno Setup, administrative mode) installs to
+			// {autopf}\Club Penguin Island, i.e. Program Files. Only check there;
+			// per-user (%LOCALAPPDATA%\Programs) installs are no longer supported.
+			return Path.Combine(
+				Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+				"Club Penguin Island\\Client");
 		}
 
-		public static string GetClientCurrentlyInstalledLocation()
-		{
-			return getRegistryValue("InstallLocation");
-		}
+public static string GetClientCurrentlyInstalledLocation()
+{
+	return GetClientInstallDirectory();
+}
 
 		private static string getRegistryValue(string valueName)
 		{

@@ -1,7 +1,9 @@
+using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using Disney.LaunchPadFramework;
+using Disney.MobileNetwork;
 using Microsoft.Win32;
 
 namespace ClubPenguin.Launcher
@@ -29,21 +31,47 @@ namespace ClubPenguin.Launcher
 			return false;// value != null;
 		}
 
-		public static string GetInstalledVersion()
-		{
-			string result = null;
-			string clientCurrentlyInstalledLocation = LauncherPaths.GetClientCurrentlyInstalledLocation();
-			if (clientCurrentlyInstalledLocation == null)
-			{
-				return null;
-			}
-			string path = Path.Combine(clientCurrentlyInstalledLocation, "ClubPenguinIsland.exe");
-			if (File.Exists(path))
-			{
-				result = getRegistryValue("DisplayVersion");
-			}
-			return result;
-		}
+public static string GetInstalledVersion()
+{
+    string location = LauncherPaths.GetClientCurrentlyInstalledLocation();
+    if (location == null)
+    {
+        return null;
+    }
+    if (!File.Exists(Path.Combine(location, "CP Island.exe")))
+    {
+        return null;
+    }
+    string versionFile = Path.Combine(location, "version.txt");
+    if (File.Exists(versionFile))
+    {
+        string v = File.ReadAllText(versionFile).Trim();
+        System.Version parsed;
+        if (System.Version.TryParse(v, out parsed))
+        {
+            return v;
+        }
+    }
+    // Exe exists but there is no version.txt (client installers built before the
+    // Inno [Code] section that writes it). Reporting "0.0.0" here makes
+    // LoadingHandler treat the client as outdated on every launch, causing an
+    // endless reinstall loop. Assume the installed client matches the latest
+    // manifest entry instead; accurate detection resumes once a client build
+    // that writes version.txt is served.
+    try
+    {
+        LoadingHandler loadingHandler = Service.Get<LoadingHandler>();
+        if (loadingHandler != null && loadingHandler.ClientManifestEntry != null &&
+            !string.IsNullOrEmpty(loadingHandler.ClientManifestEntry.Version))
+        {
+            return loadingHandler.ClientManifestEntry.Version;
+        }
+    }
+    catch (Exception)
+    {
+    }
+    return "0.0.0";
+}
 
 		private static string getMacInstalledVersion(string currentlyInstalledLocation)
 		{

@@ -1,0 +1,2859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cart Surfer — True 1:1 FFDEC AS2-to-HTML5 Port</title>
+    <style id="dynamicFonts">
+        /* Native Decompiled FFDEC Burbank Small Fonts */
+        @font-face {
+            font-family: 'Burbank Small Medium';
+            src: url('./fonts/492_Burbank Small Medium.ttf') format('truetype');
+            font-weight: 500;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Burbank Small Bold';
+            src: url('./fonts/402_Burbank Small Bold.ttf') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Burbank Small Black';
+            src: url('./fonts/444_Burbank Small Black.ttf') format('truetype');
+            font-weight: 900;
+            font-style: normal;
+        }
+    </style>
+    <style>
+        :root {
+            --cp-blue: #0284c7;
+            --cp-dark: #090d16;
+            --cp-panel: #0f172a;
+            --cp-sky: #38bdf8;
+            --cp-gold: #facc15;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            min-height: 100%;
+            background: radial-gradient(circle at top, #17233b 0%, #070a12 100%);
+            font-family: 'Burbank Small Bold', 'Burbank Small Medium', 'Trebuchet MS', 'Arial Rounded MT Bold', sans-serif;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        /* Top Asset & Mode Control Ribbon */
+        .top-toolbar {
+            width: 100%;
+            max-width: 912px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 2px solid #1e293b;
+            border-radius: 14px;
+            padding: 8px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .asset-status-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .folder-btn {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff;
+            border: 2px solid #bae6fd;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 0.82rem;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #075985;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s, filter 0.15s;
+        }
+
+        .folder-btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .folder-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #075985;
+        }
+
+        .status-badge {
+            font-size: 0.76rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge.native {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: #10b981;
+            color: #6ee7b7;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f59e0b;
+        }
+
+        .status-badge.native .status-dot {
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .toolbar-toggles {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .mini-toggle {
+            background: #1e293b;
+            border: 1.5px solid #334155;
+            border-radius: 9px;
+            padding: 4px 9px;
+            font-size: 0.75rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mini-toggle.on {
+            border-color: #facc15;
+            background: rgba(250, 204, 21, 0.14);
+            color: #fde047;
+        }
+
+        .mini-toggle input {
+            accent-color: #facc15;
+            cursor: pointer;
+        }
+
+        /* Authentic 760x480 Club Penguin SWF Stage Wrapper */
+        .stage-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 912px; /* 1.2x native 760x480 SWF stage */
+            aspect-ratio: 760 / 480;
+            background: #0b162c;
+            border: 4px solid #38bdf8;
+            border-radius: 16px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85), 0 0 0 4px #075985;
+            overflow: hidden;
+        }
+
+        canvas#swfCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* SWF Overlay HUD Elements (mcScore, mcLives, mcPoint, mcMessages) */
+        .swf-hud {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        /* mcScore (Top-Left 6-digit rolling counter) */
+        .mc-score {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            background: linear-gradient(180deg, rgba(11, 22, 44, 0.92), rgba(23, 37, 68, 0.92));
+            border: 3px solid #38bdf8;
+            border-radius: 14px;
+            padding: 5px 14px;
+            box-shadow: 0 4px 0 #0369a1;
+            display: flex;
+            align-items: baseline;
+            gap: 9px;
+        }
+
+        .mc-score .score-label {
+            font-family: 'Burbank Small Bold', sans-serif;
+            font-size: 0.82rem;
+            color: #7dd3fc;
+            letter-spacing: 1px;
+        }
+
+        .mc-score .score-digits {
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 1.55rem;
+            letter-spacing: 1.5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mc-score .score-pad {
+            color: #475569;
+        }
+
+        .mc-score .score-val {
+            color: #ffffff;
+            text-shadow: 0 2px 0 #0284c7;
+        }
+
+        /* Segment Progress Pill */
+        .seg-pill {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(11, 22, 44, 0.88);
+            border: 2px solid #38bdf8;
+            border-radius: 999px;
+            padding: 4px 13px;
+            font-size: 0.78rem;
+            color: #e0f2fe;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .seg-pill .mode-badge {
+            background: #ef4444;
+            color: #fff;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 0.68rem;
+        }
+
+        /* mcLives (Top-Right Carts Remaining) */
+        .mc-lives {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: linear-gradient(180deg, rgba(11, 22, 44, 0.92), rgba(23, 37, 68, 0.92));
+            border: 3px solid #38bdf8;
+            border-radius: 14px;
+            padding: 5px 12px;
+            box-shadow: 0 4px 0 #0369a1;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .lives-label {
+            font-size: 0.75rem;
+            color: #7dd3fc;
+            margin-right: 2px;
+        }
+
+        .life-cart-icon {
+            width: 26px;
+            height: 20px;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .life-cart-icon.lost {
+            opacity: 0.2;
+            filter: grayscale(1);
+            transform: scale(0.85);
+        }
+
+        /* mcPoint (Floating Trick Point Callout) */
+        .mc-point {
+            position: absolute;
+            top: 25%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.14s ease-out, opacity 0.14s;
+        }
+
+        .mc-point.active {
+            opacity: 1;
+            transform: translate(-50%, -65%) scale(1.08);
+        }
+
+        .mc-point .pts-num {
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 2.35rem;
+            color: #facc15;
+            -webkit-text-stroke: 2px #422006;
+            text-shadow: 0 4px 0 #713f12;
+            line-height: 1;
+        }
+
+        .mc-point .pts-name {
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 0.95rem;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
+            text-transform: uppercase;
+        }
+
+        /* mcMessages ("Restart" Banner between crashes) */
+        .mc-messages {
+            position: absolute;
+            top: 44%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(180deg, #ef4444, #b91c1c);
+            border: 4px solid #fecaca;
+            border-radius: 18px;
+            padding: 11px 30px;
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 1.65rem;
+            color: #ffffff;
+            text-shadow: 0 3px 0 #7f1d1d;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
+            letter-spacing: 1px;
+        }
+
+        /* Stamp Earned Toast */
+        .stamp-toast {
+            position: absolute;
+            top: 62px;
+            right: 14px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+            border: 3px solid #facc15;
+            border-radius: 14px;
+            padding: 7px 13px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+            transform: translateX(125%);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 25;
+        }
+
+        .stamp-toast.show {
+            transform: translateX(0);
+        }
+
+        .stamp-emblem {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04);
+            border: 2px solid #fef9c3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #422006;
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 0.85rem;
+        }
+
+        /* window_mc Start Screen, Instructions & Game Over Screens (DefineSprite_530 frames 1..3) */
+        .window-mc {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 13, 26, 0.82);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 30;
+        }
+
+        .cp-window-box {
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 13%, #0f172a 13.5%, #1e293b 100%);
+            border: 4px solid #38bdf8;
+            border-radius: 22px;
+            width: 100%;
+            max-width: 650px;
+            padding: 15px 22px 18px;
+            box-shadow: 0 10px 0 #075985, 0 20px 50px rgba(0, 0, 0, 0.9);
+            text-align: center;
+        }
+
+        .cp-window-title {
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 1.9rem;
+            color: #ffffff;
+            text-shadow: 0 3px 0 #075985;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .inst-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .inst-card {
+            background: rgba(15, 23, 42, 0.82);
+            border: 2px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 7px 11px;
+        }
+
+        .inst-card h4 {
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 0.84rem;
+            color: #38bdf8;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+
+        .inst-card p {
+            font-family: 'Burbank Small Medium', sans-serif;
+            font-size: 0.76rem;
+            color: #cbd5e1;
+            line-height: 1.32;
+        }
+
+        .inst-card b {
+            color: #fde047;
+            font-family: 'Burbank Small Bold', sans-serif;
+        }
+
+        .cp-btn {
+            background: linear-gradient(180deg, #fde047 0%, #facc15 55%, #eab308 100%);
+            color: #422006;
+            border: 3px solid #fef9c3;
+            border-radius: 999px;
+            padding: 9px 30px;
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 1.15rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #a16207, 0 10px 20px rgba(0, 0, 0, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            transition: transform 0.1s;
+        }
+
+        .cp-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .cp-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #a16207;
+        }
+
+        .cp-btn.blue {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff;
+            border-color: #bae6fd;
+            box-shadow: 0 5px 0 #075985;
+            font-size: 0.95rem;
+            padding: 9px 20px;
+        }
+
+        .gameover-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .go-stat {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid #38bdf8;
+            border-radius: 14px;
+            padding: 9px;
+        }
+
+        .go-stat.gold {
+            border-color: #facc15;
+            background: rgba(113, 63, 18, 0.35);
+        }
+
+        .go-stat span {
+            display: block;
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .go-stat strong {
+            font-family: 'Burbank Small Black', sans-serif;
+            font-size: 1.6rem;
+            color: #ffffff;
+        }
+
+        .go-stat.gold strong {
+            color: #fde047;
+        }
+
+        /* Collapsible Sprite Calibrator & AS2/OPJ Monitor Drawer */
+        .inspector-bar {
+            width: 100%;
+            max-width: 912px;
+            background: #0f172a;
+            border: 2px solid #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.76rem;
+        }
+
+        .inspector-header {
+            background: #1e293b;
+            padding: 7px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            color: #7dd3fc;
+            font-weight: 700;
+        }
+
+        .inspector-body {
+            padding: 12px 14px;
+            display: grid;
+            grid-template-columns: 1.1fr 1.1fr 1fr;
+            gap: 12px;
+            border-top: 1px solid #334155;
+        }
+
+        @media (max-width: 820px) {
+            .inspector-body {
+                grid-template-columns: 1fr;
+            }
+            .inst-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-box {
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .panel-box h5 {
+            color: #38bdf8;
+            font-size: 0.74rem;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 4px;
+        }
+
+        .state-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px 8px;
+            color: #cbd5e1;
+        }
+
+        .state-grid span.k {
+            color: #94a3b8;
+        }
+
+        .state-grid span.v {
+            color: #facc15;
+            font-weight: 700;
+        }
+
+        .calibrator-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .cal-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .cal-row select, .cal-row input[type="range"] {
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 3px 6px;
+            font-size: 0.72rem;
+            max-width: 185px;
+        }
+
+        .sprite-preview-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 14px 14px;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            height: 74px;
+            overflow: hidden;
+        }
+
+        .sprite-preview-box img {
+            max-height: 70px;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .opj-log {
+            height: 136px;
+            overflow-y: auto;
+            color: #34d399;
+            line-height: 1.35;
+        }
+
+        /* Mobile / Touch Controls */
+        .touch-pad {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            right: 12px;
+            display: none;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @media (pointer: coarse), (max-width: 760px) {
+            .touch-pad {
+                display: flex;
+            }
+        }
+
+        .t-group {
+            pointer-events: auto;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .t-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .t-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 2px solid #38bdf8;
+            color: #fff;
+            font-weight: 900;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .t-btn:active {
+            background: #0284c7;
+        }
+
+        .t-btn.space {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(234, 179, 8, 0.85);
+            border-color: #fef08a;
+            color: #422006;
+            font-size: 0.85rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top FFDEC Asset Loader & Mode Ribbon -->
+    <div class="top-toolbar">
+        <div class="asset-status-group">
+            <label class="folder-btn" title="Select C:\Users\sasha\Downloads\ffdec_24.0.1\cartsurferdecomp to mount all real PNGs, TTF fonts & MP3/WAV sounds">
+                <span>📂 Select cartsurferdecomp Folder</span>
+                <input type="file" id="dirPicker" webkitdirectory directory multiple style="display:none;">
+            </label>
+            <div class="status-badge" id="assetStatusBadge">
+                <span class="status-dot"></span>
+                <span id="assetStatusText">Assets: Probing ./sprites/...</span>
+            </div>
+        </div>
+
+        <div class="toolbar-toggles">
+            <label class="mini-toggle on" id="lblChroma" title="Converts the #FFFFFF center cutout in FFDEC tunnel wall PNGs to alpha=0 so track & exit layers composite cleanly">
+                <input type="checkbox" id="chkChroma" checked>
+                <span>White-Cutout Chroma Key</span>
+            </label>
+            <label class="mini-toggle on" id="lblPuffle">
+                <input type="checkbox" id="chkPuffle" checked>
+                <span>Black Puffle (752)</span>
+            </label>
+            <label class="mini-toggle" id="lblHardcore">
+                <input type="checkbox" id="chkHardcore">
+                <span>Hardcore</span>
+            </label>
+            <label class="mini-toggle on" id="lblSound">
+                <input type="checkbox" id="chkSound" checked>
+                <span>Audio (Vol 75)</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Authentic 760x480 SWF Stage Container -->
+    <div class="stage-wrapper">
+        <canvas id="swfCanvas" width="760" height="480"></canvas>
+
+        <!-- Authentic SWF HUD MovieClips -->
+        <div class="swf-hud">
+            <!-- mcScore -->
+            <div class="mc-score hidden" id="mcScore">
+                <span class="score-label">SCORE</span>
+                <div class="score-digits">
+                    <span class="score-pad" id="score2">000000</span><span class="score-val" id="score1">0</span>
+                </div>
+            </div>
+
+            <!-- Segment Progress Pill -->
+            <div class="seg-pill hidden" id="segIndicator">
+                <span id="segText">SEG 1 / 29</span>
+                <span class="mode-badge hidden" id="hardcoreBadge">HARDCORE</span>
+            </div>
+
+            <!-- mcLives -->
+            <div class="mc-lives hidden" id="mcLives">
+                <span class="lives-label">CARTS</span>
+                <div id="livesIcons" style="display:flex; gap:5px; align-items:center;"></div>
+            </div>
+
+            <!-- mcPoint -->
+            <div class="mc-point" id="mcPoint">
+                <div class="pts-num" id="pointVal">+100</div>
+                <div class="pts-name" id="pointName">BACKFLIP</div>
+            </div>
+
+            <!-- mcMessages -->
+            <div class="mc-messages hidden" id="mcMessages">WIPEOUT! RESTARTING...</div>
+
+            <!-- Stamp Earned Toast -->
+            <div class="stamp-toast" id="stampToast">
+                <div class="stamp-emblem">★</div>
+                <div>
+                    <div style="font-size:0.66rem; color:#fde047; font-family:'Burbank Small Black',sans-serif; letter-spacing:0.8px;">STAMP EARNED!</div>
+                    <div style="font-size:0.88rem; font-family:'Burbank Small Black',sans-serif; color:#fff;" id="stampTitle">Stamp #206</div>
+                </div>
+            </div>
+
+            <!-- Touch Controls -->
+            <div class="touch-pad">
+                <div class="t-group">
+                    <button class="t-btn" data-key="37">◀</button>
+                    <div class="t-col">
+                        <button class="t-btn" data-key="38">▲</button>
+                        <button class="t-btn" data-key="40">▼</button>
+                    </div>
+                    <button class="t-btn" data-key="39">▶</button>
+                </div>
+                <div class="t-group">
+                    <button class="t-btn space" data-key="32">SPACE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- window_mc: Start Screen & Instructions (DefineSprite_530 Frame 1 & 2) -->
+        <div class="window-mc" id="windowStart">
+            <div class="cp-window-box">
+                <div class="cp-window-title">CART SURFER</div>
+                <p style="font-size:0.82rem; color:#bae6fd; margin-bottom:10px;">
+                    Drop this file into <b>cartsurferdecomp\</b> or click <b>Select cartsurferdecomp Folder</b> above to load all native FFDEC PNG frames, Burbank fonts &amp; sounds.
+                </p>
+
+                <div class="inst-grid">
+                    <div class="inst-card">
+                        <h4>1. Stances (mcCart Frames)</h4>
+                        <p><b>↑</b> Surfing (Frame 5) • <b>↓</b> Wheelie (Frame 10) • <b>Space</b> Jump (Frame 14) • <b>←/→</b> Lean (Frames 2/3)</p>
+                    </div>
+                    <div class="inst-card">
+                        <h4>2. Surfing Tricks (↑ first)</h4>
+                        <p><b>←/→</b> Slide (40) • <b>Space</b> Ollie (20 → Surfing) • <b>↑</b> Handstand (80 → Surfing) • <b>↓</b> Cancel</p>
+                    </div>
+                    <div class="inst-card">
+                        <h4>3. Wheelie Tricks (↓ first)</h4>
+                        <p><b>←/→</b> Grind (80) • <b>Space</b> Backflip (100) • <b>↓</b> Run w/ Cart (80) • <b>↑</b> Cancel</p>
+                    </div>
+                    <div class="inst-card">
+                        <h4>4. Jump Tricks &amp; Corners</h4>
+                        <p>In Air: <b>←/→</b> 360 Spin (80), <b>↑</b> Flap (50), <b>↓</b> Slam (30).<br><b>Corners:</b> Hold <b>←</b> on Left Turn, <b>→</b> on Right Turn!</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:center; gap:12px;">
+                    <button class="cp-btn" id="btnPlay">PLAY</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- window_mc: Game Over Screen -->
+        <div class="window-mc hidden" id="windowGameOver">
+            <div class="cp-window-box">
+                <div class="cp-window-title" id="goHeader">GAME OVER</div>
+                <p style="color:#bae6fd; font-size:0.92rem; margin-bottom:6px;" id="goSubtitle">You reached the end of the mine!</p>
+
+                <div class="gameover-cards">
+                    <div class="go-stat">
+                        <span>Final Score</span>
+                        <strong id="goScore">0</strong>
+                    </div>
+                    <div class="go-stat">
+                        <span>Tricks Landed</span>
+                        <strong id="goTricks">0</strong>
+                    </div>
+                    <div class="go-stat gold">
+                        <span>Coins Earned</span>
+                        <strong id="goCoins">0</strong>
+                    </div>
+                </div>
+
+                <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:12px;" id="goFormulaNote">
+                    Normal Mode Payout: Math.floor(myScore / 10)
+                </div>
+
+                <div style="display:flex; justify-content:center; gap:12px;">
+                    <button class="cp-btn" id="btnPlayAgain">PLAY AGAIN</button>
+                    <button class="cp-btn blue" id="btnBackMenu">MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Collapsible FFDEC Sprite Calibrator, AS2 State & OPJ Monitor -->
+    <div class="inspector-bar">
+        <div class="inspector-header" id="inspectorToggle">
+            <span>⚙ FFDEC SPRITE INSPECTOR, LAYER CALIBRATOR &amp; AS2/OPJ MONITOR (24 FPS)</span>
+            <span id="inspectorChevron">▼ Hide</span>
+        </div>
+        <div class="inspector-body" id="inspectorBody">
+            <!-- Column 1: Live AS2 Variables -->
+            <div class="panel-box">
+                <h5>AS2 DoAction.as Live State</h5>
+                <div class="state-grid">
+                    <div><span class="k">myGame.stance:</span> <span class="v" id="dbgStance">"none"</span></div>
+                    <div><span class="k">mcCart._currentframe:</span> <span class="v" id="dbgCartFrame">1</span></div>
+                    <div><span class="k">myGame.move:</span> <span class="v" id="dbgMove">undefined</span></div>
+                    <div><span class="k">myGame.moveCounter:</span> <span class="v" id="dbgMoveCnt">0</span></div>
+                    <div><span class="k">myGame.trick:</span> <span class="v" id="dbgTrick">undefined</span></div>
+                    <div><span class="k">wobbling:</span> <span class="v" id="dbgWobble">false</span></div>
+                    <div><span class="k">currentSeg:</span> <span class="v" id="dbgSeg">0</span></div>
+                    <div><span class="k">mineArray[seg]:</span> <span class="v" id="dbgSegType">1</span></div>
+                    <div><span class="k">myGame.isCorner:</span> <span class="v" id="dbgCorner">false</span></div>
+                    <div><span class="k">myLastSafeSeg:</span> <span class="v" id="dbgSafeSeg">0</span></div>
+                </div>
+            </div>
+
+            <!-- Column 2: FFDEC DefineSprite_* Frame Inspector & Layer Remapper -->
+            <div class="panel-box">
+                <h5>FFDEC DefineSprite_* Browser &amp; Remap</h5>
+                <div class="calibrator-controls">
+                    <div class="cal-row">
+                        <label style="color:#94a3b8;">Inspect Sprite:</label>
+                        <select id="spriteSelect"></select>
+                    </div>
+                    <div class="cal-row">
+                        <label style="color:#94a3b8;">Frame (<span id="sprFrameLabel">1</span>):</label>
+                        <input type="range" id="spriteFrameSlider" min="1" max="48" value="1">
+                    </div>
+                    <div class="sprite-preview-box">
+                        <img id="spritePreviewImg" alt="Select folder or run in cartsurferdecomp">
+                    </div>
+                    <div class="cal-row">
+                        <label style="color:#94a3b8;">Cart Sprite:</label>
+                        <select id="cartSpriteOverride">
+                            <option value="DefineSprite_414" selected>DefineSprite_414 (71f)</option>
+                            <option value="DefineSprite_397">DefineSprite_397 (43f)</option>
+                            <option value="DefineSprite_391">DefineSprite_391 (26f)</option>
+                            <option value="DefineSprite_398">DefineSprite_398 (46f)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 3: OpenCPI OpcodeJournal Log -->
+            <div class="panel-box">
+                <h5>OpenCPI OpcodeJournal (OPJ)</h5>
+                <div class="opj-log" id="opjLog">
+                    <div>[OPJ] OpcodeJournal initialized (playerId = -1)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. FFDEC SPRITE REGISTRY (Exact counts from tree.txt)
+         * ============================================================================
+         */
+        const FFDEC_SPRITES = {
+            DefineSprite_28:  { frames: 48, role: 'Straight Tunnel Walls (48f)' },
+            DefineSprite_394: { frames: 48, role: 'Straight Tunnel Alt / Portal (48f)' },
+            DefineSprite_391: { frames: 26, role: 'Turn Right Segment (26f)' },
+            DefineSprite_398: { frames: 46, role: 'Turn Left Segment (46f)' },
+            DefineSprite_370: { frames: 48, role: 'Track Rails & Ties Overlay (48f)' },
+            DefineSprite_23:  { frames: 48, role: 'Track Sub-layer / Ties (48f)' },
+            DefineSprite_393: { frames: 48, role: 'Track Variant Sub-layer (48f)' },
+            DefineSprite_414: { frames: 71, role: 'Cart + Penguin Animations (71f)' },
+            DefineSprite_397: { frames: 43, role: 'Cave Exit / Cart Sub-sprite (43f)' },
+            DefineSprite_295: { frames: 21, role: 'Warning Sign Right (21f)' },
+            DefineSprite_296: { frames: 21, role: 'Warning Sign Left (21f)' },
+            DefineSprite_297: { frames: 30, role: 'Tunnel Transition / Exit (30f)' },
+            DefineSprite_318: { frames: 24, role: 'mcPoint Popup Animation (24f)' },
+            DefineSprite_364: { frames: 24, role: 'Effect / Sparkle Sprite (24f)' },
+            DefineSprite_366: { frames: 28, role: 'Effect / Crash Sprite (28f)' },
+            DefineSprite_367: { frames: 24, role: 'Effect / Dust Sprite (24f)' },
+            DefineSprite_525: { frames: 20, role: 'mcMessages Restart Banner (20f)' },
+            DefineSprite_530: { frames: 3,  role: 'Main Container Start/Inst/Game (3f)' },
+            DefineSprite_56:  { frames: 4,  role: 'mcLives Cart Counter (4f)' },
+            DefineSprite_64:  { frames: 4,  role: 'mcLives Alt Counter (4f)' },
+            DefineSprite_348: { frames: 3,  role: 'Black Puffle States (3f)' },
+            DefineSprite_354: { frames: 3,  role: 'Black Puffle Alt States (3f)' },
+            DefineSprite_238: { frames: 28, role: 'Sparks / Grind Effect (28f)' },
+            DefineSprite_250: { frames: 27, role: 'Slide / Snow Effect (27f)' },
+            DefineSprite_263: { frames: 25, role: 'Speed Lines Effect (25f)' },
+            DefineSprite_67:  { frames: 40, role: 'Tunnel Prop / Crystal Loop (40f)' },
+            DefineSprite_69:  { frames: 40, role: 'Tunnel Prop / Lantern Loop (40f)' },
+            DefineSprite_119: { frames: 20, role: 'Trick Sparkle Loop (20f)' },
+            DefineSprite_141: { frames: 41, role: 'Tunnel Animation Alt (41f)' },
+            DefineSprite_160: { frames: 41, role: 'Tunnel Animation Alt 2 (41f)' },
+            DefineSprite_173: { frames: 25, role: 'Cart Sub-animation (25f)' },
+            DefineSprite_198: { frames: 25, role: 'Cart Sub-animation 2 (25f)' },
+            DefineSprite_355: { frames: 22, role: 'UI / Badge Animation (22f)' },
+            DefineSprite_409: { frames: 17, role: 'Start Screen Cart Loop (17f)' },
+            DefineSprite_99:  { frames: 17, role: 'UI / Icon Loop (17f)' }
+        };
+
+        /**
+         * ============================================================================
+         * 2. FFDEC LOCAL FILE & FOLDER ASSET MANAGER (Sprites, Fonts, Sounds)
+         * ============================================================================
+         */
+        class FfdecAssetManager {
+            constructor() {
+                this.blobMap = new Map();       // normalized relative path -> objectURL
+                this.imageCache = new Map();    // "DefineSprite_28/1.png" -> HTMLImageElement
+                this.chromaCache = new Map();   // "DefineSprite_28/1.png" -> offscreen Canvas (white cutout keyed)
+                this.failedPaths = new Set();
+                this.nativeDetected = false;
+                this.loadedImagesCount = 0;
+                this.chromaEnabled = true;
+
+                // Sound file slots from sounds.txt
+                this.soundFiles = {
+                    bg: './sounds/43.mp3',
+                    altBg: './sounds/543.mp3',
+                    jump: './sounds/118.mp3',
+                    score: './sounds/175.mp3',
+                    grind: './sounds/207.mp3',
+                    turn: './sounds/363.mp3',
+                    crash: './sounds/544.mp3',
+                    click: './sounds/-1.wav'
+                };
+                this.audioElements = {};
+            }
+
+            // Probe relative path (works immediately if index.html is inside cartsurferdecomp/ over HTTP or permissive file://)
+            probeRelativeAssets() {
+                const probe = new Image();
+                probe.onload = () => {
+                    this.nativeDetected = true;
+                    this.updateStatusBadge('Assets: Native ./sprites/ Loaded!');
+                    this.preloadCoreSprites();
+                    this.initHtmlAudio();
+                };
+                probe.onerror = () => {
+                    this.updateStatusBadge('Assets: Standalone Mode (or click Select Folder)');
+                };
+                probe.src = './sprites/DefineSprite_28/1.png';
+            }
+
+            // Mount entire cartsurferdecomp folder picked via <input type="file" webkitdirectory>
+            async mountDirectoryFiles(fileList) {
+                if (!fileList || fileList.length === 0) return;
+
+                // Revoke previous blobs
+                for (const url of this.blobMap.values()) {
+                    URL.revokeObjectURL(url);
+                }
+                this.blobMap.clear();
+                this.imageCache.clear();
+                this.chromaCache.clear();
+                this.failedPaths.clear();
+                this.loadedImagesCount = 0;
+
+                let pngCount = 0;
+                let fontCount = 0;
+                let soundCount = 0;
+
+                for (const file of fileList) {
+                    // webkitRelativePath looks like "cartsurferdecomp/sprites/DefineSprite_28/1.png"
+                    const rel = file.webkitRelativePath.replace(/\\/g, '/');
+                    const idxSprites = rel.indexOf('sprites/');
+                    const idxFonts = rel.indexOf('fonts/');
+                    const idxSounds = rel.indexOf('sounds/');
+                    const idxFrames = rel.indexOf('frames/');
+
+                    let normKey = null;
+                    if (idxSprites !== -1) {
+                        normKey = './' + rel.slice(idxSprites);
+                        pngCount++;
+                    } else if (idxFonts !== -1) {
+                        normKey = './' + rel.slice(idxFonts);
+                        fontCount++;
+                    } else if (idxSounds !== -1) {
+                        normKey = './' + rel.slice(idxSounds);
+                        soundCount++;
+                    } else if (idxFrames !== -1) {
+                        normKey = './' + rel.slice(idxFrames);
+                    }
+
+                    if (normKey) {
+                        const blobUrl = URL.createObjectURL(file);
+                        this.blobMap.set(normKey, blobUrl);
+                    }
+                }
+
+                // Inject @font-face rules pointing to mounted Blob URLs for Burbank Small TTFs
+                const fontRules = [];
+                const fontMap = [
+                    { name: 'Burbank Small Medium', path: './fonts/492_Burbank Small Medium.ttf', weight: 500 },
+                    { name: 'Burbank Small Bold',   path: './fonts/402_Burbank Small Bold.ttf',   weight: 700 },
+                    { name: 'Burbank Small Black',  path: './fonts/444_Burbank Small Black.ttf',  weight: 900 }
+                ];
+                for (const f of fontMap) {
+                    if (this.blobMap.has(f.path)) {
+                        fontRules.push(`
+                            @font-face {
+                                font-family: '${f.name}';
+                                src: url('${this.blobMap.get(f.path)}') format('truetype');
+                                font-weight: ${f.weight};
+                                font-style: normal;
+                            }
+                        `);
+                    }
+                }
+                if (fontRules.length > 0) {
+                    document.getElementById('dynamicFonts').textContent = fontRules.join('\n');
+                }
+
+                this.nativeDetected = pngCount > 0;
+                this.updateStatusBadge(`Mounted: ${pngCount} PNGs • ${fontCount} Fonts • ${soundCount} Sounds`);
+                this.preloadCoreSprites();
+                this.initHtmlAudio();
+            }
+
+            updateStatusBadge(text) {
+                const badge = document.getElementById('assetStatusBadge');
+                const label = document.getElementById('assetStatusText');
+                if (label) label.textContent = text;
+                if (badge) badge.classList.toggle('native', this.nativeDetected);
+            }
+
+            resolveUrl(relPath) {
+                if (this.blobMap.has(relPath)) {
+                    return this.blobMap.get(relPath);
+                }
+                return relPath;
+            }
+
+            // Preload critical gameplay sprite timelines so animation never stutters
+            preloadCoreSprites() {
+                const priority = [
+                    'DefineSprite_28', 'DefineSprite_394', 'DefineSprite_391',
+                    'DefineSprite_398', 'DefineSprite_370', 'DefineSprite_23',
+                    'DefineSprite_414', 'DefineSprite_397', 'DefineSprite_295',
+                    'DefineSprite_296', 'DefineSprite_56',  'DefineSprite_348'
+                ];
+                for (const sprName of priority) {
+                    const meta = FFDEC_SPRITES[sprName];
+                    if (!meta) continue;
+                    for (let f = 1; f <= meta.frames; f++) {
+                        this.getFrameImage(sprName, f, false);
+                    }
+                }
+            }
+
+            /**
+             * Retrieves an HTMLImageElement or Chroma-Keyed Canvas (removing #FFFFFF center cutouts)
+             * for a given FFDEC sprite folder and 1-based frame index.
+             */
+            getFrameImage(spriteName, frameNum, applyChromaKey = false) {
+                const meta = FFDEC_SPRITES[spriteName];
+                const maxF = meta ? meta.frames : 1;
+                const clamped = ((Math.max(1, Math.floor(frameNum)) - 1) % maxF) + 1;
+                const relPath = `./sprites/${spriteName}/${clamped}.png`;
+
+                if (this.failedPaths.has(relPath)) {
+                    return null;
+                }
+
+                if (applyChromaKey && this.chromaEnabled && this.chromaCache.has(relPath)) {
+                    return this.chromaCache.get(relPath);
+                }
+
+                if (this.imageCache.has(relPath)) {
+                    const img = this.imageCache.get(relPath);
+                    if (!img.complete || img.naturalWidth === 0) return null;
+                    if (applyChromaKey && this.chromaEnabled) {
+                        return this.buildChromaCutout(relPath, img);
+                    }
+                    return img;
+                }
+
+                const img = new Image();
+                img.onload = () => {
+                    this.loadedImagesCount++;
+                    if (!this.nativeDetected) {
+                        this.nativeDetected = true;
+                        this.updateStatusBadge(`Assets: Native ./sprites/ Loaded (${this.loadedImagesCount}f)`);
+                    }
+                };
+                img.onerror = () => {
+                    this.failedPaths.add(relPath);
+                };
+                img.src = this.resolveUrl(relPath);
+                this.imageCache.set(relPath, img);
+                return null;
+            }
+
+            /**
+             * Converts pure white (#FFFFFF / near-white >= 250) pixels in FFDEC tunnel PNGs
+             * into transparent alpha=0 so background vanishing points & next segments show through!
+             */
+            buildChromaCutout(relPath, img) {
+                if (this.chromaCache.has(relPath)) {
+                    return this.chromaCache.get(relPath);
+                }
+                try {
+                    const off = document.createElement('canvas');
+                    off.width = img.naturalWidth;
+                    off.height = img.naturalHeight;
+                    const octx = off.getContext('2d');
+                    octx.drawImage(img, 0, 0);
+                    const imgData = octx.getImageData(0, 0, off.width, off.height);
+                    const d = imgData.data;
+                    for (let i = 0; i < d.length; i += 4) {
+                        if (d[i] >= 248 && d[i + 1] >= 248 && d[i + 2] >= 248) {
+                            d[i + 3] = 0;
+                        }
+                    }
+                    octx.putImageData(imgData, 0, 0);
+                    this.chromaCache.set(relPath, off);
+                    return off;
+                } catch (err) {
+                    // If tainted canvas occurs on strict file:// without folder picker, return raw image
+                    this.chromaCache.set(relPath, img);
+                    return img;
+                }
+            }
+
+            initHtmlAudio() {
+                for (const [key, path] of Object.entries(this.soundFiles)) {
+                    const audio = new Audio();
+                    audio.src = this.resolveUrl(path);
+                    audio.volume = 0.75; // AS2: volume = 75
+                    if (key === 'bg' || key === 'altBg') {
+                        audio.loop = true;
+                    }
+                    this.audioElements[key] = audio;
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 3. HYBRID SOUND ENGINE (Real FFDEC MP3/WAV + Web Audio Fallback)
+         * ============================================================================
+         */
+        class HybridSoundEngine {
+            constructor(assetMgr) {
+                this.assets = assetMgr;
+                this.ctx = null;
+                this.enabled = true;
+                this.volume = 0.75;
+                this.rumbleGain = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.setupSynthRumble();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setupSynthRumble() {
+                const bufSize = this.ctx.sampleRate * 2;
+                const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                let last = 0;
+                for (let i = 0; i < bufSize; i++) {
+                    const w = Math.random() * 2 - 1;
+                    data[i] = (last + 0.04 * w) / 1.04;
+                    last = data[i];
+                    data[i] *= 2.4;
+                }
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                src.loop = true;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 145;
+
+                this.rumbleGain = this.ctx.createGain();
+                this.rumbleGain.gain.value = 0;
+
+                src.connect(filter);
+                filter.connect(this.rumbleGain);
+                this.rumbleGain.connect(this.ctx.destination);
+                src.start();
+            }
+
+            playBackgroundLoop() {
+                if (!this.enabled) return;
+                const bg = this.assets.audioElements.bg;
+                if (bg && bg.src) {
+                    bg.volume = this.volume;
+                    bg.play().catch(() => {});
+                }
+            }
+
+            stopBackgroundLoop() {
+                const bg = this.assets.audioElements.bg;
+                if (bg) {
+                    bg.pause();
+                    bg.currentTime = 0;
+                }
+            }
+
+            setRolling(isRolling, isAir = false) {
+                if (!this.ctx || !this.rumbleGain) return;
+                const now = this.ctx.currentTime;
+                const target = (!this.enabled || !isRolling || isAir) ? 0.0001 : 0.1;
+                this.rumbleGain.gain.setTargetAtTime(target, now, 0.06);
+            }
+
+            triggerNativeOrSynth(slotKey, synthFn) {
+                if (!this.enabled) return;
+                const el = this.assets.audioElements[slotKey];
+                if (el && el.readyState >= 2) {
+                    const clone = el.cloneNode();
+                    clone.volume = this.volume;
+                    clone.play().catch(() => synthFn());
+                } else {
+                    synthFn();
+                }
+            }
+
+            synthTone(freqs, type = 'triangle', dur = 0.16, vol = 0.14) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                freqs.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    const t = now + i * 0.045;
+                    osc.frequency.setValueAtTime(f, t);
+                    gain.gain.setValueAtTime(vol, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + dur + 0.02);
+                });
+            }
+
+            playJump()   { this.triggerNativeOrSynth('jump',  () => this.synthTone([240, 480], 'sine', 0.14, 0.14)); }
+            playGrind()  { this.triggerNativeOrSynth('grind', () => this.synthTone([310, 420], 'triangle', 0.12, 0.1)); }
+            playWarn()   { this.triggerNativeOrSynth('turn',  () => this.synthTone([680, 520], 'sawtooth', 0.12, 0.08)); }
+            playCrash()  { this.triggerNativeOrSynth('crash', () => this.synthTone([150, 75, 42], 'sawtooth', 0.35, 0.25)); }
+            playScore(pts) {
+                this.triggerNativeOrSynth('score', () => {
+                    if (pts >= 80) this.synthTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.2, 0.16);
+                    else this.synthTone([523.25, 659.25, 783.99], 'triangle', 0.16, 0.14);
+                });
+            }
+            playStamp() { this.synthTone([587.33, 739.99, 880, 1174.66], 'sine', 0.28, 0.18); }
+        }
+
+        /**
+         * ============================================================================
+         * 4. EXACT AS2 CONSTANTS, STAMPS & MINE ARRAYS (From DoAction.as)
+         * ============================================================================
+         */
+        const STAMP_NAMES = {
+            206: 'Cart Surfer (1,500+ pts)',
+            208: 'Mine Marvel (2,500+ pts)',
+            210: 'Mine Master (3,500+ pts)',
+            212: 'Surf\'s Up (Recover from Wobble)',
+            214: 'Flip Mania (10 In-Cart Tricks)',
+            216: 'Trick Star (10 Out-of-Cart Tricks)',
+            218: 'All Tricks (14 Unique Tricks)',
+            220: 'Grind Time (8 Grind Corners)',
+            222: 'Surf\'s Up Sharp (8 Surf Corners)',
+            224: 'Flip-a-rama (20 Backflips in a Row)',
+            226: 'Puffle Partner (20 Tricks w/ Puffle)',
+            228: 'Puffle Power (Wobble Recover w/ Puffle)',
+            2202: 'Hardcore Novice (5,000+ pts)',
+            2201: 'Hardcore Pro (10,000+ pts)',
+            2200: 'Hardcore Master (15,000+ pts)',
+            2203: 'Hardcore Legend (25,000+ pts)'
+        };
+
+        // Exact 5 mineHolder arrays from DoAction.as
+        const mineHolder = [
+            [1,1,4,2,1,5,3,1,1,4,2,5,3,1,1,1,4,2,4,2,1,1,5,3,5,3,1,1,6],
+            [1,1,5,3,1,4,2,5,3,1,4,2,1,1,1,4,2,1,5,3,4,2,1,1,5,3,1,1,6],
+            [1,1,1,5,3,1,1,1,4,2,1,4,2,1,5,3,4,2,1,5,3,1,4,2,5,3,1,1,6],
+            [1,1,5,3,1,4,2,1,1,4,2,1,5,3,1,4,2,5,3,5,3,1,1,4,2,4,2,1,1,6],
+            [1,1,1,5,3,4,2,1,4,2,1,1,5,3,1,5,3,4,2,1,5,3,1,1,4,2,1,1,6]
+        ];
+
+        // Trick duration in Flash frames (at 24 FPS)
+        const TRICK_FRAME_LENGTHS = {
+            olie: 14,
+            handstand: 16,
+            backflip: 16,
+            running: 16,
+            spin: 15,
+            flap: 14,
+            slam: 14
+        };
+
+        // Segment lengths matching FFDEC sprite frame counts (48f straight, 26f right, 46f left)
+        const SEG_FRAME_LENGTHS = {
+            1: 48,
+            4: 24,
+            5: 24,
+            2: 26,
+            3: 32,
+            6: 30
+        };
+
+        /**
+         * ============================================================================
+         * 5. CART SURFER TRUE 1:1 AS2 ENGINE PORT
+         * ============================================================================
+         */
+        class CartSurferPort {
+            constructor() {
+                this.canvas = document.getElementById('swfCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.assets = new FfdecAssetManager();
+                this.sound = new HybridSoundEngine(this.assets);
+
+                // Root AS2 Variables from DoAction.as
+                this.myLives = 4;
+                this.myScore = 0;
+                this.mySeg = 0;
+                this.myLastSafeSeg = 0;
+                this.currentSeg = 0;
+
+                this.wobbling = false;
+                this.numTricksInCart = 0;
+                this.numTricksOutCart = 0;
+                this.numUniqueTricks = 0;
+                this.numGrindCorners = 0;
+                this.numSurfCorners = 0;
+                this.numTricksWithPuffle = 0;
+                this.numFlipsInRow = 0;
+                this.tricksDone = {};
+                this.earnedStamps = new Set();
+
+                this.hasPuffle = true; // BLACK_PUFFLE_ID = 752
+                this.gameOverCalled = false;
+                this.hardcoreMode = false;
+                this.quit = false;
+                this.firstTime = true;
+                this.opcodeSent = false;
+
+                this.cartSpriteName = 'DefineSprite_414';
+
+                // MovieClip Timeline Mirrors
+                this.mcCart = {
+                    _currentframe: 1,
+                    frameTimer: 0,
+                    gotoAndStop: (f) => {
+                        this.mcCart._currentframe = f;
+                        this.mcCart.frameTimer = 0;
+                    }
+                };
+
+                this.mcGame = {
+                    _currentframe: 1,
+                    segFrameTimer: 0,
+                    active: false,
+                    gotoAndStop: (segType) => {
+                        this.mcGame._currentframe = segType;
+                        this.mcGame.segFrameTimer = 0;
+                        // SWF frames 2 & 3 trigger startCorner(); frames 1,4,5 trigger stopCorner()
+                        if (segType === 2 || segType === 3) {
+                            this.startCorner();
+                        } else if (this.myGame && this.myGame.isCorner) {
+                            this.stopCorner();
+                        }
+                        if (segType === 4 || segType === 5) {
+                            this.sound.playWarn();
+                        }
+                        if (segType === 6) {
+                            this.gameOver(100);
+                        }
+                    }
+                };
+
+                this.myGame = null;
+                this.myFrames = null;
+                this.myStanceFrames = null;
+                this.myTrickDone = null;
+                this.myScores = null;
+                this.mineArray = mineHolder[Math.floor(Math.random() * 5)];
+
+                this.keysDown = {};
+                this.restartTimer = 0;
+                this.pointTimer = 0;
+                this.stampQueue = [];
+                this.stampToastTimer = 0;
+                this.particles = [];
+                this.globalFrame = 0;
+
+                this.bindDOM();
+                this.bindKeys();
+                this.initSpriteInspector();
+                this.assets.probeRelativeAssets();
+
+                // 24 FPS Flash Main Loop (41.666ms per frame)
+                this.fpsInterval = 1000 / 24;
+                this.lastFrameTime = performance.now();
+                requestAnimationFrame((t) => this.rafLoop(t));
+            }
+
+            opjLog(msg) {
+                const logEl = document.getElementById('opjLog');
+                if (!logEl) return;
+                const line = document.createElement('div');
+                line.textContent = msg;
+                logEl.appendChild(line);
+                if (logEl.children.length > 50) {
+                    logEl.removeChild(logEl.firstChild);
+                }
+                logEl.scrollTop = logEl.scrollHeight;
+            }
+
+            sendFeatureOpcodes(code) {
+                this.opjLog(`[OPJ] sendFeatureOpcodes("${code}")`);
+            }
+
+            sendStamp(stampId) {
+                if (this.earnedStamps.has(stampId)) return;
+                this.earnedStamps.add(stampId);
+                this.opjLog(`[Stamp] sendStamp(${stampId}) -> ${STAMP_NAMES[stampId] || ''}`);
+                this.stampQueue.push({
+                    id: stampId,
+                    title: STAMP_NAMES[stampId] || `Stamp #${stampId}`
+                });
+            }
+
+            bindDOM() {
+                // Local Directory Loader (<input type="file" webkitdirectory>)
+                const dirPicker = document.getElementById('dirPicker');
+                dirPicker.addEventListener('change', (e) => {
+                    this.assets.mountDirectoryFiles(e.target.files);
+                    this.refreshInspectorPreview();
+                });
+
+                // Chroma Key White-Cutout Toggle
+                const chkChroma = document.getElementById('chkChroma');
+                const lblChroma = document.getElementById('lblChroma');
+                chkChroma.addEventListener('change', () => {
+                    this.assets.chromaEnabled = chkChroma.checked;
+                    lblChroma.classList.toggle('on', chkChroma.checked);
+                    this.refreshInspectorPreview();
+                });
+
+                // Black Puffle (Hand == 752) Toggle
+                const chkPuffle = document.getElementById('chkPuffle');
+                const lblPuffle = document.getElementById('lblPuffle');
+                chkPuffle.addEventListener('change', () => {
+                    this.hasPuffle = chkPuffle.checked;
+                    lblPuffle.classList.toggle('on', this.hasPuffle);
+                });
+
+                // Hardcore Mode Toggle
+                const chkHardcore = document.getElementById('chkHardcore');
+                const lblHardcore = document.getElementById('lblHardcore');
+                chkHardcore.addEventListener('change', () => {
+                    this.hardcoreMode = chkHardcore.checked;
+                    lblHardcore.classList.toggle('on', this.hardcoreMode);
+                });
+
+                // Audio Toggle
+                const chkSound = document.getElementById('chkSound');
+                const lblSound = document.getElementById('lblSound');
+                chkSound.addEventListener('change', () => {
+                    this.sound.enabled = chkSound.checked;
+                    lblSound.classList.toggle('on', this.sound.enabled);
+                    if (!this.sound.enabled) {
+                        this.sound.stopBackgroundLoop();
+                        this.sound.setRolling(false);
+                    } else if (this.mcGame.active) {
+                        this.sound.playBackgroundLoop();
+                    }
+                });
+
+                // Play / Restart Buttons
+                document.getElementById('btnPlay').addEventListener('click', () => {
+                    this.sound.init();
+                    this.resetFullSession();
+                    this.startGame2();
+                });
+
+                document.getElementById('btnPlayAgain').addEventListener('click', () => {
+                    this.sound.init();
+                    this.resetFullSession();
+                    this.startGame2();
+                });
+
+                document.getElementById('btnBackMenu').addEventListener('click', () => {
+                    this.mcGame.active = false;
+                    this.sound.stopBackgroundLoop();
+                    this.sound.setRolling(false);
+                    document.getElementById('windowGameOver').classList.add('hidden');
+                    document.getElementById('windowStart').classList.remove('hidden');
+                    document.getElementById('mcScore').classList.add('hidden');
+                    document.getElementById('mcLives').classList.add('hidden');
+                    document.getElementById('segIndicator').classList.add('hidden');
+                });
+
+                // Inspector Drawer Collapse
+                const inspToggle = document.getElementById('inspectorToggle');
+                const inspBody = document.getElementById('inspectorBody');
+                const inspChev = document.getElementById('inspectorChevron');
+                inspToggle.addEventListener('click', () => {
+                    const hidden = inspBody.classList.toggle('hidden');
+                    inspChev.textContent = hidden ? '▶ Show' : '▼ Hide';
+                });
+
+                // Touch Controls mapped to exact AS2 Key codes (37, 38, 39, 40, 32)
+                document.querySelectorAll('.t-btn').forEach(btn => {
+                    const code = Number(btn.getAttribute('data-key'));
+                    const down = (e) => {
+                        e.preventDefault();
+                        this.sound.init();
+                        if (!this.keysDown[code]) {
+                            this.keysDown[code] = true;
+                            this.handleKeyDown();
+                        }
+                    };
+                    const up = (e) => {
+                        e.preventDefault();
+                        if (this.keysDown[code]) {
+                            this.keysDown[code] = false;
+                            this.handleKeyUp();
+                        }
+                    };
+                    btn.addEventListener('touchstart', down, { passive: false });
+                    btn.addEventListener('touchend', up, { passive: false });
+                    btn.addEventListener('mousedown', down);
+                    btn.addEventListener('mouseup', up);
+                    btn.addEventListener('mouseleave', up);
+                });
+            }
+
+            initSpriteInspector() {
+                const select = document.getElementById('spriteSelect');
+                const slider = document.getElementById('spriteFrameSlider');
+                const cartSelect = document.getElementById('cartSpriteOverride');
+
+                for (const [sprName, meta] of Object.entries(FFDEC_SPRITES)) {
+                    const opt = document.createElement('option');
+                    opt.value = sprName;
+                    opt.textContent = `${sprName} — ${meta.role}`;
+                    select.appendChild(opt);
+                }
+
+                select.addEventListener('change', () => {
+                    const meta = FFDEC_SPRITES[select.value];
+                    slider.max = meta ? meta.frames : 1;
+                    slider.value = 1;
+                    this.refreshInspectorPreview();
+                });
+
+                slider.addEventListener('input', () => {
+                    this.refreshInspectorPreview();
+                });
+
+                cartSelect.addEventListener('change', () => {
+                    this.cartSpriteName = cartSelect.value;
+                });
+
+                this.refreshInspectorPreview();
+            }
+
+            refreshInspectorPreview() {
+                const select = document.getElementById('spriteSelect');
+                const slider = document.getElementById('spriteFrameSlider');
+                const lbl = document.getElementById('sprFrameLabel');
+                const img = document.getElementById('spritePreviewImg');
+
+                const spr = select.value || 'DefineSprite_28';
+                const frame = Number(slider.value) || 1;
+                const maxF = FFDEC_SPRITES[spr] ? FFDEC_SPRITES[spr].frames : 1;
+                lbl.textContent = `${frame} / ${maxF}`;
+
+                const relPath = `./sprites/${spr}/${frame}.png`;
+                img.src = this.assets.resolveUrl(relPath);
+            }
+
+            bindKeys() {
+                window.addEventListener('keydown', (e) => {
+                    const code = e.keyCode;
+                    if ([32, 37, 38, 39, 40].includes(code)) {
+                        e.preventDefault();
+                    }
+                    if (!this.keysDown[code]) {
+                        this.keysDown[code] = true;
+                        this.handleKeyDown();
+                    }
+                });
+
+                window.addEventListener('keyup', (e) => {
+                    const code = e.keyCode;
+                    if (this.keysDown[code]) {
+                        this.keysDown[code] = false;
+                        this.handleKeyUp();
+                    }
+                });
+            }
+
+            isKeyDown(code) {
+                return !!this.keysDown[code];
+            }
+
+            resetFullSession() {
+                this.myLives = 4;
+                this.myScore = 0;
+                this.mySeg = 0;
+                this.myLastSafeSeg = 0;
+                this.currentSeg = 0;
+                this.wobbling = false;
+                this.numTricksInCart = 0;
+                this.numTricksOutCart = 0;
+                this.numUniqueTricks = 0;
+                this.numGrindCorners = 0;
+                this.numSurfCorners = 0;
+                this.numTricksWithPuffle = 0;
+                this.numFlipsInRow = 0;
+                this.tricksDone = {};
+                this.gameOverCalled = false;
+                this.quit = false;
+
+                // Exact AS2: mineArray = mineHolder[random(5)];
+                this.mineArray = mineHolder[Math.floor(Math.random() * 5)];
+
+                document.getElementById('score1').textContent = '0';
+                document.getElementById('score2').textContent = '000000';
+                document.getElementById('windowStart').classList.add('hidden');
+                document.getElementById('windowGameOver').classList.add('hidden');
+                document.getElementById('mcMessages').classList.add('hidden');
+                document.getElementById('hardcoreBadge').classList.toggle('hidden', !this.hardcoreMode);
+
+                if (this.hasPuffle) {
+                    this.sendFeatureOpcodes('black_puffle');
+                }
+            }
+
+            // ========================================================================
+            // EXACT TRANSLATION OF startGame2() FROM DoAction.as
+            // ========================================================================
+            startGame2() {
+                if (this.firstTime === true) {
+                    this.opjLog('[OPJ] startGame()');
+                    this.sound.playBackgroundLoop();
+                    this.firstTime = false;
+                }
+                if (this.hardcoreMode) {
+                    this.opjLog('====HARDCORE MODE====');
+                    this.myLives = 1;
+                    this.renderLivesHUD(3);
+                } else {
+                    this.renderLivesHUD(5 - this.myLives);
+                }
+
+                document.getElementById('mcLives').classList.remove('hidden');
+                document.getElementById('mcScore').classList.remove('hidden');
+                document.getElementById('segIndicator').classList.remove('hidden');
+                document.getElementById('mcMessages').classList.add('hidden');
+
+                this.myGame = {
+                    isCorner: false,
+                    gameOver: false,
+                    isGameOver: false,
+                    isKeyDown: false,
+                    stanceCounter: 0,
+                    maxStanceCounter: 24,
+                    isStanceCounterUsed: false,
+                    screenScore: 0,
+                    points: 0,
+                    bonusPoints: 0,
+                    stance: 'none',
+                    isTrick: false,
+                    trick: undefined,
+                    spinDir: 'none',
+                    lastTrick: undefined,
+                    isStraight: true,
+                    numTricks: 0,
+                    isMove: false,
+                    move: undefined,
+                    moveCounter: 0,
+                    maxGrindMoveCounter: 28,
+                    maxSlideMoveCounter: 32,
+                    maxMoveCounter: 38,
+                    isCrashed: false,
+                    keyDown: undefined,
+                    trickCounter: 0
+                };
+
+                this.wobbling = false;
+
+                this.myFrames = {
+                    none: 1,
+                    surfing: 5,
+                    wheelie: 10,
+                    jumping: 14
+                };
+
+                this.myStanceFrames = {
+                    none: 1,
+                    surfing: 5
+                };
+
+                this.myTrickDone = {
+                    olie: 'surfing',
+                    handstand: 'surfing',
+                    backflip: 'none',
+                    spin: 'none',
+                    flap: 'none',
+                    slam: 'none',
+                    running: 'none'
+                };
+
+                this.myScores = {
+                    olie: 20,
+                    backflip: 100,
+                    slam: 30,
+                    spin: 80,
+                    handstand: 80,
+                    flap: 50,
+                    running: 80,
+                    grind: 80,
+                    slide: 40,
+                    lean: 10
+                };
+
+                this.currentSeg = this.myLastSafeSeg;
+                this.mcGame.active = true;
+                this.noStance();
+                this.mcGame.gotoAndStop(this.mineArray[this.currentSeg]);
+                this.mcCart.gotoAndStop(24);
+                this.sound.setRolling(true, false);
+            }
+
+            // ========================================================================
+            // EXACT TRANSLATION OF myKey.onKeyDown & myKey.onKeyUp
+            // ========================================================================
+            handleKeyDown() {
+                if (!this.mcGame.active || !this.myGame) return;
+                if (!this.myGame.isTrick && !this.myGame.isCrashed) {
+                    if (this.isKeyDown(37)) {
+                        this.myGame.keyDown = 'left';
+                    } else if (this.isKeyDown(39)) {
+                        this.myGame.keyDown = 'right';
+                    } else if (this.isKeyDown(38)) {
+                        this.myGame.keyDown = 'up';
+                    } else if (this.isKeyDown(40)) {
+                        this.myGame.keyDown = 'down';
+                    } else if (this.isKeyDown(32)) {
+                        this.myGame.keyDown = 'space';
+                    }
+
+                    if (this.myGame.stance === 'surfing') {
+                        if (this.myGame.keyDown === 'left') {
+                            this.myGame.isMove = true;
+                            this.myGame.move = 'slide';
+                            this.mcCart.gotoAndStop(7);
+                            this.sendFeatureOpcodes('slide_left');
+                        } else if (this.myGame.keyDown === 'right') {
+                            this.myGame.isMove = true;
+                            this.myGame.move = 'slide';
+                            this.mcCart.gotoAndStop(8);
+                            this.sendFeatureOpcodes('slide_right');
+                        } else if (this.myGame.keyDown === 'space') {
+                            this.myGame.isTrick = true;
+                            this.myGame.trick = 'olie';
+                            this.mcCart.gotoAndStop(6);
+                            this.sendFeatureOpcodes('olie');
+                            this.sound.playJump();
+                        } else if (this.myGame.keyDown === 'up') {
+                            this.myGame.isTrick = true;
+                            this.myGame.trick = 'handstand';
+                            this.mcCart.gotoAndStop(18);
+                            this.sendFeatureOpcodes('handstand');
+                            this.sound.playGrind();
+                        } else if (this.myGame.keyDown === 'down') {
+                            this.noStance();
+                        }
+                    } else if (this.myGame.stance === 'wheelie') {
+                        if (this.myGame.keyDown === 'left') {
+                            this.myGame.isMove = true;
+                            this.myGame.move = 'grind';
+                            this.mcCart.gotoAndStop(12);
+                            this.sendFeatureOpcodes('grind_left');
+                        } else if (this.myGame.keyDown === 'right') {
+                            this.myGame.isMove = true;
+                            this.myGame.move = 'grind';
+                            this.mcCart.gotoAndStop(13);
+                            this.sendFeatureOpcodes('grind_right');
+                        } else if (this.myGame.keyDown === 'down') {
+                            this.myGame.isTrick = true;
+                            this.myGame.trick = 'running';
+                            this.mcCart.gotoAndStop(20);
+                            this.sendFeatureOpcodes('run_with_cart');
+                            this.sound.playGrind();
+                        } else if (this.myGame.keyDown === 'space') {
+                            this.myGame.isTrick = true;
+                            this.myGame.trick = 'backflip';
+                            this.mcCart.gotoAndStop(11);
+                            this.sendFeatureOpcodes('backflip');
+                            this.sound.playJump();
+                        } else if (this.myGame.keyDown === 'up') {
+                            this.noStance();
+                        }
+                    } else if (this.myGame.stance === 'jumping') {
+                        if (this.myGame.keyDown === 'left') {
+                            this.myGame.isTrick = true;
+                            this.myGame.trick = 'spin';
+                            this.myGame.spinDir = 'left';
+                            this.mcCart.gotoAndStop(15);
+                            this.sendFeatureOpcodes('360_left');
+                        } else if (this.myGame.keyDown === 'right') {
+                            this.myGame.isTrick = true;
+                            this.myGame.trick = 'spin';
+                            this.myGame.spinDir = 'right';
+                            this.mcCart.gotoAndStop(16);
+                            this.sendFeatureOpcodes('360_right');
+                        } else if (this.myGame.keyDown === 'up') {
+                            this.myGame.isTrick = true;
+                            this.myGame.trick = 'flap';
+                            this.mcCart.gotoAndStop(17);
+                            this.sendFeatureOpcodes('flap_wings');
+                        } else if (this.myGame.keyDown === 'down') {
+                            this.myGame.isTrick = true;
+                            this.myGame.trick = 'slam';
+                            this.mcCart.gotoAndStop(19);
+                            this.sendFeatureOpcodes('slam');
+                        }
+                    } else if (this.myGame.keyDown === 'left') {
+                        this.myGame.isMove = true;
+                        this.myGame.move = 'lean';
+                        this.mcCart.gotoAndStop(2);
+                        this.sendFeatureOpcodes('lean_left');
+                    } else if (this.myGame.keyDown === 'right') {
+                        this.myGame.isMove = true;
+                        this.myGame.move = 'lean';
+                        this.mcCart.gotoAndStop(3);
+                        this.sendFeatureOpcodes('lean_right');
+                    } else if (this.myGame.keyDown === 'up') {
+                        this.myGame.stance = 'surfing';
+                        this.mcCart.gotoAndStop(4);
+                        this.sound.playGrind();
+                    } else if (this.myGame.keyDown === 'down') {
+                        this.myGame.stance = 'wheelie';
+                        this.mcCart.gotoAndStop(9);
+                        this.sound.playGrind();
+                    } else if (this.myGame.keyDown === 'space') {
+                        this.myGame.stance = 'jumping';
+                        this.mcCart.gotoAndStop(14);
+                        this.sendFeatureOpcodes('jump');
+                        this.sound.playJump();
+                    }
+
+                    this.myGame.isKeyDown = true;
+                    this.myGame.stanceCounter = 0;
+                }
+            }
+
+            handleKeyUp() {
+                if (!this.mcGame.active || !this.myGame) return;
+                this.opcodeSent = false;
+                if (!this.myGame.isCrashed) {
+                    if (this.myGame.move === 'grind' || this.myGame.move === 'spin' || this.myGame.move === 'lean') {
+                        this.stopMove();
+                        this.noStance();
+                    } else {
+                        this.stopMove();
+                    }
+                    this.myGame.keyDown = undefined;
+                }
+            }
+
+            // ========================================================================
+            // EXACT TRANSLATION OF mcGame.onEnterFrame & Timeline Progression
+            // ========================================================================
+            onEnterFrame() {
+                this.globalFrame++;
+
+                // Handle Restart Delay ("mcMessages.gotoAndPlay('Restart')")
+                if (this.restartTimer > 0) {
+                    this.restartTimer--;
+                    if (this.restartTimer === 0) {
+                        this.startGame2();
+                    }
+                    return;
+                }
+
+                // Point popup fade timer
+                if (this.pointTimer > 0) {
+                    this.pointTimer--;
+                    if (this.pointTimer === 0) {
+                        document.getElementById('mcPoint').classList.remove('active');
+                    }
+                }
+
+                // Stamp queue toast progression
+                if (this.stampToastTimer > 0) {
+                    this.stampToastTimer--;
+                    if (this.stampToastTimer === 0) {
+                        document.getElementById('stampToast').classList.remove('show');
+                    }
+                } else if (this.stampQueue.length > 0) {
+                    const nextStamp = this.stampQueue.shift();
+                    document.getElementById('stampTitle').textContent = nextStamp.title;
+                    document.getElementById('stampToast').classList.add('show');
+                    this.sound.playStamp();
+                    this.stampToastTimer = 60; // ~2.5s at 24fps
+                }
+
+                if (!this.mcGame.active || !this.myGame) return;
+
+                // Track Segment Timeline Progression -> calls nextSeg() at end of segment
+                const segType = this.mineArray[this.currentSeg] || 1;
+                const segLen = SEG_FRAME_LENGTHS[segType] || 48;
+                this.mcGame.segFrameTimer++;
+                if (this.mcGame.segFrameTimer >= segLen && !this.myGame.isCrashed && !this.myGame.isGameOver) {
+                    this.nextSeg();
+                }
+
+                // Cart Stance / Trick Sub-Timeline Progression
+                this.mcCart.frameTimer++;
+                if (this.mcCart._currentframe === 24 && this.mcCart.frameTimer >= 12) {
+                    this.mcCart.gotoAndStop(1); // Entry animation finishes -> frame 1
+                } else if (this.mcCart._currentframe === 4 && this.mcCart.frameTimer >= 4) {
+                    this.mcCart.gotoAndStop(5); // Surfing transition -> frame 5
+                } else if (this.mcCart._currentframe === 9 && this.mcCart.frameTimer >= 4) {
+                    this.mcCart.gotoAndStop(10); // Wheelie transition -> frame 10
+                } else if (this.mcGame.stance === 'jumping' && !this.myGame.isTrick && this.mcCart.frameTimer >= 18) {
+                    // Auto-land from basic jump if no air trick initiated
+                    this.noStance();
+                }
+
+                // Auto-call stopTrick() at the end of a trick animation clip
+                if (this.myGame.isTrick && this.myGame.trick) {
+                    const trickLen = TRICK_FRAME_LENGTHS[this.myGame.trick] || 14;
+                    if (this.mcCart.frameTimer >= trickLen) {
+                        this.stopTrick();
+                    }
+                }
+
+                // Exact AS2 mcGame.onEnterFrame logic from DoAction.as
+                if (!this.myGame.isCrashed) {
+                    if (this.myGame.isMove && !this.myGame.isCorner) {
+                        this.myGame.moveCounter += 1;
+                        if (this.myGame.moveCounter > this.myGame.maxMoveCounter) {
+                            this.myGame.isCrashed = true;
+                            this.reduceLives();
+                            this.stopGame();
+                            if (this.myGame.keyDown === 'left') {
+                                this.mcCart.gotoAndStop(21);
+                            } else {
+                                this.mcCart.gotoAndStop(23);
+                            }
+                        } else if (this.myGame.moveCounter > this.myGame.maxSlideMoveCounter) {
+                            if (this.myGame.move === 'slide') {
+                                this.myGame.isCrashed = true;
+                                this.reduceLives();
+                                this.stopGame();
+                                if (this.myGame.keyDown === 'left') {
+                                    this.mcCart.gotoAndStop(21);
+                                } else {
+                                    this.mcCart.gotoAndStop(23);
+                                }
+                            }
+                        } else if (this.myGame.moveCounter > this.myGame.maxGrindMoveCounter) {
+                            if (this.myGame.move === 'grind') {
+                                this.myGame.isCrashed = true;
+                                this.reduceLives();
+                                this.stopGame();
+                                this.mcCart.gotoAndStop(22);
+                            }
+                        }
+                    }
+
+                    if (this.myGame.isCorner) {
+                        if (this.myGame.isTrick) {
+                            this.crash();
+                        } else {
+                            if (this.mineArray[this.currentSeg] === 2) {
+                                if (this.myGame.keyDown !== 'right') {
+                                    this.crash();
+                                }
+                            } else if (this.myGame.keyDown !== 'left') {
+                                this.crash();
+                            }
+                            this.myGame.trickCounter = 0;
+                        }
+                    }
+
+                    if (this.myGame.moveCounter >= this.myGame.maxMoveCounter - 10) {
+                        this.wobbling = true;
+                    } else if (this.myGame.moveCounter >= this.myGame.maxSlideMoveCounter - 10 && this.myGame.move === 'slide') {
+                        this.wobbling = true;
+                    } else if (this.myGame.moveCounter >= this.myGame.maxGrindMoveCounter - 10 && this.myGame.move === 'grind') {
+                        this.wobbling = true;
+                    }
+                }
+
+                // Spawn grind/slide sparks
+                if (!this.myGame.isCrashed && (this.myGame.move === 'grind' || this.myGame.move === 'slide')) {
+                    this.spawnSparks(this.myGame.move === 'grind' ? '#facc15' : '#bae6fd');
+                }
+
+                this.sound.setRolling(!this.myGame.isCrashed, this.myGame.stance === 'jumping' || this.myGame.isTrick);
+                this.updateScore();
+                this.updateHUDAndInspector();
+            }
+
+            // ========================================================================
+            // EXACT TRANSLATION OF stopTrick(), stopMove(), noStance(), nextSeg(), etc.
+            // ========================================================================
+            stopTrick() {
+                if (this.myGame.isTrick && !this.myGame.isCrashed) {
+                    const completedTrick = this.myGame.trick;
+                    this.myGame.isTrick = false;
+                    this.myGame.stance = this.myTrickDone[completedTrick];
+                    this.mcCart.gotoAndStop(this.myFrames[this.myGame.stance]);
+
+                    let pts = 0;
+                    if (this.myGame.lastTrick === completedTrick) {
+                        pts = Math.floor(this.myScores[completedTrick] / 2);
+                        this.myGame.points = pts;
+                        this.myScore += pts;
+                    } else {
+                        pts = this.myScores[completedTrick];
+                        this.myGame.points = pts;
+                        this.myScore += pts;
+                    }
+                    this.triggerPointPopup(pts, completedTrick.toUpperCase());
+                    this.sound.playScore(pts);
+
+                    if (completedTrick === 'backflip') {
+                        this.numFlipsInRow++;
+                    } else if (completedTrick !== 'slide') {
+                        this.numFlipsInRow = 0;
+                    }
+                    if (this.numFlipsInRow >= 20) {
+                        this.sendStamp(224);
+                    }
+
+                    if (completedTrick === 'spin' && (this.myGame.spinDir === 'left' || this.myGame.spinDir === 'right')) {
+                        if (!this.tricksDone[this.myGame.spinDir + 'spin']) {
+                            this.tricksDone[this.myGame.spinDir + 'spin'] = true;
+                            if (++this.numUniqueTricks >= 14) {
+                                this.sendStamp(218);
+                            }
+                        }
+                    } else if (!this.tricksDone[completedTrick]) {
+                        this.tricksDone[completedTrick] = true;
+                        if (++this.numUniqueTricks >= 14) {
+                            this.sendStamp(218);
+                        }
+                    }
+
+                    if (this.wobbling) {
+                        this.sendStamp(212);
+                        if (this.hasPuffle) {
+                            setTimeout(() => this.sendStamp(228), 2000);
+                        }
+                    }
+
+                    if (this.myGame.stance === 'surfing') {
+                        if (completedTrick === 'handstand' || completedTrick === 'olie') {
+                            this.numTricksOutCart++;
+                        }
+                    } else if (this.myGame.stance === 'wheelie') {
+                        if (completedTrick === 'grind' || completedTrick === 'backflip') {
+                            this.numTricksInCart++;
+                        } else if (completedTrick === 'running') {
+                            this.numTricksOutCart++;
+                        }
+                    } else if (this.myGame.stance === 'jumping') {
+                        if (completedTrick === 'flap' || completedTrick === 'spin' || completedTrick === 'slam') {
+                            this.numTricksInCart++;
+                        }
+                    } else if (this.myGame.stance === 'none') {
+                        if (['spin', 'slam', 'flap', 'backflip'].includes(completedTrick)) {
+                            this.numTricksInCart++;
+                        } else if (completedTrick === 'running') {
+                            this.numTricksOutCart++;
+                        }
+                    }
+
+                    this.myGame.lastTrick = completedTrick;
+                    this.myGame.trick = undefined;
+                    this.myGame.numTricks += 1;
+
+                    if (this.numTricksInCart >= 10) this.sendStamp(214);
+                    if (this.numTricksOutCart >= 10) this.sendStamp(216);
+
+                    if (this.hasPuffle) {
+                        this.numTricksWithPuffle++;
+                        if (this.numTricksWithPuffle === 20) {
+                            this.sendStamp(226);
+                        }
+                    }
+                }
+                this.wobbling = false;
+            }
+
+            stopMove() {
+                if (this.myGame.isMove && !this.myGame.isCrashed) {
+                    if (this.myGame.move === 'grind') {
+                        if (this.myGame.moveCounter > 10 || this.myGame.bonusPoints > 0) {
+                            const base = Math.round(this.myGame.moveCounter / this.myGame.maxGrindMoveCounter * this.myScores.grind);
+                            const total = base + this.myGame.bonusPoints;
+                            this.myGame.points = total;
+                            this.myScore += total;
+                            this.myGame.bonusPoints = 0;
+                            this.triggerPointPopup(total, 'RAIL GRIND');
+                            this.sound.playScore(total);
+                        }
+                    } else if (this.myGame.move === 'slide') {
+                        if (this.myGame.moveCounter > 10 || this.myGame.bonusPoints > 0) {
+                            const base = Math.round(this.myGame.moveCounter / this.myGame.maxSlideMoveCounter * this.myScores.slide);
+                            const total = base + this.myGame.bonusPoints;
+                            this.myGame.points = total;
+                            this.myScore += total;
+                            this.myGame.bonusPoints = 0;
+                            this.triggerPointPopup(total, 'CART SLIDE');
+                            this.sound.playScore(total);
+                        }
+                    }
+
+                    if (this.myGame.move !== 'lean') {
+                        this.numFlipsInRow = 0;
+                        if (this.hasPuffle) {
+                            this.numTricksWithPuffle++;
+                            if (this.numTricksWithPuffle === 20) {
+                                this.sendStamp(226);
+                            }
+                        }
+                    }
+
+                    if (!this.tricksDone[this.myGame.keyDown + this.myGame.move] &&
+                        (this.myGame.keyDown === 'right' || this.myGame.keyDown === 'left')) {
+                        this.tricksDone[this.myGame.keyDown + this.myGame.move] = true;
+                        if (++this.numUniqueTricks >= 14) {
+                            this.sendStamp(218);
+                        }
+                    }
+
+                    if (this.wobbling) {
+                        this.sendStamp(212);
+                        if (this.hasPuffle) {
+                            setTimeout(() => this.sendStamp(228), 2000);
+                        }
+                    }
+
+                    if (this.myGame.stance === 'surfing') {
+                        if (this.myGame.move === 'grind' || this.myGame.move === 'slide') {
+                            this.numTricksOutCart++;
+                        }
+                    } else if (this.myGame.stance === 'wheelie') {
+                        if (this.myGame.move === 'grind' || this.myGame.move === 'slide') {
+                            this.numTricksInCart++;
+                        }
+                    }
+
+                    if (this.numTricksInCart >= 10) this.sendStamp(214);
+                    if (this.numTricksOutCart >= 10) this.sendStamp(216);
+
+                    this.myGame.isMove = false;
+                    this.myGame.moveCounter = 0;
+                    this.mcCart.gotoAndStop(this.myFrames[this.myGame.stance]);
+                    this.myGame.move = undefined;
+                }
+                this.wobbling = false;
+            }
+
+            noStance() {
+                this.myGame.isTrick = false;
+                this.myGame.trick = undefined;
+                this.myGame.isMove = false;
+                this.myGame.move = undefined;
+                this.myGame.moveCounter = 0;
+                this.myGame.stance = 'none';
+                this.mcCart.gotoAndStop(1);
+            }
+
+            nextSeg() {
+                if (this.currentSeg === 27 && this.hardcoreMode === true) {
+                    this.opjLog('==HARDCORE RESET ARR==');
+                    this.currentSeg = 1;
+                }
+                if (this.mineArray[this.currentSeg] === 1) {
+                    this.myLastSafeSeg = this.currentSeg;
+                }
+                if (this.myGame.isCrashed || this.myGame === undefined || this.myGame.isGameOver) {
+                    this.currentSeg = this.myLastSafeSeg;
+                } else {
+                    this.currentSeg++;
+                }
+                if (this.currentSeg >= this.mineArray.length) {
+                    this.currentSeg = this.mineArray.length - 1;
+                }
+                this.mcGame.gotoAndStop(this.mineArray[this.currentSeg]);
+            }
+
+            startCorner() {
+                this.myGame.isCorner = true;
+            }
+
+            stopCorner() {
+                this.myGame.isCorner = false;
+                if (!this.myGame.isCrashed) {
+                    let pts = undefined;
+                    if (this.myGame.move === 'grind') {
+                        this.myGame.bonusPoints = 10;
+                    } else if (this.myGame.move === 'slide') {
+                        this.myGame.bonusPoints = 10;
+                    } else {
+                        pts = this.myScores.lean;
+                    }
+
+                    if (pts !== undefined) {
+                        this.myGame.points = pts;
+                        this.myScore += pts;
+                        this.triggerPointPopup(pts, 'TURN');
+                        this.sound.playScore(pts);
+                    }
+
+                    if (this.myGame.move === 'grind') {
+                        this.numGrindCorners++;
+                        if (this.numGrindCorners === 8) {
+                            this.sendStamp(220);
+                        }
+                    }
+                    if (this.myGame.stance === 'surfing') {
+                        this.numSurfCorners++;
+                        if (this.numSurfCorners === 8) {
+                            this.sendStamp(222);
+                        }
+                    }
+                }
+            }
+
+            crash() {
+                if (this.myGame.isCrashed) return;
+                this.numFlipsInRow = 0;
+                this.myGame.isCrashed = true;
+                this.mcCart.gotoAndStop(22);
+                this.reduceLives();
+                this.stopGame();
+            }
+
+            reduceLives() {
+                this.myLives -= 1;
+                this.renderLivesHUD(5 - this.myLives);
+                this.sound.playCrash();
+            }
+
+            stopGame() {
+                if (!this.myGame.isGameOver) {
+                    if (this.myLives > 0) {
+                        this.mcGame.active = false;
+                        this.sound.setRolling(false);
+                        document.getElementById('mcMessages').classList.remove('hidden');
+                        this.restartTimer = 42; // ~1.75s Restart timeline animation
+                    } else {
+                        this.myGame.isGameOver = true;
+                        this.gameOver();
+                    }
+                }
+            }
+
+            updateScore() {
+                const score1El = document.getElementById('score1');
+                const score2El = document.getElementById('score2');
+                let displayed = Number(score1El.textContent) || 0;
+
+                if (this.myScore > displayed + 20) {
+                    displayed += 20;
+                } else if (this.myScore > displayed + 10) {
+                    displayed += 10;
+                } else if (this.myScore > displayed) {
+                    displayed += 1;
+                }
+
+                const padTemplate = '000000';
+                const strVal = String(displayed);
+                score1El.textContent = strVal;
+                score2El.textContent = padTemplate.substr(strVal.length);
+
+                // Exact AS2 Score Stamp checks
+                if (this.myScore >= 1500 && !this.hardcoreMode) this.sendStamp(206);
+                if (this.myScore >= 2500 && !this.hardcoreMode) this.sendStamp(208);
+                if (this.myScore >= 3500 && !this.hardcoreMode) this.sendStamp(210);
+
+                if (this.myScore >= 5000  && this.hardcoreMode) this.sendStamp(2202);
+                if (this.myScore >= 10000 && this.hardcoreMode) this.sendStamp(2201);
+                if (this.myScore >= 15000 && this.hardcoreMode) this.sendStamp(2200);
+                if (this.myScore >= 25000 && this.hardcoreMode) this.sendStamp(2203);
+            }
+
+            gameOver(roomID) {
+                if (!this.gameOverCalled) {
+                    this.gameOverCalled = true;
+                    this.myGame.isGameOver = true;
+                    this.mcGame.active = false;
+                    this.sound.setRolling(false);
+                    this.sound.stopBackgroundLoop();
+
+                    let coins = 0;
+                    if (this.hardcoreMode) {
+                        coins = Math.floor(this.myScore / 20);
+                        document.getElementById('goFormulaNote').textContent = 'Hardcore Mode Payout: Math.floor(myScore / 20)';
+                    } else {
+                        coins = Math.floor(this.myScore / 10);
+                        document.getElementById('goFormulaNote').textContent = 'Normal Mode Payout: Math.floor(myScore / 10)';
+                    }
+
+                    document.getElementById('goHeader').textContent = roomID !== undefined ? 'MINE COMPLETED!' : 'WIPEOUT — GAME OVER';
+                    document.getElementById('goSubtitle').textContent = roomID !== undefined
+                        ? 'Awesome surfing! You made it to the cave exit.'
+                        : 'You ran out of minecarts!';
+                    document.getElementById('goScore').textContent = this.myScore.toLocaleString();
+                    document.getElementById('goTricks').textContent = this.myGame.numTricks;
+                    document.getElementById('goCoins').textContent = coins.toLocaleString();
+                    document.getElementById('windowGameOver').classList.remove('hidden');
+
+                    this.firstTime = false;
+                    this.opjLog('[OPJ] stopGame()');
+                    const status = this.quit ? 'quit' : (roomID !== undefined ? 'win' : 'lose');
+                    this.opjLog(`[OPJ] sendGameScore("${status}", ${this.myScore}, ${coins})`);
+                }
+            }
+
+            // ========================================================================
+            // 6. HUD & INSPECTOR UPDATES
+            // ========================================================================
+            triggerPointPopup(pts, label) {
+                const el = document.getElementById('mcPoint');
+                document.getElementById('pointVal').textContent = `+${pts}`;
+                document.getElementById('pointName').textContent = label;
+                el.classList.add('active');
+                this.pointTimer = 26;
+            }
+
+            renderLivesHUD(mcLivesFrame) {
+                // AS2: mcLives.gotoAndStop(5 - myLives) -> frame 1 = 4 carts, frame 2 = 3, frame 3 = 2, frame 4 = 1
+                const container = document.getElementById('livesIcons');
+                const maxShown = this.hardcoreMode ? 1 : 3;
+                const remaining = Math.max(0, this.hardcoreMode ? (this.myLives > 0 ? 1 : 0) : (this.myLives - 1));
+
+                // Try real DefineSprite_56 PNG first
+                const realIconUrl = this.assets.resolveUrl(`./sprites/DefineSprite_56/${Math.min(4, Math.max(1, mcLivesFrame))}.png`);
+                container.innerHTML = '';
+
+                for (let i = 0; i < maxShown; i++) {
+                    const lost = i >= remaining;
+                    const div = document.createElement('div');
+                    div.className = `life-cart-icon ${lost ? 'lost' : ''}`;
+                    div.innerHTML = `<svg viewBox="0 0 36 26" width="26" height="20">
+                        <path d="M4 7 L32 7 L28 19 L8 19 Z" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+                        <rect x="3" y="5" width="30" height="3.5" rx="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
+                        <circle cx="11" cy="21" r="3.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+                        <circle cx="25" cy="21" r="3.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+                    </svg>`;
+                    container.appendChild(div);
+                }
+            }
+
+            updateHUDAndInspector() {
+                const segType = this.mineArray[this.currentSeg] || 1;
+                const typeLabels = {
+                    1: 'Straight',
+                    2: 'TURN RIGHT (Hold →)',
+                    3: 'TURN LEFT (Hold ←)',
+                    4: 'Warn Right →',
+                    5: 'Warn Left ←',
+                    6: 'Cave Exit'
+                };
+                document.getElementById('segText').textContent = `SEG ${this.currentSeg + 1}/${this.mineArray.length} • ${typeLabels[segType]}`;
+
+                // Inspector Live Variables
+                if (this.myGame) {
+                    document.getElementById('dbgStance').textContent = `"${this.myGame.stance}"`;
+                    document.getElementById('dbgCartFrame').textContent = this.mcCart._currentframe;
+                    document.getElementById('dbgMove').textContent = this.myGame.move ? `"${this.myGame.move}"` : 'undefined';
+                    document.getElementById('dbgMoveCnt').textContent = this.myGame.moveCounter;
+                    document.getElementById('dbgTrick').textContent = this.myGame.trick ? `"${this.myGame.trick}"` : 'undefined';
+                    document.getElementById('dbgWobble').textContent = String(this.wobbling);
+                    document.getElementById('dbgSeg').textContent = this.currentSeg;
+                    document.getElementById('dbgSegType').textContent = `${segType} (${typeLabels[segType]})`;
+                    document.getElementById('dbgCorner').textContent = String(this.myGame.isCorner);
+                    document.getElementById('dbgSafeSeg').textContent = this.myLastSafeSeg;
+                }
+            }
+
+            spawnSparks(color) {
+                for (let i = 0; i < 2; i++) {
+                    this.particles.push({
+                        x: 380 + (Math.random() - 0.5) * 90,
+                        y: 432,
+                        vx: (Math.random() - 0.5) * 8,
+                        vy: -2 - Math.random() * 5,
+                        life: 10,
+                        color
+                    });
+                }
+            }
+
+            // ========================================================================
+            // 7. COMPOSITE SWF STAGE RENDERER (Real FFDEC PNGs + Vector Fallback)
+            // ========================================================================
+            renderStage() {
+                const ctx = this.ctx;
+                const W = 760;
+                const H = 480;
+
+                ctx.clearRect(0, 0, W, H);
+
+                const segType = this.mcGame.active ? (this.mineArray[this.currentSeg] || 1) : 1;
+                const animFrame = this.mcGame.active ? this.globalFrame : Math.floor(this.globalFrame * 0.5);
+
+                // --------------------------------------------------------------------
+                // LAYER 1: Vanishing Point Portal Backdrop (Visible inside the white cutout!)
+                // --------------------------------------------------------------------
+                if (segType === 6) {
+                    // Cave Exit Daylight Portal
+                    const grad = ctx.createRadialGradient(W / 2, H * 0.48, 10, W / 2, H * 0.48, 220);
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(0.55, '#bae6fd');
+                    grad.addColorStop(1, '#38bdf8');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, W, H);
+                } else {
+                    // Deep Mine Tunnel Vanishing Point (matches the dark navy palette of 1.png..19.png)
+                    ctx.fillStyle = '#071124';
+                    ctx.fillRect(0, 0, W, H);
+
+                    // Subtle depth glow in the center portal
+                    const portalGrad = ctx.createRadialGradient(W / 2, H * 0.48, 8, W / 2, H * 0.48, 240);
+                    portalGrad.addColorStop(0, '#040914');
+                    portalGrad.addColorStop(0.65, '#0b1933');
+                    portalGrad.addColorStop(1, '#16284c');
+                    ctx.fillStyle = portalGrad;
+                    ctx.fillRect(160, 110, 440, 260);
+                }
+
+                // --------------------------------------------------------------------
+                // LAYER 2: FFDEC Tunnel Wall Sprite (DefineSprite_28 / 391 / 398)
+                // With White-Cutout Chroma Key so the center #FFFFFF portal composites cleanly!
+                // --------------------------------------------------------------------
+                let tunnelSprite = 'DefineSprite_28'; // 48f straight tunnel (matches user's 1.png..19.png!)
+                if (segType === 2) tunnelSprite = 'DefineSprite_391'; // 26f right turn
+                else if (segType === 3) tunnelSprite = 'DefineSprite_398'; // 46f left turn
+
+                const tunnelImg = this.assets.getFrameImage(tunnelSprite, animFrame, true);
+                if (tunnelImg) {
+                    ctx.drawImage(tunnelImg, 0, 0, W, H);
+                } else {
+                    // Standalone Vector Tunnel Fallback matching exact #0d2142 / #263656 palette from 1.png..19.png
+                    this.drawVectorTunnelFallback(ctx, W, H, segType, animFrame);
+                }
+
+                // --------------------------------------------------------------------
+                // LAYER 3: FFDEC Track Rails & Wooden Ties Overlay (DefineSprite_370 / DefineSprite_23)
+                // --------------------------------------------------------------------
+                const trackImg = this.assets.getFrameImage('DefineSprite_370', animFrame, true)
+                              || this.assets.getFrameImage('DefineSprite_23', animFrame, true);
+                if (trackImg) {
+                    ctx.drawImage(trackImg, 0, 0, W, H);
+                } else {
+                    this.drawVectorRailsFallback(ctx, W, H, segType, animFrame);
+                }
+
+                // --------------------------------------------------------------------
+                // LAYER 4: Corner Warning Sign Overlay (DefineSprite_295 Right / DefineSprite_296 Left)
+                // --------------------------------------------------------------------
+                if (segType === 4 || segType === 5) {
+                    const warnSprite = segType === 4 ? 'DefineSprite_295' : 'DefineSprite_296';
+                    const warnImg = this.assets.getFrameImage(warnSprite, animFrame, false);
+                    if (warnImg) {
+                        ctx.drawImage(warnImg, W / 2 - warnImg.width / 2, 56);
+                    } else {
+                        this.drawVectorWarningSign(ctx, W, segType === 4 ? 'right' : 'left', animFrame);
+                    }
+                }
+
+                // --------------------------------------------------------------------
+                // LAYER 5: Cart & Penguin MovieClip (mcCart -> DefineSprite_414, Frames 1..24)
+                // --------------------------------------------------------------------
+                const cartFrame = this.mcCart._currentframe || 1;
+                const cartImg = this.assets.getFrameImage(this.cartSpriteName, cartFrame, false);
+
+                ctx.save();
+                // Wobble shake when moveCounter nears max limit
+                if (this.wobbling && this.myGame && !this.myGame.isCrashed) {
+                    const shake = Math.sin(this.globalFrame * 1.9) * 8;
+                    ctx.translate(shake, 0);
+                }
+
+                if (cartImg) {
+                    // Center mcCart near bottom-center of stage (authentic SWF coordinates ~380, 395)
+                    const drawW = cartImg.width || 220;
+                    const drawH = cartImg.height || 200;
+                    ctx.drawImage(cartImg, (W - drawW) / 2, H - drawH - 18);
+                } else {
+                    this.drawVectorCartFallback(ctx, W, H, cartFrame);
+                }
+                ctx.restore();
+
+                // --------------------------------------------------------------------
+                // LAYER 6: Grind / Slide Sparks & Wobble Warning Meter
+                // --------------------------------------------------------------------
+                this.renderParticles(ctx);
+                if (this.myGame && this.myGame.isMove && !this.myGame.isCorner && !this.myGame.isCrashed) {
+                    this.drawBalanceBar(ctx, W, H);
+                }
+            }
+
+            // ========================================================================
+            // 8. VECTOR FALLBACKS (Matches exact palette of uploaded 1.png..19.png)
+            // ========================================================================
+            drawVectorTunnelFallback(ctx, W, H, segType, frame) {
+                // Exact colors sampled from user's uploaded 1.png..19.png
+                const wallColor = '#263656';
+                const floorCeilColor = '#0d2142';
+                const portalColor = segType === 6 ? '#ffffff' : '#08142b';
+
+                const curve = segType === 2 ? 120 : (segType === 3 ? -120 : 0);
+                const px = W * 0.315 + curve;
+                const py = H * 0.305;
+                const pw = W * 0.37;
+                const ph = H * 0.355;
+
+                // Ceiling & Floor
+                ctx.fillStyle = floorCeilColor;
+                ctx.fillRect(0, 0, W, H);
+
+                // Left Trapezoid Wall
+                ctx.fillStyle = wallColor;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(px, py);
+                ctx.lineTo(px, py + ph);
+                ctx.lineTo(0, H);
+                ctx.closePath();
+                ctx.fill();
+
+                // Right Trapezoid Wall
+                ctx.beginPath();
+                ctx.moveTo(W, 0);
+                ctx.lineTo(px + pw, py);
+                ctx.lineTo(px + pw, py + ph);
+                ctx.lineTo(W, H);
+                ctx.closePath();
+                ctx.fill();
+
+                // Center Portal Opening
+                ctx.fillStyle = portalColor;
+                ctx.fillRect(px, py, pw, ph);
+
+                // Scrolling Wooden Support Beam (like frame 1.png!)
+                const beamProg = ((frame % 24) / 24);
+                const s = 1 + beamProg * 1.45;
+                ctx.save();
+                ctx.translate(W / 2 + curve * (1 - beamProg), H * 0.48);
+                ctx.scale(s, s);
+                ctx.fillStyle = '#7c5308';
+                ctx.strokeStyle = '#1a1102';
+                ctx.lineWidth = 2;
+                // Left post, right post, top crossbeam
+                ctx.fillRect(-155, -90, 22, 185);
+                ctx.strokeRect(-155, -90, 22, 185);
+                ctx.fillRect(133, -90, 22, 185);
+                ctx.strokeRect(133, -90, 22, 185);
+                ctx.fillRect(-165, -102, 330, 18);
+                ctx.strokeRect(-165, -102, 330, 18);
+                ctx.restore();
+            }
+
+            drawVectorRailsFallback(ctx, W, H, segType, frame) {
+                const curve = segType === 2 ? 120 : (segType === 3 ? -120 : 0);
+                const topX = W / 2 + curve;
+                const topY = H * 0.66;
+                const botY = H;
+
+                // Scrolling Wooden Ties
+                const numTies = 8;
+                const off = (frame % 6) / 6;
+                for (let i = 0; i < numTies; i++) {
+                    const t = Math.pow((i + off) / numTies, 1.5);
+                    const y = topY + (botY - topY) * t;
+                    const cx = topX + (W / 2 - topX) * t;
+                    const halfW = 24 + 135 * t;
+                    const th = 3 + 7 * t;
+                    ctx.fillStyle = '#5c330a';
+                    ctx.strokeStyle = '#1f1002';
+                    ctx.lineWidth = 1.5;
+                    ctx.fillRect(cx - halfW, y - th / 2, halfW * 2, th);
+                    ctx.strokeRect(cx - halfW, y - th / 2, halfW * 2, th);
+                }
+
+                // Left & Right Steel Rails
+                [-1, 1].forEach(side => {
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 7;
+                    ctx.beginPath();
+                    ctx.moveTo(topX + side * 16, topY);
+                    ctx.quadraticCurveTo(W / 2 + side * 62, (topY + botY) * 0.52, W / 2 + side * 118, botY);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                });
+            }
+
+            drawVectorWarningSign(ctx, W, dir, frame) {
+                const flash = Math.floor(frame / 4) % 2 === 0;
+                ctx.save();
+                ctx.translate(W / 2, 108);
+                ctx.rotate(Math.PI / 4);
+                ctx.fillStyle = flash ? '#facc15' : '#ca8a04';
+                ctx.strokeStyle = '#422006';
+                ctx.lineWidth = 4;
+                ctx.fillRect(-30, -30, 60, 60);
+                ctx.strokeRect(-30, -30, 60, 60);
+                ctx.rotate(-Math.PI / 4);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.font = "900 28px 'Burbank Small Black', sans-serif";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(dir === 'right' ? '➔' : '⬅', 0, 2);
+                ctx.restore();
+            }
+
+            drawVectorCartFallback(ctx, W, H, cartFrame) {
+                const cx = W / 2;
+                let cy = H - 72;
+                let rot = 0;
+                let scaleX = 1;
+                let penguinY = -36;
+                let penguinRot = 0;
+
+                // Map exact AS2 mcCart frame numbers (1..24)
+                if ([14, 15, 16, 17, 19].includes(cartFrame)) cy -= 82; // Jumping / air tricks
+                if (cartFrame === 6) { cy -= 55; penguinY -= 25; }         // Ollie
+                if (cartFrame === 2 || cartFrame === 7 || cartFrame === 12) { rot = -0.22; } // Left lean/slide/grind
+                if (cartFrame === 3 || cartFrame === 8 || cartFrame === 13) { rot = 0.22; }  // Right lean/slide/grind
+                if (cartFrame === 9 || cartFrame === 10) { rot = -0.28; } // Wheelie
+                if (cartFrame === 11) { cy -= 75; penguinRot = (this.mcCart.frameTimer / 16) * Math.PI * 2; } // Backflip
+                if (cartFrame === 15 || cartFrame === 16) { scaleX = Math.cos((this.mcCart.frameTimer / 15) * Math.PI * 2); } // 360 spin
+                if (cartFrame === 18) { penguinY = -66; penguinRot = Math.PI; } // Handstand
+                if (cartFrame === 20) { penguinY = -20; } // Running with cart
+                if ([21, 22, 23].includes(cartFrame)) { rot = 0.85; cy += 12; } // Crashed
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(rot);
+                ctx.scale(scaleX, 1);
+
+                // Penguin Avatar
+                ctx.save();
+                ctx.translate(0, penguinY);
+                ctx.rotate(penguinRot);
+                // Body
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 22, 28, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // Belly
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 14, 20, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // Head & Eyes
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(0, -28, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-6, -31, 4.5, 0, Math.PI * 2);
+                ctx.arc(6, -31, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(-6, -31, 2, 0, Math.PI * 2);
+                ctx.arc(6, -31, 2, 0, Math.PI * 2);
+                ctx.fill();
+                // Beak
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.ellipse(0, -23, 8, 4.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Black Puffle Companion (Hand == 752)
+                if (this.hasPuffle) {
+                    ctx.save();
+                    ctx.translate(44, -26 + Math.sin(this.globalFrame * 0.4) * 3);
+                    ctx.fillStyle = '#111827';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-4, -2, 3, 0, Math.PI * 2);
+                    ctx.arc(4, -2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ef4444'; // Classic Black Puffle fiery eyes
+                    ctx.beginPath();
+                    ctx.arc(-4, -2, 1.5, 0, Math.PI * 2);
+                    ctx.arc(4, -2, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Minecart Body
+                ctx.fillStyle = '#475569';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-54, -18);
+                ctx.lineTo(54, -18);
+                ctx.lineTo(44, 24);
+                ctx.lineTo(-44, 24);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(-58, -23, 116, 8);
+                ctx.strokeRect(-58, -23, 116, 8);
+
+                // Wheels
+                [-28, 28].forEach(wx => {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.beginPath();
+                    ctx.arc(wx, 28, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                ctx.restore();
+            }
+
+            drawBalanceBar(ctx, W, H) {
+                const max = this.myGame.move === 'grind' ? 28 : (this.myGame.move === 'slide' ? 32 : 38);
+                const ratio = Math.min(1, this.myGame.moveCounter / max);
+                const bw = 160;
+                const bx = (W - bw) / 2;
+                const by = H - 22;
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.fillRect(bx - 2, by - 2, bw + 4, 12);
+                ctx.fillStyle = this.wobbling ? '#ef4444' : '#38bdf8';
+                ctx.fillRect(bx, by, bw * ratio, 8);
+            }
+
+            renderParticles(ctx) {
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.5;
+                    p.life--;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, 4, 4);
+                    if (p.life <= 0) this.particles.splice(i, 1);
+                }
+            }
+
+            // ========================================================================
+            // 9. 24 FPS FLASH MAIN LOOP
+            // ========================================================================
+            rafLoop(now) {
+                requestAnimationFrame((t) => this.rafLoop(t));
+                const elapsed = now - this.lastFrameTime;
+                if (elapsed >= this.fpsInterval) {
+                    this.lastFrameTime = now - (elapsed % this.fpsInterval);
+                    this.onEnterFrame();
+                    this.renderStage();
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            window.cartSurferGame = new CartSurferPort();
+        });
+    </script>
+</body>
+</html>

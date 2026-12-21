@@ -18,20 +18,24 @@ namespace HutongGames.PlayMaker.Actions
 		[RequiredField]
 		[Tooltip("This action will initiate a transition that fades the screen from your current content to the designated background color of the player. When playback finishes, the player uses another fade effect to transition back to your content.")]
 		public FsmColor fadeColor;
+#if UNITY_IOS || UNITY_ANDROID
 
 		[Tooltip("Options for displaying movie playback controls. See Unity docs.")]
 		public FullScreenMovieControlMode movieControlMode;
 
 		[Tooltip("Scaling modes for displaying movies.. See Unity docs.")]
 		public FullScreenMovieScalingMode movieScalingMode;
-
+	#endif
         public override void Reset()
 		{
 			moviePath = "";
 			fadeColor = Color.black;
+#if UNITY_IOS || UNITY_ANDROID
 
 			movieControlMode = FullScreenMovieControlMode.Full;
 			movieScalingMode = FullScreenMovieScalingMode.AspectFit;
+				#endif
+
 		}
 
 		public override void OnEnter()
