@@ -38,6 +38,19 @@ namespace PuffleRescue
 			public SpriteRenderer[] Renderers;
 
 			public float Light = -1f;
+
+			public float Alpha = 1f;
+
+			public float Shown = -1f;
+		}
+
+		private class Print
+		{
+			public mg_pres_SpriteAnim Anim;
+
+			public Lit Lit;
+
+			public int Tick;
 		}
 
 		private class Entity
@@ -276,6 +289,10 @@ namespace PuffleRescue
 
 		private const int TELEPORT_TICKS = 96;
 
+		private const int PRINT_HOLD_TICKS = 48;
+
+		private const int PRINT_FADE_TICKS = 72;
+
 		private static readonly Dictionary<int, int> CAVE_TILE_ART = new Dictionary<int, int>
 		{
 			{ 1, 0 }, { 3, 2 }, { 5, 3 }, { 14, 4 }, { 16, 6 }, { 27, 7 }, { 28, 8 }, { 30, 9 },
@@ -332,6 +349,8 @@ namespace PuffleRescue
 		private readonly List<Lit> m_lits = new List<Lit>();
 
 		private readonly List<CoinBag> m_bags = new List<CoinBag>();
+
+		private readonly List<Print> m_prints = new List<Print>();
 
 		private readonly List<Pipe> m_pipes = new List<Pipe>();
 
@@ -414,6 +433,7 @@ namespace PuffleRescue
 			}
 			m_lits.Clear();
 			m_bags.Clear();
+			m_prints.Clear();
 			m_pipes.Clear();
 			m_pipeAt.Clear();
 			m_turrets.Clear();
@@ -942,7 +962,11 @@ namespace PuffleRescue
 			if (frame == 1)
 			{
 				mg_pres_SpriteAnim mg_pres_SpriteAnim = PartSprite("mud", x, y, "mud", ORDER_OVERLAY);
-				Object.Destroy(mg_pres_SpriteAnim.gameObject, Mathf.Max(0.1f, mg_pres_ThemeArt.Length("mud")));
+				Print print = new Print();
+				print.Anim = mg_pres_SpriteAnim;
+				AddLit(mg_pres_SpriteAnim.transform, mg_pres_SpriteAnim.Renderer);
+				print.Lit = m_lits[m_lits.Count - 1];
+				m_prints.Add(print);
 			}
 			else if (frame == 15)
 			{
@@ -1128,6 +1152,7 @@ namespace PuffleRescue
 			if (IsCave)
 			{
 				UpdatePlanks();
+				UpdatePrints();
 				UpdatePipes();
 				UpdateTurrets();
 				UpdateBalls();
@@ -1205,6 +1230,31 @@ namespace PuffleRescue
 			}
 		}
 
+		private void UpdatePrints()
+		{
+			for (int num = m_prints.Count - 1; num >= 0; num--)
+			{
+				Print print = m_prints[num];
+				if (print.Anim == null)
+				{
+					m_lits.Remove(print.Lit);
+					m_prints.RemoveAt(num);
+					continue;
+				}
+				print.Tick++;
+				if (print.Tick > PRINT_HOLD_TICKS)
+				{
+					print.Lit.Alpha = Mathf.Clamp01(1f - (float)(print.Tick - PRINT_HOLD_TICKS) / PRINT_FADE_TICKS);
+				}
+				if (print.Tick >= PRINT_HOLD_TICKS + PRINT_FADE_TICKS)
+				{
+					Object.Destroy(print.Anim.gameObject);
+					m_lits.Remove(print.Lit);
+					m_prints.RemoveAt(num);
+				}
+			}
+		}
+
 		private void UpdateLighting()
 		{
 			Vector3 vector = ToWorld(m_px, m_py);
@@ -1219,10 +1269,11 @@ namespace PuffleRescue
 				float num2 = 1f - Mathf.Clamp01(0f - num4 / 255f) * (1f - FLASHLIGHT_MIN);
 				float num5 = (lit.Light < 0f) ? 0f : lit.Light;
 				float num3 = Mathf.MoveTowards(num5, num2, (num2 > num5) ? (20f / 255f) : (9f / 255f));
-				if (num3 != lit.Light)
+				if (num3 != lit.Light || lit.Alpha != lit.Shown)
 				{
 					lit.Light = num3;
-					Color color = new Color(num3, num3, num3, 1f);
+					lit.Shown = lit.Alpha;
+					Color color = new Color(num3, num3, num3, lit.Alpha);
 					SpriteRenderer[] renderers = lit.Renderers;
 					foreach (SpriteRenderer spriteRenderer in renderers)
 					{
