@@ -697,6 +697,7 @@ namespace PuffleRescue
 				mg_pres_SpriteAnim mg_pres_SpriteAnim2 = PartSprite("puffle", num, num2, "puffle_Body", ORDER_PART);
 				mg_pres_SpriteAnim mg_pres_SpriteAnim3 = mg_pres_ThemeArt.Create(mg_pres_SpriteAnim2.transform, "eyes", ORDER_PART + 1);
 				mg_pres_SpriteAnim3.Play("puffle_Eyes", Random.value);
+				mg_pres_SpriteAnim3.transform.localPosition = new Vector3(6f / TS, -9f / TS, 0f);
 				puffle.Root = mg_pres_SpriteAnim2.gameObject;
 				m_puffles.Add(puffle);
 				AddLit(mg_pres_SpriteAnim2.transform, mg_pres_SpriteAnim2.Renderer, mg_pres_SpriteAnim3.Renderer);
