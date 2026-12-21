@@ -145,6 +145,8 @@ namespace PuffleRescue
 
 		private const int MAX_LIVES = 5;
 
+		private const float PLAYER_LIFT = 20f;
+
 		private string m_theme = mg_pres_Constants.THEME_SNOW;
 
 		private static readonly Dictionary<int, string> FLOE_ART = new Dictionary<int, string>
@@ -544,6 +546,10 @@ namespace PuffleRescue
 			ResetClimatePlayer();
 			SetState(PlayerState.STILL);
 			m_playerPrev = ToWorld(m_px, m_py);
+			if (m_playerBody != null)
+			{
+				m_playerBody.localPosition += new Vector3(0f, PLAYER_LIFT / TS, 0f);
+			}
 		}
 
 		private void ResetCam()
