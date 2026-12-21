@@ -1044,6 +1044,13 @@ namespace PuffleRescue
 			{
 				return true;
 			}
+			if (m_state == PlayerState.FALL && IsCave && m_playerArt[0] != null && m_playerArt[0].IsDone && m_playerArt[0].Renderer.sprite != null)
+			{
+				for (int i = 0; i < 4; i++)
+				{
+					m_playerArt[i].Hide();
+				}
+			}
 			return false;
 		}
 
