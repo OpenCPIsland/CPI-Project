@@ -48,6 +48,8 @@ namespace PuffleRescue
 		{
 			public mg_pres_SpriteAnim Anim;
 
+			public Tile Tile;
+
 			public Lit Lit;
 
 			public int Tick;
@@ -289,9 +291,9 @@ namespace PuffleRescue
 
 		private const int TELEPORT_TICKS = 96;
 
-		private const int PRINT_HOLD_TICKS = 48;
+		private const int PRINT_HOLD_TICKS = 60;
 
-		private const int PRINT_FADE_TICKS = 72;
+		private const int PRINT_FADE_TICKS = 240;
 
 		private static readonly Dictionary<int, int> CAVE_TILE_ART = new Dictionary<int, int>
 		{
@@ -962,12 +964,9 @@ namespace PuffleRescue
 			int frame = _info.Frame;
 			if (frame == 1)
 			{
-				mg_pres_SpriteAnim mg_pres_SpriteAnim = PartSprite("mud", x, y, "mud", ORDER_OVERLAY);
-				Print print = new Print();
-				print.Anim = mg_pres_SpriteAnim;
-				AddLit(mg_pres_SpriteAnim.transform, mg_pres_SpriteAnim.Renderer);
-				print.Lit = m_lits[m_lits.Count - 1];
-				m_prints.Add(print);
+				SpawnFootprint(_info, x, y);
+				mg_pres_SpriteAnim mg_pres_SpriteAnim = PartSprite("mud", x, y, "mud", ORDER_OVERLAY + 1);
+				Object.Destroy(mg_pres_SpriteAnim.gameObject, Mathf.Max(0.1f, mg_pres_ThemeArt.Length("mud")));
 			}
 			else if (frame == 15)
 			{
@@ -1229,6 +1228,32 @@ namespace PuffleRescue
 					}
 				}
 			}
+		}
+
+		private void SpawnFootprint(Tile _tile, float _x, float _y)
+		{
+			for (int num = m_prints.Count - 1; num >= 0; num--)
+			{
+				Print print = m_prints[num];
+				if (print.Tile == _tile)
+				{
+					if (print.Anim != null)
+					{
+						Object.Destroy(print.Anim.gameObject);
+					}
+					m_lits.Remove(print.Lit);
+					m_prints.RemoveAt(num);
+				}
+			}
+			int num2 = (m_direction == mg_pres_Direction.RIGHT) ? 1 : ((m_direction == mg_pres_Direction.DOWN) ? 2 : ((m_direction == mg_pres_Direction.LEFT) ? 3 : 0));
+			mg_pres_SpriteAnim mg_pres_SpriteAnim = PartSprite("footprint", _x, _y, "tile_01", ORDER_OVERLAY);
+			mg_pres_SpriteAnim.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * num2);
+			Print print2 = new Print();
+			print2.Anim = mg_pres_SpriteAnim;
+			print2.Tile = _tile;
+			AddLit(mg_pres_SpriteAnim.transform, mg_pres_SpriteAnim.Renderer);
+			print2.Lit = m_lits[m_lits.Count - 1];
+			m_prints.Add(print2);
 		}
 
 		private void UpdatePrints()
