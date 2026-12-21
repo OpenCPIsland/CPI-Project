@@ -24,6 +24,8 @@ namespace SystemDefender
 
 		public const string SFX_MENU_AMB = "SFX_MG_SystemDefender_MenuAmbLoop";
 
+		public const string SFX_BOSS_APPROACH = "SFX_MG_SystemDefender_BossApproach";
+
 		public const string SFX_GAME_WIN = "SFX_MG_SystemDefender_GameWin";
 
 		public const string SFX_LASER = "SFX_MG_SystemDefender_LaserShoot";

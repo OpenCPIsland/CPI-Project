@@ -129,6 +129,17 @@ namespace SystemDefender
 			public mg_sdef_Clip Clip;
 
 			public int Bucket;
+
+			public bool Done;
+		}
+
+		private class BossAlert
+		{
+			public int Bucket;
+
+			public float OffMs;
+
+			public bool Fired;
 		}
 
 		public const float STEP_MS = 40f;
@@ -998,6 +1009,14 @@ namespace SystemDefender
 
 		private readonly List<RadarIcon> m_radar = new List<RadarIcon>();
 
+		private readonly List<BossAlert> m_bossAlerts = new List<BossAlert>();
+
+		private mg_sdef_Clip m_alert;
+
+		private mg_sdef_Clip m_alertMc;
+
+		private float m_alertOffMs = -1f;
+
 		private readonly HashSet<long> m_placeable = new HashSet<long>();
 
 		private readonly List<mg_sdef_Clip> m_cells = new List<mg_sdef_Clip>();
@@ -1017,6 +1036,8 @@ namespace SystemDefender
 		private RectTransform m_avatarMask;
 
 		private RectTransform m_speech;
+
+		private mg_sdef_Clip m_speechClip;
 
 		private TMP_Text m_speechName;
 
@@ -1148,11 +1169,15 @@ namespace SystemDefender
 			m_avatarMask.sizeDelta = new Vector2(40f, 40f);
 			m_avatarMask.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
 			m_avatar.SetVisible(false);
-			m_speech = mg_sdef_Clip.Create("speech", parent, 42.2f, -47.8f).Rect;
+			m_speechClip = mg_sdef_Clip.Create("speech", parent, 42.2f, -47.8f);
+			m_speech = m_speechClip.Rect;
 			m_speechBody = mg_sdef_Text.Field(m_speech, 25f, 22.7f, -40f, -40f, 3471f, 2280f, 15f, Color.white, 0, true, null, 35);
 			m_speechName = mg_sdef_Text.Field(m_speech, 25.5f, 3.6f, -40f, -40f, 3430f, 736f, 15.5f, mg_sdef_Text.PALE, 0, false, null, 35);
 			m_speech.gameObject.SetActive(false);
-			mg_sdef_Clip.Create("alert", m_hudLayer, 685.6f, 409.3f);
+			m_alert = mg_sdef_Clip.Create("alert", m_hudLayer, 685.6f, 409.3f);
+			m_alertMc = mg_sdef_Clip.Create("alertMc", m_alert.Rect, 17.4f, 15.45f);
+			m_alertMc.SetScale(1.2018f, 1.2024f);
+			m_alertMc.SetVisible(false);
 			RectTransform rect = mg_sdef_Clip.Node("towers", m_hudLayer, 97.9f, 9.2f);
 			string[] array = new string[4]
 			{
@@ -1202,6 +1227,7 @@ namespace SystemDefender
 				return;
 			}
 			float num = 0f;
+			float num2 = -1f;
 			for (int i = 0; i < m_data.Elements.Count; i++)
 			{
 				mg_sdef_Element element = m_data.Elements[i];
@@ -1222,6 +1248,18 @@ namespace SystemDefender
 					radarIcon.Bucket = Mathf.FloorToInt(radarIcon.TargetMs / 10000f);
 					radarIcon.Clip = mg_sdef_Clip.Create(RADAR_TAGS[element.Enemies[j].Type], m_radarLayer, -10f, 440f);
 					m_radar.Add(radarIcon);
+					if (num2 < 0f)
+					{
+						num2 = radarIcon.TargetMs;
+					}
+					if (element.Enemies[j].Type >= 3)
+					{
+						m_bossAlerts.Add(new BossAlert
+						{
+							Bucket = radarIcon.Bucket,
+							OffMs = num2
+						});
+					}
 				}
 				num += (float)element.Next;
 			}
@@ -1354,6 +1392,20 @@ namespace SystemDefender
 			}
 		}
 
+		private void SkipDialogue()
+		{
+			for (int i = 0; i < m_elements.Count; i++)
+			{
+				ElementState elementState = m_elements[i];
+				if (elementState.Running && !elementState.Data.IsWave && !elementState.Completed)
+				{
+					float num = (float)elementState.Data.Duration - (m_clock - elementState.StartMs);
+					elementState.StartMs -= num;
+					m_startMs -= num;
+				}
+			}
+		}
+
 		private void SpawnNext(ElementState el)
 		{
 			el.SpawnedNext = true;
@@ -1475,11 +1527,41 @@ namespace SystemDefender
 			for (int i = 0; i < m_radar.Count; i++)
 			{
 				RadarIcon radarIcon = m_radar[i];
-				if (radarIcon.Bucket >= num2 && radarIcon.Bucket < num2 + 3)
+				if (!radarIcon.Done && radarIcon.Bucket >= num2 && radarIcon.Bucket < num2 + 3)
 				{
-					float x = 700f + (260f - 700f) * ((radarIcon.TargetMs - num) / 10000f);
-					radarIcon.Clip.SetPosition(x, 440f);
+					float num3 = (260f - 700f) * ((radarIcon.TargetMs - num) / 10000f);
+					if (num3 > 0f)
+					{
+						radarIcon.Done = true;
+						radarIcon.Clip.SetVisible(false);
+						continue;
+					}
+					radarIcon.Clip.SetPosition(700f + num3, 440f);
 				}
+			}
+			bool flag = false;
+			for (int j = 0; j < m_bossAlerts.Count; j++)
+			{
+				BossAlert bossAlert = m_bossAlerts[j];
+				if (!bossAlert.Fired && bossAlert.Bucket >= num2 && bossAlert.Bucket < num2 + 3)
+				{
+					bossAlert.Fired = true;
+					flag = true;
+					m_alertOffMs = Mathf.Max(m_alertOffMs, bossAlert.OffMs);
+				}
+			}
+			if (flag)
+			{
+				m_screen.PlaySfx(mg_sdef_Constants.SFX_BOSS_APPROACH);
+				m_alert.GotoAndStop(2);
+				m_alertMc.SetVisible(true);
+				m_alertMc.Play(1, 11, true);
+			}
+			if (m_alertOffMs >= 0f && num > m_alertOffMs)
+			{
+				m_alertOffMs = -1f;
+				m_alert.GotoAndStop(1);
+				m_alertMc.SetVisible(false);
 			}
 		}
 
@@ -1971,6 +2053,11 @@ namespace SystemDefender
 			if (m_heldUpgrade != null)
 			{
 				UpdateHeldUpgrade(stage2);
+			}
+			if (pointer.Down && m_dragTower == null && m_heldUpgrade == null && m_speech.gameObject.activeInHierarchy && m_speechClip.HitTest(stage, stage2))
+			{
+				SkipDialogue();
+				return;
 			}
 			if (pointer.Down)
 			{
