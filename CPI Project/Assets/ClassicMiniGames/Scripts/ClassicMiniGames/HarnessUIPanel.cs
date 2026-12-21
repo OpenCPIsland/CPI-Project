@@ -70,6 +70,11 @@ public class HarnessUIPanel : MonoBehaviour
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_RESCUE);
 	}
 
+	public void OnHydroHopperPressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.HYDRO_HOPPER);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -150,6 +155,11 @@ public class HarnessUIPanel : MonoBehaviour
 	public void OnPuffleRescuePressed()
 	{
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_RESCUE);
+	}
+
+	public void OnHydroHopperPressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.HYDRO_HOPPER);
 	}
 
 	public void OnExitPressed()

@@ -33,6 +33,9 @@ namespace MinigameFramework
 			case EMinigameTypes.PUFFLE_RESCUE:
 				result = "mg_pres_LoadScene";
 				break;
+			case EMinigameTypes.HYDRO_HOPPER:
+				result = "mg_hh_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;

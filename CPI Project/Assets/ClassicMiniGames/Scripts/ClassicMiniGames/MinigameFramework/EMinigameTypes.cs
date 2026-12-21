@@ -9,6 +9,7 @@ namespace MinigameFramework
 		SMOOTHIE_SMASH,
 		JETPACK_REBOOT,
 		SUSHI_DROP,
-		PUFFLE_RESCUE
+		PUFFLE_RESCUE,
+		HYDRO_HOPPER
 	}
 }
