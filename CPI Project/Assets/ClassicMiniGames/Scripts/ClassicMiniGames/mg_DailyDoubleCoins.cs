@@ -22,7 +22,8 @@ public static partial class ClassicMinigameDoubleCoins
 		"mg_SmoothieSmash",
 		"mg_SushiDrop",
 		"mg_PuffleRescue",
-		"mg_HydroHopper"
+		"mg_HydroHopper",
+		"mg_SystemDefender"
 	};
 
 	public static string GetActiveGameId()
@@ -66,6 +67,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 	public GameObject sushiDropObject;
 	public GameObject puffleRescueObject;
 	public GameObject hydroHopperObject;
+	public GameObject systemDefenderObject;
 
 	private DateTime m_nextUtcDay;
 	private bool m_previousForceAllGames;
@@ -106,6 +108,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 		SetGameObjectActive(sushiDropObject, forceAllGames || activeGameId == "mg_SushiDrop");
 		SetGameObjectActive(puffleRescueObject, forceAllGames || activeGameId == "mg_PuffleRescue");
 		SetGameObjectActive(hydroHopperObject, forceAllGames || activeGameId == "mg_HydroHopper");
+		SetGameObjectActive(systemDefenderObject, forceAllGames || activeGameId == "mg_SystemDefender");
 		m_nextUtcDay = utcDate.AddDays(1);
 	}
 

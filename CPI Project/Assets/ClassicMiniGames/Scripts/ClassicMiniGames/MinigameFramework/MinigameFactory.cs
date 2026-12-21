@@ -36,6 +36,9 @@ namespace MinigameFramework
 			case EMinigameTypes.HYDRO_HOPPER:
 				result = "mg_hh_LoadScene";
 				break;
+			case EMinigameTypes.SYSTEM_DEFENDER:
+				result = "mg_sdef_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;

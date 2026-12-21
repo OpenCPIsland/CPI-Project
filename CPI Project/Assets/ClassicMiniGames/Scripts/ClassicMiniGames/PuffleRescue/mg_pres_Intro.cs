@@ -110,7 +110,7 @@ namespace PuffleRescue
 		private void Setup(VideoClip _clip, RawImage _image, Action _done)
 		{
 			m_done = _done;
-			m_texture = new RenderTexture(Mathf.RoundToInt(STAGE_W), Mathf.RoundToInt(STAGE_H), 0);
+			m_texture = new RenderTexture(Mathf.RoundToInt(STAGE_W * 2f), Mathf.RoundToInt(STAGE_H * 2f), 0);
 			m_texture.Create();
 			RenderTexture active = RenderTexture.active;
 			RenderTexture.active = m_texture;

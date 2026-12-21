@@ -10,6 +10,7 @@ namespace MinigameFramework
 		JETPACK_REBOOT,
 		SUSHI_DROP,
 		PUFFLE_RESCUE,
-		HYDRO_HOPPER
+		HYDRO_HOPPER,
+		SYSTEM_DEFENDER
 	}
 }
