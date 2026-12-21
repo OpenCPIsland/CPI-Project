@@ -381,8 +381,127 @@ namespace PuffleRescue
 			}
 		}
 
+		private static readonly int[] BUOY_FALL_FRAMES = new int[34]
+		{
+			1, 1, 3, 4, 5, 6, 7, 7, 9, 10,
+			11, 12, 12, 14, 15, 16, 17, 18, 19, 19,
+			21, 21, 0, 0, 0, 0, 0, 0, 0, 0,
+			0, 0, 0, 0
+		};
+
+		private SpriteRenderer m_buoyFall;
+
+		private int m_buoyFallTick = -1;
+
+		private bool m_buoyFallRight;
+
+		private float m_buoyFallX;
+
+		private float m_buoyFallY;
+
+		private float m_buoyFallMX;
+
+		private float m_buoyFallMY;
+
+		private float m_buoyFallMR;
+
+		private float m_buoyFallR;
+
+		private float m_buoyFallOriginX;
+
+		private float m_buoyFallOriginY;
+
+		private void StartBuoyFall(bool _right)
+		{
+			EndBuoyFall();
+			SetState(PlayerState.FALL);
+			m_buoyFallTick = 0;
+			m_buoyFallRight = _right;
+			m_buoyFallX = 0f;
+			m_buoyFallY = 0f;
+			m_buoyFallMX = -10f;
+			m_buoyFallMY = -20f;
+			m_buoyFallMR = -55f;
+			m_buoyFallR = 0f;
+			m_buoyFallOriginX = m_px + (_right ? 28.7f : 23.3f);
+			m_buoyFallOriginY = m_py - 15.55f;
+			GameObject gameObject = new GameObject("mg_pres_BuoyFall");
+			gameObject.transform.SetParent(m_world.transform, false);
+			m_buoyFall = gameObject.AddComponent<SpriteRenderer>();
+			SpriteRenderer spriteRenderer = (m_playerAnims[0] != null) ? m_playerAnims[0].GetComponentInChildren<SpriteRenderer>() : null;
+			if (spriteRenderer != null)
+			{
+				m_buoyFall.sharedMaterial = spriteRenderer.sharedMaterial;
+				m_buoyFall.sortingLayerID = spriteRenderer.sortingLayerID;
+				m_buoyFall.sortingOrder = spriteRenderer.sortingOrder;
+			}
+			if (m_playerBody != null)
+			{
+				m_playerBody.gameObject.SetActive(false);
+			}
+			UpdateBuoyFall();
+		}
+
+		private void UpdateBuoyFall()
+		{
+			m_buoyFallTick++;
+			if (m_buoyFallTick > 1)
+			{
+				if (m_buoyFallTick >= 14)
+				{
+					m_buoyFallMR = 0f;
+				}
+				m_buoyFallMY += 6f;
+				m_buoyFallMR *= 0.9f;
+				m_buoyFallMX *= 0.98f;
+				m_buoyFallR += m_buoyFallMR;
+				m_buoyFallX += m_buoyFallMX;
+				m_buoyFallY += m_buoyFallMY;
+				if (m_buoyFallY > 25f)
+				{
+					m_buoyFallY = 25f;
+				}
+			}
+			if (m_buoyFallTick == 3)
+			{
+				m_minigame.PlaySFX(mg_pres_Constants.SFX_BUOY_FALL);
+			}
+			if (m_buoyFallTick >= BUOY_FALL_FRAMES.Length)
+			{
+				EndBuoyFall();
+				DieReset();
+				return;
+			}
+			if (m_buoyFall == null)
+			{
+				return;
+			}
+			int num = BUOY_FALL_FRAMES[m_buoyFallTick - 1];
+			m_buoyFall.sprite = (num > 0) ? UnityEngine.Resources.Load<Sprite>("PuffleRescue/BuoyFall/mg_pres_buoyfall_" + num.ToString("00")) : null;
+			m_buoyFall.flipX = m_buoyFallRight;
+			float num2 = m_buoyFallOriginX + (m_buoyFallRight ? (0f - m_buoyFallX) : m_buoyFallX);
+			float num3 = m_buoyFallOriginY + m_buoyFallY;
+			m_buoyFall.transform.localPosition = new Vector3(num2 / TS, 0f - num3 / TS, 0f);
+			m_buoyFall.transform.localRotation = Quaternion.Euler(0f, 0f, m_buoyFallRight ? m_buoyFallR : (0f - m_buoyFallR));
+		}
+
+		private void EndBuoyFall()
+		{
+			m_buoyFallTick = -1;
+			if (m_buoyFall != null)
+			{
+				Object.Destroy(m_buoyFall.gameObject);
+				m_buoyFall = null;
+			}
+			if (m_playerBody != null && !m_playerBody.gameObject.activeSelf)
+			{
+				m_playerBody.gameObject.SetActive(true);
+			}
+		}
+
 		private void BuildLevel()
 		{
+			EndBuoyFall();
 			Destroy();
 			m_levelDone = false;
 			m_pufflesSaved = 0;
@@ -580,7 +699,55 @@ namespace PuffleRescue
 			m_playerPrev = ToWorld(m_px, m_py);
 			if (m_playerBody != null)
 			{
-				m_playerBody.localPosition += new Vector3(0f, PLAYER_LIFT / TS, 0f);
+				m_playerBody.localPosition = new Vector3(0f, PLAYER_LIFT / TS, 0f);
+			}
+		}
+
+		private const float PLATFORM_LIFT = 9f;
+
+		private static readonly float[] DIR_LIFT = new float[3]
+		{
+			29f,
+			23f,
+			24f
+		};
+
+		private static readonly Dictionary<string, Vector3> PUFFLE_DROP = new Dictionary<string, Vector3>
+		{
+			{ "IdleUp", new Vector3(25.6f, 29.9f, -18.2f) },
+			{ "IdleDown", new Vector3(24.9f, 24.9f, -28.1f) },
+			{ "IdleRight", new Vector3(35f, 39.4f, -28.1f) },
+			{ "IdlePlatUp", new Vector3(3.6f, 7.9f, -40.2f) },
+			{ "IdlePlatDown", new Vector3(0.6f, -0.8f, -47.8f) },
+			{ "LandUp", new Vector3(15f, 16.2f, -16.3f) },
+			{ "LandDown", new Vector3(21.8f, 21.1f, -28.1f) },
+			{ "LandRight", new Vector3(15.7f, 28.5f, -30.4f) },
+			{ "EarlyUp", new Vector3(-2.8f, -1.2f, -36f) },
+			{ "EarlyDown", new Vector3(7.8f, 7.5f, -22f) },
+			{ "LateUp", new Vector3(35.8f, 34.8f, 2.3f) },
+			{ "LateDown", new Vector3(29.8f, 27.6f, -28.1f) }
+		};
+
+		private void PlaceSnowBody(string _state, bool _platform)
+		{
+			if (m_playerBody == null)
+			{
+				return;
+			}
+			int num = _state.EndsWith("Up") ? 0 : (_state.EndsWith("Down") ? 1 : 2);
+			float num2 = _platform ? PLATFORM_LIFT : DIR_LIFT[num];
+			m_playerBody.localPosition = new Vector3(0f, num2 / TS, 0f);
+			Vector3 value;
+			if (!PUFFLE_DROP.TryGetValue(_state, out value))
+			{
+				value = PUFFLE_DROP[(num == 0) ? "IdleUp" : ((num == 1) ? "IdleDown" : "IdleRight")];
+			}
+			for (int i = 1; i <= 3; i++)
+			{
+				if (m_playerAnims[i] != null)
+				{
+					m_playerAnims[i].transform.localPosition = new Vector3(0f, (0f - value[i - 1]) / TS, 0f);
+				}
 			}
 		}
 
@@ -975,6 +1142,7 @@ namespace PuffleRescue
 
 		private void DieReset()
 		{
+			EndBuoyFall();
 			if (m_lives > 0)
 			{
 				m_lives--;
@@ -1053,6 +1221,11 @@ namespace PuffleRescue
 				}
 				break;
 			case PlayerState.FALL:
+				if (m_buoyFallTick >= 0)
+				{
+					UpdateBuoyFall();
+					break;
+				}
 				if (IsSnow && m_stateTick == FALL_SPLASH_TICKS)
 				{
 					Spawn(mg_pres_EResourceList.GAME_ASSET_SPLASH, m_px, m_py, 3f).GetComponentInChildren<Animator>().Play("Play", 0, 0f);
@@ -1126,6 +1299,7 @@ namespace PuffleRescue
 					SetFloeHidden(m_tileBalanced, true);
 				}
 			}
+			PlaceSnowBody(text, m_tileBalanced != null);
 			int num = (m_state == PlayerState.FALL) ? 0 : m_carryN;
 			if (text == m_artState && num == m_artCarry)
 			{
@@ -1357,7 +1531,7 @@ namespace PuffleRescue
 					m_facingLeft = buoy.PushRight;
 					m_direction = buoy.PushRight ? mg_pres_Direction.LEFT : mg_pres_Direction.RIGHT;
 					m_playerRiding = false;
-					StartFall();
+					StartBuoyFall(buoy.PushRight);
 				}
 			}
 		}
@@ -1365,7 +1539,7 @@ namespace PuffleRescue
 		private void BumpBuoy(Buoy _buoy)
 		{
 			_buoy.Anim.Play("Bump", 0, 0f);
-			m_minigame.PlaySFX(mg_pres_Constants.SFX_RED_BALL);
+			m_minigame.PlaySFX(mg_pres_Constants.SFX_BUOY_BUMP);
 		}
 
 		private void UpdateSharks()

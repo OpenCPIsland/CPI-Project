@@ -31,6 +31,10 @@ namespace PuffleRescue
 
 		public const string SFX_RED_BALL = "SFX_MG_PuffleRescueIce_ImpactRedBall";
 
+		public const string SFX_BUOY_BUMP = "SFX_MG_PuffleRescueIce_BuoyBump";
+
+		public const string SFX_BUOY_FALL = "SFX_MG_PuffleRescueIce_BuoyFallWater";
+
 		public const string SFX_SHARK_EAT = "SFX_MG_PuffleRescueIce_SharkEatIce";
 
 		public const string SFX_STEAM = "SFX_MG_PuffleRescueTemple_Steam";
