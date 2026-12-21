@@ -1262,75 +1262,79 @@ namespace PuffleRescue
 			}
 		}
 
-		private void UpdatePipes()
-		{
-			foreach (Pipe pipe in m_pipes)
-			{
-				if (pipe.Kind == 22)
-				{
-					if (!pipe.HasWater)
-					{
-						if (pipe.Wait > 0f)
-						{
-							pipe.Wait -= 1f + (float)(m_platformSpeed[m_levelN] - 2) / 4f;
-						}
-						else
-						{
-							pipe.HasWater = true;
-						}
-					}
-					else
-					{
-						StartBulge(pipe);
-						pipe.HasWater = false;
-						pipe.Wait = 100f;
-					}
-				}
-				if (pipe.Tick < 0)
-				{
-					continue;
-				}
-				int tick = pipe.Tick;
-				pipe.Tick += Mathf.Max(1, m_platformSpeed[m_levelN]);
-				if (pipe.Kind == 23 || pipe.Kind == 24)
-				{
-					if (tick < 28 && pipe.Tick >= 28 && Distance(pipe.Col * TS, pipe.Row * TS + ((pipe.Kind == 23) ? 100f : (-100f)), m_px, m_py) < 300f)
-					{
-						m_minigame.PlaySFX(mg_pres_Constants.SFX_STEAM);
-					}
-					if (tick < 36 && pipe.Tick >= 36)
-					{
-						pipe.Blasting = true;
-						SetSteam(pipe, "start");
-					}
-					if (tick < 92 && pipe.Tick >= 92)
-					{
-						pipe.Blasting = false;
-						SetSteam(pipe, "end");
-					}
-					if (pipe.Tick >= 104)
-					{
-						pipe.Tick = -1;
-						SendWater(pipe);
-					}
-					if (pipe.Steam != null && pipe.Blasting && pipe.Steam.IsDone)
-					{
-						pipe.Steam.Play("steam_" + ((pipe.Kind == 23) ? "down" : "up") + "_loop");
-					}
-					if (pipe.Blasting)
-					{
-						Spray(pipe);
-					}
-				}
-				else if (pipe.Tick >= ((pipe.Kind == 22) ? 45 : 16))
-				{
-					pipe.Tick = -1;
-					SendWater(pipe);
-				}
-			}
-		}
+        private void UpdatePipes()
+        {
+            foreach (Pipe pipe in m_pipes)
+            {
+                if (pipe.Kind == 22)
+                {
+                    if (!pipe.HasWater)
+                    {
+                        if (pipe.Wait > 0f)
+                        {
+                            pipe.Wait -= 1f + (float)(m_platformSpeed[m_levelN] - 2) / 4f;
+                        }
+                        else
+                        {
+                            pipe.HasWater = true;
+                        }
+                    }
+                    else
+                    {
+                        StartBulge(pipe);
+                        pipe.HasWater = false;
+                        pipe.Wait = 100f;
+                    }
+                }
+                if (pipe.Steam != null && !pipe.Blasting && pipe.Steam.IsDone && pipe.Steam.ClipName != null)
+                {
+                    pipe.Steam.Hide();
+                }
+                if (pipe.Tick < 0)
+                {
+                    continue;
+                }
+                int tick = pipe.Tick;
+                pipe.Tick += Mathf.Max(1, m_platformSpeed[m_levelN]);
+                if (pipe.Kind == 23 || pipe.Kind == 24)
+                {
+                    if (tick < 28 && pipe.Tick >= 28 && Distance(pipe.Col * TS, pipe.Row * TS + ((pipe.Kind == 23) ? 100f : (-100f)), m_px, m_py) < 300f)
+                    {
+                        m_minigame.PlaySFX(mg_pres_Constants.SFX_STEAM);
+                    }
+                    if (tick < 36 && pipe.Tick >= 36)
+                    {
+                        pipe.Blasting = true;
+                        SetSteam(pipe, "start");
+                    }
+                    if (tick < 92 && pipe.Tick >= 92)
+                    {
+                        pipe.Blasting = false;
+                        SetSteam(pipe, "end");
+                    }
+                    if (pipe.Tick >= 104)
+                    {
+                        pipe.Tick = -1;
+                        SendWater(pipe);
+                    }
+                    if (pipe.Steam != null && pipe.Blasting && pipe.Steam.IsDone)
+                    {
+                        pipe.Steam.Play("steam_" + ((pipe.Kind == 23) ? "down" : "up") + "_loop");
+                    }
+                    if (pipe.Blasting)
+                    {
+                        Spray(pipe);
+                    }
+                }
+                else if (pipe.Tick >= ((pipe.Kind == 22) ? 45 : 16))
+                {
+                    pipe.Tick = -1;
+                    SendWater(pipe);
+                }
+            }
+        }
 
-		private void StartBulge(Pipe _pipe)
+        private void StartBulge(Pipe _pipe)
 		{
 			_pipe.Tick = 0;
 			_pipe.Blasting = false;
