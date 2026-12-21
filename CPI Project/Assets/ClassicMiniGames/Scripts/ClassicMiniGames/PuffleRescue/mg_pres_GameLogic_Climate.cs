@@ -363,7 +363,7 @@ namespace PuffleRescue
 
 		private const float BG_COVER_W = 1100f / 66f;
 
-		private const float FLASHLIGHT_MIN = 0.2f;
+		private const float FLASHLIGHT_MIN = 0.15f;
 
 		private Transform m_parts;
 
@@ -373,7 +373,7 @@ namespace PuffleRescue
 
 		private Bat m_carriedBy;
 
-		private float m_flashLight = -0.2f;
+		private float m_flashLight = -0.15f;
 
 		private bool m_bump;
 
@@ -1347,17 +1347,18 @@ namespace PuffleRescue
 			}
 		}
 
-		private void SetSteam(Pipe _pipe, string _part)
-		{
-			if (_pipe.Steam == null)
-			{
-				_pipe.Steam = PartSprite("steam", _pipe.Col * TS, _pipe.Row * TS, null, ORDER_UPPER + 1);
-				AddLit(_pipe.Steam.transform, _pipe.Steam.Renderer);
-			}
-			_pipe.Steam.Play("steam_" + ((_pipe.Kind == 23) ? "down" : "up") + "_" + _part);
-		}
+        private void SetSteam(Pipe _pipe, string _part)
+        {
+            if (_pipe.Steam == null)
+            {
+                bool down = _pipe.Kind == 23;
+                _pipe.Steam = PartSprite("steam", _pipe.Col * TS + (down ? 3f : 0f), _pipe.Row * TS + (down ? 4f : 0f), null, ORDER_UPPER + 1);
+                AddLit(_pipe.Steam.transform, _pipe.Steam.Renderer);
+            }
+            _pipe.Steam.Play("steam_" + ((_pipe.Kind == 23) ? "down" : "up") + "_" + _part);
+        }
 
-		private void SendWater(Pipe _pipe)
+        private void SendWater(Pipe _pipe)
 		{
 			int num = _pipe.Col;
 			int num2 = _pipe.Row;
