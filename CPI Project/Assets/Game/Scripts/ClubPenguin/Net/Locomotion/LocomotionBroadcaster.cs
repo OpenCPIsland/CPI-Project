@@ -43,6 +43,8 @@ namespace ClubPenguin.Net.Locomotion
 
 		private int broadcastingDisabledEvents = 0;
 
+		private bool isLeavingZone = false;
+
 		private INetworkServicesManager networkService;
 
 		private void Start()
@@ -62,6 +64,7 @@ namespace ClubPenguin.Net.Locomotion
 			networkService = Service.Get<INetworkServicesManager>();
 			Service.Get<EventDispatcher>().AddListener<WorldServiceEvents.SelfWillLeaveRoomEvent>(onUserLeaving);
 			Service.Get<EventDispatcher>().AddListener<WorldServiceEvents.SelfRoomJoinedEvent>(onUserJoined);
+			Service.Get<EventDispatcher>().AddListener<ZoneTransitionEvents.ZoneTransition>(onZoneTransition, EventDispatcher.Priority.FIRST);
 		}
 
 		private void OnDestroy()
@@ -78,6 +81,17 @@ namespace ClubPenguin.Net.Locomotion
 			locomotionEventBroadcaster.OnControlsUnLocked -= onControlsUnLocked;
 			Service.Get<EventDispatcher>().RemoveListener<WorldServiceEvents.SelfWillLeaveRoomEvent>(onUserLeaving);
 			Service.Get<EventDispatcher>().RemoveListener<WorldServiceEvents.SelfRoomJoinedEvent>(onUserJoined);
+			Service.Get<EventDispatcher>().RemoveListener<ZoneTransitionEvents.ZoneTransition>(onZoneTransition);
+		}
+
+		private bool onZoneTransition(ZoneTransitionEvents.ZoneTransition evt)
+		{
+			if (evt.State == ZoneTransitionEvents.ZoneTransition.States.Begin && !isLeavingZone)
+			{
+				isLeavingZone = true;
+				broadcastingDisabledEvents++;
+			}
+			return false;
 		}
 
 		private bool onUserLeaving(WorldServiceEvents.SelfWillLeaveRoomEvent evt)
@@ -88,6 +102,10 @@ namespace ClubPenguin.Net.Locomotion
 
 		private bool onUserJoined(WorldServiceEvents.SelfRoomJoinedEvent evt)
 		{
+			if (isLeavingZone)
+			{
+				return false;
+			}
 			broadcastingDisabledEvents = 0;
 			lastSteerDirection = newSteerDirection + Vector3.one;
 			nextUpdateSendTime = Time.time - 1f;
@@ -341,7 +359,7 @@ namespace ClubPenguin.Net.Locomotion
 
 		private void onControlsUnLocked()
 		{
-			if (broadcastingDisabledEvents > 0)
+			if (broadcastingDisabledEvents > (isLeavingZone ? 1 : 0))
 			{
 				broadcastingDisabledEvents--;
 			}
