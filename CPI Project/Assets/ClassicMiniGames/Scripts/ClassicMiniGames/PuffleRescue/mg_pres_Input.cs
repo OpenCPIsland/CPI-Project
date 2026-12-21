@@ -48,6 +48,33 @@ namespace PuffleRescue
 			return mg_pres_Direction.NONE;
 		}
 
+		public static void KeyboardAxes(out int _x, out int _y)
+		{
+			_x = 0;
+			_y = 0;
+			Keyboard current = Keyboard.current;
+			if (current == null)
+			{
+				return;
+			}
+			if (current.leftArrowKey.isPressed || current.aKey.isPressed)
+			{
+				_x = -1;
+			}
+			else if (current.rightArrowKey.isPressed || current.dKey.isPressed)
+			{
+				_x = 1;
+			}
+			if (current.upArrowKey.isPressed || current.wKey.isPressed)
+			{
+				_y = -1;
+			}
+			else if (current.downArrowKey.isPressed || current.sKey.isPressed)
+			{
+				_y = 1;
+			}
+		}
+
 		public static mg_pres_Direction PointerDirection(Camera _camera, Vector3 _playerWorld)
 		{
 			ReadHeldPointers();

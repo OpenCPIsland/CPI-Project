@@ -129,13 +129,20 @@ public class mg_pres_GameScreen : MinigameScreen
 		m_minigame = MinigameManager.GetActive<mg_PuffleRescue>();
 		if (m_minigame != null)
 		{
-			m_minigame.PlayGameMusic();
 			if (m_minigame.Logic != null)
 			{
 				m_minigame.Logic.Destroy();
 			}
 			m_minigame.Logic = new mg_pres_GameLogic(m_minigame, this);
 			m_minigame.Logic.StartGame();
+			m_minigame.StopGameMusic();
+			m_minigame.IntroPlaying = true;
+			mg_PuffleRescue minigame = m_minigame;
+			mg_pres_Intro.Play(m_minigame.Theme, base.transform, delegate
+			{
+				minigame.IntroPlaying = false;
+				minigame.PlayGameMusic();
+			});
 		}
 	}
 
@@ -172,6 +179,7 @@ public class mg_pres_GameScreen : MinigameScreen
 		}
 		if (m_minigame != null)
 		{
+			m_minigame.IntroPlaying = false;
 			m_minigame.StopGameMusic();
 		}
 		base.UnloadUI();
@@ -189,6 +197,18 @@ public class mg_pres_GameScreen : MinigameScreen
 			m_stageFrame.SetActive(_theme != mg_pres_Constants.THEME_SNOW);
 		}
 		ApplyThemeImages(base.gameObject, _theme, THEME_IMAGES, m_snowSprites, m_snowSizes);
+		for (int i = 0; i < m_puffles.Length; i++)
+		{
+			if (m_puffles[i] != null)
+			{
+				mg_pres_HudBlink mg_pres_HudBlink = m_puffles[i].GetComponent<mg_pres_HudBlink>();
+				if (mg_pres_HudBlink == null)
+				{
+					mg_pres_HudBlink = m_puffles[i].AddComponent<mg_pres_HudBlink>();
+				}
+				mg_pres_HudBlink.SetTheme(_theme);
+			}
+		}
 	}
 
 	internal static void ApplyThemeImages(GameObject _root, string _theme, string[,] _map, Dictionary<Image, Sprite> _snowSprites, Dictionary<Image, Vector2> _snowSizes)

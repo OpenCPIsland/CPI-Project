@@ -120,6 +120,8 @@ namespace PuffleRescue
 
 			public bool Exploded;
 
+			public bool Gone;
+
 			public mg_pres_SpriteAnim Anim;
 
 			public Tile Tile;
@@ -1679,6 +1681,13 @@ namespace PuffleRescue
 				{
 					turret.Exploded = true;
 					turret.Anim.Play("turret_Explode");
+					m_scoreN += 50;
+					ShowPoints(50, turret.X, turret.Y);
+				}
+				else if (!turret.Gone && turret.Anim.IsDone)
+				{
+					turret.Gone = true;
+					turret.Anim.Hide();
 				}
 				if (turret.Tile != null)
 				{
@@ -1976,22 +1985,44 @@ namespace PuffleRescue
 				{
 					m_px = bat.X;
 					m_py = bat.Y;
-					switch (mg_pres_Input.KeyboardDirection())
+					int num5;
+					int num6;
+					mg_pres_Input.KeyboardAxes(out num5, out num6);
+					if (num5 == 0 && num6 == 0)
 					{
-					case mg_pres_Direction.LEFT:
+						switch (mg_pres_Input.PointerDirection(m_minigame.MainCamera, m_player.position))
+						{
+						case mg_pres_Direction.LEFT:
+							num5 = -1;
+							break;
+						case mg_pres_Direction.RIGHT:
+							num5 = 1;
+							break;
+						case mg_pres_Direction.UP:
+							num6 = -1;
+							break;
+						case mg_pres_Direction.DOWN:
+							num6 = 1;
+							break;
+						}
+					}
+					if (num5 < 0)
+					{
 						bat.MX -= 0.4f;
 						SetBatLean(bat, "Left");
-						break;
-					case mg_pres_Direction.RIGHT:
+					}
+					else if (num5 > 0)
+					{
 						bat.MX += 0.4f;
 						SetBatLean(bat, "Right");
-						break;
-					case mg_pres_Direction.UP:
+					}
+					if (num6 < 0)
+					{
 						bat.MY -= 0.1f;
-						break;
-					case mg_pres_Direction.DOWN:
+					}
+					else if (num6 > 0)
+					{
 						bat.MY += 0.1f;
-						break;
 					}
 					BatCheckWall(bat, Mathf.FloorToInt((bat.X + 15f) / TS), Mathf.FloorToInt((bat.Y + 15f) / TS));
 					if (bat.Grab)
@@ -2513,9 +2544,14 @@ namespace PuffleRescue
 
 		private void ShowPoints(int _points)
 		{
+			ShowPoints(_points, m_px, m_py);
+		}
+
+		private void ShowPoints(int _points, float _x, float _y)
+		{
 			if (m_screen != null && m_world != null)
 			{
-				m_screen.ShowPoints(_points, m_world.transform.TransformPoint(ToWorld(m_px, m_py)), m_minigame.MainCamera);
+				m_screen.ShowPoints(_points, m_world.transform.TransformPoint(ToWorld(_x, _y)), m_minigame.MainCamera);
 			}
 		}
 
