@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace PuffleRescue
 {
-	internal static class mg_pres_ThemeArt
+	[AutoStaticsCleanup]
+	internal static partial class mg_pres_ThemeArt
 	{
 		internal class Clip
 		{

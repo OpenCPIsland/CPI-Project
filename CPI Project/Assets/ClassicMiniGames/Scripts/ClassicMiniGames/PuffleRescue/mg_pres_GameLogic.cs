@@ -1,6 +1,7 @@
 using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace PuffleRescue
@@ -149,6 +150,7 @@ namespace PuffleRescue
 
 		private string m_theme = mg_pres_Constants.THEME_SNOW;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<int, string> FLOE_ART = new Dictionary<int, string>
 		{
 			{ 2, "Ice0" },
@@ -161,6 +163,7 @@ namespace PuffleRescue
 			{ 8, "Ice6" }
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<int, string> EDGE_ART = new Dictionary<int, string>
 		{
 			{ 4, "Edge1" },
@@ -712,6 +715,7 @@ namespace PuffleRescue
 			24f
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, Vector3> PUFFLE_DROP = new Dictionary<string, Vector3>
 		{
 			{ "IdleUp", new Vector3(25.6f, 29.9f, -18.2f) },

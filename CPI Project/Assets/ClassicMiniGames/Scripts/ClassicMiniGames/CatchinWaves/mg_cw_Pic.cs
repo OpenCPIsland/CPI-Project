@@ -1,13 +1,16 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace CatchinWaves
 {
-	public class mg_cw_Pic : MonoBehaviour
+	public partial class mg_cw_Pic : MonoBehaviour
 	{
+		[AutoStaticsCleanup]
 		private static readonly List<Vector2> s_points = new List<Vector2>();
 
+		[AutoStaticsCleanup]
 		public static mg_cw_AddMaterials AddMaterials;
 
 		public Image Image;

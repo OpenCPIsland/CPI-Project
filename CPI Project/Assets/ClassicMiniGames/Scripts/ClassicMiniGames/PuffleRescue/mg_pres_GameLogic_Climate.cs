@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace PuffleRescue
@@ -301,6 +302,7 @@ namespace PuffleRescue
 
 		private const int PRINT_FADE_TICKS = 240;
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<int, int> CAVE_TILE_ART = new Dictionary<int, int>
 		{
 			{ 1, 0 }, { 3, 2 }, { 5, 3 }, { 14, 4 }, { 16, 6 }, { 27, 7 }, { 28, 8 }, { 30, 9 },
@@ -310,11 +312,13 @@ namespace PuffleRescue
 			{ 55, 33 }, { 56, 34 }, { 57, 35 }, { 58, 36 }, { 59, 37 }, { 60, 38 }, { 61, 39 }, { 62, 40 }, { 63, 41 }
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<int, int> SEA_TILE_ART = new Dictionary<int, int>
 		{
 			{ 3, 5 }, { 4, 6 }, { 10, 0 }, { 11, 1 }, { 12, 2 }, { 13, 3 }, { 16, 4 }, { 17, 10 }
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<int, string> SEA_TILE_OVERLAY = new Dictionary<int, string>
 		{
 			{ 5, "fan" }, { 6, "border2" }, { 7, "border3" }, { 8, "border4" }, { 9, "border1" }, { 17, "stairs" }

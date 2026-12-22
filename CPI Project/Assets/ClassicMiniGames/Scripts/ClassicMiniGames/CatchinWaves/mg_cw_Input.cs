@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -6,7 +7,7 @@ using UnityEngine.InputSystem.Controls;
 
 namespace CatchinWaves
 {
-	internal class mg_cw_Input
+	internal partial class mg_cw_Input
 	{
 		public const int DEVICE_MOUSE = 0;
 
@@ -18,6 +19,7 @@ namespace CatchinWaves
 
 		private const float START_Y = 260f;
 
+		[AutoStaticsCleanup]
 		private static readonly List<RaycastResult> m_raycastResults = new List<RaycastResult>();
 
 		private readonly bool[] m_tricks = new bool[4];

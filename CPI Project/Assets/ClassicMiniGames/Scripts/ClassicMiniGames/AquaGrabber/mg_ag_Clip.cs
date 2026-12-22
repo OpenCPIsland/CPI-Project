@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace AquaGrabber
 {
-	public class mg_ag_Clip : MonoBehaviour
+	public partial class mg_ag_Clip : MonoBehaviour
 	{
 		[Serializable]
 		public class LabelMark
@@ -36,10 +37,13 @@ namespace AquaGrabber
 			public int Loops;
 		}
 
+		[AutoStaticsCleanup]
 		public static Action<mg_ag_Clip> FrameScript;
 
+		[AutoStaticsCleanup]
 		public static Action<string, int> FrameSound;
 
+		[AutoStaticsCleanup]
 		public static Func<string, string> Translate;
 
 		public string Name;

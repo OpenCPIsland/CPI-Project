@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SystemDefender
@@ -307,6 +308,7 @@ namespace SystemDefender
 			}
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, int[]> ENEMY_FRAMES = new Dictionary<string, int[]>
 		{
 			{
@@ -429,6 +431,7 @@ namespace SystemDefender
 			"rd_pb"
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, int> AVATAR_FRAMES = new Dictionary<string, int>
 		{
 			{
@@ -589,6 +592,7 @@ namespace SystemDefender
 			}
 		};
 
+		[NoAutoStaticsCleanup]
 		private static readonly Dictionary<string, float[]> AVATAR_TALK = new Dictionary<string, float[]>
 		{
 			{

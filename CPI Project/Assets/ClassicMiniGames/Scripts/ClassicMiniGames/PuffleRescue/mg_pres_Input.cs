@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -16,10 +17,12 @@ namespace PuffleRescue
 		RIGHT
 	}
 
-	internal static class mg_pres_Input
+	internal static partial class mg_pres_Input
 	{
+		[AutoStaticsCleanup]
 		private static readonly List<RaycastResult> m_raycastResults = new List<RaycastResult>();
 
+		[AutoStaticsCleanup]
 		private static readonly List<Vector2> m_pointers = new List<Vector2>();
 
 		public static mg_pres_Direction KeyboardDirection()

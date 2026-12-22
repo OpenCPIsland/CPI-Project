@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -7,12 +8,13 @@ using UnityEngine.UI;
 
 namespace HydroHopper
 {
-	internal class mg_hh_Input
+	internal partial class mg_hh_Input
 	{
 		private const float TAP_TIME = 0.3f;
 
 		private const float TAP_DISTANCE = 0.04f;
 
+		[AutoStaticsCleanup]
 		private static readonly List<RaycastResult> m_raycastResults = new List<RaycastResult>();
 
 		private int m_touchId = -1;

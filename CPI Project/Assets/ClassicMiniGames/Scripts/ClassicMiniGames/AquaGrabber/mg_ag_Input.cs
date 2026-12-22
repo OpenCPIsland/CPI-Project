@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -6,8 +7,9 @@ using UnityEngine.InputSystem.Controls;
 
 namespace AquaGrabber
 {
-	internal class mg_ag_Input
+	internal partial class mg_ag_Input
 	{
+		[AutoStaticsCleanup]
 		private static readonly List<RaycastResult> m_raycastResults = new List<RaycastResult>();
 
 		private readonly bool[] m_keys = new bool[5];

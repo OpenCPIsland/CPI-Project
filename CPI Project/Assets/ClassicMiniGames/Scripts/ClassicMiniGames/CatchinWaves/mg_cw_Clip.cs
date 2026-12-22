@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace CatchinWaves
 {
-	public class mg_cw_Clip : MonoBehaviour
+	public partial class mg_cw_Clip : MonoBehaviour
 	{
 		[Serializable]
 		public class LabelMark
@@ -40,10 +41,13 @@ namespace CatchinWaves
 			public int Loops;
 		}
 
+		[AutoStaticsCleanup]
 		public static Action<mg_cw_Clip> FrameScript;
 
+		[AutoStaticsCleanup]
 		public static Action<string, int> FrameSound;
 
+		[AutoStaticsCleanup]
 		public static Func<mg_cw_Clip, string> InitText;
 
 		public string Name;
@@ -789,6 +793,7 @@ namespace CatchinWaves
 			}
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly Predicate<mg_cw_Clip> IsLoaded = (mg_cw_Clip _clip) => _clip.Loaded;
 
 		public void Tick()

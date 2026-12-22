@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -19,8 +20,9 @@ namespace SushiDrop
 		public Vector2 Position;
 	}
 
-	internal static class mg_sd_Input
+	internal static partial class mg_sd_Input
 	{
+		[AutoStaticsCleanup]
 		private static readonly List<RaycastResult> m_raycastResults = new List<RaycastResult>();
 
 		public static mg_sd_Pointer ReadPointer()

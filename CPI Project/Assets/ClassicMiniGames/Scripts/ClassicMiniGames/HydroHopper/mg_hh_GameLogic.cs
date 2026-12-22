@@ -1,5 +1,6 @@
 using MinigameFramework;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -53,6 +54,7 @@ namespace HydroHopper
 			public bool IsPlay;
 		}
 
+		[NoAutoStaticsCleanup]
 		private static readonly LevelData[] LEVELS = new LevelData[17]
 		{
 			null,
