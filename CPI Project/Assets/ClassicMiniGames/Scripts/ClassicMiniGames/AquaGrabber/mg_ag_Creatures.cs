@@ -3275,8 +3275,15 @@ namespace AquaGrabber
 						double num = 30.0 / (30.0 + mg_ag_Dot.Z);
 						double num2 = Input.HasPointer ? (Input.MouseX - 380.0) : 0.0;
 						double num3 = Input.HasPointer ? (Input.MouseY - 240.0) : 0.0;
-						mg_ag_Clip.SetPosition(mg_ag_Dot.OX + num * (mg_ag_Dot.XV - num2), mg_ag_Dot.OY + num * (mg_ag_Dot.YV - num3));
-						mg_ag_Clip.SetScale(100.0 * num);
+						if (!double.IsInfinity(num) && !double.IsNaN(num))
+						{
+							mg_ag_Clip.SetPosition(mg_ag_Dot.OX + num * (mg_ag_Dot.XV - num2), mg_ag_Dot.OY + num * (mg_ag_Dot.YV - num3));
+							mg_ag_Clip.SetScale(100.0 * num);
+						}
+						else
+						{
+							mg_ag_Clip.Visible = false;
+						}
 						mg_ag_Grand g = _g;
 						mg_ag_Clip.OnEnterFrame = delegate(mg_ag_Clip c)
 						{
@@ -3335,6 +3342,12 @@ namespace AquaGrabber
 			}
 			double num = mg_ag_Dot.F / (mg_ag_Dot.F + mg_ag_Dot.Z);
 			mg_ag_Dot.Added += mg_ag_Dot.Wind;
+			if (double.IsInfinity(num) || double.IsNaN(num))
+			{
+				_clip.Visible = false;
+				return;
+			}
+			_clip.Visible = true;
 			_clip.SetPosition(mg_ag_Dot.OX + num * mg_ag_Dot.XV + mg_ag_Dot.Added, mg_ag_Dot.OY + num * mg_ag_Dot.YV);
 			_clip.SetScale(100.0 * num);
 		}
