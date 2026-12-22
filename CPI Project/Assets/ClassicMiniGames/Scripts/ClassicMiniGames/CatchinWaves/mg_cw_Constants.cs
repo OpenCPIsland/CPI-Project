@@ -12,29 +12,7 @@ namespace CatchinWaves
 
 		public const string SFX_PREFIX = "SFX_MG_CatchinWaves_";
 
-		public const string ART_ROOT = "CatchinWaves/Art/";
-
-		public const string FONT_ROOT = "CatchinWaves/Fonts/";
-
-		public const string ADD_MATERIAL = "CatchinWaves/mg_cw_UIAdd";
-
 		public const string PUFFLE_KEY = "ClassicMiniGames.CatchinWaves.RedPuffle";
-
-		public const int POINTS_PER_COIN = 10;
-
-		public const int COINS_FIRST_PLACE = 100;
-
-		public const int COINS_SECOND_PLACE = 75;
-
-		public const int COINS_THIRD_PLACE = 50;
-
-		public const int COINS_SURVIVAL_FINISH = 50;
-
-		public const int COINS_PER_SURVIVAL_DISTANCE = 5;
-
-		public const int COINS_THREE_FLIPS = 6;
-
-		public const int COINS_TEN_FLIPS = 12;
 
 		public const double AMBIENCE_VOLUME = 35.0;
 

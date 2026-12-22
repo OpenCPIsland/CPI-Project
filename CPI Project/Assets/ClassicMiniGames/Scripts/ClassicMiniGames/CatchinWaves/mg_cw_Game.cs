@@ -12,14 +12,6 @@ namespace CatchinWaves
 
 		public const int STYLE_SURVIVAL = 2;
 
-		private const string LIB = "cw";
-
-		private const int PAGES_GAME = 0;
-
-		private const int PAGES_MENU = 1;
-
-		private const int PAGES_END = 3;
-
 		private const int TITLE_MAIN = 2;
 
 		private const int TITLE_FIRST_HELP = 3;
@@ -86,7 +78,11 @@ namespace CatchinWaves
 
 		public mg_cw_Clip MyGame;
 
-		private mg_cw_Lib m_lib;
+		public mg_cw_PrefabSet Prefabs;
+
+		public mg_cw_Config Config;
+
+		public Color PenguinColor;
 
 		private mg_cw_Clip m_root;
 
@@ -97,8 +93,6 @@ namespace CatchinWaves
 		private mg_cw_PuffleToggle m_toggle;
 
 		private bool m_ended;
-
-		private int m_preloaded;
 
 		private double m_flipStyle;
 
@@ -116,58 +110,39 @@ namespace CatchinWaves
 
 		private bool m_wasDown;
 
-		public mg_cw_Lib Lib()
+		public void Start(mg_cw_Clip _root, bool _first)
 		{
-			return m_lib;
-		}
-
-		public mg_cw_Sym Sym(string _link)
-		{
-			return m_lib.Sym(_link);
-		}
-
-		public void Start(RectTransform _stage, mg_cw_Lib _lib = null)
-		{
-			m_lib = _lib ?? mg_cw_Lib.Load(LIB);
 			mg_cw_Clip.FrameScript = OnFrameScript;
 			mg_cw_Clip.FrameSound = null;
-			mg_cw_Clip.TextInit = OnTextInit;
-			m_root = mg_cw_Clip.Root(_stage);
-			MyGame = new mg_cw_Clip("myGame", m_root, m_lib.Sym(0), 0);
+			mg_cw_Clip.InitText = InitText;
+			m_root = _root;
+			MyGame = _root;
+			m_root.BeginRoot();
 			m_title = MyGame.Child("titlescreen");
 			AttachExit();
-			if (Audio != null && _lib == null)
+			Paint();
+			if (Audio != null && _first)
 			{
 				Audio.PlayMusic();
 				Audio.Play(mg_cw_Constants.SFX_PREFIX + "backgroundLoop", 99, mg_cw_Constants.AMBIENCE_VOLUME, 0.0);
 			}
 		}
 
-		public mg_cw_Lib Detach()
-		{
-			mg_cw_Lib lib = m_lib;
-			m_lib = null;
-			Destroy();
-			lib.ReleaseGroup(PAGES_GAME);
-			lib.ReleaseGroup(PAGES_END);
-			return lib;
-		}
-
 		public void Destroy()
 		{
 			mg_cw_Clip.FrameScript = null;
 			mg_cw_Clip.FrameSound = null;
-			mg_cw_Clip.TextInit = null;
+			mg_cw_Clip.InitText = null;
 			if (m_root != null)
 			{
-				m_root.Remove();
+				UnityEngine.Object.Destroy(m_root.gameObject);
 				m_root = null;
 			}
-			if (m_lib != null)
-			{
-				m_lib.Unload();
-				m_lib = null;
-			}
+		}
+
+		private void Paint()
+		{
+			m_root.Paint(Color.white, new Color(0f, 0f, 0f, 0f), PenguinColor);
 		}
 
 		public bool InGame()
@@ -181,7 +156,6 @@ namespace CatchinWaves
 			{
 				return;
 			}
-			PreloadPages();
 			UpdatePointer();
 			if (InGame())
 			{
@@ -189,28 +163,14 @@ namespace CatchinWaves
 			}
 			SurfTick();
 			m_root.Tick();
+			Paint();
 			Input.EndStep();
 		}
 
 		private void AttachExit()
 		{
-			m_exit = MyGame.Attach(Sym("exitbtn"), "exitbtn", DEPTH_EXIT);
+			m_exit = MyGame.Attach(Prefabs.ExitButton, "exitbtn", DEPTH_EXIT);
 			m_exit.SetPosition(740.0, 20.0);
-		}
-
-		private void ReleasePages(int _group)
-		{
-			m_exit.Remove();
-			m_lib.ReleaseGroup(_group);
-			AttachExit();
-		}
-
-		private void PreloadPages()
-		{
-			if (MyGame.CurrentFrame == 2 && m_preloaded >= 0)
-			{
-				m_preloaded = m_lib.PreloadPage(PAGES_GAME, m_preloaded) ? (m_preloaded + 1) : (-1);
-			}
 		}
 
 		public static int Rand(int _n)
@@ -233,33 +193,29 @@ namespace CatchinWaves
 			return Text("menu_coin_prize").Replace("%0", _coins.ToString()).ToUpper();
 		}
 
-		private string OnTextInit(mg_cw_Lib _lib, int _id, string _name)
+		private string InitText(mg_cw_Clip _clip)
 		{
-			switch (_id)
+			switch (_clip.TextId)
 			{
 			case TIP_TEXT:
 				return Text(m_tipToken ?? "tips_steer");
 			case DEMO_POINTS_TEXT:
 				return m_demoPoints.ToString();
 			case 1631:
-				return CoinPrizeText((PlayStyle == STYLE_SURVIVAL) ? mg_cw_Constants.COINS_SURVIVAL_FINISH : mg_cw_Constants.COINS_FIRST_PLACE);
+				return CoinPrizeText((PlayStyle == STYLE_SURVIVAL) ? Config.CoinsSurvivalFinish : Config.CoinsFirstPlace);
 			case 1704:
-				return CoinPrizeText(mg_cw_Constants.COINS_SECOND_PLACE);
+				return CoinPrizeText(Config.CoinsSecondPlace);
 			case 1677:
-				return CoinPrizeText(mg_cw_Constants.COINS_THIRD_PLACE);
+				return CoinPrizeText(Config.CoinsThirdPlace);
 			case 700:
 				return " + " + Text("game_distance").ToUpper();
 			}
-			string value;
-			if (!mg_cw_TextTable.TOKENS.TryGetValue(_id, out value))
+			if (string.IsNullOrEmpty(_clip.Token))
 			{
 				return null;
 			}
-			if (value[0] == mg_cw_TextTable.UPPER)
-			{
-				return Text(value.Substring(1)).ToUpper();
-			}
-			return Text(value);
+			string text = Text(_clip.Token);
+			return _clip.Upper ? text.ToUpper() : text;
 		}
 
 		private static void SetPathText(mg_cw_Clip _clip, string _path, string _text)
@@ -275,7 +231,7 @@ namespace CatchinWaves
 		{
 			foreach (mg_cw_Clip child in _clip.Children)
 			{
-				if (child.TextDef != null && child.TextDef.Id == _id)
+				if (child.Text != null && child.TextId == _id)
 				{
 					child.SetText(_text);
 				}
@@ -356,7 +312,7 @@ namespace CatchinWaves
 		{
 			foreach (mg_cw_Clip button in m_buttons)
 			{
-				if (button.Sym.Id == _id && !IsToggle(button))
+				if (button.Id == _id && !IsToggle(button))
 				{
 					return button;
 				}
@@ -415,7 +371,7 @@ namespace CatchinWaves
 		{
 			foreach (mg_cw_Clip button in m_buttons)
 			{
-				if (button.Sym.Id != BUTTON_EXIT && !IsToggle(button))
+				if (button.Id != BUTTON_EXIT && !IsToggle(button))
 				{
 					return button;
 				}
@@ -484,7 +440,7 @@ namespace CatchinWaves
 				}
 				return;
 			}
-			switch (_button.Sym.Id)
+			switch (_button.Id)
 			{
 			case BUTTON_EXIT:
 				if (InstructionsOpen())
@@ -609,8 +565,8 @@ namespace CatchinWaves
 			}
 			else
 			{
-				double num2 = (double)(mg_cw_Constants.COINS_TEN_FLIPS - mg_cw_Constants.COINS_THREE_FLIPS) / 7.0;
-				num = Math.Min(mg_cw_Constants.COINS_TEN_FLIPS, (double)mg_cw_Constants.COINS_THREE_FLIPS + (double)(_flips - 3) * num2);
+				double num2 = (double)(Config.CoinsTenFlips - Config.CoinsThreeFlips) / 7.0;
+				num = Math.Min(Config.CoinsTenFlips, (double)Config.CoinsThreeFlips + (double)(_flips - 3) * num2);
 			}
 			m_flipStyle += _points;
 			m_flipCoins += _trick ? (num * 2.0) : num;
@@ -623,12 +579,12 @@ namespace CatchinWaves
 
 		private int DistanceCoins()
 		{
-			return (PlayStyle == STYLE_SURVIVAL) ? (DistanceUnits() * mg_cw_Constants.COINS_PER_SURVIVAL_DISTANCE) : 0;
+			return (PlayStyle == STYLE_SURVIVAL) ? (DistanceUnits() * Config.CoinsPerSurvivalDistance) : 0;
 		}
 
 		private void UpdateRunningCoins()
 		{
-			CoinsEarned = (int)Round((StylePoints - m_flipStyle) / (double)mg_cw_Constants.POINTS_PER_COIN + m_flipCoins);
+			CoinsEarned = (int)Round((StylePoints - m_flipStyle) / (double)Config.PointsPerCoin + m_flipCoins);
 			Coins = CoinsEarned + DistanceCoins();
 			if (PlayStyle == STYLE_SURVIVAL)
 			{
@@ -662,7 +618,7 @@ namespace CatchinWaves
 				PrizeCoins = DistanceCoins();
 				if (m_doneWave4)
 				{
-					Coins += mg_cw_Constants.COINS_SURVIVAL_FINISH;
+					Coins += Config.CoinsSurvivalFinish;
 				}
 				label = m_doneWave4 ? "endsurvivalgood" : "endsurvivalbad";
 			}
@@ -670,23 +626,22 @@ namespace CatchinWaves
 			{
 				if (m_judgeAverage > 9)
 				{
-					PrizeCoins = mg_cw_Constants.COINS_FIRST_PLACE;
+					PrizeCoins = Config.CoinsFirstPlace;
 					label = "endcompetitionfirst";
 				}
 				else if (m_judgeAverage > 7)
 				{
-					PrizeCoins = mg_cw_Constants.COINS_SECOND_PLACE;
+					PrizeCoins = Config.CoinsSecondPlace;
 					label = "endcompetitionsecond";
 				}
 				else if (m_judgeAverage > 5)
 				{
-					PrizeCoins = mg_cw_Constants.COINS_THIRD_PLACE;
+					PrizeCoins = Config.CoinsThirdPlace;
 					label = "endcompetitionthird";
 				}
 				Coins += PrizeCoins;
 			}
 			ClearSurf();
-			ReleasePages(PAGES_GAME);
 			MyGame.GotoAndStop(label);
 			ShowResults();
 		}
@@ -714,7 +669,7 @@ namespace CatchinWaves
 			SetPathText(MyGame, "survivalScore_tf", text);
 			SetPathText(MyGame, "coinsEarned_tf", CoinsEarned.ToString());
 			SetPathText(MyGame, "prizeBonus_tf", PrizeCoins.ToString());
-			SetPathText(MyGame, "finishBonus_tf", mg_cw_Constants.COINS_SURVIVAL_FINISH.ToString());
+			SetPathText(MyGame, "finishBonus_tf", Config.CoinsSurvivalFinish.ToString());
 			SetPathText(MyGame, "coinsTotal_tf", Coins.ToString());
 			mg_cw_Clip mg_cw_Clip = MyGame.Child("endscreen");
 			if (mg_cw_Clip != null)
@@ -770,7 +725,7 @@ namespace CatchinWaves
 
 		private void OnFrameScript(mg_cw_Clip _clip)
 		{
-			int id = _clip.Sym.Id;
+			int id = _clip.Id;
 			int currentFrame = _clip.CurrentFrame;
 			int num = id * 1000 + currentFrame;
 			if (TrickFrame(_clip, num) || LessonFrame(_clip, num) || JudgeFrame(_clip, id, currentFrame))
@@ -812,7 +767,6 @@ namespace CatchinWaves
 				break;
 			case 3:
 				SetupSurf();
-				ReleasePages(PAGES_MENU);
 				break;
 			case 355001:
 			case 626013:
@@ -935,7 +889,7 @@ namespace CatchinWaves
 			m_title = _clip;
 			if (_frame == TITLE_MAIN && m_toggle == null)
 			{
-				m_toggle = new mg_cw_PuffleToggle(_clip, m_lib);
+				m_toggle = new mg_cw_PuffleToggle(_clip.Attach(Prefabs.PuffleToggle, "puffletoggle", 1));
 				m_toggle.Show(PuffleWanted, PuffleText());
 			}
 			else if (_frame != TITLE_MAIN)

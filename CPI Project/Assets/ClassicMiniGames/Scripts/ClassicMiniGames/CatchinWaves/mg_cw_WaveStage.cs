@@ -1,14 +1,17 @@
+using System;
+
 namespace CatchinWaves
 {
-	internal sealed class mg_cw_WaveStage
+	[Serializable]
+	public class mg_cw_WaveStage
 	{
 		public const int KEEP = -1;
 
-		public readonly double Until;
+		public float Until;
 
-		public readonly double Speed;
+		public float Speed;
 
-		public readonly bool Counts;
+		public bool Counts;
 
 		public string Sky;
 
@@ -20,21 +23,14 @@ namespace CatchinWaves
 
 		public string Surface;
 
-		public double Camera = KEEP;
+		public float Camera = KEEP;
 
-		public double Goal = KEEP;
+		public float Goal = KEEP;
 
 		public int Debris1 = KEEP;
 
 		public int Debris2 = KEEP;
 
 		public int Warning = KEEP;
-
-		public mg_cw_WaveStage(double _until, double _speed, bool _counts)
-		{
-			Until = _until;
-			Speed = _speed;
-			Counts = _counts;
-		}
 	}
 }

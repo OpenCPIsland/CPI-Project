@@ -15,5 +15,7 @@ namespace AquaGrabber
 		public mg_ag_TouchControls Touch;
 
 		public Material AddMaterial;
+
+		public RectTransform Covers;
 	}
 }

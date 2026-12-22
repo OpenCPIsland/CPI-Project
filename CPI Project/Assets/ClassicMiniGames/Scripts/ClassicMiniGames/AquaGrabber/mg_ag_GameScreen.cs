@@ -134,6 +134,7 @@ namespace AquaGrabber
 			{
 				float num = Mathf.Min(rect.width / mg_ag_Constants.STAGE_W, rect.height / mg_ag_Constants.STAGE_H);
 				m_stage.localScale = new Vector3(num, num, 1f);
+				m_view.Covers.localScale = m_stage.localScale;
 				m_stage.anchoredPosition = new Vector2((0f - mg_ag_Constants.STAGE_W) * num * 0.5f, mg_ag_Constants.STAGE_H * num * 0.5f);
 			}
 		}

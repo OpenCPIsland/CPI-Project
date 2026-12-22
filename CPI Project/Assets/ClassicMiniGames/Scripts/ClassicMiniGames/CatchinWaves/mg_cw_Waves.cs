@@ -48,114 +48,6 @@ namespace CatchinWaves
 
 		private int m_sharkenergy;
 
-		private static readonly mg_cw_WaveStage[] SURVIVAL_1 = new mg_cw_WaveStage[12]
-		{
-			new mg_cw_WaveStage(34.0, 4.0, true) { IceStorm = true, Debris1 = DEBRIS_OFF, Debris2 = DEBRIS_OFF },
-			new mg_cw_WaveStage(36.0, 4.0, true) { Camera = 200.0 },
-			new mg_cw_WaveStage(200.0, 4.0, true),
-			new mg_cw_WaveStage(201.0, 4.0, true) { Debris1 = DEBRIS_ON, Warning = 1 },
-			new mg_cw_WaveStage(300.0, 6.0, false) { Goal = 2100.0 },
-			new mg_cw_WaveStage(1000.0, 7.0, false),
-			new mg_cw_WaveStage(1001.0, 7.0, false) { Debris1 = DEBRIS_OFF },
-			new mg_cw_WaveStage(1100.0, 6.0, false) { IceStorm = true, Debris1 = DEBRIS_OFF },
-			new mg_cw_WaveStage(1200.0, 8.0, false),
-			new mg_cw_WaveStage(2040.0, 9.0, false),
-			new mg_cw_WaveStage(2080.0, 7.0, false),
-			new mg_cw_WaveStage(2100.0, 6.0, false)
-		};
-
-		private static readonly mg_cw_WaveStage[] SURVIVAL_2 = new mg_cw_WaveStage[16]
-		{
-			new mg_cw_WaveStage(2164.0, 5.0, true) { IceStorm = true },
-			new mg_cw_WaveStage(2165.0, 5.0, true) { Camera = 200.0 },
-			new mg_cw_WaveStage(2300.0, 5.0, true),
-			new mg_cw_WaveStage(2301.0, 5.0, true) { Debris1 = DEBRIS_ON, Warning = 0 },
-			new mg_cw_WaveStage(3099.0, 5.0, false) { Goal = 3100.0 },
-			new mg_cw_WaveStage(3100.0, 6.0, false),
-			new mg_cw_WaveStage(3200.0, 7.0, true) { IceStorm = true },
-			new mg_cw_WaveStage(3300.0, 8.0, true) { Warning = 1 },
-			new mg_cw_WaveStage(4300.0, 9.0, true),
-			new mg_cw_WaveStage(4400.0, 8.0, true),
-			new mg_cw_WaveStage(4500.0, 7.0, true),
-			new mg_cw_WaveStage(4501.0, 7.0, true) { Debris1 = DEBRIS_OFF },
-			new mg_cw_WaveStage(4600.0, 8.0, true) { IceStorm = true, Debris1 = DEBRIS_OFF },
-			new mg_cw_WaveStage(5700.0, 9.0, true),
-			new mg_cw_WaveStage(5800.0, 8.0, true),
-			new mg_cw_WaveStage(5900.0, 7.0, true)
-		};
-
-		private static readonly mg_cw_WaveStage[] SURVIVAL_3 = new mg_cw_WaveStage[29]
-		{
-			new mg_cw_WaveStage(5964.0, 7.0, true) { IceStorm = true },
-			new mg_cw_WaveStage(5965.0, 7.0, true) { Camera = 200.0 },
-			new mg_cw_WaveStage(6100.0, 7.0, true),
-			new mg_cw_WaveStage(6101.0, 7.0, true) { Debris1 = DEBRIS_ON, Warning = 0 },
-			new mg_cw_WaveStage(6125.0, 7.0, true),
-			new mg_cw_WaveStage(6126.0, 7.0, true) { Debris2 = DEBRIS_ON },
-			new mg_cw_WaveStage(6127.0, 8.0, false) { Goal = 7000.0 },
-			new mg_cw_WaveStage(6400.0, 7.0, false),
-			new mg_cw_WaveStage(6900.0, 8.0, false),
-			new mg_cw_WaveStage(7000.0, 9.0, false),
-			new mg_cw_WaveStage(7001.0, 9.0, true) { IceStorm = true, Debris1 = DEBRIS_ON },
-			new mg_cw_WaveStage(7099.0, 9.0, true) { Debris1 = DEBRIS_ON },
-			new mg_cw_WaveStage(7100.0, 9.0, true) { Debris2 = DEBRIS_ON },
-			new mg_cw_WaveStage(7101.0, 8.0, false) { Goal = 8200.0 },
-			new mg_cw_WaveStage(7500.0, 8.0, false),
-			new mg_cw_WaveStage(7600.0, 8.0, false) { Debris2 = DEBRIS_OFF },
-			new mg_cw_WaveStage(7800.0, 9.0, false),
-			new mg_cw_WaveStage(8100.0, 9.0, false) { Debris1 = DEBRIS_OFF },
-			new mg_cw_WaveStage(8200.0, 8.0, false),
-			new mg_cw_WaveStage(8301.0, 7.0, true),
-			new mg_cw_WaveStage(8400.0, 7.0, true) { IceStorm = true },
-			new mg_cw_WaveStage(8500.0, 8.0, true),
-			new mg_cw_WaveStage(8600.0, 9.0, true),
-			new mg_cw_WaveStage(9600.0, 10.0, true),
-			new mg_cw_WaveStage(9700.0, 11.0, true),
-			new mg_cw_WaveStage(9800.0, 9.0, true),
-			new mg_cw_WaveStage(9900.0, 8.0, true),
-			new mg_cw_WaveStage(9999.0, 8.0, true),
-			new mg_cw_WaveStage(10000.0, 4.0, true) { IceStormEnds = true }
-		};
-
-		private static readonly mg_cw_WaveStage[] FREESTYLE = new mg_cw_WaveStage[1]
-		{
-			new mg_cw_WaveStage(3000.0, 0.0, true)
-		};
-
-		private static readonly mg_cw_WaveStage[] COMPETITION_1 = new mg_cw_WaveStage[6]
-		{
-			new mg_cw_WaveStage(1000.0, 0.0, true),
-			new mg_cw_WaveStage(1100.0, 0.0, true) { Sky = "storm" },
-			new mg_cw_WaveStage(1200.0, 5.0, true) { Surface = "angry" },
-			new mg_cw_WaveStage(2200.0, 6.0, true),
-			new mg_cw_WaveStage(2201.0, 0.0, true) { StormEnds = true },
-			new mg_cw_WaveStage(2300.0, 5.0, true)
-		};
-
-		private static readonly mg_cw_WaveStage[] COMPETITION_2 = new mg_cw_WaveStage[8]
-		{
-			new mg_cw_WaveStage(1400.0, 0.0, true),
-			new mg_cw_WaveStage(1500.0, 0.0, true) { Sky = "storm" },
-			new mg_cw_WaveStage(1600.0, 5.0, true) { Surface = "angry" },
-			new mg_cw_WaveStage(1700.0, 6.0, true),
-			new mg_cw_WaveStage(2700.0, 7.0, true),
-			new mg_cw_WaveStage(2800.0, 6.0, true),
-			new mg_cw_WaveStage(2801.0, 0.0, true) { StormEnds = true },
-			new mg_cw_WaveStage(3300.0, 0.0, true)
-		};
-
-		private static readonly mg_cw_WaveStage[] COMPETITION_3 = new mg_cw_WaveStage[8]
-		{
-			new mg_cw_WaveStage(1400.0, 0.0, true),
-			new mg_cw_WaveStage(1500.0, 0.0, true) { Sky = "storm" },
-			new mg_cw_WaveStage(1600.0, 6.0, true) { Surface = "angry" },
-			new mg_cw_WaveStage(1700.0, 6.0, true),
-			new mg_cw_WaveStage(2900.0, 7.0, true),
-			new mg_cw_WaveStage(3000.0, 6.0, true),
-			new mg_cw_WaveStage(3001.0, 6.0, true) { StormEnds = true },
-			new mg_cw_WaveStage(3500.0, 0.0, true)
-		};
-
 		private void UpdateWaveSchedule()
 		{
 			switch (PlayStyle)
@@ -195,7 +87,7 @@ namespace CatchinWaves
 			{
 				m_challengecount += 1.0;
 			}
-			if (_stage.Sky != null)
+			if (!string.IsNullOrEmpty(_stage.Sky))
 			{
 				m_background.GotoAndStop(_stage.Sky);
 			}
@@ -216,7 +108,7 @@ namespace CatchinWaves
 				SurfaceTop("icestormend");
 				WaveBulk("icestormend");
 			}
-			if (_stage.Surface != null)
+			if (!string.IsNullOrEmpty(_stage.Surface))
 			{
 				SurfaceTop(_stage.Surface);
 			}
@@ -271,7 +163,7 @@ namespace CatchinWaves
 			{
 				if (!m_challenge3 && m_challenge2)
 				{
-					if (RunSchedule(SURVIVAL_3))
+					if (RunSchedule(Config.Survival3))
 					{
 						m_defaultwavespeed = 4.0;
 						m_wavespeed = m_defaultwavespeed;
@@ -281,14 +173,14 @@ namespace CatchinWaves
 				}
 				else if (!m_challenge2 && m_challenge1)
 				{
-					if (RunSchedule(SURVIVAL_2))
+					if (RunSchedule(Config.Survival2))
 					{
 						m_defaultwavespeed = 7.0;
 						m_wavespeed = m_defaultwavespeed;
 						m_challenge2 = true;
 					}
 				}
-				else if (!m_challenge1 && RunSchedule(SURVIVAL_1))
+				else if (!m_challenge1 && RunSchedule(Config.Survival1))
 				{
 					m_defaultwavespeed = 5.0;
 					m_wavespeed = m_defaultwavespeed;
@@ -314,7 +206,7 @@ namespace CatchinWaves
 			}
 			else if (m_doneWave2)
 			{
-				if (RunSchedule(COMPETITION_3))
+				if (RunSchedule(Config.Competition3))
 				{
 					m_wavespeed = m_defaultwavespeed;
 					m_challengecount = 0.0;
@@ -328,7 +220,7 @@ namespace CatchinWaves
 			}
 			else if (m_doneWave1)
 			{
-				if (RunSchedule(COMPETITION_2))
+				if (RunSchedule(Config.Competition2))
 				{
 					m_defaultwavespeed = 6.0;
 					m_wavespeed = m_defaultwavespeed;
@@ -341,7 +233,7 @@ namespace CatchinWaves
 			{
 				EndWave();
 			}
-			else if (RunSchedule(COMPETITION_1))
+			else if (RunSchedule(Config.Competition1))
 			{
 				m_defaultwavespeed = 5.0;
 				m_wavespeed = m_defaultwavespeed;
@@ -362,7 +254,7 @@ namespace CatchinWaves
 				HideLesson();
 				EndWave();
 			}
-			else if (RunSchedule(FREESTYLE))
+			else if (RunSchedule(Config.Freestyle))
 			{
 				m_defaultwavespeed = 5.0;
 				m_wavespeed = m_defaultwavespeed;
@@ -521,13 +413,13 @@ namespace CatchinWaves
 			}
 			if (m_debris1 == DEBRIS_ON)
 			{
-				m_ripples.Attach(Sym("debrisice"), "debri", 6000);
+				m_ripples.Attach(Prefabs.Debris, "debri", 6000);
 				m_debris1 = DEBRIS_PLACED;
 				m_hazard1 = PositionDebris("debri", "hazard", DEPTH_HAZARD);
 			}
 			if (m_debris2 == DEBRIS_ON)
 			{
-				m_ripples.Attach(Sym("debrisice"), "debri2", 6001);
+				m_ripples.Attach(Prefabs.Debris, "debri2", 6001);
 				m_debris2 = DEBRIS_PLACED;
 				m_hazard2 = PositionDebris("debri2", "hazard2", DEPTH_HAZARD + 1);
 			}
@@ -572,7 +464,7 @@ namespace CatchinWaves
 			}
 			mg_cw_Clip.SetPosition((m_debrisWarning ? 1600.0 : 1280.0) - m_ripples.X, Rand(300) + 301);
 			mg_cw_Clip.GotoAndStop(Rand(3) + 1);
-			mg_cw_Clip mg_cw_Clip2 = MyGame.Attach(Sym("hazard"), _hazardName, _hazardDepth);
+			mg_cw_Clip mg_cw_Clip2 = MyGame.Attach(Prefabs.HazardSign, _hazardName, _hazardDepth);
 			mg_cw_Clip2.SetPosition(700.0, mg_cw_Clip.Y + m_ripples.Y);
 			return mg_cw_Clip2;
 		}
@@ -630,7 +522,7 @@ namespace CatchinWaves
 				m_waveOver = false;
 				m_lives++;
 				m_cutscenePlaced = true;
-				m_cutscene = MyGame.Attach(Sym("cutsceneendwave"), "cutscene", DEPTH_CUTSCENE);
+				m_cutscene = MyGame.Attach(Prefabs.WaveOver, "cutscene", DEPTH_CUTSCENE);
 				m_cutscene.SetPosition(380.0, 240.0);
 				ShowWaveResult(m_cutscene);
 			}
@@ -639,7 +531,7 @@ namespace CatchinWaves
 				m_cutscenePlaced = true;
 				m_gameplay = false;
 				m_player.Remove();
-				m_cutscene = MyGame.Attach(Sym(HasPuffle ? "cutsceneresetpuffletrue" : "cutsceneresetpufflefalse"), "cutscene", DEPTH_CUTSCENE);
+				m_cutscene = MyGame.Attach(HasPuffle ? Prefabs.WipeoutPuffle : Prefabs.Wipeout, "cutscene", DEPTH_CUTSCENE);
 				m_cutscene.SetPosition(380.0, 240.0);
 			}
 			else
@@ -669,7 +561,7 @@ namespace CatchinWaves
 				m_shark.SetPosition(-3000.0, m_water.Y + 500.0);
 				m_shark.GotoAndStop("gone");
 			}
-			m_player = MyGame.Attach(Sym("player"), "player", DEPTH_PLAYER);
+			m_player = MyGame.Attach(Prefabs.Player, "player", DEPTH_PLAYER);
 			m_player.SetPosition(480.0, 0.0);
 			m_puffle.SetPosition(580.0, -300.0);
 			m_puffle.GotoAndStop("air");

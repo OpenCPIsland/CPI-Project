@@ -263,36 +263,36 @@ namespace CatchinWaves
 			SetupLesson();
 			if (m_sharkattack)
 			{
-				m_shark = MyGame.Attach(Sym("shark"), "shark", DEPTH_SHARK);
+				m_shark = MyGame.Attach(Prefabs.Shark, "shark", DEPTH_SHARK);
 				m_shark.SetPosition(-3000.0, 740.0);
 				m_shark.GotoAndStop("gone");
 				m_sharkspeed = 2.0;
 				m_sharkenergy = 10;
 			}
-			m_player = MyGame.Attach(Sym("player"), "player", DEPTH_PLAYER);
+			m_player = MyGame.Attach(Prefabs.Player, "player", DEPTH_PLAYER);
 			m_player.SetPosition(480.0, 0.0);
 			if (HasPuffle)
 			{
-				m_puffle = MyGame.Attach(Sym("puffle"), "puffle", DEPTH_PUFFLE_BEHIND);
+				m_puffle = MyGame.Attach(Prefabs.Puffle, "puffle", DEPTH_PUFFLE_BEHIND);
 			}
 			else
 			{
-				m_puffle = MyGame.CreateEmpty("puffle", DEPTH_PUFFLE_BEHIND);
+				m_puffle = MyGame.AttachEmpty("puffle", DEPTH_PUFFLE_BEHIND);
 			}
 			m_puffle.SetPosition(580.0, -300.0);
 			m_puffle.GotoAndStop("air");
-			m_water = MyGame.Attach(Lib().Sym(163), "water", -1004);
+			m_water = MyGame.Attach(Prefabs.Water, "water", -1004);
 			m_water.SetScale(WATER_SCALE);
 			m_water.SetPosition(380.0, 240.0);
-			m_surface1 = MyGame.Attach(Sym("watersurface"), "watersurface", -1003);
-			m_wake = MyGame.Attach(Sym("playerswake"), "playerswake", -1002);
+			m_surface1 = MyGame.Attach(Prefabs.WaterSurface1, "watersurface", -1003);
+			m_wake = MyGame.Attach(Prefabs.Wake, "playerswake", -1002);
 			m_wake.Child("watermask").Visible = false;
 			m_ripples = m_wake.Child("ripples");
-			m_waveCurl = MyGame.Attach(Sym("wavecurl"), "wavecurl", -1001);
-			m_surface2 = MyGame.Attach(Sym("watersurface2"), "watersurface2", -1000);
-			m_surface3 = MyGame.Attach(Sym("watersurface3"), "watersurface3", -999);
-			m_surface4 = MyGame.Attach(Sym("watersurface4"), "watersurface4", -998);
-			m_wave = MyGame.Attach(Sym("wave"), "wave", DEPTH_WAVE);
+			m_waveCurl = MyGame.Attach(Prefabs.WaveCurl, "wavecurl", -1001);
+			m_surface2 = MyGame.Attach(Prefabs.WaterSurface2, "watersurface2", -1000);
+			m_surface3 = MyGame.Attach(Prefabs.WaterSurface3, "watersurface3", -999);
+			m_surface4 = MyGame.Attach(Prefabs.WaterSurface4, "watersurface4", -998);
+			m_wave = MyGame.Attach(Prefabs.Wave, "wave", DEPTH_WAVE);
 			m_wave.SetPosition(-1400.0, 240.0);
 			m_waveCurl.SetPosition(m_wave.X + 1510.0, m_water.Y);
 			PlaceSurfaces();
@@ -300,7 +300,7 @@ namespace CatchinWaves
 			m_defaultwavespeed = 4.0;
 			m_wavespeed = m_defaultwavespeed;
 			m_lastPlayerY = m_player.Y;
-			m_hud = MyGame.Attach(Sym("screeninterface"), "screeninterface", DEPTH_HUD);
+			m_hud = MyGame.Attach(Prefabs.Hud, "screeninterface", DEPTH_HUD);
 			SetupHud();
 		}
 
@@ -649,7 +649,7 @@ namespace CatchinWaves
 				return;
 			}
 			int num = Rand(3) + 1;
-			mg_cw_Clip mg_cw_Clip = m_wake.Attach(Sym("popuppointspuffle"), "popuppuffle", DEPTH_POPUP + 1);
+			mg_cw_Clip mg_cw_Clip = m_wake.Attach(Prefabs.PufflePoints, "popuppuffle", DEPTH_POPUP + 1);
 			SetPathText(mg_cw_Clip, "points_mc.points_tf", num.ToString());
 			mg_cw_Clip.SetPosition(m_puffle.X, m_puffle.Y - 40.0);
 			AddStylePoints(num);
@@ -1024,7 +1024,7 @@ namespace CatchinWaves
 
 		private void ShowPopup(double _points, double _offsetX, double _offsetY, string _flips)
 		{
-			mg_cw_Clip mg_cw_Clip = m_wake.Attach(Sym("popuppoints"), "popup", DEPTH_POPUP);
+			mg_cw_Clip mg_cw_Clip = m_wake.Attach(Prefabs.StylePoints, "popup", DEPTH_POPUP);
 			if (mg_cw_Clip != null)
 			{
 				SetPathText(mg_cw_Clip, "points_mc.points_tf", ((int)_points).ToString());
@@ -1531,7 +1531,7 @@ namespace CatchinWaves
 
 		private void PlaceRipple()
 		{
-			mg_cw_Clip mg_cw_Clip = m_ripples.Attach(Sym("ripple"), "ripple" + m_rippleIndex, m_rippleIndex);
+			mg_cw_Clip mg_cw_Clip = m_ripples.Attach(Prefabs.Ripple, "ripple" + m_rippleIndex, m_rippleIndex);
 			if (mg_cw_Clip == null)
 			{
 				return;

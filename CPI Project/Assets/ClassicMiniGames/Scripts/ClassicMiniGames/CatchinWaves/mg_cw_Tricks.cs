@@ -205,7 +205,7 @@ namespace CatchinWaves
 				return;
 			}
 			int num = _combo ? 20 : 10;
-			mg_cw_Clip mg_cw_Clip = MyGame.Attach(Sym("weakpopuppoints"), "popup", DEPTH_POPUP);
+			mg_cw_Clip mg_cw_Clip = MyGame.Attach(Prefabs.WeakPoints, "popup", DEPTH_POPUP);
 			SetPathText(mg_cw_Clip, "pointsContainer_mc.points_tf", num.ToString());
 			mg_cw_Clip.SetPosition(m_player.X, m_player.Y - 60.0);
 			AddStylePoints(num);

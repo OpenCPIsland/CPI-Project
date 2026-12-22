@@ -22,6 +22,8 @@ namespace AquaGrabber
 
 		private Color32 m_add;
 
+		private Material m_material;
+
 		private mg_ag_M Matrix
 		{
 			get
@@ -51,7 +53,12 @@ namespace AquaGrabber
 			if (color.r != m_add.r || color.g != m_add.g || color.b != m_add.b || color.a != m_add.a)
 			{
 				m_add = color;
-				Image.material = AddMaterials.Get(color);
+				if (m_material == null)
+				{
+					m_material = Image.material;
+				}
+				Material material = AddMaterials.Get(color);
+				Image.material = (material != null) ? material : m_material;
 			}
 			if (Tint != null)
 			{

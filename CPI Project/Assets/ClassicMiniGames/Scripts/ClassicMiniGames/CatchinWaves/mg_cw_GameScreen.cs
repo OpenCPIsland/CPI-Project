@@ -4,7 +4,6 @@ using Disney.MobileNetwork;
 using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace CatchinWaves
 {
@@ -12,19 +11,17 @@ namespace CatchinWaves
 	{
 		private const int MAX_STEPS = 4;
 
+		private mg_cw_ScreenView m_view;
+
 		private RectTransform m_stage;
 
 		private Camera m_camera;
-
-		private mg_cw_ScreenAssets m_assets;
 
 		private mg_cw_Audio m_audio;
 
 		private mg_cw_Game m_game;
 
 		private readonly mg_cw_Input m_input = new mg_cw_Input();
-
-		private GameObject m_touch;
 
 		private mg_cw_TouchControls m_touchControls;
 
@@ -50,51 +47,28 @@ namespace CatchinWaves
 		public override void LoadUI(Dictionary<string, string> propertyList = null)
 		{
 			base.LoadUI(propertyList);
-			m_assets = GetComponentInChildren<mg_cw_ScreenAssets>(true);
+			m_view = GetComponentInChildren<mg_cw_ScreenView>(true);
+			m_stage = m_view.Stage;
+			m_view.Touch.gameObject.SetActive(mg_cw_Constants.IS_MOBILE);
 			Canvas componentInParent = GetComponentInParent<Canvas>();
 			if (componentInParent != null)
 			{
 				m_camera = (componentInParent.renderMode == RenderMode.ScreenSpaceOverlay) ? null : componentInParent.worldCamera;
 			}
-			RectTransform parent = (RectTransform)base.transform;
-			GameObject gameObject = new GameObject("mg_cw_Backdrop", typeof(RectTransform));
-			RectTransform rectTransform = (RectTransform)gameObject.transform;
-			rectTransform.SetParent(parent, false);
-			rectTransform.SetAsFirstSibling();
-			rectTransform.anchorMin = Vector2.zero;
-			rectTransform.anchorMax = Vector2.one;
-			rectTransform.offsetMin = Vector2.zero;
-			rectTransform.offsetMax = Vector2.zero;
-			Image image = gameObject.AddComponent<Image>();
-			image.color = Color.black;
-			image.raycastTarget = false;
-			GameObject gameObject2 = new GameObject("mg_cw_Stage", typeof(RectTransform));
-			m_stage = (RectTransform)gameObject2.transform;
-			m_stage.SetParent(parent, false);
-			m_stage.SetSiblingIndex(1);
-			m_stage.anchorMin = new Vector2(0.5f, 0.5f);
-			m_stage.anchorMax = new Vector2(0.5f, 0.5f);
-			m_stage.pivot = new Vector2(0f, 1f);
-			m_stage.sizeDelta = new Vector2(mg_cw_Constants.STAGE_W, mg_cw_Constants.STAGE_H);
-			gameObject2.AddComponent<RectMask2D>();
 			FitStage();
 			m_audio = new mg_cw_Audio();
 			mg_CatchinWaves active = MinigameManager.GetActive<mg_CatchinWaves>();
 			m_audio.Init(base.transform, (active != null) ? active.SoundBank : null);
-			mg_cw_Assets mg_cw_Assets = new mg_cw_Assets();
-			mg_cw_Assets.Screen = m_assets;
-			mg_cw_Assets.PenguinColor = PenguinColor();
-			mg_cw_Clip.Assets = mg_cw_Assets;
-			if (mg_cw_Constants.IS_MOBILE && m_assets != null && m_assets.TouchControls != null)
+			mg_cw_Pic.AddMaterials = new mg_cw_AddMaterials(m_view.AddMaterial);
+			if (mg_cw_Constants.IS_MOBILE)
 			{
-				m_touch = Object.Instantiate(m_assets.TouchControls, base.transform, false);
-				m_touchControls = m_touch.GetComponent<mg_cw_TouchControls>();
+				m_touchControls = m_view.Touch;
 				m_touchControls.SetVisible(false);
 			}
-			StartHost();
+			StartHost(true);
 		}
 
-		private void StartHost(mg_cw_Lib _lib = null)
+		private void StartHost(bool _first)
 		{
 			m_game = new mg_cw_Game();
 			m_game.Input = m_input;
@@ -104,7 +78,10 @@ namespace CatchinWaves
 			m_game.OnRoundOver = OnRoundOver;
 			m_game.PuffleWanted = PlayerPrefs.GetInt(mg_cw_Constants.PUFFLE_KEY, 1) == 1;
 			m_game.OnPuffleChanged = OnPuffleChanged;
-			m_game.Start(m_stage, _lib);
+			m_game.Prefabs = m_view.Prefabs;
+			m_game.Config = m_view.Config;
+			m_game.PenguinColor = PenguinColor();
+			m_game.Start(Object.Instantiate(m_view.Prefabs.Game, m_stage, false), _first);
 			m_accumulator = 0.0;
 		}
 
@@ -121,11 +98,10 @@ namespace CatchinWaves
 				m_audio.Destroy();
 				m_audio = null;
 			}
-			if (m_touch != null)
+			if (mg_cw_Pic.AddMaterials != null)
 			{
-				Object.Destroy(m_touch);
-				m_touch = null;
-				m_touchControls = null;
+				mg_cw_Pic.AddMaterials.Clear();
+				mg_cw_Pic.AddMaterials = null;
 			}
 			base.UnloadUI();
 		}
@@ -141,6 +117,7 @@ namespace CatchinWaves
 			{
 				float num = Mathf.Min(rect.width / mg_cw_Constants.STAGE_W, rect.height / mg_cw_Constants.STAGE_H);
 				m_stage.localScale = new Vector3(num, num, 1f);
+				m_view.Covers.localScale = m_stage.localScale;
 				m_stage.anchoredPosition = new Vector2((0f - mg_cw_Constants.STAGE_W) * num * 0.5f, mg_cw_Constants.STAGE_H * num * 0.5f);
 			}
 		}
@@ -184,7 +161,8 @@ namespace CatchinWaves
 			{
 				m_menuPending = false;
 				m_input.ReleaseAll();
-				StartHost(m_game.Detach());
+				m_game.Destroy();
+				StartHost(false);
 				return;
 			}
 			if (m_endPending)
