@@ -39,6 +39,9 @@ namespace MinigameFramework
 			case EMinigameTypes.SYSTEM_DEFENDER:
 				result = "mg_sdef_LoadScene";
 				break;
+			case EMinigameTypes.AQUA_GRABBER:
+				result = "mg_ag_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;

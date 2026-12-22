@@ -11,6 +11,7 @@ namespace MinigameFramework
 		SUSHI_DROP,
 		PUFFLE_RESCUE,
 		HYDRO_HOPPER,
-		SYSTEM_DEFENDER
+		SYSTEM_DEFENDER,
+		AQUA_GRABBER
 	}
 }

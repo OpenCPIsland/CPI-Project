@@ -118,6 +118,18 @@ namespace ClubPenguin.Classic
 			}
 		}
 
+		public static void SyncMinigameProgress(string gameId, List<int> challenges, System.Action<List<int>> onComplete)
+		{
+			if (Service.IsSet<ClubPenguin.Net.INetworkServicesManager>() && Service.Get<ClubPenguin.Net.INetworkServicesManager>().MinigameService != null)
+			{
+				Service.Get<ClubPenguin.Net.INetworkServicesManager>().MinigameService.UpdateClassicMinigameProgress(gameId, challenges, onComplete);
+			}
+			else if (onComplete != null)
+			{
+				onComplete(null);
+			}
+		}
+
 		public static void ReturnToWorld()
 		{
 			Dictionary<string, object> dictionary = new Dictionary<string, object>();

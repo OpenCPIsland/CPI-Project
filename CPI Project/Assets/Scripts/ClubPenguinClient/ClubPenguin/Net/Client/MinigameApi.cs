@@ -1,4 +1,5 @@
 using ClubPenguin.Net.Domain;
+using System.Collections.Generic;
 
 namespace ClubPenguin.Net.Client
 {
@@ -21,6 +22,12 @@ namespace ClubPenguin.Net.Client
 		{
 			FishingCatchOperation operation = new FishingCatchOperation(request: new FishingCatchRequest(fish, winningRewardName), clubPenguinClient: clubPenguinClient);
 			return new APICall<FishingCatchOperation>(clubPenguinClient, operation);
+		}
+
+		public APICall<UpdateClassicMinigameProgressOperation> UpdateClassicMinigameProgress(string gameId, List<int> challenges)
+		{
+			UpdateClassicMinigameProgressOperation operation = new UpdateClassicMinigameProgressOperation(gameId, challenges);
+			return new APICall<UpdateClassicMinigameProgressOperation>(clubPenguinClient, operation);
 		}
 	}
 }
