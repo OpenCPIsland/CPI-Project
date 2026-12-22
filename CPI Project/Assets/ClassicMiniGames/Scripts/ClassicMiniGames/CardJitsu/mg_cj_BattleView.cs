@@ -1,0 +1,117 @@
+using System;
+using UnityEngine;
+
+namespace CardJitsu
+{
+	public class mg_cj_BattleView : MonoBehaviour
+	{
+		[Serializable]
+		public class Pair
+		{
+			public mg_cj_BattleActor Attack;
+
+			public mg_cj_BattleActor React;
+		}
+
+		public RectTransform[] Seats;
+
+		public mg_cj_BattleActor Walk;
+
+		public mg_cj_BattleActor Ambient;
+
+		public mg_cj_BattleActor Tie;
+
+		public Pair Fire;
+
+		public Pair Water;
+
+		public Pair Snow;
+
+		private readonly mg_cj_BattleActor[] m_actors = new mg_cj_BattleActor[2];
+
+		private readonly mg_cj_Look[] m_looks = new mg_cj_Look[2];
+
+		private mg_cj_Audio m_audio;
+
+		public bool IsDone
+		{
+			get
+			{
+				return m_actors[0] == null || m_actors[0].Anim.IsDone;
+			}
+		}
+
+		public void Init(mg_cj_Audio _audio, mg_cj_Look _foe, mg_cj_Look _player)
+		{
+			m_audio = _audio;
+			m_looks[mg_cj_Match.FOE] = _foe;
+			m_looks[mg_cj_Match.PLAYER] = _player;
+		}
+
+		public void Clear()
+		{
+			for (int i = 0; i < m_actors.Length; i++)
+			{
+				if (m_actors[i] != null)
+				{
+					m_actors[i].gameObject.SetActive(false);
+					UnityEngine.Object.Destroy(m_actors[i].gameObject);
+					m_actors[i] = null;
+				}
+			}
+		}
+
+		public void PlayWalk()
+		{
+			PlayBoth(Walk);
+		}
+
+		public void PlayAmbient()
+		{
+			PlayBoth(Ambient);
+		}
+
+		public void PlayTie(bool _withSound)
+		{
+			PlayBoth(Tie);
+			if (_withSound && m_audio != null)
+			{
+				m_audio.Play(mg_cj_ESound.TIE);
+			}
+		}
+
+		public void PlayAttack(mg_cj_EElement _element, int _winner)
+		{
+			Pair pair = (_element == mg_cj_EElement.FIRE) ? Fire : ((_element == mg_cj_EElement.WATER) ? Water : Snow);
+			Clear();
+			Spawn(pair.React, 1 - _winner);
+			Spawn(pair.Attack, _winner);
+			Seats[_winner].SetAsLastSibling();
+		}
+
+		public void Tick(float _deltaTime)
+		{
+			for (int i = 0; i < m_actors.Length; i++)
+			{
+				if (m_actors[i] != null)
+				{
+					m_actors[i].Tick(_deltaTime, m_audio);
+				}
+			}
+		}
+
+		private void PlayBoth(mg_cj_BattleActor _prefab)
+		{
+			Clear();
+			Spawn(_prefab, mg_cj_Match.FOE);
+			Spawn(_prefab, mg_cj_Match.PLAYER);
+			Seats[mg_cj_Match.PLAYER].SetAsLastSibling();
+		}
+
+		private void Spawn(mg_cj_BattleActor _prefab, int _seat)
+		{
+			m_actors[_seat] = UnityEngine.Object.Instantiate(_prefab, Seats[_seat], false);
+			m_actors[_seat].Show(m_looks[_seat]);
+		}
+	}
+}

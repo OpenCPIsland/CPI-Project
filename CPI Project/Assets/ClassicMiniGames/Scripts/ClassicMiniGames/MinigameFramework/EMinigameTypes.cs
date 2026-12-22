@@ -15,6 +15,7 @@ namespace MinigameFramework
 		AQUA_GRABBER,
 		CATCHIN_WAVES,
 		THIN_ICE,
-		PUFFLE_SCAPE
+		PUFFLE_SCAPE,
+		CARD_JITSU
 	}
 }

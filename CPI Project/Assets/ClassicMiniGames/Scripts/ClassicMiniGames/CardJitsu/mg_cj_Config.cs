@@ -1,0 +1,116 @@
+using System;
+using UnityEngine;
+
+namespace CardJitsu
+{
+	public class mg_cj_Config : ScriptableObject
+	{
+		[Serializable]
+		public class Belt
+		{
+			public string Token;
+
+			public int Level;
+
+			public bool AllCards;
+
+			public Color Color;
+		}
+
+		[Serializable]
+		public class Skill
+		{
+			[Range(0f, 1f)]
+			public float ThinkChance;
+
+			[Range(0f, 1f)]
+			public float ReadChance;
+
+			public int MaxCardValue;
+
+			[Range(0f, 1f)]
+			public float PowerCardChance;
+		}
+
+		[Header("Match")]
+		public int HandSize = 5;
+
+		public int TurnSeconds = 20;
+
+		[Header("Coins")]
+		public int CoinsWin = 15;
+
+		public int CoinsLoss = 5;
+
+		[Header("XP and levels")]
+		public int XpWin = 15;
+
+		public int XpLoss = 3;
+
+		public int FirstLevelXp = 50;
+
+		public int XpAddedPerLevel = 10;
+
+		public int DoubleDayMultiplier = 2;
+
+		[Header("Cards for each level")]
+		public int CardsPerLevel = 3;
+
+		public int MaxPowerCardsPerLevel = 1;
+
+		[Header("Belts")]
+		public Belt[] Belts;
+
+		[Header("Sensei")]
+		public int SenseiMaxLevel = 167;
+
+		public Skill SenseiEasiest;
+
+		public Skill SenseiHardest;
+
+		public Color SenseiColor;
+
+		public int GetLevel(int _xp)
+		{
+			int num = 1;
+			int num2 = Mathf.Max(1, FirstLevelXp);
+			while (_xp >= num2)
+			{
+				_xp -= num2;
+				num2 += Mathf.Max(0, XpAddedPerLevel);
+				num++;
+			}
+			return num;
+		}
+
+		public int GetXpForLevel(int _level)
+		{
+			int num = Mathf.Max(0, _level - 1);
+			return num * Mathf.Max(1, FirstLevelXp) + num * (num - 1) / 2 * Mathf.Max(0, XpAddedPerLevel);
+		}
+
+		public int GetBelt(int _level, bool _hasAllCards)
+		{
+			int result = 0;
+			for (int i = 0; i < Belts.Length; i++)
+			{
+				if (Belts[i].AllCards ? _hasAllCards : (_level >= Belts[i].Level))
+				{
+					result = i + 1;
+				}
+			}
+			return result;
+		}
+
+		public Skill GetSenseiSkill(int _level)
+		{
+			float t = Mathf.Clamp01((_level - 1f) / Mathf.Max(1, SenseiMaxLevel - 1));
+			Skill skill = new Skill();
+			skill.ThinkChance = Mathf.Lerp(SenseiEasiest.ThinkChance, SenseiHardest.ThinkChance, t);
+			skill.ReadChance = Mathf.Lerp(SenseiEasiest.ReadChance, SenseiHardest.ReadChance, t);
+			skill.MaxCardValue = Mathf.RoundToInt(Mathf.Lerp(SenseiEasiest.MaxCardValue, SenseiHardest.MaxCardValue, t));
+			skill.PowerCardChance = Mathf.Lerp(SenseiEasiest.PowerCardChance, SenseiHardest.PowerCardChance, t);
+			return skill;
+		}
+	}
+}

@@ -1,0 +1,154 @@
+using System;
+using MinigameFramework;
+using UnityEngine;
+
+namespace CardJitsu
+{
+	public class mg_cj_Audio : MonoBehaviour
+	{
+		[Serializable]
+		public class Entry
+		{
+			public mg_cj_ESound Sound;
+
+			public AudioSource Source;
+
+			internal float Volume;
+		}
+
+		public Entry[] Sounds;
+
+		public AudioSource MatchMusic;
+
+		public AudioSource SenseiMusic;
+
+		private AudioSource m_current;
+
+		private float m_matchVolume;
+
+		private float m_senseiVolume;
+
+		private float m_musicSetting = -1f;
+
+		private float m_soundSetting = -1f;
+
+		private bool m_paused;
+
+		private void Awake()
+		{
+			foreach (Entry entry in Sounds)
+			{
+				entry.Volume = entry.Source.volume;
+			}
+			m_matchVolume = MatchMusic.volume;
+			m_senseiVolume = SenseiMusic.volume;
+			ApplySettings();
+		}
+
+		public void Play(mg_cj_ESound _sound)
+		{
+			foreach (Entry entry in Sounds)
+			{
+				if (entry.Sound == _sound && entry.Source.clip != null)
+				{
+					entry.Source.PlayOneShot(entry.Source.clip);
+					return;
+				}
+			}
+		}
+
+		public void PlayMatchMusic()
+		{
+			PlayMusic(MatchMusic);
+		}
+
+		public void PlaySenseiMusic()
+		{
+			PlayMusic(SenseiMusic);
+		}
+
+		private void PlayMusic(AudioSource _music)
+		{
+			if (m_current == _music)
+			{
+				return;
+			}
+			StopMusic();
+			m_current = _music;
+			_music.loop = true;
+			_music.time = 0f;
+			_music.Play();
+		}
+
+		public void StopMusic()
+		{
+			m_current = null;
+			MatchMusic.Stop();
+			SenseiMusic.Stop();
+		}
+
+		public void StopAll()
+		{
+			StopMusic();
+			foreach (Entry entry in Sounds)
+			{
+				entry.Source.Stop();
+			}
+		}
+
+		public void SetPaused(bool _paused)
+		{
+			if (m_paused == _paused)
+			{
+				return;
+			}
+			m_paused = _paused;
+			SetPaused(MatchMusic, _paused);
+			SetPaused(SenseiMusic, _paused);
+			foreach (Entry entry in Sounds)
+			{
+				SetPaused(entry.Source, _paused);
+			}
+		}
+
+		private static void SetPaused(AudioSource _source, bool _paused)
+		{
+			if (_paused)
+			{
+				_source.Pause();
+			}
+			else
+			{
+				_source.UnPause();
+			}
+		}
+
+		private void Update()
+		{
+			ApplySettings();
+		}
+
+		private void ApplySettings()
+		{
+			Minigame active = MinigameManager.GetActive();
+			if (active == null)
+			{
+				return;
+			}
+			if (active.MusicVolume != m_musicSetting)
+			{
+				m_musicSetting = active.MusicVolume;
+				MinigameAudioGain.Apply(MatchMusic, m_matchVolume * m_musicSetting);
+				MinigameAudioGain.Apply(SenseiMusic, m_senseiVolume * m_musicSetting);
+			}
+			if (active.SFxVolume != m_soundSetting)
+			{
+				m_soundSetting = active.SFxVolume;
+				foreach (Entry entry in Sounds)
+				{
+					MinigameAudioGain.Apply(entry.Source, entry.Volume * m_soundSetting);
+				}
+			}
+		}
+	}
+}

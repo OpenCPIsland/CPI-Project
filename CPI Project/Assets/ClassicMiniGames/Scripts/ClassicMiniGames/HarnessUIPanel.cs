@@ -100,6 +100,11 @@ public class HarnessUIPanel : MonoBehaviour
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_SCAPE);
 	}
 
+	public void OnCardJitsuPressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.CARD_JITSU);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -210,6 +215,11 @@ public class HarnessUIPanel : MonoBehaviour
 	public void OnPuffleScapePressed()
 	{
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_SCAPE);
+	}
+
+	public void OnCardJitsuPressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.CARD_JITSU);
 	}
 
 	public void OnExitPressed()

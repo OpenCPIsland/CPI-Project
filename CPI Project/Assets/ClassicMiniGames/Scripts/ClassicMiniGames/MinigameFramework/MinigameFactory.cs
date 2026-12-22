@@ -51,6 +51,9 @@ namespace MinigameFramework
 			case EMinigameTypes.PUFFLE_SCAPE:
 				result = "mg_ps_LoadScene";
 				break;
+			case EMinigameTypes.CARD_JITSU:
+				result = "mg_cj_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;

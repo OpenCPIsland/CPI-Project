@@ -1,0 +1,431 @@
+using System.Collections.Generic;
+using ClubPenguin.Classic;
+
+namespace CardJitsu
+{
+	public class mg_cj_Progress
+	{
+		private const string CARDS_ID = "mg_CardJitsuCards";
+
+		private const string MATCHES_ID = "mg_CardJitsuMatches";
+
+		private const int CARD_GROUP = 200;
+
+		private const int MATCH_GROUP = 250;
+
+		private const int DOUBLE_XP = MATCH_GROUP * 2;
+
+		private const int WIPE = MATCH_GROUP * 4;
+
+		private const int CARD_SLOTS = 50;
+
+		private const int MAX_SAVED = 256;
+
+		private class Request
+		{
+			public string GameId;
+
+			public List<int> Ids;
+
+			public System.Action<List<int>> OnLoaded;
+		}
+
+		private readonly mg_cj_Config m_config;
+
+		private readonly mg_cj_CardList m_cards;
+
+		private readonly System.Random m_random;
+
+		private readonly HashSet<int> m_owned = new HashSet<int>();
+
+		private readonly List<Request> m_failed = new List<Request>();
+
+		private readonly List<KeyValuePair<bool, bool>> m_waiting = new List<KeyValuePair<bool, bool>>();
+
+		private readonly List<mg_cj_Card> m_waitingCards = new List<mg_cj_Card>();
+
+		private readonly HashSet<int> m_loadedCards = new HashSet<int>();
+
+		private int[] m_savedCards;
+
+		private mg_cj_Record m_record = new mg_cj_Record();
+
+		private bool m_saveLoaded;
+
+		private bool m_wipeWaiting;
+
+		private float m_retryTime;
+
+		private int m_pending;
+
+		public bool IsLoaded
+		{
+			get;
+			private set;
+		}
+
+		public int Xp
+		{
+			get
+			{
+				int num = m_config.DoubleDayMultiplier - 1;
+				return (m_record.Wins + m_record.DoubleXpWins * num) * m_config.XpWin + (m_record.Losses + m_record.DoubleXpLosses * num) * m_config.XpLoss;
+			}
+		}
+
+		public int Level
+		{
+			get
+			{
+				return m_config.GetLevel(Xp);
+			}
+		}
+
+		public int Belt
+		{
+			get
+			{
+				return m_config.GetBelt(Level, HasAllCards);
+			}
+		}
+
+		public int OwnedCount
+		{
+			get
+			{
+				return m_owned.Count;
+			}
+		}
+
+		public mg_cj_Record Record
+		{
+			get
+			{
+				return m_record;
+			}
+		}
+
+		public bool HasAllCards
+		{
+			get
+			{
+				return m_owned.Count >= m_cards.Cards.Length;
+			}
+		}
+
+		public bool CanWipe
+		{
+			get
+			{
+				return m_record.Wins + m_record.Losses > 0 || m_owned.Count > m_cards.StarterDeck.Length;
+			}
+		}
+
+		public mg_cj_Progress(mg_cj_Config _config, mg_cj_CardList _cards, System.Random _random)
+		{
+			m_config = _config;
+			m_cards = _cards;
+			m_random = _random;
+			AddStarterDeck();
+		}
+
+		public void Load()
+		{
+			LoadMatches(0, new mg_cj_Record());
+		}
+
+		public void Wipe()
+		{
+			m_owned.Clear();
+			AddStarterDeck();
+			m_waiting.Clear();
+			m_waitingCards.Clear();
+			if (m_saveLoaded)
+			{
+				SaveWipe();
+				return;
+			}
+			m_record = new mg_cj_Record();
+			m_wipeWaiting = true;
+		}
+
+		private void AddStarterDeck()
+		{
+			foreach (int id in m_cards.StarterDeck)
+			{
+				m_owned.Add(id);
+			}
+		}
+
+		public List<mg_cj_Card> GetDeck()
+		{
+			List<mg_cj_Card> list = new List<mg_cj_Card>();
+			foreach (mg_cj_Card card in m_cards.Cards)
+			{
+				if (m_owned.Contains(card.Id))
+				{
+					list.Add(card);
+				}
+			}
+			return list;
+		}
+
+		public bool Owns(int _id)
+		{
+			return m_owned.Contains(_id);
+		}
+
+		public mg_cj_LevelReward FinishMatch(bool _won, bool _doubleXp)
+		{
+			mg_cj_LevelReward reward = new mg_cj_LevelReward();
+			reward.Xp = (_won ? m_config.XpWin : m_config.XpLoss) * (_doubleXp ? m_config.DoubleDayMultiplier : 1);
+			reward.OldLevel = Level;
+			reward.OldBelt = Belt;
+			SaveMatch(_won, _doubleXp);
+			reward.NewLevel = Level;
+			for (int i = reward.OldLevel; i < reward.NewLevel; i++)
+			{
+				AddCards(reward.Cards);
+			}
+			reward.NewBelt = Belt;
+			SaveCards(reward.Cards);
+			return reward;
+		}
+
+		private void AddCards(List<mg_cj_Card> _rewards)
+		{
+			List<mg_cj_Card> list = new List<mg_cj_Card>();
+			foreach (mg_cj_Card card in m_cards.Cards)
+			{
+				if (!m_owned.Contains(card.Id))
+				{
+					list.Add(card);
+				}
+			}
+			int num = 0;
+			for (int i = 0; i < m_config.CardsPerLevel; i++)
+			{
+				if (num >= m_config.MaxPowerCardsPerLevel && list.Exists((mg_cj_Card card) => !card.IsPower))
+				{
+					list.RemoveAll((mg_cj_Card card) => card.IsPower);
+				}
+				if (list.Count == 0)
+				{
+					break;
+				}
+				int index = m_random.Next(list.Count);
+				mg_cj_Card card2 = list[index];
+				list.RemoveAt(index);
+				m_owned.Add(card2.Id);
+				_rewards.Add(card2);
+				if (card2.IsPower)
+				{
+					num++;
+				}
+			}
+		}
+
+		public void Tick(float _deltaTime)
+		{
+			if (m_failed.Count == 0)
+			{
+				m_retryTime = 0f;
+				return;
+			}
+			m_retryTime += _deltaTime;
+			if (m_retryTime >= mg_cj_Constants.SAVE_RETRY_TIME)
+			{
+				RetryFailed();
+			}
+		}
+
+		public void RetryFailed()
+		{
+			m_retryTime = 0f;
+			List<Request> list = new List<Request>(m_failed);
+			m_failed.Clear();
+			foreach (Request request in list)
+			{
+				Send(request);
+			}
+		}
+
+		private void Send(string _gameId, List<int> _ids, System.Action<List<int>> _onLoaded)
+		{
+			Request request = new Request();
+			request.GameId = _gameId;
+			request.Ids = _ids;
+			request.OnLoaded = _onLoaded;
+			Send(request);
+		}
+
+		private void Send(Request _request)
+		{
+			ClassicMiniGames.SyncMinigameProgress(_request.GameId, _request.Ids, delegate(List<int> _ids)
+			{
+				if (_ids == null)
+				{
+					m_failed.Add(_request);
+					IsLoaded |= _request.OnLoaded != null;
+				}
+				else if (_request.OnLoaded != null)
+				{
+					_request.OnLoaded(_ids);
+				}
+			});
+		}
+
+		private void LoadMatches(int _group, mg_cj_Record _record)
+		{
+			Send(MATCHES_ID + _group, new List<int>(), delegate(List<int> _ids)
+			{
+				if (_ids.Count == 0)
+				{
+					LoadAllCards(_record);
+					return;
+				}
+				foreach (int id in _ids)
+				{
+					int match = _group * MATCH_GROUP + id % DOUBLE_XP / 2;
+					bool flag = id % 2 == 1;
+					if (id >= WIPE)
+					{
+						_record.AddWipe(match, flag);
+					}
+					else
+					{
+						_record.Add(match, flag, id >= DOUBLE_XP);
+					}
+				}
+				_record.Count();
+				LoadMatches(_group + 1, _record);
+			});
+		}
+
+		private void LoadAllCards(mg_cj_Record _record)
+		{
+			int num = 0;
+			foreach (mg_cj_Card card in m_cards.Cards)
+			{
+				num = System.Math.Max(num, card.Id / CARD_GROUP + 1);
+			}
+			m_savedCards = new int[num];
+			m_pending = num;
+			for (int i = 0; i < num; i++)
+			{
+				LoadCards(i, _record);
+			}
+		}
+
+		private void LoadCards(int _group, mg_cj_Record _record)
+		{
+			Send(GetCardsId(_group, _record), new List<int>(), delegate(List<int> _ids)
+			{
+				m_savedCards[_group] = _ids.Count;
+				foreach (int id in _ids)
+				{
+					int num = _group * CARD_GROUP + id % CARD_GROUP;
+					if (id / CARD_GROUP == _record.CardSlot && m_cards.Get(num) != null)
+					{
+						m_loadedCards.Add(num);
+					}
+				}
+				m_pending--;
+				if (m_pending == 0)
+				{
+					SaveLoaded(_record);
+				}
+			});
+		}
+
+		private void SaveLoaded(mg_cj_Record _record)
+		{
+			m_record = _record;
+			m_saveLoaded = true;
+			if (m_wipeWaiting)
+			{
+				SaveWipe();
+			}
+			else
+			{
+				m_owned.UnionWith(m_loadedCards);
+			}
+			foreach (KeyValuePair<bool, bool> match in m_waiting)
+			{
+				SaveMatch(match.Key, match.Value);
+			}
+			SaveCards(m_waitingCards);
+			m_waiting.Clear();
+			m_waitingCards.Clear();
+			IsLoaded = true;
+		}
+
+		private static string GetCardsId(int _group, mg_cj_Record _record)
+		{
+			return CARDS_ID + _group + ((_record.CardBlock > 0) ? ("_" + _record.CardBlock) : string.Empty);
+		}
+
+		private void SaveCards(List<mg_cj_Card> _cards)
+		{
+			if (!m_saveLoaded)
+			{
+				m_waitingCards.AddRange(_cards);
+				return;
+			}
+			Dictionary<int, List<int>> dictionary = new Dictionary<int, List<int>>();
+			foreach (mg_cj_Card card in _cards)
+			{
+				int key = card.Id / CARD_GROUP;
+				if (!dictionary.ContainsKey(key))
+				{
+					dictionary[key] = new List<int>();
+				}
+				dictionary[key].Add(m_record.CardSlot * CARD_GROUP + card.Id % CARD_GROUP);
+				m_savedCards[key]++;
+			}
+			foreach (KeyValuePair<int, List<int>> item in dictionary)
+			{
+				Send(GetCardsId(item.Key, m_record), item.Value, null);
+			}
+		}
+
+		private void SaveMatch(bool _won, bool _doubleXp)
+		{
+			int nextMatch = m_record.NextMatch;
+			m_record.Add(nextMatch, _won, _doubleXp);
+			m_record.Count();
+			if (m_saveLoaded)
+			{
+				SendMatch(nextMatch, (_won ? 1 : 0) + (_doubleXp ? DOUBLE_XP : 0));
+			}
+			else
+			{
+				m_waiting.Add(new KeyValuePair<bool, bool>(_won, _doubleXp));
+			}
+		}
+
+		private void SaveWipe()
+		{
+			bool flag = m_record.CardSlot == CARD_SLOTS - 1;
+			foreach (int count in m_savedCards)
+			{
+				flag |= count > MAX_SAVED - CARD_GROUP;
+			}
+			if (flag)
+			{
+				System.Array.Clear(m_savedCards, 0, m_savedCards.Length);
+			}
+			int nextMatch = m_record.NextMatch;
+			m_record.AddWipe(nextMatch, flag);
+			m_record.Count();
+			SendMatch(nextMatch, WIPE + (flag ? 1 : 0));
+		}
+
+		private void SendMatch(int _match, int _result)
+		{
+			List<int> list = new List<int>();
+			list.Add(_match % MATCH_GROUP * 2 + _result);
+			Send(MATCHES_ID + _match / MATCH_GROUP, list, null);
+		}
+	}
+}
