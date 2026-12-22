@@ -85,6 +85,11 @@ public class HarnessUIPanel : MonoBehaviour
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.AQUA_GRABBER);
 	}
 
+	public void OnCatchinWavesPressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.CATCHIN_WAVES);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -180,6 +185,11 @@ public class HarnessUIPanel : MonoBehaviour
 	public void OnAquaGrabberPressed()
 	{
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.AQUA_GRABBER);
+	}
+
+	public void OnCatchinWavesPressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.CATCHIN_WAVES);
 	}
 
 	public void OnExitPressed()

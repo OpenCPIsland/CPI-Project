@@ -24,7 +24,8 @@ public static partial class ClassicMinigameDoubleCoins
 		"mg_PuffleRescue",
 		"mg_HydroHopper",
 		"mg_SystemDefender",
-		"mg_AquaGrabber"
+		"mg_AquaGrabber",
+		"mg_CatchinWaves"
 	};
 
 	public static string GetActiveGameId()
@@ -70,6 +71,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 	public GameObject hydroHopperObject;
 	public GameObject systemDefenderObject;
 	public GameObject aquaGrabberObject;
+	public GameObject catchinWavesObject;
 
 	private DateTime m_nextUtcDay;
 	private bool m_previousForceAllGames;
@@ -112,6 +114,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 		SetGameObjectActive(hydroHopperObject, forceAllGames || activeGameId == "mg_HydroHopper");
 		SetGameObjectActive(systemDefenderObject, forceAllGames || activeGameId == "mg_SystemDefender");
 		SetGameObjectActive(aquaGrabberObject, forceAllGames || activeGameId == "mg_AquaGrabber");
+		SetGameObjectActive(catchinWavesObject, forceAllGames || activeGameId == "mg_CatchinWaves");
 		m_nextUtcDay = utcDate.AddDays(1);
 	}
 

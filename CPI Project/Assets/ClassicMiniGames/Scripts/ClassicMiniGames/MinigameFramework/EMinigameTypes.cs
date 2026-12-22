@@ -12,6 +12,7 @@ namespace MinigameFramework
 		PUFFLE_RESCUE,
 		HYDRO_HOPPER,
 		SYSTEM_DEFENDER,
-		AQUA_GRABBER
+		AQUA_GRABBER,
+		CATCHIN_WAVES
 	}
 }

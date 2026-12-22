@@ -42,6 +42,9 @@ namespace MinigameFramework
 			case EMinigameTypes.AQUA_GRABBER:
 				result = "mg_ag_LoadScene";
 				break;
+			case EMinigameTypes.CATCHIN_WAVES:
+				result = "mg_cw_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;
