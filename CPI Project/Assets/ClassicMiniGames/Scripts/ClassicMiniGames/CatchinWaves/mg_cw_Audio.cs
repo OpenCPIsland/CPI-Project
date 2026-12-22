@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MinigameFramework;
 using UnityEngine;
 
 namespace CatchinWaves
@@ -15,6 +16,8 @@ namespace CatchinWaves
 
 			public float BaseVolume;
 
+			public float Level;
+
 			public bool Paused;
 		}
 
@@ -27,6 +30,12 @@ namespace CatchinWaves
 		private int m_nextHandle = 1;
 
 		private AudioSource m_music;
+
+		private float m_musicLevel = 1f;
+
+		private float m_musicSetting = 1f;
+
+		private float m_soundSetting = 1f;
 
 		private List<AudioClip> m_musicClips = new List<AudioClip>();
 
@@ -51,6 +60,7 @@ namespace CatchinWaves
 			gameObject.transform.SetParent(_root, false);
 			m_music = gameObject.GetComponent<AudioSource>();
 			m_music.playOnAwake = false;
+			ApplySettings();
 		}
 
 		public int Play(string _key, int _loops, double _volume, double _offset)
@@ -87,7 +97,8 @@ namespace CatchinWaves
 			source.outputAudioMixerGroup = value.outputAudioMixerGroup;
 			source.pitch = 1f;
 			source.loop = false;
-			source.volume = value.volume * Mathf.Clamp01((float)_volume / 100f);
+			voice.Level = value.volume * Mathf.Clamp01((float)_volume / 100f);
+			MinigameAudioGain.Apply(source, voice.Level * m_soundSetting);
 			source.time = Mathf.Clamp((float)_offset, 0f, Mathf.Max(0f, value.clip.length - 0.01f));
 			source.Play();
 			if (m_paused)
@@ -125,7 +136,8 @@ namespace CatchinWaves
 			{
 				if (voice.Handle == _handle && _handle != 0)
 				{
-					voice.Source.volume = voice.BaseVolume * Mathf.Clamp01((float)_volume / 100f);
+					voice.Level = voice.BaseVolume * Mathf.Clamp01((float)_volume / 100f);
+					MinigameAudioGain.Apply(voice.Source, voice.Level * m_soundSetting);
 				}
 			}
 		}
@@ -142,8 +154,31 @@ namespace CatchinWaves
 			return false;
 		}
 
+		private void ApplySettings()
+		{
+			Minigame active = MinigameManager.GetActive();
+			if (active == null)
+			{
+				return;
+			}
+			if (m_musicSetting != active.MusicVolume)
+			{
+				m_musicSetting = active.MusicVolume;
+				MinigameAudioGain.Apply(m_music, m_musicLevel * m_musicSetting);
+			}
+			if (m_soundSetting != active.SFxVolume)
+			{
+				m_soundSetting = active.SFxVolume;
+				foreach (Voice voice in m_voices)
+				{
+					MinigameAudioGain.Apply(voice.Source, voice.Level * m_soundSetting);
+				}
+			}
+		}
+
 		public void Update()
 		{
+			ApplySettings();
 			foreach (Voice voice in m_voices)
 			{
 				if (voice.Handle == 0 || voice.Paused || voice.Source.isPlaying)
@@ -210,7 +245,8 @@ namespace CatchinWaves
 				{
 					m_musicClips.Add(value.clip);
 					m_music.outputAudioMixerGroup = value.outputAudioMixerGroup;
-					m_music.volume = value.volume;
+					m_musicLevel = value.volume;
+					MinigameAudioGain.Apply(m_music, m_musicLevel * m_musicSetting);
 				}
 			}
 			m_music.loop = m_musicClips.Count == 1;

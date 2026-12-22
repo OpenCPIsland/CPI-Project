@@ -14,6 +14,7 @@ namespace MinigameFramework
 		SYSTEM_DEFENDER,
 		AQUA_GRABBER,
 		CATCHIN_WAVES,
-		THIN_ICE
+		THIN_ICE,
+		PUFFLE_SCAPE
 	}
 }

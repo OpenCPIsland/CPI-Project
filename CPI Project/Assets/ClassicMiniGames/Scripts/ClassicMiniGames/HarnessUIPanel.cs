@@ -95,6 +95,11 @@ public class HarnessUIPanel : MonoBehaviour
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.THIN_ICE);
 	}
 
+	public void OnPuffleScapePressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_SCAPE);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -200,6 +205,11 @@ public class HarnessUIPanel : MonoBehaviour
 	public void OnThinIcePressed()
 	{
 		MinigameManager.Instance.ShowMinigame(EMinigameTypes.THIN_ICE);
+	}
+
+	public void OnPuffleScapePressed()
+	{
+		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_SCAPE);
 	}
 
 	public void OnExitPressed()

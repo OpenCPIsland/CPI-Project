@@ -48,6 +48,9 @@ namespace MinigameFramework
 			case EMinigameTypes.THIN_ICE:
 				result = "mg_ti_LoadScene";
 				break;
+			case EMinigameTypes.PUFFLE_SCAPE:
+				result = "mg_ps_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;
