@@ -1,4 +1,5 @@
 using System;
+using MinigameFramework;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -119,6 +120,11 @@ namespace PuffleRescue
 			_image.texture = m_texture;
 			AudioSource audioSource = base.gameObject.AddComponent<AudioSource>();
 			audioSource.playOnAwake = false;
+			Minigame minigame = MinigameManager.GetActive();
+			if (minigame != null)
+			{
+				MinigameAudioGain.Apply(audioSource, minigame.MusicVolume);
+			}
 			m_player = base.gameObject.AddComponent<VideoPlayer>();
 			m_player.playOnAwake = false;
 			m_player.isLooping = false;
