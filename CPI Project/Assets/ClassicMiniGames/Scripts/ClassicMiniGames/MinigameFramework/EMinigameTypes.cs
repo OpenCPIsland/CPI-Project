@@ -13,6 +13,7 @@ namespace MinigameFramework
 		HYDRO_HOPPER,
 		SYSTEM_DEFENDER,
 		AQUA_GRABBER,
-		CATCHIN_WAVES
+		CATCHIN_WAVES,
+		THIN_ICE
 	}
 }

@@ -45,6 +45,9 @@ namespace MinigameFramework
 			case EMinigameTypes.CATCHIN_WAVES:
 				result = "mg_cw_LoadScene";
 				break;
+			case EMinigameTypes.THIN_ICE:
+				result = "mg_ti_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;
