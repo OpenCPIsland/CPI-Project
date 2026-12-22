@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using MinigameFramework;
 using UnityEngine;
@@ -11,6 +12,8 @@ public static partial class ClassicMinigameDoubleCoins
 	private const string DATE_KEY = "ClassicMiniGames.DailyDoubleCoins.Date";
 
 	public static bool ForceAllGames { get; private set; }
+
+	public static int GamesPerDay { get; private set; } = 1;
 
 	private static readonly string[] GAME_IDS =
 	{
@@ -30,38 +33,73 @@ public static partial class ClassicMinigameDoubleCoins
 		"mg_PuffleScape"
 	};
 
-	public static string GetActiveGameId()
+	public static List<string> GetActiveGameIds()
+	{
+		List<string> gameIds = GetDailyOrder();
+		int count = ForceAllGames ? gameIds.Count : Mathf.Clamp(GamesPerDay, 0, gameIds.Count);
+		return gameIds.GetRange(0, count);
+	}
+
+	private static List<string> GetDailyOrder()
 	{
 		string utcDate = DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-		string savedDate = PlayerPrefs.GetString(DATE_KEY, string.Empty);
-		string savedGame = PlayerPrefs.GetString(GAME_KEY, string.Empty);
-		if (savedDate == utcDate && Array.IndexOf(GAME_IDS, savedGame) >= 0)
+		string savedGames = PlayerPrefs.GetString(DATE_KEY, string.Empty) == utcDate ? PlayerPrefs.GetString(GAME_KEY, string.Empty) : string.Empty;
+		List<string> order = new List<string>();
+		foreach (string savedGame in savedGames.Split(','))
 		{
-			return savedGame;
+			if (Array.IndexOf(GAME_IDS, savedGame) >= 0 && !order.Contains(savedGame))
+			{
+				order.Add(savedGame);
+			}
 		}
 
-		string gameId = GAME_IDS[UnityEngine.Random.Range(0, GAME_IDS.Length)];
+		if (order.Count == GAME_IDS.Length)
+		{
+			return order;
+		}
+
+		List<string> remaining = new List<string>(GAME_IDS);
+		remaining.RemoveAll(order.Contains);
+		while (remaining.Count > 0)
+		{
+			int index = UnityEngine.Random.Range(0, remaining.Count);
+			order.Add(remaining[index]);
+			remaining.RemoveAt(index);
+		}
+
 		PlayerPrefs.SetString(DATE_KEY, utcDate);
-		PlayerPrefs.SetString(GAME_KEY, gameId);
+		PlayerPrefs.SetString(GAME_KEY, string.Join(",", order.ToArray()));
 		PlayerPrefs.Save();
-		return gameId;
+		return order;
 	}
 
 	public static bool IsActive(Minigame minigame)
 	{
-		return minigame != null && (ForceAllGames || minigame.GetType().Name == GetActiveGameId());
+		return minigame != null && GetActiveGameIds().Contains(minigame.GetType().Name);
 	}
 
 	public static void SetForceAllGames(bool forceAllGames)
 	{
 		ForceAllGames = forceAllGames;
 	}
+
+	public static void SetGamesPerDay(int gamesPerDay)
+	{
+		GamesPerDay = gamesPerDay;
+	}
 }
 
 public class mg_DailyDoubleCoins : MonoBehaviour
 {
-	public bool forceAllGamesDoubleCoins;
+	private const int GAME_COUNT = 14;
 
+	[Header("Double Coins")]
+	[Range(0, GAME_COUNT)]
+	public int gamesPerDay = 1;
+	public bool forceAllGamesDoubleCoins;
+	public List<string> todaysGames = new List<string>();
+
+	[Header("2x Badges")]
 	public GameObject beanCounterObject;
 	public GameObject iceFishingObject;
 	public GameObject jetpackRebootObject;
@@ -79,21 +117,18 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 
 	private DateTime m_nextUtcDay;
 	private bool m_previousForceAllGames;
+	private int m_previousGamesPerDay;
 
 	private void Start()
 	{
-		m_previousForceAllGames = forceAllGamesDoubleCoins;
-		ClassicMinigameDoubleCoins.SetForceAllGames(forceAllGamesDoubleCoins);
-		RefreshGameObjects();
+		ApplySettings();
 	}
 
 	private void Update()
 	{
-		if (m_previousForceAllGames != forceAllGamesDoubleCoins)
+		if (m_previousForceAllGames != forceAllGamesDoubleCoins || m_previousGamesPerDay != gamesPerDay)
 		{
-			m_previousForceAllGames = forceAllGamesDoubleCoins;
-			ClassicMinigameDoubleCoins.SetForceAllGames(forceAllGamesDoubleCoins);
-			RefreshGameObjects();
+			ApplySettings();
 		}
 
 		if (DateTime.UtcNow >= m_nextUtcDay)
@@ -102,25 +137,33 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 		}
 	}
 
+	private void ApplySettings()
+	{
+		m_previousForceAllGames = forceAllGamesDoubleCoins;
+		m_previousGamesPerDay = gamesPerDay;
+		ClassicMinigameDoubleCoins.SetForceAllGames(forceAllGamesDoubleCoins);
+		ClassicMinigameDoubleCoins.SetGamesPerDay(gamesPerDay);
+		RefreshGameObjects();
+	}
+
 	private void RefreshGameObjects()
 	{
 		DateTime utcDate = DateTime.UtcNow.Date;
-		string activeGameId = ClassicMinigameDoubleCoins.GetActiveGameId();
-		bool forceAllGames = ClassicMinigameDoubleCoins.ForceAllGames;
-		SetGameObjectActive(beanCounterObject, forceAllGames || activeGameId == "mg_BeanCounter");
-		SetGameObjectActive(iceFishingObject, forceAllGames || activeGameId == "mg_IceFishing");
-		SetGameObjectActive(jetpackRebootObject, forceAllGames || activeGameId == "mg_JetpackReboot");
-		SetGameObjectActive(puffleRoundupObject, forceAllGames || activeGameId == "mg_PuffleRoundup");
-		SetGameObjectActive(pizzatronObject, forceAllGames || activeGameId == "mg_Pizzatron");
-		SetGameObjectActive(smoothieSmashObject, forceAllGames || activeGameId == "mg_SmoothieSmash");
-		SetGameObjectActive(sushiDropObject, forceAllGames || activeGameId == "mg_SushiDrop");
-		SetGameObjectActive(puffleRescueObject, forceAllGames || activeGameId == "mg_PuffleRescue");
-		SetGameObjectActive(hydroHopperObject, forceAllGames || activeGameId == "mg_HydroHopper");
-		SetGameObjectActive(systemDefenderObject, forceAllGames || activeGameId == "mg_SystemDefender");
-		SetGameObjectActive(aquaGrabberObject, forceAllGames || activeGameId == "mg_AquaGrabber");
-		SetGameObjectActive(catchinWavesObject, forceAllGames || activeGameId == "mg_CatchinWaves");
-		SetGameObjectActive(thinIceObject, forceAllGames || activeGameId == "mg_ThinIce");
-		SetGameObjectActive(puffleScapeObject, forceAllGames || activeGameId == "mg_PuffleScape");
+		todaysGames = ClassicMinigameDoubleCoins.GetActiveGameIds();
+		SetGameObjectActive(beanCounterObject, todaysGames.Contains("mg_BeanCounter"));
+		SetGameObjectActive(iceFishingObject, todaysGames.Contains("mg_IceFishing"));
+		SetGameObjectActive(jetpackRebootObject, todaysGames.Contains("mg_JetpackReboot"));
+		SetGameObjectActive(puffleRoundupObject, todaysGames.Contains("mg_PuffleRoundup"));
+		SetGameObjectActive(pizzatronObject, todaysGames.Contains("mg_Pizzatron"));
+		SetGameObjectActive(smoothieSmashObject, todaysGames.Contains("mg_SmoothieSmash"));
+		SetGameObjectActive(sushiDropObject, todaysGames.Contains("mg_SushiDrop"));
+		SetGameObjectActive(puffleRescueObject, todaysGames.Contains("mg_PuffleRescue"));
+		SetGameObjectActive(hydroHopperObject, todaysGames.Contains("mg_HydroHopper"));
+		SetGameObjectActive(systemDefenderObject, todaysGames.Contains("mg_SystemDefender"));
+		SetGameObjectActive(aquaGrabberObject, todaysGames.Contains("mg_AquaGrabber"));
+		SetGameObjectActive(catchinWavesObject, todaysGames.Contains("mg_CatchinWaves"));
+		SetGameObjectActive(thinIceObject, todaysGames.Contains("mg_ThinIce"));
+		SetGameObjectActive(puffleScapeObject, todaysGames.Contains("mg_PuffleScape"));
 		m_nextUtcDay = utcDate.AddDays(1);
 	}
 
