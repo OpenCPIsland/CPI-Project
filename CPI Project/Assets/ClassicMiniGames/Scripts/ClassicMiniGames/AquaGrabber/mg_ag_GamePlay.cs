@@ -441,7 +441,7 @@ namespace AquaGrabber
 
 		public void AttachSmallItem(string _label)
 		{
-			mg_ag_Clip mg_ag_Clip = Mc.Attach(Sym(SG, "smallItem"), "smallItem", 1030);
+			mg_ag_Clip mg_ag_Clip = Mc.Attach(Prefabs.SmallItem, "smallItem", 1030);
 			if (mg_ag_Clip != null)
 			{
 				Goto(mg_ag_Clip.Child("art"), _label);
@@ -697,7 +697,7 @@ namespace AquaGrabber
 			{
 				BubbleN = 1;
 			}
-			mg_ag_Clip mg_ag_Clip = _container.Attach(Sym(SG, "bubble"), "bubble" + BubbleN, 200 + BubbleN);
+			mg_ag_Clip mg_ag_Clip = _container.Attach(Prefabs.Bubble, "bubble" + BubbleN, 200 + BubbleN);
 			if (mg_ag_Clip != null)
 			{
 				mg_ag_Clip.SetPosition(_x, _y);
@@ -727,40 +727,11 @@ namespace AquaGrabber
 			}
 		}
 
-		private void LoadMap(int _level)
+		private void LoadMap()
 		{
-			TextAsset textAsset = Resources.Load<TextAsset>(mg_ag_Constants.ART_ROOT + "mg_ag_l" + _level + "_map");
-			if (textAsset == null)
-			{
-				return;
-			}
-			string[] array = textAsset.text.Split('\n');
-			int num = 0;
-			mg_ag_TileRef[][][] array2 = new mg_ag_TileRef[3][][];
-			for (int i = 0; i < 3; i++)
-			{
-				string[] array3 = array[num++].Trim().Split(' ');
-				int num2 = int.Parse(array3[1]);
-				int num3 = int.Parse(array3[2]);
-				mg_ag_TileRef[][] array4 = new mg_ag_TileRef[num2][];
-				for (int j = 0; j < num2; j++)
-				{
-					string[] array5 = array[num++].Trim().Split(' ');
-					array4[j] = new mg_ag_TileRef[num3];
-					for (int k = 0; k < num3; k++)
-					{
-						mg_ag_TileRef mg_ag_TileRef = new mg_ag_TileRef();
-						mg_ag_TileRef.Link = int.Parse(array5[k]);
-						mg_ag_TileRef.Id = (num2 - 1 - j) * num3 + (num3 - 1 - k);
-						array4[j][k] = mg_ag_TileRef;
-					}
-				}
-				array2[i] = array4;
-			}
-			Resources.UnloadAsset(textAsset);
-			m_map = array2[0];
-			m_map2 = array2[1];
-			m_map3 = array2[2];
+			m_map = Level.Read(Level.Tiles, Level.Rows, Level.Columns, (float)TileSize);
+			m_map2 = Level.Read(Level.Hazards, Level.HazardRows, Level.HazardColumns, (float)TileSize2);
+			m_map3 = Level.Read(Level.Foreground, Level.Rows, Level.Columns, (float)TileSize);
 		}
 
 		private void BuildMaps()
@@ -853,55 +824,16 @@ namespace AquaGrabber
 			double num7 = Mc.Y * -1.0;
 			if (m_refreshTiles)
 			{
-				RefreshLayer(m_map, m_tilelist, TilesMc, "tile", TileSize, num6, num7, m_vistx, m_visty + 1, 100.625, true);
+				ShowTiles(m_map, m_tilelist, Int(num6 / TileSize), Int(num7 / TileSize), m_vistx, m_visty + 1);
 				int num8 = Int((num6 - 160.0) / TileSize2);
 				int num9 = Int(num7 / TileSize2);
 				if (num8 != m_currentX2 || num9 != m_currentY2)
 				{
-					foreach (mg_ag_TileRef item in m_tilelist2)
-					{
-						item.IsActive = false;
-					}
-					for (int i = num9; i < num9 + m_visty2; i++)
-					{
-						for (int j = num8; j < num8 + m_vistx2; j++)
-						{
-							m_currentY2 = num9;
-							m_currentX2 = num8;
-							mg_ag_TileRef mg_ag_TileRef = Cell(m_map2, i, j);
-							if (mg_ag_TileRef == null)
-							{
-								continue;
-							}
-							mg_ag_TileRef.IsActive = true;
-							if (mg_ag_TileRef.Mc == null || mg_ag_TileRef.Mc.Removed)
-							{
-								mg_ag_Clip mg_ag_Clip = HazardsMc.Attach(Sym(LevelLib, "hazard"), "t_" + i + "_" + j, mg_ag_TileRef.Id + 1);
-								if (mg_ag_Clip != null)
-								{
-									mg_ag_TileRef.Mc = mg_ag_Clip;
-									mg_ag_Clip.GotoAndStop(mg_ag_TileRef.Link);
-									mg_ag_Clip.SetPosition((double)j * TileSize2 - 0.5, (double)i * TileSize2 - 0.5);
-									mg_ag_Clip.SetScale(100.10415);
-									m_tilelist2.Add(mg_ag_TileRef);
-								}
-							}
-						}
-					}
-					for (int num10 = m_tilelist2.Count - 1; num10 >= 0; num10--)
-					{
-						if (!m_tilelist2[num10].IsActive)
-						{
-							if (m_tilelist2[num10].Mc != null)
-							{
-								m_tilelist2[num10].Mc.Remove();
-							}
-							m_tilelist2[num10].Mc = null;
-							m_tilelist2.RemoveAt(num10);
-						}
-					}
+					m_currentX2 = num8;
+					m_currentY2 = num9;
+					ShowTiles(m_map2, m_tilelist2, num8, num9, m_vistx2, m_visty2);
 				}
-				RefreshLayer(m_map3, m_tilelist3, FgMc, "fg", TileSize, num6, num7, m_vistx, m_visty + 1, 100.625, false);
+				ShowTiles(m_map3, m_tilelist3, Int(num6 / TileSize), Int(num7 / TileSize), m_vistx, m_visty + 1);
 			}
 		}
 
@@ -914,67 +846,37 @@ namespace AquaGrabber
 			return _map[_row][_col];
 		}
 
-		private void RefreshLayer(mg_ag_TileRef[][] _map, List<mg_ag_TileRef> _list, mg_ag_Clip _container, string _link, double _size, double _x, double _y, int _w, int _h, double _scale, bool _tiles)
+		private static void ShowTiles(mg_ag_TileRef[][] _map, List<mg_ag_TileRef> _shown, int _column, int _row, int _columns, int _rows)
 		{
-			int num = Int(_x / _size);
-			int num2 = Int(_y / _size);
-			foreach (mg_ag_TileRef item in _list)
+			foreach (mg_ag_TileRef item in _shown)
 			{
 				item.IsActive = false;
 			}
-			for (int i = num2; i < num2 + _h; i++)
+			for (int i = _row; i < _row + _rows; i++)
 			{
-				for (int j = num; j < num + _w; j++)
+				for (int j = _column; j < _column + _columns; j++)
 				{
 					mg_ag_TileRef mg_ag_TileRef = Cell(_map, i, j);
-					if (mg_ag_TileRef == null)
-					{
-						continue;
-					}
-					if (_tiles ? (mg_ag_TileRef.Link == 1 || mg_ag_TileRef.Link == 1400) : (mg_ag_TileRef.Link == 1))
+					if (mg_ag_TileRef == null || mg_ag_TileRef.Tile == null)
 					{
 						continue;
 					}
 					mg_ag_TileRef.IsActive = true;
-					if (mg_ag_TileRef.Mc == null || mg_ag_TileRef.Mc.Removed)
+					if (mg_ag_TileRef.Mc == null)
 					{
-						mg_ag_Clip mg_ag_Clip = _container.Attach(Sym(LevelLib, _link), "t_" + i + "_" + j, mg_ag_TileRef.Id + 1);
-						if (mg_ag_Clip != null)
-						{
-							mg_ag_TileRef.Mc = mg_ag_Clip;
-							mg_ag_Clip.GotoAndStop(mg_ag_TileRef.Link);
-							mg_ag_Clip.SetPosition((double)j * _size - 0.5, (double)i * _size - 0.5);
-							mg_ag_Clip.SetScale(_scale);
-							_list.Add(mg_ag_TileRef);
-						}
+						mg_ag_TileRef.Tile.SetPresent(true);
+						_shown.Add(mg_ag_TileRef);
 					}
 				}
 			}
-			for (int num3 = _list.Count - 1; num3 >= 0; num3--)
+			for (int num = _shown.Count - 1; num >= 0; num--)
 			{
-				if (!_list[num3].IsActive)
+				if (!_shown[num].IsActive)
 				{
-					if (_list[num3].Mc != null)
-					{
-						_list[num3].Mc.Remove();
-					}
-					_list[num3].Mc = null;
-					_list.RemoveAt(num3);
+					_shown[num].Tile.SetPresent(false);
+					_shown.RemoveAt(num);
 				}
 			}
-		}
-
-		public string LevelLib
-		{
-			get
-			{
-				return "l" + LevelNum;
-			}
-		}
-
-		public string MiscLib(string _name)
-		{
-			return ((LevelNum == 1) ? "m1_" : "m2_") + _name;
 		}
 
 		public bool HazardsHit(double _x, double _y)
@@ -1007,7 +909,7 @@ namespace AquaGrabber
 
 		private void GameSetup()
 		{
-			Sub = Mc.Attach(Sym(SG, "sub"), "sub", 4);
+			Sub = Mc.Attach(Prefabs.Sub, "sub", 4);
 			Sub.SetPosition(Playerx, Playery);
 			Mc.SetPosition(380.0 - Sub.X, 240.0 - Sub.Y);
 			m_currentY2 = int.MinValue;
@@ -1058,7 +960,7 @@ namespace AquaGrabber
 			Compressed = ChallengeMode[LevelNum] == 5;
 			if (ChallengeMode[LevelNum] == 4)
 			{
-				m_alarmClock = MyGame.Attach(Sym(SG, "alarm"), "alarmClock", 201);
+				m_alarmClock = MyGame.Attach(Prefabs.Alarm, "alarmClock", 201);
 				if (m_alarmClock != null)
 				{
 					m_alarmClock.SetPosition(760.0, 480.0);
@@ -1138,7 +1040,7 @@ namespace AquaGrabber
 				num -= 21;
 			}
 			Goto(Mc.Child("tinyBubble" + num), "pop");
-			mg_ag_Clip mg_ag_Clip = Mc.Attach(Sym(SG, "tinyBubble"), "tinyBubble" + TinyBubbleN, 1000 + TinyBubbleN);
+			mg_ag_Clip mg_ag_Clip = Mc.Attach(Prefabs.TinyBubble, "tinyBubble" + TinyBubbleN, 1000 + TinyBubbleN);
 			mg_ag_Bubble mg_ag_Bubble = (mg_ag_Clip != null) ? (mg_ag_Clip.Data as mg_ag_Bubble) : null;
 			if (mg_ag_Bubble == null)
 			{
@@ -1532,7 +1434,7 @@ namespace AquaGrabber
 							mg_ag_Part.Pickup = true;
 							mg_ag_Part.PauseMode = false;
 							Goto(mg_ag_Clip3.Child("art"), "wobble");
-							m_popuptxt = MyGame.Attach(Sym(SG, "ItemFoundpopup"), "popuptxt", 3003);
+							m_popuptxt = MyGame.Attach(Prefabs.ItemPopup, "popuptxt", 3003);
 							if (m_popuptxt != null)
 							{
 								m_popuptxt.SetPosition(7.0, 434.0);
@@ -1859,7 +1761,7 @@ namespace AquaGrabber
 				mg_ag_Clip mg_ag_Clip3 = Sub.Child("cabin");
 				if (mg_ag_Clip3 != null && mg_ag_Clip3.Visible)
 				{
-					mg_ag_Clip mg_ag_Clip4 = Mc.Attach(Sym(SG, "sub_cabin_evacuate"), "cabin", 3002);
+					mg_ag_Clip mg_ag_Clip4 = Mc.Attach(Prefabs.EscapeCabin, "cabin", 3002);
 					if (mg_ag_Clip4 != null)
 					{
 						mg_ag_Clip4.SetPosition(Sub.X + mg_ag_Clip3.X, Sub.Y + mg_ag_Clip3.Y);
@@ -2060,7 +1962,7 @@ namespace AquaGrabber
 							}
 							if (Treasure >= ShippartsNeeded)
 							{
-								mg_ag_Clip mg_ag_Clip4 = MyGame.Attach(Sym(SG, "allpartsfound"), "popuptxt2", 3004);
+								mg_ag_Clip mg_ag_Clip4 = MyGame.Attach(Prefabs.AllPartsFound, "popuptxt2", 3004);
 								DisableExit = true;
 								SoundAllowed = false;
 								if (mg_ag_Clip4 != null)
@@ -2212,7 +2114,7 @@ namespace AquaGrabber
 				if (mg_ag_Clip != null && (num < 2000.0 || num >= 50.0))
 				{
 					HelperOn = true;
-					Mc.Attach(Sym(SG, "helperArrow"), "helperArrow", 999);
+					Mc.Attach(Prefabs.HelperArrow, "helperArrow", 999);
 				}
 			}
 			if (!HelperOn)
@@ -2336,7 +2238,7 @@ namespace AquaGrabber
 			{
 				if (!m_splashPlaced && SubMotionY < -2.0)
 				{
-					mg_ag_Clip mg_ag_Clip3 = Mc.Attach(Sym(SG, "splash"), "splash", 100);
+					mg_ag_Clip mg_ag_Clip3 = Mc.Attach(Prefabs.Splash, "splash", 100);
 					if (mg_ag_Clip3 != null)
 					{
 						mg_ag_Clip3.SetPosition(Sub.X, Sub.Y + 26.0);
@@ -2356,8 +2258,7 @@ namespace AquaGrabber
 			{
 				return;
 			}
-			int currentFrame = _tile.CurrentFrame;
-			if (currentFrame < 2 || currentFrame > m_maxSurface)
+			if (_type < 2 || _type > m_maxSurface)
 			{
 				return;
 			}
@@ -2373,7 +2274,7 @@ namespace AquaGrabber
 			}
 			else if (_type > 1199)
 			{
-				_tile.GotoAndStop(1);
+				_tile.Visible = false;
 			}
 			else if (_type > 499)
 			{
@@ -2683,7 +2584,7 @@ namespace AquaGrabber
 				num -= 21;
 			}
 			Goto(Mc.Child("tinyBubble" + num), "pop");
-			mg_ag_Clip mg_ag_Clip = Mc.Attach(Sym(SG, "tinyBubble"), "tinyBubble" + TinyBubbleN, 1000 + TinyBubbleN);
+			mg_ag_Clip mg_ag_Clip = Mc.Attach(Prefabs.TinyBubble, "tinyBubble" + TinyBubbleN, 1000 + TinyBubbleN);
 			if (mg_ag_Clip != null)
 			{
 				mg_ag_Bubble mg_ag_Bubble = mg_ag_Clip.Data as mg_ag_Bubble;

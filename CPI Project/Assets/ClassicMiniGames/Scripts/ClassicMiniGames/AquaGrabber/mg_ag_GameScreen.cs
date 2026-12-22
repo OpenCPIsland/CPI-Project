@@ -15,19 +15,17 @@ namespace AquaGrabber
 
 		private const int MAX_STEPS = 4;
 
+		private mg_ag_ScreenView m_view;
+
 		private RectTransform m_stage;
 
 		private Camera m_camera;
-
-		private mg_ag_ScreenAssets m_assets;
 
 		private mg_ag_Audio m_audio;
 
 		private mg_ag_Game m_game;
 
 		private readonly mg_ag_Input m_input = new mg_ag_Input();
-
-		private GameObject m_touch;
 
 		private mg_ag_TouchControls m_touchControls;
 
@@ -63,46 +61,23 @@ namespace AquaGrabber
 		public override void LoadUI(Dictionary<string, string> propertyList = null)
 		{
 			base.LoadUI(propertyList);
-			m_assets = GetComponentInChildren<mg_ag_ScreenAssets>(true);
+			m_view = GetComponentInChildren<mg_ag_ScreenView>(true);
+			m_stage = m_view.Stage;
+			m_puffleToggle = m_view.PuffleToggle;
+			m_touchControls = m_view.Touch;
+			m_view.Game.gameObject.SetActive(false);
+			m_puffleToggle.SetVisible(false);
+			m_touchControls.gameObject.SetActive(mg_ag_Constants.IS_MOBILE);
 			Canvas componentInParent = GetComponentInParent<Canvas>();
 			if (componentInParent != null)
 			{
 				m_camera = (componentInParent.renderMode == RenderMode.ScreenSpaceOverlay) ? null : componentInParent.worldCamera;
 			}
-			RectTransform parent = (RectTransform)base.transform;
-			GameObject gameObject = new GameObject("mg_ag_Backdrop", typeof(RectTransform));
-			RectTransform rectTransform = (RectTransform)gameObject.transform;
-			rectTransform.SetParent(parent, false);
-			rectTransform.SetAsFirstSibling();
-			rectTransform.anchorMin = Vector2.zero;
-			rectTransform.anchorMax = Vector2.one;
-			rectTransform.offsetMin = Vector2.zero;
-			rectTransform.offsetMax = Vector2.zero;
-			Image image = gameObject.AddComponent<Image>();
-			image.color = Color.black;
-			image.raycastTarget = false;
-			GameObject gameObject2 = new GameObject("mg_ag_Stage", typeof(RectTransform));
-			m_stage = (RectTransform)gameObject2.transform;
-			m_stage.SetParent(parent, false);
-			m_stage.SetSiblingIndex(1);
-			m_stage.anchorMin = new Vector2(0.5f, 0.5f);
-			m_stage.anchorMax = new Vector2(0.5f, 0.5f);
-			m_stage.pivot = new Vector2(0f, 1f);
-			m_stage.sizeDelta = new Vector2(mg_ag_Constants.STAGE_W, mg_ag_Constants.STAGE_H);
-			gameObject2.AddComponent<RectMask2D>();
 			FitStage();
 			m_audio = new mg_ag_Audio();
 			mg_AquaGrabber active = MinigameManager.GetActive<mg_AquaGrabber>();
 			m_audio.Init(base.transform, (active != null) ? active.SoundBank : null);
-			mg_ag_Assets mg_ag_Assets = new mg_ag_Assets();
-			mg_ag_Assets.Screen = m_assets;
-			mg_ag_Assets.PenguinColor = PenguinColor();
-			mg_ag_Clip.Assets = mg_ag_Assets;
-			if (mg_ag_Constants.IS_MOBILE && m_assets != null && m_assets.TouchControls != null)
-			{
-				m_touch = Object.Instantiate(m_assets.TouchControls, base.transform, false);
-				m_touchControls = m_touch.GetComponent<mg_ag_TouchControls>();
-			}
+			mg_ag_Pic.AddMaterials = new mg_ag_AddMaterials(m_view.AddMaterial);
 			LoadChallenges();
 		}
 
@@ -117,20 +92,13 @@ namespace AquaGrabber
 			m_game.OnGameOver = OnGameOver;
 			m_game.ChallengeDone = (int _level, int _challenge) => m_challenges.Contains(_level * 10 + _challenge);
 			m_game.ChallengeCompleted = OnChallengeCompleted;
-			m_game.Start(m_stage);
+			m_game.Prefabs = m_view.Prefabs;
+			m_game.PenguinColor = PenguinColor();
+			m_view.Game.gameObject.SetActive(true);
+			m_game.Start(m_view.Game);
 			m_accumulator = 0.0;
-			GameObject prefab = Resources.Load<GameObject>(mg_ag_Constants.PUFFLE_TOGGLE);
-			if (prefab != null)
-			{
-				m_puffleToggle = Object.Instantiate(prefab, m_stage, false).GetComponent<mg_ag_PuffleToggle>();
-			}
-			if (m_puffleToggle != null)
-			{
-				m_puffleToggle.transform.SetAsLastSibling();
-				m_puffleToggle.Set(m_game.HasPuffle);
-				m_puffleToggle.OnChanged = OnPuffleToggle;
-				m_puffleToggle.SetVisible(false);
-			}
+			m_puffleToggle.Set(m_game.HasPuffle);
+			m_puffleToggle.OnChanged = OnPuffleToggle;
 		}
 
 		public override void UnloadUI()
@@ -147,16 +115,10 @@ namespace AquaGrabber
 				m_audio.Destroy();
 				m_audio = null;
 			}
-			if (m_puffleToggle != null)
+			if (mg_ag_Pic.AddMaterials != null)
 			{
-				Object.Destroy(m_puffleToggle.gameObject);
-				m_puffleToggle = null;
-			}
-			if (m_touch != null)
-			{
-				Object.Destroy(m_touch);
-				m_touch = null;
-				m_touchControls = null;
+				mg_ag_Pic.AddMaterials.Clear();
+				mg_ag_Pic.AddMaterials = null;
 			}
 			base.UnloadUI();
 		}
@@ -205,7 +167,7 @@ namespace AquaGrabber
 			}
 			if (!m_paused)
 			{
-				m_input.Update(m_stage, m_camera, (m_touch != null) ? m_touch.transform : null);
+				m_input.Update(m_stage, m_camera, mg_ag_Constants.IS_MOBILE ? m_touchControls.transform : null);
 				m_accumulator += Mathf.Min(Time.unscaledDeltaTime, 0.25f) * 1000.0;
 				int num = 0;
 				while (m_accumulator >= mg_ag_Constants.FRAME_MS && num < MAX_STEPS && !m_endPending)
@@ -229,7 +191,7 @@ namespace AquaGrabber
 
 		private void UpdateTouch()
 		{
-			if (m_touchControls != null)
+			if (mg_ag_Constants.IS_MOBILE)
 			{
 				bool flag = !m_paused && m_game.InGame();
 				if (m_touchVisible != flag)

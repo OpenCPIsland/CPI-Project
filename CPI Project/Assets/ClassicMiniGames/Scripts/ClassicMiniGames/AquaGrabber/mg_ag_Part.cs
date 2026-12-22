@@ -62,13 +62,19 @@ namespace AquaGrabber
 
 	internal sealed class mg_ag_TileRef
 	{
-		public int Id;
-
-		public int Link;
+		public int Link = 1;
 
 		public bool IsActive;
 
-		public mg_ag_Clip Mc;
+		public mg_ag_Clip Tile;
+
+		public mg_ag_Clip Mc
+		{
+			get
+			{
+				return (Tile != null && !Tile.Removed) ? Tile : null;
+			}
+		}
 	}
 
 	internal sealed class mg_ag_Bubble

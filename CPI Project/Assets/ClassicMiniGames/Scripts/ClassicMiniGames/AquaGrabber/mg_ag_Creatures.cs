@@ -874,10 +874,10 @@ namespace AquaGrabber
 				return;
 			}
 			mg_ag_Crater mg_ag_Crater = Crater(_crater);
-			string text = _crater.Sym.Lib.Name.Substring(3);
+			string text = _crater.Library.Substring(3);
 			if (text == "crater2b_1")
 			{
-				mg_ag_Clip mg_ag_Clip = Mc.Attach(Sym(SG, "bubble"), "bubble121", 121);
+				mg_ag_Clip mg_ag_Clip = Mc.Attach(Prefabs.Bubble, "bubble121", 121);
 				if (mg_ag_Clip != null)
 				{
 					mg_ag_Clip.SetPosition(_crater.X, _crater.Y + 100.0);
@@ -896,7 +896,7 @@ namespace AquaGrabber
 			{
 				BubbleN = 1;
 			}
-			mg_ag_Clip mg_ag_Clip2 = Mc.Attach(Sym(SG, "bubble"), "bubble" + BubbleN, 200 + BubbleN);
+			mg_ag_Clip mg_ag_Clip2 = Mc.Attach(Prefabs.Bubble, "bubble" + BubbleN, 200 + BubbleN);
 			if (mg_ag_Clip2 == null)
 			{
 				return;
@@ -3262,7 +3262,7 @@ namespace AquaGrabber
 				if (_g.DotN < 100)
 				{
 					_g.DotN++;
-					mg_ag_Clip mg_ag_Clip = _clip.Attach(Sym(MiscLib("grandpuffy_1"), "dot"), "dot" + _g.DotN, -_g.DotN);
+					mg_ag_Clip mg_ag_Clip = _clip.Attach(Prefabs.GrandPuffyDot, "dot" + _g.DotN, -_g.DotN);
 					if (mg_ag_Clip != null)
 					{
 						mg_ag_Dot mg_ag_Dot = new mg_ag_Dot();

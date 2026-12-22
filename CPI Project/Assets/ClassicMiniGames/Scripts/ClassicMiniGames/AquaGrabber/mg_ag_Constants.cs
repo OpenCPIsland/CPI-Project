@@ -12,15 +12,7 @@ namespace AquaGrabber
 
 		public const string SFX_PREFIX = "SFX_MG_AquaGrabber_";
 
-		public const string ART_ROOT = "AquaGrabber/Art/";
-
-		public const string FONT_ROOT = "AquaGrabber/Fonts/";
-
-		public const string ADD_MATERIAL = "AquaGrabber/mg_ag_UIAdd";
-
-		public const string PUFFLE_TOGGLE = "AquaGrabber/mg_ag_pf_PuffleToggle";
-
-		public const string PUFFLE_TOGGLE_SOUND = "SFX_MG_AquaGrabber_titlescreens_546";
+		public const string PUFFLE_TOGGLE_SOUND = "SFX_MG_AquaGrabber_Button";
 
 		public const int LOADING_TICKS = 192;
 

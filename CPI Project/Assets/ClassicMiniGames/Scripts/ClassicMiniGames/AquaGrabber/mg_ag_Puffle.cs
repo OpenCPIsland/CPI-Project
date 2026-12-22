@@ -91,7 +91,7 @@ namespace AquaGrabber
 
 		private void SetupPuffle()
 		{
-			m_puffle = Mc.Attach(Sym(PF, "puffle"), "puffle", 110);
+			m_puffle = Mc.Attach(Prefabs.Puffle, "puffle", 110);
 			if (m_puffle != null)
 			{
 				m_puffle.SetPosition(Sub.X, Sub.Y - 10.0);
@@ -189,7 +189,7 @@ namespace AquaGrabber
 				num -= 21;
 			}
 			Goto(Mc.Child("tinyBubble" + num), "pop");
-			mg_ag_Clip mg_ag_Clip = Mc.Attach(Sym(SG, "tinyBubble"), "tinyBubblep" + TinyBubbleN, 1000 + TinyBubbleN);
+			mg_ag_Clip mg_ag_Clip = Mc.Attach(Prefabs.TinyBubble, "tinyBubblep" + TinyBubbleN, 1000 + TinyBubbleN);
 			if (mg_ag_Clip == null)
 			{
 				return;

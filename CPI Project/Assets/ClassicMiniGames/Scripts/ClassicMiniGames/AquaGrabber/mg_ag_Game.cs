@@ -26,7 +26,9 @@ namespace AquaGrabber
 
 		public string Locale = "en";
 
-		private readonly Dictionary<string, mg_ag_Lib> m_libs = new Dictionary<string, mg_ag_Lib>();
+		public Color PenguinColor;
+
+		public mg_ag_PrefabSet Prefabs;
 
 		private mg_ag_Clip m_root;
 
@@ -95,128 +97,21 @@ namespace AquaGrabber
 
 		public bool SoundAllowed = true;
 
-		public mg_ag_Lib Lib(string _name)
-		{
-			mg_ag_Lib value;
-			if (!m_libs.TryGetValue(_name, out value))
-			{
-				value = mg_ag_Lib.Load(_name);
-				m_libs[_name] = value;
-			}
-			return value;
-		}
-
-		public mg_ag_Sym Sym(string _lib, string _link)
-		{
-			mg_ag_Lib mg_ag_Lib = Lib(_lib);
-			return (mg_ag_Lib != null) ? mg_ag_Lib.Sym(_link) : null;
-		}
-
-		public mg_ag_Sym Sym(string _lib, int _id)
-		{
-			mg_ag_Lib mg_ag_Lib = Lib(_lib);
-			return (mg_ag_Lib != null) ? mg_ag_Lib.Sym(_id) : null;
-		}
-
-		public void UnloadLib(string _name)
-		{
-			mg_ag_Lib value;
-			if (m_libs.TryGetValue(_name, out value))
-			{
-				if (value != null)
-				{
-					value.Unload();
-				}
-				m_libs.Remove(_name);
-			}
-		}
-
 		public void Destroy()
 		{
 			mg_ag_Clip.FrameScript = null;
 			mg_ag_Clip.FrameSound = null;
-			mg_ag_Clip.TextInit = null;
-			if (m_root != null)
-			{
-				m_root.Remove();
-				m_root = null;
-			}
-			foreach (mg_ag_Lib value in m_libs.Values)
-			{
-				if (value != null)
-				{
-					value.Unload();
-				}
-			}
-			m_libs.Clear();
+			mg_ag_Clip.Translate = null;
 		}
 
-		private static readonly Dictionary<int, string> TS_TEXTS = new Dictionary<int, string>
-		{
-			{ 495, "map_challenge_four" },
-			{ 484, "map_challenge_three" },
-			{ 292, "map_challenge_three" },
-			{ 303, "map_challenge_four" },
-			{ 335, "map_challenge_five" },
-			{ 256, "map_challenge_two" },
-			{ 237, "map_challenge_one" },
-			{ 394, "map_challenge_one" },
-			{ 410, "map_challenge_two" },
-			{ 524, "map_challenge_five" },
-			{ 154, "map_levelName_one" },
-			{ 158, "map_levelName_one" },
-			{ 167, "map_levelName_two" },
-			{ 172, "map_levelName_two" },
-			{ 729, "interface_startgame_content" },
-			{ 381, "interface_instructions_content" },
-			{ 555, "interface_startgame_content" },
-			{ 576, "interface_startgame_content" }
-		};
-
-		private static readonly Dictionary<string, string> NAMED_TEXTS = new Dictionary<string, string>
-		{
-			{ "move_txt", "instructions_move" },
-			{ "claw_txt", "instructions_claw" },
-			{ "net_txt", "instructions_net" },
-			{ "air_txt", "instructions_air" },
-			{ "move_content", "instructions_move_content" },
-			{ "claw_content", "instructions_claw_content" },
-			{ "net_content", "instructions_net_content" },
-			{ "air_content", "instructions_air_content" },
-			{ "stageclear_txt", "gameover_stageclear" },
-			{ "coinsearned_txt", "gameover_coinsearned" },
-			{ "gameover_txt", "gameover_txt" },
-			{ "quit_txt", "gameover_quit" },
-			{ "playagain_txt", "gameover_playagain" },
-			{ "challenge_txt", "bubble_arrow" }
-		};
-
-		private string OnTextInit(mg_ag_Lib _lib, int _id, string _name)
-		{
-			string value;
-			if (_lib.Name == TS && TS_TEXTS.TryGetValue(_id, out value))
-			{
-				return Text(value);
-			}
-			if (!string.IsNullOrEmpty(_name) && NAMED_TEXTS.TryGetValue(_name, out value))
-			{
-				return Text(value);
-			}
-			mg_ag_TextDef value2;
-			if (_lib.Texts.TryGetValue(_id, out value2) && value2.Var == "displaytxt" && _lib.Name == SG)
-			{
-				return Text("bubble_arrow");
-			}
-			return null;
-		}
-
-		public void Start(RectTransform _stage)
+		public void Start(mg_ag_Clip _root)
 		{
 			mg_ag_Clip.FrameScript = OnFrameScript;
 			mg_ag_Clip.FrameSound = OnFrameSound;
-			mg_ag_Clip.TextInit = OnTextInit;
-			m_root = mg_ag_Clip.Root(_stage);
-			MyGame = new mg_ag_Clip("myGame", m_root, Sym(SG, 0), 0);
+			mg_ag_Clip.Translate = Text;
+			m_root = _root;
+			m_root.BeginRoot();
+			MyGame = m_root;
 			MyGame.GotoAndStop("start");
 		}
 
@@ -235,6 +130,7 @@ namespace AquaGrabber
 			RunTimers();
 			UpdatePointer();
 			m_root.Tick();
+			m_root.Paint(Color.white, new Color(0f, 0f, 0f, 0f), PenguinColor);
 		}
 
 		private void RunTimers()
@@ -330,7 +226,7 @@ namespace AquaGrabber
 			while (queue.Count > 0)
 			{
 				mg_ag_Clip mg_ag_Clip = queue.Dequeue();
-				if (mg_ag_Clip.Text != null && mg_ag_Clip.TextDef != null && mg_ag_Clip.TextDef.Var == _var)
+				if (mg_ag_Clip.Text != null && mg_ag_Clip.Variable != null && mg_ag_Clip.Variable == _var)
 				{
 					mg_ag_Clip.SetText(_text);
 				}
@@ -404,9 +300,9 @@ namespace AquaGrabber
 				m_pressed = null;
 				if (pressed != null && pressed == mg_ag_Clip && !pressed.Removed)
 				{
-					if (pressed.Sym.ReleaseSound != null)
+					if (pressed.ReleaseSound != null)
 					{
-						PlaySound(pressed.Sym.ReleaseSound, 1, 100.0);
+						PlaySound(pressed.ReleaseSound, 1, 100.0);
 					}
 					Release(pressed);
 				}
@@ -471,29 +367,29 @@ namespace AquaGrabber
 			switch (_name)
 			{
 			case "sndTrapDoor":
-				return "SFX_MG_AquaGrabber_subgame_1";
+				return "SFX_MG_AquaGrabber_TrapDoor";
 			case "sndThrusterOne":
-				return "SFX_MG_AquaGrabber_subgame_2";
+				return "SFX_MG_AquaGrabber_ThrusterOne";
 			case "sndReplenishAir":
-				return "SFX_MG_AquaGrabber_subgame_3";
+				return "SFX_MG_AquaGrabber_ReplenishAir";
 			case "sndCowbell":
-				return "SFX_MG_AquaGrabber_subgame_4";
+				return "SFX_MG_AquaGrabber_Cowbell";
 			case "sndThrusterTwo":
-				return "SFX_MG_AquaGrabber_subgame_6";
+				return "SFX_MG_AquaGrabber_ThrusterTwo";
 			case "sndEjectPodAfter":
-				return "SFX_MG_AquaGrabber_subgame_7";
+				return "SFX_MG_AquaGrabber_EjectPodAfter";
 			case "sndEjectPodAction":
-				return "SFX_MG_AquaGrabber_subgame_8";
+				return "SFX_MG_AquaGrabber_EjectPod";
 			case "sndCrashSoft":
-				return "SFX_MG_AquaGrabber_subgame_9";
+				return "SFX_MG_AquaGrabber_CrashSoft";
 			case "sndCrashLoud":
-				return "SFX_MG_AquaGrabber_subgame_10";
+				return "SFX_MG_AquaGrabber_CrashLoud";
 			case "sndArmRetract":
-				return "SFX_MG_AquaGrabber_subgame_11";
+				return "SFX_MG_AquaGrabber_ArmRetract";
 			case "sndArmExtend":
-				return "SFX_MG_AquaGrabber_subgame_12";
+				return "SFX_MG_AquaGrabber_ArmExtend";
 			case "SNDbump":
-				return "SFX_MG_AquaGrabber_puffy_1_1";
+				return "SFX_MG_AquaGrabber_PufferBump";
 			default:
 				return null;
 			}
@@ -544,35 +440,30 @@ namespace AquaGrabber
 
 		private void OnFrameScript(mg_ag_Clip _clip)
 		{
-			mg_ag_Sym sym = _clip.Sym;
-			if (sym == null)
-			{
-				return;
-			}
-			string name = sym.Lib.Name;
+			string name = _clip.Library;
 			int currentFrame = _clip.CurrentFrame;
 			switch (name)
 			{
 			case SG:
-				SubgameScript(_clip, sym.Id, currentFrame);
+				SubgameScript(_clip, _clip.Id, currentFrame);
 				break;
 			case TS:
 				if (Title != null)
 				{
-					Title.Script(_clip, sym.Id, currentFrame);
+					Title.Script(_clip, _clip.Id, currentFrame);
 				}
 				break;
 			case "l1":
 			case "l2":
-				LevelScript(_clip, sym.Id, currentFrame);
+				LevelScript(_clip, _clip.Id, currentFrame);
 				break;
 			case PF:
-				PuffleScript(_clip, sym.Id, currentFrame);
+				PuffleScript(_clip, _clip.Id, currentFrame);
 				break;
 			default:
 				if (name.StartsWith("m1_") || name.StartsWith("m2_"))
 				{
-					MiscScript(_clip, name, sym.Id, currentFrame);
+					MiscScript(_clip, name, _clip.Id, currentFrame);
 				}
 				break;
 			}
@@ -600,11 +491,9 @@ namespace AquaGrabber
 						mg_ag_Clip.GotoAndStop((Coins > 100) ? 3 : ((Coins > 0) ? 2 : 1));
 					}
 				}
-				else if (_frame == 130)
-				{
-					SetVarText(_clip, "coinsfound", Coins.ToString());
-					SetVarText(_clip, "totalcoins", Coins.ToString());
-				}
+				break;
+			case 1282:
+				SetVarText(_clip, "coinsfound", Coins.ToString());
 				break;
 			case 1221:
 				_clip.Stop();
@@ -789,8 +678,8 @@ namespace AquaGrabber
 				_button.OnRelease(_button);
 				return;
 			}
-			string name = _button.Sym.Lib.Name;
-			int id = _button.Sym.Id;
+			string name = _button.Library;
+			int id = _button.Id;
 			if (name == SG)
 			{
 				switch (id)
@@ -913,7 +802,7 @@ namespace AquaGrabber
 
 		private void AttachHudbar()
 		{
-			Hudbar = MyGame.Attach(Sym(SG, "hudbar"), "hudbar", 200);
+			Hudbar = MyGame.Attach(Prefabs.HudBar, "hudbar", 200);
 			if (Hudbar != null)
 			{
 				Hudbar.SetPosition(0.0, mg_ag_Constants.HUD_Y);
@@ -924,9 +813,9 @@ namespace AquaGrabber
 
 		private void LoadTitle()
 		{
-			Art = MyGame.CreateEmpty("art", 101);
+			Art = MyGame.AttachDormant(Prefabs.TitleScreen, "art", 101);
 			Title = new mg_ag_Title(this, Art);
-			Art.Load(Sym(TS, 0));
+			Art.Begin();
 		}
 
 		private void HudTextSetup(mg_ag_Clip _clip)
@@ -953,7 +842,7 @@ namespace AquaGrabber
 			}
 			Hudbar.GotoAndStop("show");
 			mg_ag_Clip mg_ag_Clip = Hudbar.Child("art");
-			if (mg_ag_Clip != null && mg_ag_Clip.Sym != null && mg_ag_Clip.Sym.Id == 965)
+			if (mg_ag_Clip != null && mg_ag_Clip.Loaded && mg_ag_Clip.Id == 965)
 			{
 				if (mg_ag_Clip.CurrentFrame == 3 && mg_ag_Clip.OnEnterFrame == null)
 				{

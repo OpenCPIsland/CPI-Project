@@ -182,7 +182,7 @@ namespace AquaGrabber
 				mg_ag_Clip mg_ag_Clip = art.Child("title");
 				if (mg_ag_Clip != null)
 				{
-					mg_ag_Clip.Load(m_game.Sym("t_" + m_game.Locale, 0));
+					mg_ag_Clip.Attach(m_game.Prefabs.Title(m_game.Locale), "content", 0);
 				}
 			}
 			m_puffleNervous = false;
@@ -233,7 +233,7 @@ namespace AquaGrabber
 
 		public void Release(mg_ag_Clip _button)
 		{
-			if (_button.Sym.Id == 727)
+			if (_button.Id == 727)
 			{
 				InstructionsOff();
 			}
@@ -692,7 +692,7 @@ namespace AquaGrabber
 				mg_ag_Clip mg_ag_Clip3 = mg_ag_Clip.Find("title.movingTitle.titlesplash.title");
 				if (mg_ag_Clip3 != null)
 				{
-					mg_ag_Clip3.Load(m_game.Sym("t_" + m_game.Locale, 0));
+					mg_ag_Clip3.Attach(m_game.Prefabs.Title(m_game.Locale), "content", 0);
 				}
 			}
 			while (m_taskN > 1 && !Unlocked(m_taskN - 1))
@@ -757,7 +757,7 @@ namespace AquaGrabber
 				if (dotN < 100)
 				{
 					dotN++;
-					mg_ag_Clip mg_ag_Clip = c.Attach(m_game.Sym(mg_ag_Game.TS, "dotloading"), "dot" + dotN, -dotN);
+					mg_ag_Clip mg_ag_Clip = c.Attach(m_game.Prefabs.LoadingDot, "dot" + dotN, -dotN);
 					if (mg_ag_Clip != null)
 					{
 						mg_ag_Dot mg_ag_Dot = new mg_ag_Dot();
