@@ -76,10 +76,6 @@ namespace HydroHopper
 
 		private const int MAX_LIVES = 4;
 
-		private const int WAKE_COUNT = 30;
-
-		private const float WAKE_HIDDEN_Y = -3.9f;
-
 		private const int PATH_FRAMES = 41;
 
 		private const float ROPE_UNIT = 0.04f;
@@ -94,11 +90,7 @@ namespace HydroHopper
 
 		private readonly List<Transform> m_tubes = new List<Transform>();
 
-		private readonly Transform[] m_wake = new Transform[WAKE_COUNT + 1];
-
-		private readonly Vector2[] m_wakePrev = new Vector2[WAKE_COUNT + 1];
-
-		private readonly Vector2[] m_wakeCur = new Vector2[WAKE_COUNT + 1];
+		private mg_hh_Wake m_wake;
 
 		private GameObject m_game;
 
@@ -198,13 +190,6 @@ namespace HydroHopper
 			m_rope = Find(m_player, "rope");
 			m_crash = Find(m_gameRoot, "crash_mc");
 			m_crashArt = Find(m_crash, "art").GetComponent<Animator>();
-			Transform transform = Find(m_gameRoot, "wake");
-			for (int i = 1; i <= WAKE_COUNT; i++)
-			{
-				m_wake[i] = Find(transform, "wake" + i);
-				m_wakeCur[i] = new Vector2(m_wake[i].localPosition.x, m_wake[i].localPosition.y);
-				m_wakePrev[i] = m_wakeCur[i];
-			}
 			m_tubes.Clear();
 			foreach (Transform item in m_penguin.GetComponentsInChildren<Transform>(true))
 			{
@@ -225,9 +210,7 @@ namespace HydroHopper
 			m_input.Update();
 			UpdatePlayer();
 			UpdateRope();
-			UpdateWake();
-			System.Array.Copy(m_wakeCur, m_wakePrev, m_wakeCur.Length);
-			RenderWake(1f);
+			m_wake = new mg_hh_Wake(Find(m_gameRoot, "wake"), m_art.localPosition);
 			if (m_minigame.GameScreen != null)
 			{
 				m_minigame.GameScreen.ShowLives(true);
@@ -277,7 +260,7 @@ namespace HydroHopper
 			if (m_running)
 			{
 				UpdateRope();
-				RenderWake(m_clock / mg_hh_Constants.TICK);
+				m_wake.Update(m_art.localPosition, !m_isJumping, _deltaTime);
 			}
 		}
 
@@ -288,7 +271,6 @@ namespace HydroHopper
 			{
 				return;
 			}
-			UpdateWake();
 			UpdateHazards();
 			if (!m_running)
 			{
@@ -388,45 +370,6 @@ namespace HydroHopper
 			vector.z = 0f;
 			m_rope.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(vector.y, vector.x) * Mathf.Rad2Deg);
 			m_rope.localScale = new Vector3(vector.magnitude / ROPE_UNIT, ROPE_THICKNESS, 1f);
-		}
-
-		private void UpdateWake()
-		{
-			System.Array.Copy(m_wakeCur, m_wakePrev, m_wakeCur.Length);
-			Vector3 localPosition = m_art.localPosition;
-			m_wakeCur[1] = new Vector2(localPosition.x, m_isJumping ? -4f : localPosition.y);
-			for (int num = WAKE_COUNT; num > 1; num--)
-			{
-				Vector2 vector = (num == 2) ? m_wakeCur[1] : m_wakePrev[num - 1];
-				m_wakeCur[num] = new Vector2(vector.x, vector.y - 0.08f);
-			}
-		}
-
-		private void RenderWake(float _t)
-		{
-			_t = Mathf.Clamp01(_t);
-			for (int i = 1; i <= WAKE_COUNT; i++)
-			{
-				Vector2 vector = m_wakeCur[i];
-				if (i <= 2 && !m_isJumping)
-				{
-					Vector3 localPosition = m_art.localPosition;
-					vector = new Vector2(localPosition.x, localPosition.y - ((i == 2) ? 0.08f : 0f));
-				}
-				else if ((m_wakeCur[i].y < WAKE_HIDDEN_Y) == (m_wakePrev[i].y < WAKE_HIDDEN_Y))
-				{
-					vector = Vector2.Lerp(m_wakePrev[i], m_wakeCur[i], _t);
-				}
-				else if (m_wakeCur[i].y < WAKE_HIDDEN_Y)
-				{
-					vector = new Vector2(m_wakePrev[i].x, m_wakePrev[i].y - 0.08f * _t);
-				}
-				else
-				{
-					vector = new Vector2(m_wakeCur[i].x, m_wakeCur[i].y + 0.08f * (1f - _t));
-				}
-				m_wake[i].localPosition = new Vector3(vector.x, vector.y, m_wake[i].localPosition.z);
-			}
 		}
 
 		private void UpdateHazards()
@@ -588,6 +531,7 @@ namespace HydroHopper
 			if (!m_isCrashed && !m_isJumping)
 			{
 				m_minigame.PlaySFX(mg_hh_Constants.SFX_JUMP);
+				m_wake.Break(m_art.localPosition);
 				m_isJumping = true;
 				m_penguin.Play("Jump", 0, 0f);
 			}
