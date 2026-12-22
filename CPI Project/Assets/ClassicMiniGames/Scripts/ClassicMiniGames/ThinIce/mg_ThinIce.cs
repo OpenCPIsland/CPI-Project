@@ -2,23 +2,20 @@ using DevonLocalization.Core;
 using Disney.MobileNetwork;
 using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
-using UnityEngine;
 
 namespace ThinIce
 {
 	public class mg_ThinIce : Minigame
 	{
-		private mg_ti_Resources m_resources = new mg_ti_Resources();
+		private readonly mg_ti_Resources m_resources = new mg_ti_Resources();
 
-		internal mg_ti_Resources Resources
+		public mg_ti_GameLogic Logic
 		{
-			get
-			{
-				return m_resources;
-			}
+			get;
+			private set;
 		}
 
-		internal mg_ti_SoundBank SoundBank
+		public mg_ti_Audio Audio
 		{
 			get;
 			private set;
@@ -26,16 +23,16 @@ namespace ThinIce
 
 		private void Start()
 		{
-			m_resources.LoadResources();
 			SetMainCamera("mg_ti_MainCamera");
-			GameObject gameObject = m_resources.LoadSounds(base.transform);
-			SoundBank = (gameObject != null) ? gameObject.GetComponent<mg_ti_SoundBank>() : null;
+			m_resources.LoadResources();
+			Audio = m_resources.CreateSounds(base.transform);
+			Logic = m_resources.CreateGame(base.transform);
+			Logic.Init(base.MainCamera, Audio);
 			UIManager.Instance.OpenScreen("mg_ti_GameScreen", false, null, null);
 		}
 
 		private void OnDestroy()
 		{
-			m_resources.UnloadSounds();
 			m_resources.UnloadAllResources();
 		}
 
@@ -47,7 +44,7 @@ namespace ThinIce
 		{
 			if (Service.IsSet<Localizer>())
 			{
-				return Service.Get<Localizer>().GetTokenTranslation("Activity.MiniGames.ThinIce");
+				return Service.Get<Localizer>().GetTokenTranslation(mg_ti_Constants.TOKEN_NAME);
 			}
 			return "Thin Ice";
 		}

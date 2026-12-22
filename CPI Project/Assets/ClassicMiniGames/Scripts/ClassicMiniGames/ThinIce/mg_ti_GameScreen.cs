@@ -1,48 +1,33 @@
 using System.Collections.Generic;
-using DevonLocalization.Core;
-using Disney.MobileNetwork;
 using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace ThinIce
 {
 	public class mg_ti_GameScreen : MinigameScreen
 	{
-		private const int MAX_STEPS = 4;
+		private readonly bool[] m_held = new bool[4];
 
-		private const float TITLE_SCALE = 4f;
+		private mg_ti_ScreenView m_view;
 
-		private RectTransform m_stage;
+		private mg_ti_GameLogic m_logic;
 
-		private Camera m_camera;
-
-		private mg_ti_ScreenAssets m_assets;
+		private mg_ti_Maze m_maze;
 
 		private mg_ti_Audio m_audio;
 
-		private mg_ti_Game m_game;
+		private mg_ti_Input m_input;
 
-		private readonly mg_ti_Input m_input = new mg_ti_Input();
+		private mg_ti_Focus m_focus;
 
-		private GameObject m_touch;
+		private float m_accumulator;
 
-		private mg_ti_TouchControls m_touchControls;
-
-		private bool m_touchVisible;
-
-		private double m_accumulator;
-
-		private bool m_ended;
-
-		private bool m_endPending;
-
-		private bool m_menuPending;
+		private int m_coins;
 
 		private bool m_paused;
 
-		private int m_coins;
+		private bool m_ended;
 
 		public mg_ti_GameScreen()
 		{
@@ -52,267 +37,180 @@ namespace ThinIce
 		public override void LoadUI(Dictionary<string, string> propertyList = null)
 		{
 			base.LoadUI(propertyList);
-			m_assets = GetComponentInChildren<mg_ti_ScreenAssets>(true);
-			Canvas componentInParent = GetComponentInParent<Canvas>();
-			if (componentInParent != null)
-			{
-				m_camera = (componentInParent.renderMode == RenderMode.ScreenSpaceOverlay) ? null : componentInParent.worldCamera;
-			}
-			RectTransform parent = (RectTransform)base.transform;
-			GameObject gameObject = new GameObject("mg_ti_Backdrop", typeof(RectTransform));
-			RectTransform rectTransform = (RectTransform)gameObject.transform;
-			rectTransform.SetParent(parent, false);
-			rectTransform.SetAsFirstSibling();
-			rectTransform.anchorMin = Vector2.zero;
-			rectTransform.anchorMax = Vector2.one;
-			rectTransform.offsetMin = Vector2.zero;
-			rectTransform.offsetMax = Vector2.zero;
-			Image image = gameObject.AddComponent<Image>();
-			image.color = Color.black;
-			image.raycastTarget = false;
-			GameObject gameObject2 = new GameObject("mg_ti_Stage", typeof(RectTransform));
-			m_stage = (RectTransform)gameObject2.transform;
-			m_stage.SetParent(parent, false);
-			m_stage.SetSiblingIndex(1);
-			m_stage.anchorMin = new Vector2(0.5f, 0.5f);
-			m_stage.anchorMax = new Vector2(0.5f, 0.5f);
-			m_stage.pivot = new Vector2(0f, 1f);
-			m_stage.sizeDelta = new Vector2(mg_ti_Constants.STAGE_W, mg_ti_Constants.STAGE_H);
-			gameObject2.AddComponent<RectMask2D>();
-			FitStage();
-			m_audio = new mg_ti_Audio();
 			mg_ThinIce active = MinigameManager.GetActive<mg_ThinIce>();
-			m_audio.Init(base.transform, (active != null) ? active.SoundBank : null);
-			mg_ti_Assets mg_ti_Assets = new mg_ti_Assets();
-			mg_ti_Assets.Screen = m_assets;
-			mg_ti_Assets.PenguinColor = PenguinColor();
-			mg_ti_Clip.Assets = mg_ti_Assets;
-			if (mg_ti_Constants.IS_MOBILE && m_assets != null && m_assets.TouchControls != null)
-			{
-				m_touch = Object.Instantiate(m_assets.TouchControls, base.transform, false);
-				m_touchControls = m_touch.GetComponent<mg_ti_TouchControls>();
-				m_touchControls.SetVisible(false);
-			}
-			StartHost();
-		}
-
-		private void StartHost(mg_ti_Lib _lib = null)
-		{
-			m_game = new mg_ti_Game();
-			m_game.Input = m_input;
-			m_game.Audio = m_audio;
-			m_game.Translate = Translate;
-			m_game.OnGameOver = OnGameOver;
-			m_game.OnRoundOver = OnRoundOver;
-			m_game.OnTitle = ShowTitle;
-			m_game.Start(m_stage, _lib);
-			m_accumulator = 0.0;
+			m_logic = active.Logic;
+			m_maze = m_logic.Maze;
+			m_audio = active.Audio;
+			m_view = GetComponentInChildren<mg_ti_ScreenView>(true);
+			m_input = new mg_ti_Input();
+			m_focus = new mg_ti_Focus();
+			m_maze.Finished += OnMazeFinished;
+			m_view.TitleMenu.Played += StartGame;
+			m_view.EndMenu.Finished += FinishRound;
+			m_view.Hud.ResetPressed += m_maze.Restart;
+			m_view.ExitButton.onClick.AddListener(OnExit);
+			m_view.Fit();
+			m_view.ShowTitle();
+			m_audio.PlayMusic();
 		}
 
 		public override void UnloadUI()
 		{
-			m_input.ReleaseAll();
-			if (m_game != null)
+			if (m_maze != null)
 			{
-				m_game.Destroy();
-				m_game = null;
-			}
-			if (m_audio != null)
-			{
-				m_audio.Destroy();
-				m_audio = null;
-			}
-			if (m_touch != null)
-			{
-				Object.Destroy(m_touch);
-				m_touch = null;
-				m_touchControls = null;
+				m_maze.Finished -= OnMazeFinished;
 			}
 			base.UnloadUI();
 		}
 
-		private void FitStage()
-		{
-			if (m_stage == null)
-			{
-				return;
-			}
-			Rect rect = ((RectTransform)base.transform).rect;
-			if (!(rect.width <= 0f) && !(rect.height <= 0f))
-			{
-				float num = Mathf.Min(rect.width / mg_ti_Constants.STAGE_W, rect.height / mg_ti_Constants.STAGE_H);
-				m_stage.localScale = new Vector3(num, num, 1f);
-				m_stage.anchoredPosition = new Vector2((0f - mg_ti_Constants.STAGE_W) * num * 0.5f, mg_ti_Constants.STAGE_H * num * 0.5f);
-			}
-		}
-
 		private void Update()
 		{
-			FitStage();
-			if (m_game == null || m_ended)
+			if (m_view == null || m_ended)
 			{
 				return;
 			}
+			m_view.Fit();
 			bool flag = MinigameManager.IsPaused || UIManager.Instance.GetTopScreen() != this;
 			if (flag != m_paused)
 			{
-				m_paused = flag;
-				m_audio.SetPaused(flag);
-				if (flag)
-				{
-					m_input.ReleaseAll();
-				}
+				SetPaused(flag);
 			}
-			UpdateTouch();
-			if (!m_paused)
-			{
-				m_input.Update(m_stage, m_camera, m_touchControls);
-				m_accumulator += Mathf.Min(Time.unscaledDeltaTime, 0.25f) * 1000.0;
-				int num = 0;
-				while (m_accumulator >= mg_ti_Constants.FRAME_MS && num < MAX_STEPS && !m_endPending && !m_menuPending)
-				{
-					m_accumulator -= mg_ti_Constants.FRAME_MS;
-					m_game.Step();
-					num++;
-				}
-				if (num == MAX_STEPS)
-				{
-					m_accumulator = 0.0;
-				}
-				m_audio.Update();
-			}
-			if (m_menuPending)
-			{
-				m_menuPending = false;
-				m_input.ReleaseAll();
-				StartHost(m_game.Detach());
-				return;
-			}
-			if (m_endPending)
-			{
-				FinishGame();
-				return;
-			}
-		}
-
-		private void UpdateTouch()
-		{
-			if (m_touchControls != null)
-			{
-				bool flag = !m_paused && m_game.InGame() && m_input.Device != mg_ti_Input.DEVICE_PAD;
-				if (m_touchVisible != flag)
-				{
-					m_touchVisible = flag;
-					m_touchControls.SetVisible(flag);
-				}
-			}
-		}
-
-		private string Translate(string _id)
-		{
-			if (!Service.IsSet<Localizer>())
-			{
-				return null;
-			}
-			Localizer localizer = Service.Get<Localizer>();
-			if (m_input.Device != mg_ti_Input.DEVICE_MOUSE && _id == mg_ti_Constants.DEVICE_TOKEN)
-			{
-				string text = mg_ti_Constants.TOKEN_PREFIX + _id + (m_input.IsTouch ? mg_ti_Constants.MOBILE_SUFFIX : mg_ti_Constants.PAD_SUFFIX);
-				string tokenTranslation = localizer.GetTokenTranslation(text);
-				if (!string.IsNullOrEmpty(tokenTranslation) && tokenTranslation != text)
-				{
-					return tokenTranslation;
-				}
-			}
-			string text2 = mg_ti_Constants.TOKEN_PREFIX + _id;
-			string tokenTranslation2 = localizer.GetTokenTranslation(text2);
-			if (!string.IsNullOrEmpty(tokenTranslation2) && tokenTranslation2 != text2)
-			{
-				return tokenTranslation2;
-			}
-			return null;
-		}
-
-		private static Color PenguinColor()
-		{
-			if (MinigameManager.Instance == null)
-			{
-				return new Color(0f, 0.2f, 0.4f, 1f);
-			}
-			Color penguinColor = MinigameManager.Instance.GetPenguinColor();
-			penguinColor.a = 1f;
-			return penguinColor;
-		}
-
-		private void ShowTitle(mg_ti_Clip _clip)
-		{
-			string text = "en";
-			Vector2 vector = Vector2.zero;
-			if (Service.IsSet<Localizer>())
-			{
-				switch (Service.Get<Localizer>().Language)
-				{
-				case DevonLocalization.Core.Language.pt_BR:
-					text = "pt";
-					vector = new Vector2(-27f, 20f);
-					break;
-				case DevonLocalization.Core.Language.fr_FR:
-					text = "fr";
-					vector = new Vector2(-52.8f, 6.2f);
-					break;
-				case DevonLocalization.Core.Language.es_LA:
-					text = "es";
-					vector = new Vector2(-1f, 4.85f);
-					break;
-				}
-			}
-			Texture2D texture2D = Resources.Load<Texture2D>(mg_ti_Constants.TITLE_ROOT + text);
-			if (_clip == null || texture2D == null)
+			if (flag)
 			{
 				return;
 			}
-			GameObject gameObject = new GameObject("mg_ti_Title", typeof(RectTransform));
-			RectTransform rectTransform = (RectTransform)gameObject.transform;
-			rectTransform.SetParent(_clip.Rect, false);
-			rectTransform.anchorMin = new Vector2(0f, 1f);
-			rectTransform.anchorMax = new Vector2(0f, 1f);
-			rectTransform.pivot = new Vector2(0f, 1f);
-			rectTransform.anchoredPosition = vector;
-			rectTransform.sizeDelta = new Vector2(texture2D.width, texture2D.height) / TITLE_SCALE;
-			RawImage rawImage = gameObject.AddComponent<RawImage>();
-			rawImage.texture = texture2D;
-			rawImage.raycastTarget = false;
+			m_input.Update();
+			m_view.TitleMenu.SetDevice(m_input.Device);
+			m_view.Touch.Visible = Application.isMobilePlatform && m_maze.Running && m_input.Device != mg_ti_EDevice.Pad;
+			ReadScreenControls();
+			if (m_input.Exit || (m_input.Cancel && m_view.TitleMenu.InstructionsOpen && m_view.TitleMenu.Page.CancelButton == null))
+			{
+				OnExit();
+				return;
+			}
+			m_focus.Update(m_view.TopPanel(), m_input);
+			if (m_maze.Running)
+			{
+				UpdateMaze();
+			}
+			for (int i = 0; i < m_view.Arrows.Length; i++)
+			{
+				m_view.Arrows[i].Light(m_input.IsHeld(i));
+			}
+			if (!m_maze.Running)
+			{
+				m_input.EndStep();
+			}
 		}
 
-		private void OnGameOver(int _coins)
+		private void ReadScreenControls()
 		{
-			if (m_ended || m_endPending)
+			for (int i = 0; i < m_held.Length; i++)
+			{
+				if (m_view.Arrows[i].Held || m_view.Touch.Pressed(i))
+				{
+					m_input.Hold(i);
+				}
+			}
+			if (!m_view.SteerArea.Held)
 			{
 				return;
 			}
-			m_coins += Mathf.Max(0, _coins);
-			m_endPending = true;
+			Vector2 vector = m_logic.ScreenToWorld(m_view.SteerArea.ScreenPosition) - m_maze.PlayerPosition;
+			if (Mathf.RoundToInt(vector.x) != 0 || Mathf.RoundToInt(vector.y) != 0)
+			{
+				if (Mathf.Abs(vector.x) > Mathf.Abs(vector.y))
+				{
+					m_input.Hold((vector.x > 0f) ? mg_ti_Input.RIGHT : mg_ti_Input.LEFT);
+				}
+				else
+				{
+					m_input.Hold((vector.y > 0f) ? mg_ti_Input.UP : mg_ti_Input.DOWN);
+				}
+			}
 		}
 
-		private void OnRoundOver(int _coins)
+		private void UpdateMaze()
 		{
-			if (m_ended || m_endPending || m_menuPending)
+			if (m_input.Reset)
+			{
+				m_audio.Play(mg_ti_ESound.Reset);
+				m_maze.Restart();
+			}
+			m_accumulator = Mathf.Min(m_accumulator + Time.unscaledDeltaTime, mg_ti_Constants.STEP * mg_ti_Constants.MAX_STEPS);
+			while (m_accumulator >= mg_ti_Constants.STEP && m_maze.Running)
+			{
+				m_accumulator -= mg_ti_Constants.STEP;
+				for (int i = 0; i < m_held.Length; i++)
+				{
+					m_held[i] = m_input.IsHeld(i);
+				}
+				m_maze.Step(m_held);
+				m_input.EndStep();
+			}
+			m_view.Hud.Show(m_maze);
+		}
+
+		private void StartGame()
+		{
+			m_accumulator = 0f;
+			m_view.ShowGame();
+			m_maze.StartGame();
+			m_view.Hud.Show(m_maze);
+		}
+
+		private void OnMazeFinished()
+		{
+			m_view.ShowEnd(m_maze);
+		}
+
+		private void FinishRound()
+		{
+			m_coins += m_maze.Coins;
+			m_view.ShowTitle();
+		}
+
+		private void OnExit()
+		{
+			if (m_view.TitleMenu.InstructionsOpen)
+			{
+				m_view.TitleMenu.ShowPage(0);
+				return;
+			}
+			if (m_maze.Running || m_view.EndMenu.IsOpen)
+			{
+				m_coins += m_maze.Coins;
+			}
+			EndGame();
+		}
+
+		private void SetPaused(bool _paused)
+		{
+			m_paused = _paused;
+			m_audio.SetPaused(_paused);
+			SetPaused(m_logic, _paused);
+			SetPaused(m_view, _paused);
+		}
+
+		private static void SetPaused(Component _root, bool _paused)
+		{
+			foreach (Animator animator in _root.GetComponentsInChildren<Animator>(true))
+			{
+				animator.speed = _paused ? 0f : 1f;
+			}
+		}
+
+		private void EndGame()
+		{
+			if (m_ended)
 			{
 				return;
 			}
-			m_coins += Mathf.Max(0, _coins);
-			m_menuPending = true;
-		}
-
-		private void FinishGame()
-		{
-			m_endPending = false;
 			m_ended = true;
-			m_input.ReleaseAll();
-			if (m_audio != null)
+			m_audio.StopAll();
+			if (m_maze.Running)
 			{
-				m_audio.StopAll();
-				m_audio.StopMusic();
+				m_maze.EndGame();
 			}
 			Minigame active = MinigameManager.GetActive();
 			if (active != null)

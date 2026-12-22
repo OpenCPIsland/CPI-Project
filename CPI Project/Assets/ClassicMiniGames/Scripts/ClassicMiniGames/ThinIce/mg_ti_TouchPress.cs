@@ -1,10 +1,17 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace ThinIce
 {
-	public class mg_ti_TouchPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+	public class mg_ti_TouchPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
 	{
+		public Image Image;
+
+		public Sprite Normal;
+
+		public Sprite Down;
+
 		public bool Pressed
 		{
 			get;
@@ -13,17 +20,36 @@ namespace ThinIce
 
 		public void OnPointerDown(PointerEventData _eventData)
 		{
-			Pressed = true;
+			SetPressed(true);
 		}
 
 		public void OnPointerUp(PointerEventData _eventData)
 		{
-			Pressed = false;
+			SetPressed(false);
+		}
+
+		public void OnPointerEnter(PointerEventData _eventData)
+		{
+			if (_eventData.eligibleForClick && _eventData.pointerPress == null)
+			{
+				SetPressed(true);
+			}
+		}
+
+		public void OnPointerExit(PointerEventData _eventData)
+		{
+			SetPressed(false);
 		}
 
 		private void OnDisable()
 		{
-			Pressed = false;
+			SetPressed(false);
+		}
+
+		private void SetPressed(bool _pressed)
+		{
+			Pressed = _pressed;
+			Image.sprite = _pressed ? Down : Normal;
 		}
 	}
 }

@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
@@ -8,12 +6,6 @@ namespace ThinIce
 {
 	internal class mg_ti_Input
 	{
-		public const int DEVICE_MOUSE = 0;
-
-		public const int DEVICE_TOUCH = 1;
-
-		public const int DEVICE_PAD = 2;
-
 		public const int UP = 0;
 
 		public const int DOWN = 1;
@@ -22,175 +14,89 @@ namespace ThinIce
 
 		public const int RIGHT = 3;
 
-		private static readonly List<RaycastResult> m_raycastResults = new List<RaycastResult>();
+		private const float MOUSE_MOVE = 4f;
 
 		private readonly bool[] m_directions = new bool[4];
 
-		private readonly bool[] m_directionLatch = new bool[4];
-
-		private mg_ti_TouchControls m_controls;
-
-		private int m_touchId = -1;
-
-		private Vector2 m_pointer;
-
-		private bool m_hasPointer;
-
-		private bool m_down;
-
-		private bool m_downLatch;
-
-		private bool m_submit;
-
-		private bool m_cancel;
-
-		private bool m_exit;
-
-		private bool m_reset;
-
-		private Vector2 m_navigation;
+		private readonly bool[] m_latched = new bool[4];
 
 		private Vector2 m_lastNavigation;
 
-		private float m_navigationTime;
+		private float m_repeat;
 
-		public int Device
+		public mg_ti_EDevice Device
 		{
 			get;
 			private set;
 		}
 
-		public bool IsTouch
+		public Vector2 Navigation
 		{
-			get
-			{
-				return Device == DEVICE_TOUCH;
-			}
+			get;
+			private set;
 		}
 
-		public double PointerX
+		public bool Submit
 		{
-			get
-			{
-				return m_pointer.x;
-			}
+			get;
+			private set;
 		}
 
-		public double PointerY
+		public bool Cancel
 		{
-			get
-			{
-				return m_pointer.y;
-			}
+			get;
+			private set;
 		}
 
-		public bool HasPointer
+		public bool Exit
 		{
-			get
-			{
-				return m_hasPointer;
-			}
+			get;
+			private set;
 		}
 
-		public bool PointerDown
+		public bool Reset
 		{
-			get
-			{
-				return m_down || m_downLatch;
-			}
+			get;
+			private set;
 		}
 
 		public mg_ti_Input()
 		{
-			Device = mg_ti_Constants.IS_MOBILE ? DEVICE_TOUCH : DEVICE_MOUSE;
+			Device = Application.isMobilePlatform ? mg_ti_EDevice.Touch : mg_ti_EDevice.Mouse;
 		}
 
-		public bool Direction(int _direction)
+		public void Update()
 		{
-			return m_directions[_direction] || m_directionLatch[_direction];
+			Submit = false;
+			Cancel = false;
+			Exit = false;
+			Reset = false;
+			Navigation = Vector2.zero;
+			for (int i = 0; i < m_directions.Length; i++)
+			{
+				m_directions[i] = false;
+			}
+			ReadKeyboard();
+			ReadPads();
+			ReadPointers();
+		}
+
+		public void Hold(int _direction)
+		{
+			m_directions[_direction] = true;
+			m_latched[_direction] = true;
+		}
+
+		public bool IsHeld(int _direction)
+		{
+			return m_directions[_direction] || m_latched[_direction];
 		}
 
 		public void EndStep()
 		{
-			m_downLatch = false;
-			for (int i = 0; i < m_directionLatch.Length; i++)
+			for (int i = 0; i < m_latched.Length; i++)
 			{
-				m_directionLatch[i] = false;
-			}
-		}
-
-		public bool TakeSubmit()
-		{
-			return Take(ref m_submit);
-		}
-
-		public bool TakeCancel()
-		{
-			return Take(ref m_cancel);
-		}
-
-		public bool TakeExit()
-		{
-			return Take(ref m_exit);
-		}
-
-		public bool TakeReset()
-		{
-			return Take(ref m_reset);
-		}
-
-		private static bool Take(ref bool _flag)
-		{
-			bool result = _flag;
-			_flag = false;
-			return result;
-		}
-
-		public Vector2 TakeNavigation()
-		{
-			Vector2 navigation = m_navigation;
-			m_navigation = Vector2.zero;
-			return navigation;
-		}
-
-		public void ReleaseAll()
-		{
-			for (int i = 0; i < m_directions.Length; i++)
-			{
-				m_directions[i] = false;
-				m_directionLatch[i] = false;
-			}
-			m_down = false;
-			m_downLatch = false;
-			m_submit = false;
-			m_cancel = false;
-			m_exit = false;
-			m_reset = false;
-			m_navigation = Vector2.zero;
-			m_touchId = -1;
-		}
-
-		public void Update(RectTransform _stage, Camera _camera, mg_ti_TouchControls _controls)
-		{
-			m_controls = _controls;
-			for (int i = 0; i < m_directions.Length; i++)
-			{
-				m_directions[i] = m_controls != null && m_controls.Pressed(i);
-			}
-			ReadKeyboard();
-			ReadGamepads();
-			bool down = m_down;
-			if (!ReadTouch(_stage, _camera))
-			{
-				ReadMouse(_stage, _camera);
-			}
-			if (m_down && !down)
-			{
-				m_downLatch = true;
-			}
-			for (int j = 0; j < m_directions.Length; j++)
-			{
-				m_directionLatch[j] |= m_directions[j];
+				m_latched[i] = false;
 			}
 		}
 
@@ -201,14 +107,26 @@ namespace ThinIce
 			{
 				return;
 			}
-			m_directions[UP] |= current.upArrowKey.isPressed || current.wKey.isPressed;
-			m_directions[DOWN] |= current.downArrowKey.isPressed || current.sKey.isPressed;
-			m_directions[LEFT] |= current.leftArrowKey.isPressed || current.aKey.isPressed;
-			m_directions[RIGHT] |= current.rightArrowKey.isPressed || current.dKey.isPressed;
-			m_reset |= current.rKey.wasPressedThisFrame;
+			Hold(UP, current.upArrowKey, current.wKey);
+			Hold(DOWN, current.downArrowKey, current.sKey);
+			Hold(LEFT, current.leftArrowKey, current.aKey);
+			Hold(RIGHT, current.rightArrowKey, current.dKey);
+			Reset |= current.rKey.wasPressedThisFrame;
+			if (current.anyKey.isPressed)
+			{
+				Device = mg_ti_EDevice.Mouse;
+			}
 		}
 
-		private void ReadGamepads()
+		private void Hold(int _direction, KeyControl _key, KeyControl _otherKey)
+		{
+			if (_key.isPressed || _otherKey.isPressed)
+			{
+				Hold(_direction);
+			}
+		}
+
+		private void ReadPads()
 		{
 			bool flag = false;
 			Vector2 vector = Vector2.zero;
@@ -224,166 +142,51 @@ namespace ThinIce
 				{
 					vector = vector3;
 				}
-				m_submit |= item.buttonSouth.wasPressedThisFrame || item.startButton.wasPressedThisFrame;
-				m_cancel |= item.buttonEast.wasPressedThisFrame;
-				m_exit |= item.selectButton.wasPressedThisFrame;
-				m_reset |= item.buttonNorth.wasPressedThisFrame || item.buttonWest.wasPressedThisFrame;
+				Submit |= item.buttonSouth.wasPressedThisFrame || item.startButton.wasPressedThisFrame;
+				Cancel |= item.buttonEast.wasPressedThisFrame;
+				Exit |= item.selectButton.wasPressedThisFrame;
+				Reset |= item.buttonNorth.wasPressedThisFrame || item.buttonWest.wasPressedThisFrame;
 				flag |= item.buttonSouth.isPressed || item.buttonEast.isPressed || item.buttonNorth.isPressed || item.buttonWest.isPressed || item.startButton.isPressed || item.selectButton.isPressed;
 			}
 			if (vector != Vector2.zero)
 			{
 				flag = true;
-				if (Mathf.Abs(vector.x) > Mathf.Abs(vector.y))
+				vector = ((Mathf.Abs(vector.x) > Mathf.Abs(vector.y)) ? new Vector2(Mathf.Sign(vector.x), 0f) : new Vector2(0f, Mathf.Sign(vector.y)));
+				if (vector.x != 0f)
 				{
-					m_directions[(vector.x > 0f) ? RIGHT : LEFT] = true;
+					Hold((vector.x > 0f) ? RIGHT : LEFT);
 				}
 				else
 				{
-					m_directions[(vector.y > 0f) ? UP : DOWN] = true;
+					Hold((vector.y > 0f) ? UP : DOWN);
 				}
 			}
 			if (flag)
 			{
-				Device = DEVICE_PAD;
+				Device = mg_ti_EDevice.Pad;
 			}
-			UpdateNavigation(vector);
-		}
-
-		private void UpdateNavigation(Vector2 _direction)
-		{
-			Vector2 vector = Vector2.zero;
-			if (_direction != Vector2.zero)
+			m_repeat -= Time.unscaledDeltaTime;
+			if (vector != m_lastNavigation || (vector != Vector2.zero && m_repeat <= 0f))
 			{
-				vector = ((Mathf.Abs(_direction.x) > Mathf.Abs(_direction.y)) ? new Vector2(Mathf.Sign(_direction.x), 0f) : new Vector2(0f, 0f - Mathf.Sign(_direction.y)));
-			}
-			m_navigationTime -= Time.unscaledDeltaTime;
-			if (vector != m_lastNavigation || (vector != Vector2.zero && m_navigationTime <= 0f))
-			{
+				Navigation = vector;
 				m_lastNavigation = vector;
-				m_navigationTime = mg_ti_Constants.NAV_REPEAT;
-				if (vector != Vector2.zero)
-				{
-					m_navigation = vector;
-				}
+				m_repeat = mg_ti_Constants.NAV_REPEAT;
 			}
 		}
 
-		private bool MovePointer(RectTransform _stage, Camera _camera, Vector2 _position)
-		{
-			Vector2 localPoint;
-			if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_stage, _position, _camera, out localPoint))
-			{
-				return false;
-			}
-			localPoint.y = 0f - localPoint.y;
-			m_pointer = localPoint;
-			m_hasPointer = true;
-			return true;
-		}
-
-		private void ReadMouse(RectTransform _stage, Camera _camera)
-		{
-			Pen current = Pen.current;
-			Mouse current2 = Mouse.current;
-			Vector2 position;
-			bool flag;
-			if (current != null && current.inRange.isPressed)
-			{
-				position = current.position.ReadValue();
-				flag = current.tip.isPressed;
-			}
-			else
-			{
-				if (current2 == null)
-				{
-					m_down = false;
-					return;
-				}
-				position = current2.position.ReadValue();
-				flag = current2.leftButton.isPressed;
-			}
-			Vector2 pointer = m_pointer;
-			bool hasPointer = m_hasPointer;
-			if (position.x < 0f || position.y < 0f || position.x > (float)Screen.width || position.y > (float)Screen.height || !MovePointer(_stage, _camera, position))
-			{
-				m_down = false;
-				return;
-			}
-			if (Device != DEVICE_MOUSE && (flag || (hasPointer && (m_pointer - pointer).sqrMagnitude > 9f)))
-			{
-				Device = DEVICE_MOUSE;
-			}
-			m_down = flag;
-		}
-
-		private bool ReadTouch(RectTransform _stage, Camera _camera)
+		private void ReadPointers()
 		{
 			Touchscreen current = Touchscreen.current;
-			if (current == null)
+			if (current != null && current.primaryTouch.press.isPressed)
 			{
-				return false;
+				Device = mg_ti_EDevice.Touch;
+				return;
 			}
-			TouchControl touchControl = null;
-			bool flag = false;
-			foreach (TouchControl touch in current.touches)
+			Mouse current2 = Mouse.current;
+			if (current2 != null && !Application.isMobilePlatform && (current2.leftButton.wasPressedThisFrame || current2.delta.ReadValue().sqrMagnitude > MOUSE_MOVE))
 			{
-				bool isPressed = touch.press.isPressed;
-				flag |= isPressed;
-				int num = touch.touchId.ReadValue();
-				if (m_touchId == -1 && touch.press.wasPressedThisFrame && !OverControls(touch.position.ReadValue()))
-				{
-					m_touchId = num;
-				}
-				if (num == m_touchId && m_touchId != -1)
-				{
-					touchControl = touch;
-				}
+				Device = mg_ti_EDevice.Mouse;
 			}
-			if (flag)
-			{
-				Device = DEVICE_TOUCH;
-			}
-			if (touchControl == null)
-			{
-				m_touchId = -1;
-				if (IsTouch)
-				{
-					m_down = false;
-				}
-				return flag || (IsTouch && Mouse.current == null);
-			}
-			Device = DEVICE_TOUCH;
-			MovePointer(_stage, _camera, touchControl.position.ReadValue());
-			m_down = touchControl.press.isPressed;
-			if (!m_down)
-			{
-				m_touchId = -1;
-			}
-			return true;
-		}
-
-		private bool OverControls(Vector2 _position)
-		{
-			EventSystem current = EventSystem.current;
-			if (m_controls == null || !m_controls.Visible || current == null)
-			{
-				return false;
-			}
-			PointerEventData pointerEventData = new PointerEventData(current);
-			pointerEventData.position = _position;
-			m_raycastResults.Clear();
-			current.RaycastAll(pointerEventData, m_raycastResults);
-			bool result = false;
-			foreach (RaycastResult raycastResult in m_raycastResults)
-			{
-				if (raycastResult.gameObject != null && raycastResult.gameObject.transform.IsChildOf(m_controls.transform))
-				{
-					result = true;
-					break;
-				}
-			}
-			m_raycastResults.Clear();
-			return result;
 		}
 	}
 }
