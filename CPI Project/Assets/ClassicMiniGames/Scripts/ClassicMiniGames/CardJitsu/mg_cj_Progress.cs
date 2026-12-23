@@ -9,6 +9,8 @@ namespace CardJitsu
 
 		private const string MATCHES_ID = "mg_CardJitsuMatches";
 
+		private const string DAYS_ID = "mg_CardJitsuDays";
+
 		private const int CARD_GROUP = 200;
 
 		private const int MATCH_GROUP = 250;
@@ -16,6 +18,10 @@ namespace CardJitsu
 		private const int DOUBLE_XP = MATCH_GROUP * 2;
 
 		private const int WIPE = MATCH_GROUP * 4;
+
+		private const int DAILY = MATCH_GROUP * 6;
+
+		private const int DAY_GROUP = 250;
 
 		private const int CARD_SLOTS = 50;
 
@@ -52,6 +58,8 @@ namespace CardJitsu
 
 		private bool m_saveLoaded;
 
+		private int m_lastDay = -1;
+
 		private bool m_wipeWaiting;
 
 		private float m_retryTime;
@@ -69,7 +77,7 @@ namespace CardJitsu
 			get
 			{
 				int num = m_config.DoubleDayMultiplier - 1;
-				return (m_record.Wins + m_record.DoubleXpWins * num) * m_config.XpWin + (m_record.Losses + m_record.DoubleXpLosses * num) * m_config.XpLoss;
+				return (m_record.Wins + m_record.DoubleXpWins * num) * m_config.XpWin + (m_record.Losses + m_record.DoubleXpLosses * num) * m_config.XpLoss + m_record.DailyVisits * m_config.XpDaily;
 			}
 		}
 
@@ -117,7 +125,31 @@ namespace CardJitsu
 		{
 			get
 			{
-				return m_record.Wins + m_record.Losses > 0 || m_owned.Count > m_cards.StarterDeck.Length;
+				return Xp > 0 || m_owned.Count > m_cards.StarterDeck.Length;
+			}
+		}
+
+		public bool HasDailyReward
+		{
+			get
+			{
+				return m_saveLoaded && Today > m_lastDay;
+			}
+		}
+
+		public bool HasDailyTime
+		{
+			get
+			{
+				return m_saveLoaded;
+			}
+		}
+
+		private static int Today
+		{
+			get
+			{
+				return System.Math.Max(0, (System.DateTime.UtcNow.Date - mg_cj_Constants.FIRST_DAY).Days);
 			}
 		}
 
@@ -177,11 +209,31 @@ namespace CardJitsu
 
 		public mg_cj_LevelReward FinishMatch(bool _won, bool _doubleXp)
 		{
+			mg_cj_LevelReward reward = StartReward((_won ? m_config.XpWin : m_config.XpLoss) * (_doubleXp ? m_config.DoubleDayMultiplier : 1));
+			SaveMatch(_won, _doubleXp);
+			FinishReward(reward);
+			return reward;
+		}
+
+		public mg_cj_LevelReward ClaimDailyReward()
+		{
+			mg_cj_LevelReward reward = StartReward(m_config.XpDaily);
+			SaveDay();
+			FinishReward(reward);
+			return reward;
+		}
+
+		private mg_cj_LevelReward StartReward(int _xp)
+		{
 			mg_cj_LevelReward reward = new mg_cj_LevelReward();
-			reward.Xp = (_won ? m_config.XpWin : m_config.XpLoss) * (_doubleXp ? m_config.DoubleDayMultiplier : 1);
+			reward.Xp = _xp;
 			reward.OldLevel = Level;
 			reward.OldBelt = Belt;
-			SaveMatch(_won, _doubleXp);
+			return reward;
+		}
+
+		private void FinishReward(mg_cj_LevelReward reward)
+		{
 			reward.NewLevel = Level;
 			for (int i = reward.OldLevel; i < reward.NewLevel; i++)
 			{
@@ -189,7 +241,6 @@ namespace CardJitsu
 			}
 			reward.NewBelt = Belt;
 			SaveCards(reward.Cards);
-			return reward;
 		}
 
 		private void AddCards(List<mg_cj_Card> _rewards)
@@ -281,14 +332,18 @@ namespace CardJitsu
 			{
 				if (_ids.Count == 0)
 				{
-					LoadAllCards(_record);
+					LoadDays(Today / DAY_GROUP, _record);
 					return;
 				}
 				foreach (int id in _ids)
 				{
 					int match = _group * MATCH_GROUP + id % DOUBLE_XP / 2;
 					bool flag = id % 2 == 1;
-					if (id >= WIPE)
+					if (id >= DAILY)
+					{
+						_record.AddDaily(match);
+					}
+					else if (id >= WIPE)
 					{
 						_record.AddWipe(match, flag);
 					}
@@ -299,6 +354,18 @@ namespace CardJitsu
 				}
 				_record.Count();
 				LoadMatches(_group + 1, _record);
+			});
+		}
+
+		private void LoadDays(int _group, mg_cj_Record _record)
+		{
+			Send(DAYS_ID + _group, new List<int>(), delegate(List<int> _ids)
+			{
+				foreach (int id in _ids)
+				{
+					m_lastDay = System.Math.Max(m_lastDay, _group * DAY_GROUP + id);
+				}
+				LoadAllCards(_record);
 			});
 		}
 
@@ -402,6 +469,18 @@ namespace CardJitsu
 			{
 				m_waiting.Add(new KeyValuePair<bool, bool>(_won, _doubleXp));
 			}
+		}
+
+		private void SaveDay()
+		{
+			m_lastDay = Today;
+			List<int> list = new List<int>();
+			list.Add(m_lastDay % DAY_GROUP);
+			Send(DAYS_ID + m_lastDay / DAY_GROUP, list, null);
+			int nextMatch = m_record.NextMatch;
+			m_record.AddDaily(nextMatch);
+			m_record.Count();
+			SendMatch(nextMatch, DAILY);
 		}
 
 		private void SaveWipe()

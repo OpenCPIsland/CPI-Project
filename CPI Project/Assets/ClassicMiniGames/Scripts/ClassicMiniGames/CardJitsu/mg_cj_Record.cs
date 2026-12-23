@@ -13,6 +13,10 @@ namespace CardJitsu
 			public bool IsWipe;
 
 			public bool IsNewBlock;
+
+			public bool IsMatch;
+
+			public bool IsDaily;
 		}
 
 		private readonly SortedDictionary<int, Result> m_matches = new SortedDictionary<int, Result>();
@@ -36,6 +40,12 @@ namespace CardJitsu
 		}
 
 		public int DoubleXpLosses
+		{
+			get;
+			private set;
+		}
+
+		public int DailyVisits
 		{
 			get;
 			private set;
@@ -95,6 +105,7 @@ namespace CardJitsu
 		public void Add(int _match, bool _won, bool _doubleXp)
 		{
 			Result value = GetResult(_match);
+			value.IsMatch = true;
 			value.Won |= _won;
 			value.DoubleXp |= _doubleXp;
 		}
@@ -104,6 +115,11 @@ namespace CardJitsu
 			Result value = GetResult(_match);
 			value.IsWipe = true;
 			value.IsNewBlock |= _newBlock;
+		}
+
+		public void AddDaily(int _match)
+		{
+			GetResult(_match).IsDaily = true;
 		}
 
 		private Result GetResult(int _match)
@@ -133,7 +149,11 @@ namespace CardJitsu
 				}
 				else
 				{
-					CountMatch(match.Value);
+					DailyVisits += (match.Value.IsDaily ? 1 : 0);
+					if (match.Value.IsMatch)
+					{
+						CountMatch(match.Value);
+					}
 				}
 			}
 		}
@@ -144,6 +164,7 @@ namespace CardJitsu
 			Losses = 0;
 			DoubleXpWins = 0;
 			DoubleXpLosses = 0;
+			DailyVisits = 0;
 			Streak = 0;
 			BestWinStreak = 0;
 			LongestLosingStreak = 0;

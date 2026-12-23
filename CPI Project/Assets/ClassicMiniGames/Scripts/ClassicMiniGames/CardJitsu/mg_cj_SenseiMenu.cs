@@ -40,6 +40,8 @@ namespace CardJitsu
 
 		private const float XP_SPEED = 0.8f;
 
+		private const float BELT_FADE_TIME = 1.4583334f;
+
 		private const int PLAY = 0;
 
 		private const int CARDS = 1;
@@ -72,9 +74,17 @@ namespace CardJitsu
 
 		public RectTransform XpBar;
 
+		public TextMeshProUGUI DailyText;
+
+		public GameObject Panel;
+
 		public GameObject Belt;
 
+		public mg_cj_Anim BeltAnim;
+
 		public Image BeltImage;
+
+		public Image[] BeltParts;
 
 		public mg_cj_CardView CardPrefab;
 
@@ -108,9 +118,19 @@ namespace CardJitsu
 
 		private int m_focus = -1;
 
+		private int m_dailyMinutes = -1;
+
 		public event Action Played;
 
 		public event Action CardsOpened;
+
+		public bool InMenu
+		{
+			get
+			{
+				return m_inMenu;
+			}
+		}
 
 		public bool InstructionsOpen
 		{
@@ -149,7 +169,15 @@ namespace CardJitsu
 		{
 			Open();
 			m_doubleXp = _doubleXp;
-			m_routine.Start(PlayReward(_reward, _won));
+			string text = mg_cj_Text.Get(_won ? "reward_win" : "reward_loss", _reward.Xp);
+			m_routine.Start(PlayReward(_reward, _doubleXp ? (text + "\n" + mg_cj_Text.Get("xp_double")) : text));
+		}
+
+		public void ShowDailyReward(mg_cj_LevelReward _reward)
+		{
+			Open();
+			m_doubleXp = ClassicMinigameDoubleCoins.IsActive(MinigameManager.GetActive());
+			m_routine.Start(PlayReward(_reward, mg_cj_Text.Get("reward_daily", _reward.Xp)));
 		}
 
 		public void Close()
@@ -169,6 +197,10 @@ namespace CardJitsu
 			{
 				card.Tick(_deltaTime);
 			}
+			if (Belt.activeSelf)
+			{
+				BeltAnim.Tick(_deltaTime);
+			}
 			if (m_inMenu)
 			{
 				UpdateFocus();
@@ -177,6 +209,7 @@ namespace CardJitsu
 			{
 				m_continue = true;
 			}
+			UpdateDaily();
 			m_routine.Tick(_deltaTime);
 		}
 
@@ -185,11 +218,15 @@ namespace CardJitsu
 			m_routine.Stop();
 			ClearCards();
 			m_inMenu = false;
+			m_dailyMinutes = -1;
+			UpdateDaily();
 			m_continue = false;
 			m_focus = -1;
+			Panel.SetActive(true);
 			Belt.SetActive(false);
 			base.gameObject.SetActive(true);
 			ShowOptions(false);
+			Say(null);
 			InstructionsOpen = false;
 		}
 
@@ -198,18 +235,18 @@ namespace CardJitsu
 			foreach (Page page in Instructions)
 			{
 				SetPose(page.Pose);
-				Say(page.DeviceText ? mg_cj_Text.Get(page.Token, m_input.Device) : mg_cj_Text.Get(page.Token, m_config.XpWin, m_config.XpLoss, m_config.XpAddedPerLevel, m_config.CardsPerLevel, m_cardList.Cards.Length, m_config.DoubleDayMultiplier));
+				Say(page.DeviceText ? mg_cj_Text.Get(page.Token, m_input.Device) : mg_cj_Text.Get(page.Token, m_config.XpWin, m_config.XpLoss, m_config.XpAddedPerLevel, m_config.CardsPerLevel, m_cardList.Cards.Length, m_config.DoubleDayMultiplier, m_config.XpDaily));
 				yield return WaitForContinue();
 			}
 			ShowMenu();
 		}
 
-		private IEnumerator PlayReward(mg_cj_LevelReward _reward, bool _won)
+		private IEnumerator PlayReward(mg_cj_LevelReward _reward, string _text)
 		{
 			int xp = m_progress.Xp - _reward.Xp;
 			ShowProgress(xp);
 			SetPose(mg_cj_EPose.TALK);
-			Say(mg_cj_Text.Get(_won ? "reward_win" : "reward_loss", _reward.Xp) + (m_doubleXp ? ("\n" + mg_cj_Text.Get("xp_double")) : string.Empty));
+			Say(_text);
 			yield return 0.5f;
 			float shown = xp;
 			float goal = m_progress.Xp;
@@ -270,11 +307,31 @@ namespace CardJitsu
 			Say(mg_cj_Text.Get("help_award_congratulations"));
 			yield return WaitForContinue();
 			SetPose(mg_cj_EPose.POINT);
-			BeltImage.color = m_config.Belts[_belt].Color;
+			Panel.SetActive(false);
 			Belt.SetActive(true);
+			BeltAnim.Restart();
 			Say(mg_cj_Text.Get("help_award_belt_earned", mg_cj_Text.Get(m_config.Belts[_belt].Token)));
+			m_continue = false;
+			float time = 0f;
+			while (time < BELT_FADE_TIME && !m_continue)
+			{
+				ShowBelt(_belt, time / BELT_FADE_TIME);
+				yield return null;
+				time += Time.unscaledDeltaTime;
+			}
+			ShowBelt(_belt, 1f);
 			yield return WaitForContinue();
-			Belt.SetActive(false);
+		}
+
+		private void ShowBelt(int _belt, float _alpha)
+		{
+			Color color = m_config.Belts[_belt].Color;
+			color.a = _alpha;
+			BeltImage.color = color;
+			foreach (Image image in BeltParts)
+			{
+				image.color = new Color(1f, 1f, 1f, _alpha);
+			}
 		}
 
 		private IEnumerator WaitForContinue()
@@ -298,6 +355,17 @@ namespace CardJitsu
 			CardsText.text = mg_cj_Text.Get("cards", m_progress.OwnedCount, m_cardList.Cards.Length);
 			XpText.text = mg_cj_Text.Get("xp", Mathf.FloorToInt(_xp) - xpForLevel, xpForLevel2 - xpForLevel) + (m_doubleXp ? (" - " + mg_cj_Text.Get("xp_double")) : string.Empty);
 			XpBar.anchorMax = new Vector2(Mathf.Clamp01((_xp - xpForLevel) / (xpForLevel2 - xpForLevel)), 1f);
+		}
+
+		private void UpdateDaily()
+		{
+			DateTime now = DateTime.UtcNow;
+			int minutes = m_progress.HasDailyTime ? Mathf.CeilToInt((float)(now.Date.AddDays(1) - now).TotalMinutes) : 0;
+			if (minutes != m_dailyMinutes)
+			{
+				m_dailyMinutes = minutes;
+				DailyText.text = (minutes > 0) ? mg_cj_Text.Get("daily_next", m_config.XpDaily, minutes / 60, minutes % 60) : string.Empty;
+			}
 		}
 
 		private void SetPose(mg_cj_EPose _pose)

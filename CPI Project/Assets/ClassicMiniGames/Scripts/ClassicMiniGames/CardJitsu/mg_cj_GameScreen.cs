@@ -90,7 +90,7 @@ namespace CardJitsu
 				{
 					m_loading = false;
 					m_view.Loading.SetActive(false);
-					m_view.Menu.ShowMenu();
+					ShowMenu();
 				}
 			}
 			else if (m_inMatch)
@@ -101,9 +101,25 @@ namespace CardJitsu
 			{
 				m_view.Collection.Tick(deltaTime);
 			}
+			else if (m_view.Menu.InMenu && m_progress.HasDailyReward)
+			{
+				ShowMenu();
+			}
 			else
 			{
 				m_view.Menu.Tick(deltaTime);
+			}
+		}
+
+		private void ShowMenu()
+		{
+			if (m_progress.HasDailyReward)
+			{
+				m_view.Menu.ShowDailyReward(m_progress.ClaimDailyReward());
+			}
+			else
+			{
+				m_view.Menu.ShowMenu();
 			}
 		}
 
@@ -147,7 +163,7 @@ namespace CardJitsu
 		private void OnCollectionClosed()
 		{
 			m_view.ExitButton.gameObject.SetActive(true);
-			m_view.Menu.ShowMenu();
+			ShowMenu();
 		}
 
 		private void OnExitClicked(mg_cj_Button _button)

@@ -1,3 +1,5 @@
+using System;
+
 namespace CardJitsu
 {
 	public static class mg_cj_Constants
@@ -7,6 +9,8 @@ namespace CardJitsu
 		public const string TOUCH_SUFFIX = "_mobile";
 
 		public const string PAD_SUFFIX = "_controller";
+
+		public static readonly DateTime FIRST_DAY = new DateTime(2026, 12, 1);
 
 		public const float STAGE_W = 760f;
 

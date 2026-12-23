@@ -50,6 +50,8 @@ namespace CardJitsu
 
 		public int XpLoss = 3;
 
+		public int XpDaily = 5;
+
 		public int FirstLevelXp = 50;
 
 		public int XpAddedPerLevel = 10;
