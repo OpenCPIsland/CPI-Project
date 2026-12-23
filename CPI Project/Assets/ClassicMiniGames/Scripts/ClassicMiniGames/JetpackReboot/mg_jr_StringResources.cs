@@ -12,7 +12,7 @@ namespace JetpackReboot
 
 		public override void LoadResources()
 		{
-			TextAsset textAsset = Resources.Load<TextAsset>("JetpackReboot/Text/msg");
+			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>("JetpackReboot/Text/msg");
 			XmlDocument xmlDocument = new XmlDocument();
 			xmlDocument.LoadXml(textAsset.text);
 			XmlNodeList xmlNodeList = xmlDocument.SelectNodes("/TextArr/Text");

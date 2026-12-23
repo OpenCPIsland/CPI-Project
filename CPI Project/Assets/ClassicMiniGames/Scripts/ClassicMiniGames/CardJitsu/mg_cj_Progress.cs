@@ -91,11 +91,13 @@ namespace CardJitsu
 			{
 				int num = m_config.DoubleDayMultiplier - 1;
 				int num2 = 0;
+				int num3 = 0;
 				foreach (mg_cj_EMode mode in System.Enum.GetValues(typeof(mg_cj_EMode)))
 				{
 					num2 += (m_record.GetWins(mode) + m_record.GetDoubleXpWins(mode) * num) * m_config.GetWinMultiplier(mode);
+					num3 += (m_record.GetLosses(mode) + m_record.GetDoubleXpLosses(mode) * num) * m_config.GetLossMultiplier(mode);
 				}
-				return num2 * m_config.XpWin + (m_record.Losses + m_record.DoubleXpLosses * num) * m_config.XpLoss + m_record.DailyVisits * m_config.XpDaily;
+				return num2 * m_config.XpWin + num3 * m_config.XpLoss + m_record.DailyVisits * m_config.XpDaily;
 			}
 		}
 

@@ -394,7 +394,7 @@ namespace SystemDefender
 
 		private static string LoadText(string name)
 		{
-			TextAsset textAsset = Resources.Load<TextAsset>("SystemDefender/Atlas/" + name);
+			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>("SystemDefender/Atlas/" + name);
 			return (textAsset != null) ? textAsset.text : "{}";
 		}
 
@@ -457,7 +457,7 @@ namespace SystemDefender
 				Texture2D texture2D = m_atlases[spriteInfo.Atlas];
 				if (texture2D == null)
 				{
-					texture2D = Resources.Load<Texture2D>("SystemDefender/Atlas/" + m_atlasNames[spriteInfo.Atlas]);
+					texture2D = ClassicMinigameAssets.Load<Texture2D>("SystemDefender/Atlas/" + m_atlasNames[spriteInfo.Atlas]);
 					m_atlases[spriteInfo.Atlas] = texture2D;
 					if (texture2D == null)
 					{

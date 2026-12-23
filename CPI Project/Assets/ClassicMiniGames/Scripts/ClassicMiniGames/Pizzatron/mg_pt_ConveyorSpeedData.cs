@@ -12,7 +12,7 @@ namespace Pizzatron
 		public mg_pt_ConveyorSpeedData(string p_xmlPath)
 		{
 			m_tiers = new List<mg_pt_ConveyorTierData>();
-			TextAsset textAsset = Resources.Load(p_xmlPath) as TextAsset;
+			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>(p_xmlPath);
 			XmlDocument xmlDocument = new XmlDocument();
 			xmlDocument.LoadXml(textAsset.text);
 			XmlNode xmlNode = xmlDocument.SelectSingleNode("/data");

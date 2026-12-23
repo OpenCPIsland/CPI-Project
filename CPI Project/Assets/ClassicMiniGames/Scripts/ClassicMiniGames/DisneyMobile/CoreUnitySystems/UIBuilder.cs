@@ -38,7 +38,7 @@ namespace DisneyMobile.CoreUnitySystems
 
 		public void buildScreen(string screenName, GameObject screenRootGameObject)
 		{
-			TextAsset textAsset = Resources.Load("Screens/" + screenName) as TextAsset;
+			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>("Screens/" + screenName);
 			XmlTextReader xmlTextReader = new XmlTextReader(new StringReader(textAsset.text));
 			string text = "";
 			IUIElementsXMLHandler iUIElementsXMLHandler = null;
@@ -78,7 +78,7 @@ namespace DisneyMobile.CoreUnitySystems
 								attributes[xmlTextReader.Name] = xmlTextReader.Value;
 							}
 						}
-						GameObject gameObject = UnityEngine.Object.Instantiate(Resources.Load("ScreenElements/" + text)) as GameObject;
+						GameObject gameObject = UnityEngine.Object.Instantiate(ClassicMinigameAssets.Load<GameObject>("ScreenElements/" + text));
 						gameObject.transform.SetParent(screenRootGameObject.transform, false);
 						iUIElementsXMLHandler = gameObject.GetComponent<UIElementBase>();
 						iUIElementsXMLHandler.ReadAttributesFromDictionary(attributes);

@@ -480,7 +480,7 @@ namespace PuffleRescue
 				return;
 			}
 			int num = BUOY_FALL_FRAMES[m_buoyFallTick - 1];
-			m_buoyFall.sprite = (num > 0) ? UnityEngine.Resources.Load<Sprite>("PuffleRescue/BuoyFall/mg_pres_buoyfall_" + num.ToString("00")) : null;
+			m_buoyFall.sprite = (num > 0) ? ClassicMinigameAssets.Load<Sprite>("PuffleRescue/BuoyFall/mg_pres_buoyfall_" + num.ToString("00")) : null;
 			m_buoyFall.flipX = m_buoyFallRight;
 			float num2 = m_buoyFallOriginX + (m_buoyFallRight ? (0f - m_buoyFallX) : m_buoyFallX);
 			float num3 = m_buoyFallOriginY + m_buoyFallY;

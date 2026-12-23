@@ -266,7 +266,7 @@ public class mg_pres_GameScreen : MinigameScreen
 			{
 				if (m_lifeEmpty == null)
 				{
-					m_lifeEmpty = Resources.Load<Sprite>("PuffleRescue/mg_pres_life_empty");
+					m_lifeEmpty = ClassicMinigameAssets.Load<Sprite>("PuffleRescue/mg_pres_life_empty");
 				}
 				if (m_lifeFull == null)
 				{

@@ -236,7 +236,7 @@ namespace Pizzatron
 		private void LoadComplexityData()
 		{
 			ComplexityDataHead = new mg_pt_ComplexityData();
-			TextAsset textAsset = Resources.Load("Pizzatron/mg_pt_complexity_data") as TextAsset;
+			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>("Pizzatron/mg_pt_complexity_data");
 			XmlDocument xmlDocument = new XmlDocument();
 			xmlDocument.LoadXml(textAsset.text);
 			XmlNode xmlNode = xmlDocument.SelectSingleNode("/data");

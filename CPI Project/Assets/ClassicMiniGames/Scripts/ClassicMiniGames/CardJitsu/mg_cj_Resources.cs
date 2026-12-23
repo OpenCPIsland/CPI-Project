@@ -28,12 +28,12 @@ namespace CardJitsu
 
 		public mg_cj_FireTable LoadFire(Transform _parent)
 		{
-			return Object.Instantiate(UnityEngine.Resources.Load<mg_cj_FireTable>(FIRE), _parent, false);
+			return Object.Instantiate(ClassicMinigameAssets.Load<mg_cj_FireTable>(FIRE), _parent, false);
 		}
 
 		public mg_cj_WaterTable LoadWater(Transform _parent)
 		{
-			return Object.Instantiate(UnityEngine.Resources.Load<mg_cj_WaterTable>(WATER), _parent, false);
+			return Object.Instantiate(ClassicMinigameAssets.Load<mg_cj_WaterTable>(WATER), _parent, false);
 		}
 
 		public void UnloadSounds()

@@ -287,7 +287,7 @@ namespace CardJitsu
 			foreach (Page page in _pages)
 			{
 				SetPose(page.Pose);
-				Say(page.DeviceText ? mg_cj_Text.Get(page.Token, m_input.Device) : mg_cj_Text.Get(page.Token, m_config.XpWin, m_config.XpLoss, m_config.XpAddedPerLevel, m_config.CardsPerLevel, m_cardList.Cards.Length, m_config.DoubleDayMultiplier, m_config.XpDaily, m_config.FireEnergy, m_config.GetMatchXp(true, false, mg_cj_EMode.FIRE), m_config.GetMatchXp(true, false, mg_cj_EMode.WATER)));
+				Say(page.DeviceText ? mg_cj_Text.Get(page.Token, m_input.Device) : mg_cj_Text.Get(page.Token, m_config.XpWin, m_config.XpLoss, m_config.XpAddedPerLevel, m_config.CardsPerLevel, m_cardList.Cards.Length, m_config.DoubleDayMultiplier, m_config.XpDaily, m_config.FireEnergy, m_config.GetMatchXp(true, false, mg_cj_EMode.FIRE), m_config.GetMatchXp(true, false, mg_cj_EMode.WATER), m_config.GetMatchXp(false, false, mg_cj_EMode.FIRE), m_config.GetMatchXp(false, false, mg_cj_EMode.WATER)));
 				yield return WaitForContinue();
 			}
 			OpenMenu();

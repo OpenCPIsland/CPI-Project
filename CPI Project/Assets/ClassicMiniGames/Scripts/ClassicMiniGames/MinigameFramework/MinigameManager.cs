@@ -3,6 +3,7 @@ using DisneyMobile.CoreUnitySystems;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
+using System.Collections;
 using System.Reflection;
 using Unity.Scripting.LifecycleManagement;
 using System.Collections.Generic;
@@ -16,6 +17,8 @@ namespace MinigameFramework
         private static MinigameManager m_instance = null;
 
         private Minigame m_activeMinigame;
+
+        private bool m_loadingScene;
 
         public static bool IsPaused
         {
@@ -69,6 +72,7 @@ namespace MinigameFramework
             {
                 UnityEngine.Object.DontDestroyOnLoad(this);
                 m_instance = this;
+                StartCoroutine(ClassicMinigameAssets.Preload());
             }
             else
             {
@@ -79,6 +83,8 @@ namespace MinigameFramework
         public void Shutdown()
         {
             m_instance = null;
+            Time.timeScale = 1f;
+            ClassicMinigameAssets.Release();
             UnityEngine.Object.Destroy(base.gameObject);
         }
 
@@ -86,7 +92,18 @@ namespace MinigameFramework
         {
             string initialScene = MinigameFactory.GetInitialScene(_type);
             Debug.Log("Loading scene: " + initialScene);
-            SceneManager.LoadScene(initialScene);
+            if (!m_loadingScene)
+            {
+                StartCoroutine(LoadMinigameScene(initialScene));
+            }
+        }
+
+        private IEnumerator LoadMinigameScene(string _scene)
+        {
+            m_loadingScene = true;
+            yield return ClassicMinigameAssets.Preload();
+            m_loadingScene = false;
+            SceneManager.LoadScene(_scene);
         }
 
         public void OnMiniGameLoaded(Minigame _minigame)
@@ -125,6 +142,11 @@ namespace MinigameFramework
 
         public void ExitMinigame()
         {
+            if (m_activeMinigame != null)
+            {
+                ClassicMiniGames.RemoveBackButtonHandler(m_activeMinigame.PauseGame);
+            }
+            Time.timeScale = 1f;
             BaseGameController.DestroyInstance();
             ClassicMiniGames.AddCoinsToAccount(Instance.PlayerCoins);
             Instance.PlayerCoins = 0;

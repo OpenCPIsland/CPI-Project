@@ -23,7 +23,7 @@ namespace ThinIce
 		public void Load(string _level)
 		{
 			Clear();
-			GameObject original = Resources.Load<GameObject>(mg_ti_Constants.LEVEL_ROOT + _level);
+			GameObject original = ClassicMinigameAssets.Load<GameObject>(mg_ti_Constants.LEVEL_ROOT + _level);
 			Level = Instantiate(original, base.transform, false).GetComponent<mg_ti_Level>();
 			foreach (mg_ti_Tile tile in Level.Tiles.GetComponentsInChildren<mg_ti_Tile>())
 			{

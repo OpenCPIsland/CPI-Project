@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace CardJitsu
 {
-	public class mg_cj_CardList : ScriptableObject
+	public partial class mg_cj_CardList : ScriptableObject
 	{
 		private const string ART_FOLDER = "CardJitsu/Cards/";
 
@@ -14,6 +15,9 @@ namespace CardJitsu
 		public mg_cj_Card[] Cards;
 
 		private Dictionary<int, mg_cj_Card> m_byId;
+
+		[AutoStaticsCleanup]
+		private static readonly Dictionary<string, Sprite[]> s_sheets = new Dictionary<string, Sprite[]>();
 
 		public mg_cj_Card Get(int _id)
 		{
@@ -33,7 +37,13 @@ namespace CardJitsu
 		public static Sprite LoadArt(mg_cj_Card _card)
 		{
 			string text = ART_NAME + _card.Id;
-			foreach (Sprite sprite in Resources.LoadAll<Sprite>(ART_FOLDER + _card.ArtSheet))
+			Sprite[] sheet;
+			if (!s_sheets.TryGetValue(_card.ArtSheet, out sheet) || sheet.Length == 0 || sheet[0] == null)
+			{
+				sheet = ClassicMinigameAssets.LoadAll<Sprite>(ART_FOLDER + _card.ArtSheet);
+				s_sheets[_card.ArtSheet] = sheet;
+			}
+			foreach (Sprite sprite in sheet)
 			{
 				if (sprite.name == text)
 				{

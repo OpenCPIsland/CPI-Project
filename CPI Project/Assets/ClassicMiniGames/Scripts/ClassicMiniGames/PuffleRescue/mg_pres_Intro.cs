@@ -37,7 +37,7 @@ namespace PuffleRescue
 
 		internal static mg_pres_Intro Play(string _theme, Transform _parent, Action _done)
 		{
-			VideoClip videoClip = Resources.Load<VideoClip>(ROOT + "mg_pres_intro_" + ClipName(_theme));
+			VideoClip videoClip = ClassicMinigameAssets.Load<VideoClip>(ROOT + "mg_pres_intro_" + ClipName(_theme));
 			if (videoClip == null || _parent == null)
 			{
 				_done?.Invoke();
@@ -78,7 +78,7 @@ namespace PuffleRescue
 
 		private static Sprite LoadSprite(string _name)
 		{
-			return Resources.Load<Sprite>(ROOT + "mg_pres_intro_skip_" + _name);
+			return ClassicMinigameAssets.Load<Sprite>(ROOT + "mg_pres_intro_skip_" + _name);
 		}
 
 		private static Button AddSkip(Transform _parent)

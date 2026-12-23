@@ -67,6 +67,8 @@ namespace CardJitsu
 
 		public int FireWinXpMultiplier = 2;
 
+		public int FireLossXpMultiplier = 2;
+
 		[Range(0f, 1f)]
 		public float FireSenseiMistakes = 0.2f;
 
@@ -84,6 +86,8 @@ namespace CardJitsu
 		public int WaterPowerAmount = 4;
 
 		public int WaterWinXpMultiplier = 2;
+
+		public int WaterLossXpMultiplier = 2;
 
 		public float WaterSenseiFirstSeconds = 2.6f;
 
@@ -161,9 +165,22 @@ namespace CardJitsu
 			}
 		}
 
+		public int GetLossMultiplier(mg_cj_EMode _mode)
+		{
+			switch (_mode)
+			{
+			case mg_cj_EMode.FIRE:
+				return FireLossXpMultiplier;
+			case mg_cj_EMode.WATER:
+				return WaterLossXpMultiplier;
+			default:
+				return 1;
+			}
+		}
+
 		public int GetMatchXp(bool _won, bool _doubleXp, mg_cj_EMode _mode)
 		{
-			return (_won ? (XpWin * GetWinMultiplier(_mode)) : XpLoss) * (_doubleXp ? DoubleDayMultiplier : 1);
+			return (_won ? (XpWin * GetWinMultiplier(_mode)) : (XpLoss * GetLossMultiplier(_mode))) * (_doubleXp ? DoubleDayMultiplier : 1);
 		}
 
 		public int GetBelt(int _level, bool _hasAllCards)

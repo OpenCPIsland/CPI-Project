@@ -408,7 +408,7 @@ namespace SystemDefender
 				}
 				button.Enabled = false;
 			}
-			VideoClip videoClip = Resources.Load<VideoClip>("SystemDefender/mg_sdef_Transition");
+			VideoClip videoClip = ClassicMinigameAssets.Load<VideoClip>("SystemDefender/mg_sdef_Transition");
 			if (videoClip == null)
 			{
 				StartLevel(level);

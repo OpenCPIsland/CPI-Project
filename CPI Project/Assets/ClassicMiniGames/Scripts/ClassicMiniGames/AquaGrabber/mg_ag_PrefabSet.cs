@@ -44,7 +44,7 @@ namespace AquaGrabber
 
 		public mg_ag_Clip Level(int _level)
 		{
-			return Resources.Load<GameObject>("AquaGrabber/Levels/mg_ag_pf_Level" + _level).GetComponent<mg_ag_Clip>();
+			return ClassicMinigameAssets.Load<GameObject>("AquaGrabber/Levels/mg_ag_pf_Level" + _level).GetComponent<mg_ag_Clip>();
 		}
 
 		public mg_ag_Clip Title(string _locale)

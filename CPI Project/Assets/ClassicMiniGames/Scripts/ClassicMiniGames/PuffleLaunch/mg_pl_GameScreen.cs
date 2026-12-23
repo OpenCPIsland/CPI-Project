@@ -136,7 +136,7 @@ namespace PuffleLaunch
 		{
 			m_level = _level;
 			m_loadingFrames = 0;
-			m_levelPrefab = Resources.Load<mg_pl_Level>(mg_pl_Constants.LEVEL_PATH + Config.Levels[_level].Name);
+			m_levelPrefab = ClassicMinigameAssets.Load<mg_pl_Level>(mg_pl_Constants.LEVEL_PATH + Config.Levels[_level].Name);
 			Show(mg_pl_EScreen.LEVEL);
 			m_view.Loading.Open(m_levelPrefab.Sky);
 		}

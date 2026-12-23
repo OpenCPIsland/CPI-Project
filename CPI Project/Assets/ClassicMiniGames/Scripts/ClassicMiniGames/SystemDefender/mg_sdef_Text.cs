@@ -25,7 +25,7 @@ namespace SystemDefender
 			{
 				return value;
 			}
-			Font font = Resources.Load<Font>("SystemDefender/Fonts/mg_sdef_font_" + id);
+			Font font = ClassicMinigameAssets.Load<Font>("SystemDefender/Fonts/mg_sdef_font_" + id);
 			value = (font != null) ? TMP_FontAsset.CreateFontAsset(font) : null;
 			if (value != null && Font != null)
 			{

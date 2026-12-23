@@ -26,6 +26,10 @@ namespace CardJitsu
 
 		private readonly int[] m_doubleXpWins = new int[Enum.GetValues(typeof(mg_cj_EMode)).Length];
 
+		private readonly int[] m_losses = new int[Enum.GetValues(typeof(mg_cj_EMode)).Length];
+
+		private readonly int[] m_doubleXpLosses = new int[Enum.GetValues(typeof(mg_cj_EMode)).Length];
+
 		private readonly SortedDictionary<int, Result> m_matches = new SortedDictionary<int, Result>();
 
 		public int Wins
@@ -113,6 +117,16 @@ namespace CardJitsu
 			return m_doubleXpWins[(int)_mode];
 		}
 
+		public int GetLosses(mg_cj_EMode _mode)
+		{
+			return m_losses[(int)_mode];
+		}
+
+		public int GetDoubleXpLosses(mg_cj_EMode _mode)
+		{
+			return m_doubleXpLosses[(int)_mode];
+		}
+
 		public void Add(int _match, bool _won, bool _doubleXp, mg_cj_EMode _mode)
 		{
 			Result value = GetResult(_match);
@@ -177,6 +191,8 @@ namespace CardJitsu
 			DoubleXpLosses = 0;
 			Array.Clear(m_wins, 0, m_wins.Length);
 			Array.Clear(m_doubleXpWins, 0, m_doubleXpWins.Length);
+			Array.Clear(m_losses, 0, m_losses.Length);
+			Array.Clear(m_doubleXpLosses, 0, m_doubleXpLosses.Length);
 			DailyVisits = 0;
 			Streak = 0;
 			BestWinStreak = 0;
@@ -198,6 +214,8 @@ namespace CardJitsu
 			{
 				Losses++;
 				DoubleXpLosses += (_result.DoubleXp ? 1 : 0);
+				m_losses[(int)_result.Mode]++;
+				m_doubleXpLosses[(int)_result.Mode] += (_result.DoubleXp ? 1 : 0);
 				LongestLosingStreak = Math.Max(LongestLosingStreak, Streak);
 			}
 		}

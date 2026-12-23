@@ -140,6 +140,11 @@ namespace MinigameFramework
 
 		public void PauseGame()
 		{
+			if (this == null)
+			{
+				ClassicMiniGames.RemoveBackButtonHandler(PauseGame);
+				return;
+			}
 			if (!IsPaused)
 			{
 				m_oldTimeScale = Time.timeScale;
@@ -221,7 +226,10 @@ namespace MinigameFramework
 			ResumeMusic();
 			ResumeLoopingSFX();
 			ClassicMiniGames.RemoveBackButtonHandler(PauseGame);
-			ClassicMiniGames.PushBackButtonHandler(PauseGame);
+			if (!m_isQuiting)
+			{
+				ClassicMiniGames.PushBackButtonHandler(PauseGame);
+			}
 		}
 
 		public void ResumeMusic()

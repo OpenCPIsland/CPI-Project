@@ -256,7 +256,7 @@ namespace PuffleScape
 		{
 			m_puffle = Mathf.Max(0, Array.IndexOf(m_logic.Config.Puffles, _name));
 			m_logic.SetPuffleColor(_name);
-			m_intro = UnityEngine.Object.Instantiate(Resources.Load<GameObject>(mg_ps_Constants.PUFFLE_ROOT + "mg_ps_pf_Intro_" + _name), m_view.IntroRoot, false).GetComponent<mg_ps_Intro>();
+			m_intro = UnityEngine.Object.Instantiate(ClassicMinigameAssets.Load<GameObject>(mg_ps_Constants.PUFFLE_ROOT + "mg_ps_pf_Intro_" + _name), m_view.IntroRoot, false).GetComponent<mg_ps_Intro>();
 			m_intro.Finished += OnIntroFinished;
 			m_view.PuffleSelect.Close();
 			m_busy = true;

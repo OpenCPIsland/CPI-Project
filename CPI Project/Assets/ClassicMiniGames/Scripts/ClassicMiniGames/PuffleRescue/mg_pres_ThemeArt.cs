@@ -58,7 +58,7 @@ namespace PuffleRescue
 			}
 			Unload();
 			m_theme = _theme;
-			TextAsset textAsset = Resources.Load<TextAsset>(ROOT + _theme + "/mg_pres_" + _theme + "_anims");
+			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>(ROOT + _theme + "/mg_pres_" + _theme + "_anims");
 			if (textAsset == null)
 			{
 				Debug.LogWarning("Puffle Rescue: no art manifest for climate " + _theme);
@@ -117,7 +117,7 @@ namespace PuffleRescue
 				return value;
 			}
 			value = new Dictionary<string, Sprite>();
-			Sprite[] array = Resources.LoadAll<Sprite>(ROOT + m_theme + "/" + _atlas);
+			Sprite[] array = ClassicMinigameAssets.LoadAll<Sprite>(ROOT + m_theme + "/" + _atlas);
 			foreach (Sprite sprite in array)
 			{
 				value[sprite.name] = sprite;
@@ -155,7 +155,7 @@ namespace PuffleRescue
 
 		internal static Sprite GetUISprite(string _theme, string _name)
 		{
-			Sprite[] array = Resources.LoadAll<Sprite>(ROOT + _theme + "/mg_pres_" + _theme + "_ui");
+			Sprite[] array = ClassicMinigameAssets.LoadAll<Sprite>(ROOT + _theme + "/mg_pres_" + _theme + "_ui");
 			foreach (Sprite sprite in array)
 			{
 				if (sprite.name == _name)

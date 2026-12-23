@@ -49,7 +49,7 @@ namespace PuffleRescue
 			m_sprites = new Sprite[STATES.Length];
 			for (int i = 0; i < STATES.Length; i++)
 			{
-				m_sprites[i] = Resources.Load<Sprite>(ROOT + _theme + "_" + STATES[i]);
+				m_sprites[i] = ClassicMinigameAssets.Load<Sprite>(ROOT + _theme + "_" + STATES[i]);
 				if (m_sprites[i] == null)
 				{
 					m_sprites = null;

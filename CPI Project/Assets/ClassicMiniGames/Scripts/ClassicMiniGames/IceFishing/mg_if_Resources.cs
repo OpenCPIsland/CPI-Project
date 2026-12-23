@@ -102,7 +102,7 @@ namespace IceFishing
 
 		private void LoadGameVariables()
 		{
-			TextAsset textAsset = Resources.Load("IceFishing/mg_if_Variables") as TextAsset;
+			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>("IceFishing/mg_if_Variables");
 			XmlDocument xmlDocument = new XmlDocument();
 			xmlDocument.LoadXml(textAsset.text);
 			m_variables = new mg_if_Variables();

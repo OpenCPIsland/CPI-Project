@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace CardJitsu
 {
@@ -30,7 +32,7 @@ namespace CardJitsu
 
 		private const string POWER_PATH = "CardJitsu/Powers/";
 
-		private readonly Dictionary<string, ResourceRequest> m_powers = new Dictionary<string, ResourceRequest>();
+		private readonly Dictionary<string, AsyncOperationHandle<GameObject>> m_powers = new Dictionary<string, AsyncOperationHandle<GameObject>>();
 
 		private readonly mg_cj_BattleActor[] m_actors = new mg_cj_BattleActor[2];
 
@@ -57,7 +59,7 @@ namespace CardJitsu
 		{
 			if (_card.IsPower && !m_powers.ContainsKey(_card.Battle))
 			{
-				m_powers[_card.Battle] = Resources.LoadAsync<mg_cj_PowerBattle>(POWER_PATH + _card.Battle);
+				m_powers[_card.Battle] = ClassicMinigameAssets.LoadAsync<GameObject>(POWER_PATH + _card.Battle);
 			}
 		}
 
@@ -65,9 +67,26 @@ namespace CardJitsu
 		{
 			if (m_powers.Count > 0)
 			{
-				m_powers.Clear();
+				ReleasePowers();
 				Resources.UnloadUnusedAssets();
 			}
+		}
+
+		private void OnDestroy()
+		{
+			ReleasePowers();
+		}
+
+		private void ReleasePowers()
+		{
+			foreach (AsyncOperationHandle<GameObject> value in m_powers.Values)
+			{
+				if (value.IsValid())
+				{
+					Addressables.Release(value);
+				}
+			}
+			m_powers.Clear();
 		}
 
 		public void Clear()
@@ -110,7 +129,8 @@ namespace CardJitsu
 			if (_card.IsPower)
 			{
 				Preload(_card);
-				mg_cj_PowerBattle power = (mg_cj_PowerBattle)m_powers[_card.Battle].asset;
+				AsyncOperationHandle<GameObject> handle = m_powers[_card.Battle];
+				mg_cj_PowerBattle power = handle.IsValid() ? handle.WaitForCompletion().GetComponent<mg_cj_PowerBattle>() : null;
 				attack = power.Attack;
 				react = power.React;
 				attackOnTop = power.AttackOnTop;

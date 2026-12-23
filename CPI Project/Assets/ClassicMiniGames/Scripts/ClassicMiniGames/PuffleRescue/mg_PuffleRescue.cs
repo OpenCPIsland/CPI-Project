@@ -67,7 +67,7 @@ namespace PuffleRescue
 			{
 				text = "MUS_MG_PuffleRescue_WaterThemeAmb";
 			}
-			GameObject gameObject = UnityEngine.Resources.Load<GameObject>("PuffleRescue/mg_pres_pf_GameMusic");
+			GameObject gameObject = ClassicMinigameAssets.Load<GameObject>("PuffleRescue/mg_pres_pf_GameMusic");
 			if (gameObject != null)
 			{
 				foreach (AudioSource item in gameObject.GetComponentsInChildren<AudioSource>(true))

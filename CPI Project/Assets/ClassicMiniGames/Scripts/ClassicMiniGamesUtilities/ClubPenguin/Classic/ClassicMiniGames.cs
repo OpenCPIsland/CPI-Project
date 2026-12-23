@@ -33,6 +33,9 @@ namespace ClubPenguin.Classic
 		public static BlackScreenFix BlackScreenFixFlags = BlackScreenFix.None;
 
 		[NoAutoStaticsCleanup]
+		public static System.Action Launching;
+
+		[NoAutoStaticsCleanup]
 		[Tweakable("ClassicMiniGames.ExitFrameDelay")]
 		public static int ExitFrameDelay = 0;
 
@@ -64,6 +67,10 @@ namespace ClubPenguin.Classic
 		[PublicTweak]
 		public static void LaunchClassicMiniGames()
 		{
+			if (Launching != null)
+			{
+				Launching();
+			}
 			if (Service.IsSet<EventDispatcher>())
 			{
 				Service.Get<EventDispatcher>().AddListener<SceneTransitionEvents.TransitionComplete>(OnSceneLoaded);

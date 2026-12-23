@@ -31,7 +31,7 @@ namespace MinigameFramework
 		{
 			if (HasPauseButton)
 			{
-				GameObject prefab = Resources.Load("ScreenElements/Common/mg_btn_pause") as GameObject;
+				GameObject prefab = ClassicMinigameAssets.Load<GameObject>("ScreenElements/Common/mg_btn_pause");
 				m_btnPause = CreateUIElement(prefab).GetComponent<Button>();
 				m_btnPause.onClick.AddListener(OnCloseClicked);
 			}
