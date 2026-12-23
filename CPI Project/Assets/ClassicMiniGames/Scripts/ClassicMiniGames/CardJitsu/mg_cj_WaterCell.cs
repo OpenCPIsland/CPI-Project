@@ -17,6 +17,10 @@ namespace CardJitsu
 		public class ElementArt
 		{
 			public Stage[] Stages;
+
+			public Vector4[] Sizes;
+
+			public GameObject Base;
 		}
 
 		public RectTransform Boat;
@@ -36,6 +40,10 @@ namespace CardJitsu
 		public float Scale = 0.9f;
 
 		public float HoverScale = 1.1f;
+
+		private Vector2 m_elementPosition;
+
+		private bool m_hasElementPosition;
 
 		public mg_cj_WaterStack Data
 		{
@@ -61,6 +69,13 @@ namespace CardJitsu
 		public void Refresh()
 		{
 			Element.gameObject.SetActive(!Data.IsEmpty);
+			for (int i = 0; i < Elements.Length; i++)
+			{
+				if (Elements[i].Base != null)
+				{
+					Elements[i].Base.SetActive(!Data.IsEmpty && i == (int)Data.Element);
+				}
+			}
 			if (!Data.IsEmpty)
 			{
 				int stage = 0;
@@ -68,8 +83,21 @@ namespace CardJitsu
 				{
 					stage++;
 				}
-				Stage art = Elements[(int)Data.Element].Stages[stage];
+				ElementArt elementArt = Elements[(int)Data.Element];
+				Stage art = elementArt.Stages[stage];
 				Element.Show(art.Frames, art.FramesPerSprite);
+				RectTransform rectTransform = (RectTransform)Element.transform;
+				if (!m_hasElementPosition)
+				{
+					m_elementPosition = rectTransform.anchoredPosition;
+					m_hasElementPosition = true;
+				}
+				if (elementArt.Sizes != null && elementArt.Sizes.Length > 0)
+				{
+					Vector4 size = elementArt.Sizes[Mathf.Clamp(Data.Amount, 1, elementArt.Sizes.Length) - 1];
+					rectTransform.localScale = new Vector3(size.x, size.y, 1f);
+					rectTransform.anchoredPosition = m_elementPosition + new Vector2(size.z, size.w);
+				}
 			}
 		}
 
