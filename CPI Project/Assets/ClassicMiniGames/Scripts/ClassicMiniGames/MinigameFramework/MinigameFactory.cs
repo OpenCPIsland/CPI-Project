@@ -57,6 +57,9 @@ namespace MinigameFramework
 			case EMinigameTypes.DANCE_CONTEST:
 				result = "mg_dc_LoadScene";
 				break;
+			case EMinigameTypes.CART_SURFER:
+				result = "mg_cs_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;

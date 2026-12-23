@@ -1,0 +1,29 @@
+namespace CartSurfer
+{
+	public enum mg_cs_ECart
+	{
+		SIT,
+		LEAN_LEFT,
+		LEAN_RIGHT,
+		STAND_UP,
+		SURF,
+		OLLIE,
+		SLIDE_LEFT,
+		SLIDE_RIGHT,
+		WHEELIE,
+		BACKFLIP,
+		GRIND_LEFT,
+		GRIND_RIGHT,
+		JUMP,
+		SPIN_LEFT,
+		SPIN_RIGHT,
+		FLAP,
+		HANDSTAND,
+		SLAM,
+		RUN,
+		CRASH_LEFT,
+		CRASH_MIDDLE,
+		CRASH_RIGHT,
+		ENTER
+	}
+}

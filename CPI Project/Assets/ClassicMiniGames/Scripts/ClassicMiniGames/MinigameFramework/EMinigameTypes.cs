@@ -17,6 +17,7 @@ namespace MinigameFramework
 		THIN_ICE,
 		PUFFLE_SCAPE,
 		CARD_JITSU,
-		DANCE_CONTEST
+		DANCE_CONTEST,
+		CART_SURFER
 	}
 }

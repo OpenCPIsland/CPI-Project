@@ -121,6 +121,11 @@ public class HarnessUIPanel : MonoBehaviour
 		ShowMinigame(EMinigameTypes.DANCE_CONTEST);
 	}
 
+	public void OnCartSurferPressed()
+	{
+		ShowMinigame(EMinigameTypes.CART_SURFER);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -252,6 +257,11 @@ public class HarnessUIPanel : MonoBehaviour
 	public void OnDanceContestPressed()
 	{
 		ShowMinigame(EMinigameTypes.DANCE_CONTEST);
+	}
+
+	public void OnCartSurferPressed()
+	{
+		ShowMinigame(EMinigameTypes.CART_SURFER);
 	}
 
 	public void OnExitPressed()
