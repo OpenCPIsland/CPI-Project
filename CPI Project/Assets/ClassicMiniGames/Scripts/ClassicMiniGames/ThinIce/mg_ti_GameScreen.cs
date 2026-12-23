@@ -74,6 +74,10 @@ namespace ThinIce
 			if (flag != m_paused)
 			{
 				SetPaused(flag);
+				if (flag)
+				{
+					SetCoins(GetTotalCoins());
+				}
 			}
 			if (flag)
 			{
@@ -177,11 +181,13 @@ namespace ThinIce
 				m_view.TitleMenu.ShowPage(0);
 				return;
 			}
-			if (m_maze.Running || m_view.EndMenu.IsOpen)
-			{
-				m_coins += m_maze.Coins;
-			}
+			m_coins = GetTotalCoins();
 			EndGame();
+		}
+
+		private int GetTotalCoins()
+		{
+			return m_coins + ((m_maze.Running || m_view.EndMenu.IsOpen) ? m_maze.Coins : 0);
 		}
 
 		private void SetPaused(bool _paused)
@@ -212,13 +218,18 @@ namespace ThinIce
 			{
 				m_maze.EndGame();
 			}
+			SetCoins(m_coins);
+			UIManager.Instance.PopScreen();
+			MinigameManager.Instance.OnMinigameEnded();
+		}
+
+		private static void SetCoins(int _coins)
+		{
 			Minigame active = MinigameManager.GetActive();
 			if (active != null)
 			{
-				active.CoinsEarned = m_coins;
+				active.CoinsEarned = _coins;
 			}
-			UIManager.Instance.PopScreen();
-			MinigameManager.Instance.OnMinigameEnded();
 		}
 	}
 }

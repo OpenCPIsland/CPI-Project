@@ -654,11 +654,7 @@ namespace SystemDefender
 			}
 			m_ended = true;
 			StopAmbience();
-			Minigame active = MinigameManager.GetActive();
-			if (active != null)
-			{
-				active.CoinsEarned = m_coins + ((m_game != null) ? m_game.Kills : 0);
-			}
+			SetCoins(GetTotalCoins());
 			if (m_game != null)
 			{
 				m_game.Destroy();
@@ -666,6 +662,20 @@ namespace SystemDefender
 			}
 			UIManager.Instance.PopScreen();
 			MinigameManager.Instance.OnMinigameEnded();
+		}
+
+		private int GetTotalCoins()
+		{
+			return m_coins + ((m_game != null) ? m_game.Kills : 0);
+		}
+
+		private static void SetCoins(int _coins)
+		{
+			Minigame active = MinigameManager.GetActive();
+			if (active != null)
+			{
+				active.CoinsEarned = _coins;
+			}
 		}
 
 		private void StopAmbience()
@@ -694,6 +704,7 @@ namespace SystemDefender
 			{
 				return;
 			}
+			SetCoins(GetTotalCoins());
 			mg_sdef_Pointer pointer = mg_sdef_Input.Read(m_stage, m_camera);
 			if (UIManager.Instance.GetTopScreen() == this)
 			{

@@ -159,6 +159,7 @@ namespace AquaGrabber
 				if (flag)
 				{
 					m_input.ReleaseAll();
+					SetCoins(Mathf.Max(0, m_game.Coins));
 				}
 			}
 			UpdateTouch();
@@ -341,13 +342,18 @@ namespace AquaGrabber
 				m_audio.StopAll();
 				m_audio.StopMusic();
 			}
+			SetCoins(m_coins);
+			UIManager.Instance.PopScreen();
+			MinigameManager.Instance.OnMinigameEnded();
+		}
+
+		private static void SetCoins(int _coins)
+		{
 			Minigame active = MinigameManager.GetActive();
 			if (active != null)
 			{
-				active.CoinsEarned = m_coins;
+				active.CoinsEarned = _coins;
 			}
-			UIManager.Instance.PopScreen();
-			MinigameManager.Instance.OnMinigameEnded();
 		}
 	}
 }

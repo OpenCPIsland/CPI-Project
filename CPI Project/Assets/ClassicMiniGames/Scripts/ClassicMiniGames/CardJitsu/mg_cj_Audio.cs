@@ -119,7 +119,10 @@ namespace CardJitsu
 			SetPaused(Effects, _paused);
 			foreach (Entry entry in Sounds)
 			{
-				SetPaused(entry.Source, _paused);
+				if (entry.Sound != mg_cj_ESound.CLICK)
+				{
+					SetPaused(entry.Source, _paused);
+				}
 			}
 		}
 

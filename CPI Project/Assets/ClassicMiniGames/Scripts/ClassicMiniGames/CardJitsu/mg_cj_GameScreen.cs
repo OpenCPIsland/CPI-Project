@@ -17,6 +17,8 @@ namespace CardJitsu
 
 		private mg_cj_Progress m_progress;
 
+		private mg_cj_Match m_match;
+
 		private float m_loadTime;
 
 		private int m_coins;
@@ -70,6 +72,12 @@ namespace CardJitsu
 			{
 				m_paused = flag;
 				m_audio.SetPaused(flag);
+				if (flag)
+				{
+					m_progress.RetryFailed();
+					SetCoins(m_coins);
+				}
+				return;
 			}
 			if (flag)
 			{
@@ -139,14 +147,39 @@ namespace CardJitsu
 			m_view.Menu.Close();
 			m_inMatch = true;
 			m_audio.PlayMatchMusic();
-			m_view.Table.Begin(new mg_cj_Match(foe, player), sensei, config, m_audio, m_input, look, look2, mg_cj_Text.Get("sensei_label").ToUpper(), MinigameManager.Instance.GetPenguinName().ToUpper());
+			m_match = new mg_cj_Match(foe, player);
+			m_view.Table.Begin(m_match, sensei, config, m_audio, m_input, look, look2, mg_cj_Text.Get("sensei_label").ToUpper(), MinigameManager.Instance.GetPenguinName().ToUpper());
+		}
+
+		public void LeaveMatch()
+		{
+			if (!m_inMatch)
+			{
+				return;
+			}
+			m_inMatch = false;
+			if (m_match.IsOver)
+			{
+				SaveMatch(m_match.WinnerSeat == mg_cj_Match.PLAYER, IsDoubleDay());
+				SetCoins(m_coins);
+			}
+		}
+
+		private static bool IsDoubleDay()
+		{
+			return ClassicMinigameDoubleCoins.IsActive(MinigameManager.GetActive());
+		}
+
+		private mg_cj_LevelReward SaveMatch(bool _won, bool _doubleXp)
+		{
+			m_coins += _won ? m_view.Config.CoinsWin : m_view.Config.CoinsLoss;
+			return m_progress.FinishMatch(_won, _doubleXp);
 		}
 
 		private void OnMatchFinished(bool _won)
 		{
-			m_coins += _won ? m_view.Config.CoinsWin : m_view.Config.CoinsLoss;
-			bool doubleXp = ClassicMinigameDoubleCoins.IsActive(MinigameManager.GetActive());
-			mg_cj_LevelReward reward = m_progress.FinishMatch(_won, doubleXp);
+			bool doubleXp = IsDoubleDay();
+			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp);
 			m_inMatch = false;
 			m_view.Table.End();
 			m_audio.PlaySenseiMusic();
@@ -187,16 +220,26 @@ namespace CardJitsu
 				m_view.Menu.ShowMenu();
 				return;
 			}
+			if (m_inMatch)
+			{
+				MinigameManager.GetActive().PauseGame();
+				return;
+			}
 			m_ended = true;
 			m_progress.RetryFailed();
 			m_audio.StopAll();
+			SetCoins(m_coins);
+			UIManager.Instance.PopScreen();
+			MinigameManager.Instance.OnMinigameEnded();
+		}
+
+		private static void SetCoins(int _coins)
+		{
 			Minigame active = MinigameManager.GetActive();
 			if (active != null)
 			{
-				active.CoinsEarned = m_coins;
+				active.CoinsEarned = _coins;
 			}
-			UIManager.Instance.PopScreen();
-			MinigameManager.Instance.OnMinigameEnded();
 		}
 	}
 }

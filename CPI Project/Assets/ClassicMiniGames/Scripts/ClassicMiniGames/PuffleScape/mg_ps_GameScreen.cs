@@ -130,6 +130,10 @@ namespace PuffleScape
 			{
 				m_suspended = flag;
 				m_audio.SetPaused(flag);
+				if (flag)
+				{
+					SetCoins(m_logic.Progress.Coins);
+				}
 			}
 			if (flag)
 			{
@@ -445,13 +449,18 @@ namespace PuffleScape
 			}
 			m_ended = true;
 			m_audio.StopAll();
+			SetCoins(m_logic.Progress.Coins);
+			UIManager.Instance.PopScreen();
+			MinigameManager.Instance.OnMinigameEnded();
+		}
+
+		private static void SetCoins(int _coins)
+		{
 			Minigame active = MinigameManager.GetActive();
 			if (active != null)
 			{
-				active.CoinsEarned = m_logic.Progress.Coins;
+				active.CoinsEarned = _coins;
 			}
-			UIManager.Instance.PopScreen();
-			MinigameManager.Instance.OnMinigameEnded();
 		}
 	}
 }
