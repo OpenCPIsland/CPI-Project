@@ -126,6 +126,16 @@ public class HarnessUIPanel : MonoBehaviour
 		ShowMinigame(EMinigameTypes.CART_SURFER);
 	}
 
+	public void OnPuffleLaunchPressed()
+	{
+		ShowMinigame(EMinigameTypes.PUFFLE_LAUNCH);
+	}
+
+	public void OnSmoothieSmashClassicPressed()
+	{
+		ShowMinigame(EMinigameTypes.SMOOTHIE_SMASH_CLASSIC);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -262,6 +272,16 @@ public class HarnessUIPanel : MonoBehaviour
 	public void OnCartSurferPressed()
 	{
 		ShowMinigame(EMinigameTypes.CART_SURFER);
+	}
+
+	public void OnPuffleLaunchPressed()
+	{
+		ShowMinigame(EMinigameTypes.PUFFLE_LAUNCH);
+	}
+
+	public void OnSmoothieSmashClassicPressed()
+	{
+		ShowMinigame(EMinigameTypes.SMOOTHIE_SMASH_CLASSIC);
 	}
 
 	public void OnExitPressed()

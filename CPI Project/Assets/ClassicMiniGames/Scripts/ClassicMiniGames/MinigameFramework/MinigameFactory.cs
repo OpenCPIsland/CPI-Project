@@ -60,6 +60,12 @@ namespace MinigameFramework
 			case EMinigameTypes.CART_SURFER:
 				result = "mg_cs_LoadScene";
 				break;
+			case EMinigameTypes.PUFFLE_LAUNCH:
+				result = "mg_pl_LoadScene";
+				break;
+			case EMinigameTypes.SMOOTHIE_SMASH_CLASSIC:
+				result = "mg_sc_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;
