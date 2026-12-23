@@ -12,6 +12,8 @@ namespace CardJitsu
 			public float Time;
 
 			public mg_cj_ESound Sound;
+
+			public AudioClip Clip;
 		}
 
 		public mg_cj_Anim Anim;
@@ -55,7 +57,11 @@ namespace CardJitsu
 			Anim.Tick(_deltaTime);
 			while (m_nextSound < Sounds.Length && Anim.Time >= Sounds[m_nextSound].Time)
 			{
-				if (_audio != null)
+				if (_audio != null && Sounds[m_nextSound].Clip != null)
+				{
+					_audio.PlayClip(Sounds[m_nextSound].Clip);
+				}
+				else if (_audio != null)
 				{
 					_audio.Play(Sounds[m_nextSound].Sound);
 				}

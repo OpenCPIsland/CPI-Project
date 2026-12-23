@@ -15,7 +15,9 @@ namespace CardJitsu
 
 		public int Value;
 
-		public int Power;
+		public mg_cj_EPower Power;
+
+		public string Battle;
 
 		public string ArtSheet;
 
@@ -23,7 +25,7 @@ namespace CardJitsu
 		{
 			get
 			{
-				return Power > 0;
+				return Power != mg_cj_EPower.NONE;
 			}
 		}
 	}

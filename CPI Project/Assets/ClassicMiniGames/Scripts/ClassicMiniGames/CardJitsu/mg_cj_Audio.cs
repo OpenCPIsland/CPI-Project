@@ -18,11 +18,15 @@ namespace CardJitsu
 
 		public Entry[] Sounds;
 
+		public AudioSource Effects;
+
 		public AudioSource MatchMusic;
 
 		public AudioSource SenseiMusic;
 
 		private AudioSource m_current;
+
+		private float m_effectsVolume;
 
 		private float m_matchVolume;
 
@@ -40,6 +44,7 @@ namespace CardJitsu
 			{
 				entry.Volume = entry.Source.volume;
 			}
+			m_effectsVolume = Effects.volume;
 			m_matchVolume = MatchMusic.volume;
 			m_senseiVolume = SenseiMusic.volume;
 			ApplySettings();
@@ -55,6 +60,11 @@ namespace CardJitsu
 					return;
 				}
 			}
+		}
+
+		public void PlayClip(AudioClip _clip)
+		{
+			Effects.PlayOneShot(_clip);
 		}
 
 		public void PlayMatchMusic()
@@ -90,6 +100,7 @@ namespace CardJitsu
 		public void StopAll()
 		{
 			StopMusic();
+			Effects.Stop();
 			foreach (Entry entry in Sounds)
 			{
 				entry.Source.Stop();
@@ -105,6 +116,7 @@ namespace CardJitsu
 			m_paused = _paused;
 			SetPaused(MatchMusic, _paused);
 			SetPaused(SenseiMusic, _paused);
+			SetPaused(Effects, _paused);
 			foreach (Entry entry in Sounds)
 			{
 				SetPaused(entry.Source, _paused);
@@ -144,6 +156,7 @@ namespace CardJitsu
 			if (active.SFxVolume != m_soundSetting)
 			{
 				m_soundSetting = active.SFxVolume;
+				MinigameAudioGain.Apply(Effects, m_effectsVolume * m_soundSetting);
 				foreach (Entry entry in Sounds)
 				{
 					MinigameAudioGain.Apply(entry.Source, entry.Volume * m_soundSetting);

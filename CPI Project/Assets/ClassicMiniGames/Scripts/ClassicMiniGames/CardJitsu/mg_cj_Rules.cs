@@ -21,17 +21,17 @@ namespace CardJitsu
 			}
 		}
 
-		public static int GetWinner(mg_cj_Card _first, mg_cj_Card _second)
+		public static int GetWinner(mg_cj_EElement _first, int _firstValue, mg_cj_EElement _second, int _secondValue)
 		{
-			if (_first.Element != _second.Element)
+			if (_first != _second)
 			{
-				return Beats(_first.Element, _second.Element) ? 0 : 1;
+				return Beats(_first, _second) ? 0 : 1;
 			}
-			if (_first.Value == _second.Value)
+			if (_firstValue == _secondValue)
 			{
 				return TIE;
 			}
-			return (_first.Value > _second.Value) ? 0 : 1;
+			return (_firstValue > _secondValue) ? 0 : 1;
 		}
 
 		public static List<mg_cj_HandCard> FindWinningSet(List<mg_cj_HandCard> _won)

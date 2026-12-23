@@ -167,6 +167,10 @@ namespace CardJitsu
 
 		public float ZoomScale;
 
+		public Vector2 PowerZoomPosition;
+
+		public float PowerZoomScale;
+
 		private readonly mg_cj_Routine m_routine = new mg_cj_Routine();
 
 		private readonly List<mg_cj_CardView> m_slots = new List<mg_cj_CardView>();
@@ -659,7 +663,12 @@ namespace CardJitsu
 			Zoom.SetActive(true);
 			m_zoomed = UnityEngine.Object.Instantiate(CardPrefab, ZoomLayer, false);
 			m_zoomed.Button.Clicked += OnZoomClicked;
-			Setup(m_zoomed, m_cards[m_page * PageSize + _slot], ZoomPosition, ZoomScale);
+			mg_cj_Card card = m_cards[m_page * PageSize + _slot];
+			Setup(m_zoomed, card, card.IsPower ? PowerZoomPosition : ZoomPosition, card.IsPower ? PowerZoomScale : ZoomScale);
+			if (card.IsPower)
+			{
+				m_zoomed.SetOver(true);
+			}
 		}
 
 		private void CloseZoom()

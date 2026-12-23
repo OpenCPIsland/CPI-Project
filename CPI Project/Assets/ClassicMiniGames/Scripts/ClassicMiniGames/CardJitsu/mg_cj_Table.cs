@@ -14,6 +14,8 @@ namespace CardJitsu
 
 		private const float FLIP_TIME = 0.25f;
 
+		private const float NO_MOVE_TIME = 2f;
+
 		private const float SCALE_HAND = 0.28f;
 
 		private const float SCALE_PICK = 0.4f;
@@ -28,6 +30,8 @@ namespace CardJitsu
 
 		private const float SPACE_WON_COLUMN = 50f;
 
+		private const int ELEMENT_COUNT = 3;
+
 		public mg_cj_CardView CardPrefab;
 
 		public RectTransform WonLayer;
@@ -35,6 +39,8 @@ namespace CardJitsu
 		public RectTransform HandLayer;
 
 		public mg_cj_BattleView Battle;
+
+		public mg_cj_EffectsView Effects;
 
 		public mg_cj_Clock Clock;
 
@@ -78,6 +84,8 @@ namespace CardJitsu
 
 		private bool m_choosing;
 
+		private bool m_noMove;
+
 		public event Action<bool> Finished;
 
 		public void Begin(mg_cj_Match _match, mg_cj_IOpponent _opponent, mg_cj_Config _config, mg_cj_Audio _audio, mg_cj_Input _input, mg_cj_Look _foe, mg_cj_Look _player, string _foeName, string _playerName)
@@ -91,6 +99,7 @@ namespace CardJitsu
 			FoeName.text = _foeName;
 			PlayerName.text = _playerName;
 			ShowMessage(string.Empty);
+			m_noMove = false;
 			Clock.StopTimer();
 			Battle.Init(_audio, _foe, _player);
 			base.gameObject.SetActive(true);
@@ -103,6 +112,8 @@ namespace CardJitsu
 			m_choosing = false;
 			m_focus = null;
 			Battle.Clear();
+			Battle.Unload();
+			Effects.Clear();
 			foreach (mg_cj_CardView view in m_views)
 			{
 				UnityEngine.Object.Destroy(view.gameObject);
@@ -123,6 +134,7 @@ namespace CardJitsu
 			Help.Tick(_deltaTime);
 			Clock.Tick(_deltaTime);
 			Battle.Tick(_deltaTime);
+			Effects.Tick(_deltaTime);
 			for (int num = m_views.Count - 1; num >= 0; num--)
 			{
 				m_views[num].Tick(_deltaTime);
@@ -150,6 +162,15 @@ namespace CardJitsu
 			while (!m_match.IsOver)
 			{
 				yield return Deal();
+				int stuck = FindStuckSeat();
+				if (stuck != mg_cj_Rules.TIE)
+				{
+					LockHand();
+					yield return NO_MOVE_TIME;
+					m_noMove = true;
+					m_match.Forfeit(stuck);
+					break;
+				}
 				yield return Choose();
 				yield return Judge();
 			}
@@ -183,14 +204,15 @@ namespace CardJitsu
 		{
 			mg_cj_Fighter foe = m_match.GetFighter(mg_cj_Match.FOE);
 			mg_cj_Fighter player = m_match.GetFighter(mg_cj_Match.PLAYER);
-			m_opponent.BeginTurn(foe, player);
+			m_opponent.BeginTurn(m_match, mg_cj_Match.FOE);
+			LockHand();
 			m_choosing = true;
 			Clock.StartTimer(m_config.TurnSeconds);
 			while (player.Pick == null)
 			{
 				if (Clock.IsUp)
 				{
-					Pick(FindView(player.Hand[0]));
+					Pick(FindView(player.Hand.Find((mg_cj_HandCard card) => m_match.CanPlay(mg_cj_Match.PLAYER, card))));
 				}
 				else
 				{
@@ -216,27 +238,28 @@ namespace CardJitsu
 			yield return WaitForCards();
 			yield return 0.5f;
 			mg_cj_CardView[] picks = new mg_cj_CardView[2] { m_picks[0], m_picks[1] };
+			bool sameElement = mg_cj_Powers.Change(picks[1].Card.Card.Power, picks[0].Card.Card.Element) == mg_cj_Powers.Change(picks[0].Card.Card.Power, picks[1].Card.Card.Element);
 			int winner = m_match.Judge();
+			yield return Effects.PlayBefore(m_match.Effects, winner, sameElement);
 			for (int i = 0; i < picks.Length; i++)
 			{
-				if (i == winner)
-				{
-					AddToWon(picks[i], i);
-				}
-				else
+				if (i != winner)
 				{
 					picks[i].Explode();
 					m_audio.Play(mg_cj_ESound.CARD_DESTROYED);
 				}
 				m_picks[i] = null;
 			}
+			yield return Effects.PlayAfter(m_match.Effects, OnDiscard);
+			ArrangeWon(mg_cj_Match.FOE);
+			ArrangeWon(mg_cj_Match.PLAYER);
 			if (winner == mg_cj_Rules.TIE)
 			{
 				Battle.PlayTie(true);
 			}
 			else
 			{
-				Battle.PlayAttack(picks[winner].Card.Card.Element, winner);
+				Battle.PlayAttack(picks[winner].Card.Card, winner);
 			}
 			while (!Battle.IsDone)
 			{
@@ -257,7 +280,12 @@ namespace CardJitsu
 				view.MoveTo(new Vector2(FinalPositions[winner].x + SPACE_WON_COLUMN * i, FinalPositions[winner].y), MOVE_TIME);
 			}
 			yield return 1.5f;
-			ShowMessage(((winner == mg_cj_Match.PLAYER) ? PlayerName.text : FoeName.text) + " " + mg_cj_Text.Get("win"));
+			string text = ((winner == mg_cj_Match.PLAYER) ? PlayerName.text : FoeName.text) + " " + mg_cj_Text.Get("win");
+			if (m_noMove)
+			{
+				text = mg_cj_Text.Get("sudden_death", (winner == mg_cj_Match.PLAYER) ? FoeName.text : PlayerName.text) + "\n" + text;
+			}
+			ShowMessage(text);
 			Battle.PlayTie(false);
 			yield return 3f;
 		}
@@ -276,6 +304,7 @@ namespace CardJitsu
 			mg_cj_CardView view = UnityEngine.Object.Instantiate(CardPrefab, HandLayer, false);
 			view.Init(_card, DealPosition, flag ? SCALE_HAND : SCALE_FOE);
 			view.Slot = FindSlot(_seat);
+			Battle.Preload(_card.Card);
 			if (flag)
 			{
 				view.ShowFront();
@@ -298,22 +327,53 @@ namespace CardJitsu
 			return slot;
 		}
 
-		private void AddToWon(mg_cj_CardView _view, int _seat)
+		private void ArrangeWon(int _seat)
 		{
-			int element = (int)_view.Card.Card.Element;
-			int count = m_match.GetFighter(_seat).Won.FindAll((mg_cj_HandCard card) => card.Card.Element == _view.Card.Card.Element).Count;
-			_view.transform.SetParent(WonLayer, true);
-			_view.transform.SetAsFirstSibling();
-			_view.ShowThumbnail();
-			Vector2 position = WonPositions[_seat];
-			position.x += SPACE_WON_COLUMN * element;
-			position.y += SPACE_WON * count;
-			_view.MoveTo(position, MOVE_TIME);
+			int[] counts = new int[ELEMENT_COUNT];
+			foreach (mg_cj_HandCard card in m_match.GetFighter(_seat).Won)
+			{
+				mg_cj_CardView view = FindView(card);
+				int element = (int)card.Card.Element;
+				counts[element]++;
+				view.transform.SetParent(WonLayer, true);
+				view.transform.SetAsFirstSibling();
+				view.ShowThumbnail();
+				Vector2 position = WonPositions[_seat];
+				position.x += SPACE_WON_COLUMN * element;
+				position.y += SPACE_WON * counts[element];
+				view.MoveTo(position, MOVE_TIME);
+			}
+		}
+
+		private void OnDiscard(mg_cj_Effect _effect)
+		{
+			if (_effect.Discarded != null)
+			{
+				FindView(_effect.Discarded).Explode();
+				m_audio.Play(mg_cj_ESound.CARD_DESTROYED);
+			}
+		}
+
+		private int FindStuckSeat()
+		{
+			if (!m_match.HasMove(mg_cj_Match.PLAYER))
+			{
+				return mg_cj_Match.PLAYER;
+			}
+			return m_match.HasMove(mg_cj_Match.FOE) ? mg_cj_Rules.TIE : mg_cj_Match.FOE;
+		}
+
+		private void LockHand()
+		{
+			foreach (mg_cj_HandCard card in m_match.GetFighter(mg_cj_Match.PLAYER).Hand)
+			{
+				FindView(card).SetLocked(!m_match.CanPlay(mg_cj_Match.PLAYER, card));
+			}
 		}
 
 		private void Pick(mg_cj_CardView _view)
 		{
-			if (!m_choosing || !m_match.GetFighter(mg_cj_Match.PLAYER).Play(_view.Card))
+			if (!m_choosing || !m_match.CanPlay(mg_cj_Match.PLAYER, _view.Card) || !m_match.GetFighter(mg_cj_Match.PLAYER).Play(_view.Card))
 			{
 				return;
 			}
@@ -323,6 +383,7 @@ namespace CardJitsu
 			foreach (mg_cj_CardView view in m_views)
 			{
 				view.SetOver(false);
+				view.SetLocked(false);
 			}
 			m_audio.Play(mg_cj_ESound.CLICK);
 			_view.SetScale(SCALE_PICK);
@@ -349,7 +410,7 @@ namespace CardJitsu
 				return;
 			}
 			mg_cj_CardView component = _button.GetComponent<mg_cj_CardView>();
-			if (_hovered)
+			if (_hovered && m_match.CanPlay(mg_cj_Match.PLAYER, component.Card))
 			{
 				SetFocus(component);
 			}
@@ -363,7 +424,7 @@ namespace CardJitsu
 		{
 			if (m_input.Move.x != 0)
 			{
-				List<mg_cj_CardView> list = m_views.FindAll((mg_cj_CardView view) => m_match.GetFighter(mg_cj_Match.PLAYER).Hand.Contains(view.Card));
+				List<mg_cj_CardView> list = m_views.FindAll((mg_cj_CardView view) => m_match.GetFighter(mg_cj_Match.PLAYER).Hand.Contains(view.Card) && m_match.CanPlay(mg_cj_Match.PLAYER, view.Card));
 				list.Sort((mg_cj_CardView a, mg_cj_CardView b) => b.Slot.CompareTo(a.Slot));
 				int num = list.IndexOf(m_focus);
 				num = (num < 0) ? ((m_input.Move.x > 0) ? 0 : (list.Count - 1)) : ((num + m_input.Move.x + list.Count) % list.Count);

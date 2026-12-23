@@ -26,6 +26,9 @@ namespace CardJitsu
 			[Range(0f, 1f)]
 			public float ReadChance;
 
+			[Range(0f, 1f)]
+			public float MistakeChance;
+
 			public int MaxCardValue;
 
 			[Range(0f, 1f)]
@@ -62,7 +65,7 @@ namespace CardJitsu
 		public Belt[] Belts;
 
 		[Header("Sensei")]
-		public int SenseiMaxLevel = 167;
+		public int SenseiMaxLevel = 42;
 
 		public Skill SenseiEasiest;
 
@@ -108,6 +111,7 @@ namespace CardJitsu
 			Skill skill = new Skill();
 			skill.ThinkChance = Mathf.Lerp(SenseiEasiest.ThinkChance, SenseiHardest.ThinkChance, t);
 			skill.ReadChance = Mathf.Lerp(SenseiEasiest.ReadChance, SenseiHardest.ReadChance, t);
+			skill.MistakeChance = Mathf.Lerp(SenseiEasiest.MistakeChance, SenseiHardest.MistakeChance, t);
 			skill.MaxCardValue = Mathf.RoundToInt(Mathf.Lerp(SenseiEasiest.MaxCardValue, SenseiHardest.MaxCardValue, t));
 			skill.PowerCardChance = Mathf.Lerp(SenseiEasiest.PowerCardChance, SenseiHardest.PowerCardChance, t);
 			return skill;

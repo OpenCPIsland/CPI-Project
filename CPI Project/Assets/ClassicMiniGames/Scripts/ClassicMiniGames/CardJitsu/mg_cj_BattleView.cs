@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CardJitsu
@@ -27,6 +28,10 @@ namespace CardJitsu
 
 		public Pair Snow;
 
+		private const string POWER_PATH = "CardJitsu/Powers/";
+
+		private readonly Dictionary<string, ResourceRequest> m_powers = new Dictionary<string, ResourceRequest>();
+
 		private readonly mg_cj_BattleActor[] m_actors = new mg_cj_BattleActor[2];
 
 		private readonly mg_cj_Look[] m_looks = new mg_cj_Look[2];
@@ -46,6 +51,23 @@ namespace CardJitsu
 			m_audio = _audio;
 			m_looks[mg_cj_Match.FOE] = _foe;
 			m_looks[mg_cj_Match.PLAYER] = _player;
+		}
+
+		public void Preload(mg_cj_Card _card)
+		{
+			if (_card.IsPower && !m_powers.ContainsKey(_card.Battle))
+			{
+				m_powers[_card.Battle] = Resources.LoadAsync<mg_cj_PowerBattle>(POWER_PATH + _card.Battle);
+			}
+		}
+
+		public void Unload()
+		{
+			if (m_powers.Count > 0)
+			{
+				m_powers.Clear();
+				Resources.UnloadUnusedAssets();
+			}
 		}
 
 		public void Clear()
@@ -80,13 +102,29 @@ namespace CardJitsu
 			}
 		}
 
-		public void PlayAttack(mg_cj_EElement _element, int _winner)
+		public void PlayAttack(mg_cj_Card _card, int _winner)
 		{
-			Pair pair = (_element == mg_cj_EElement.FIRE) ? Fire : ((_element == mg_cj_EElement.WATER) ? Water : Snow);
+			mg_cj_BattleActor attack;
+			mg_cj_BattleActor react;
+			bool attackOnTop = true;
+			if (_card.IsPower)
+			{
+				Preload(_card);
+				mg_cj_PowerBattle power = (mg_cj_PowerBattle)m_powers[_card.Battle].asset;
+				attack = power.Attack;
+				react = power.React;
+				attackOnTop = power.AttackOnTop;
+			}
+			else
+			{
+				Pair pair = (_card.Element == mg_cj_EElement.FIRE) ? Fire : ((_card.Element == mg_cj_EElement.WATER) ? Water : Snow);
+				attack = pair.Attack;
+				react = pair.React;
+			}
 			Clear();
-			Spawn(pair.React, 1 - _winner);
-			Spawn(pair.Attack, _winner);
-			Seats[_winner].SetAsLastSibling();
+			Spawn(react, 1 - _winner);
+			Spawn(attack, _winner);
+			Seats[attackOnTop ? _winner : (1 - _winner)].SetAsLastSibling();
 		}
 
 		public void Tick(float _deltaTime)

@@ -9,6 +9,8 @@ namespace CardJitsu
 	{
 		public const float WIDTH = 234.6f;
 
+		private const float THUMBNAIL_EXPLOSION = 0.5f;
+
 		public GameObject Front;
 
 		public GameObject Back;
@@ -18,6 +20,12 @@ namespace CardJitsu
 		public GameObject Over;
 
 		public GameObject Locked;
+
+		public GameObject PowerInfo;
+
+		public GameObject[] PowerIcons;
+
+		public TextMeshProUGUI PowerText;
 
 		public Image Art;
 
@@ -123,7 +131,16 @@ namespace CardJitsu
 			{
 				image.color = GlowColors[(int)_card.Card.Color];
 			}
+			if (_card.Card.IsPower)
+			{
+				PowerText.text = mg_cj_Text.Get("pow_" + (int)_card.Card.Power);
+			}
+			for (int j = 0; j < PowerIcons.Length; j++)
+			{
+				PowerIcons[j].SetActive(j + 1 == (int)_card.Card.Power);
+			}
 			Over.SetActive(false);
+			PowerInfo.SetActive(false);
 			Locked.SetActive(false);
 			ShowBack();
 		}
@@ -151,7 +168,8 @@ namespace CardJitsu
 
 		public void SetOver(bool _over)
 		{
-			Over.SetActive(_over);
+			Over.SetActive(_over && !Card.Card.IsPower);
+			PowerInfo.SetActive(_over && Card.Card.IsPower);
 			if (_over)
 			{
 				base.transform.SetAsLastSibling();
@@ -180,6 +198,10 @@ namespace CardJitsu
 		public void Explode()
 		{
 			m_exploding = true;
+			if (Thumbnail.activeSelf)
+			{
+				Explosion.transform.localScale = new Vector3(THUMBNAIL_EXPLOSION, THUMBNAIL_EXPLOSION, 1f);
+			}
 			Body.SetActive(false);
 			Explosion.gameObject.SetActive(true);
 			Explosion.Restart();
