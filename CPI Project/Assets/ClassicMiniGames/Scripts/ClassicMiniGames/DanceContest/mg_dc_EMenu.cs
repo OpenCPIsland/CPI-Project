@@ -1,0 +1,25 @@
+namespace DanceContest
+{
+	public enum mg_dc_EMenu
+	{
+		NONE,
+		WELCOME_ENTER,
+		WELCOME,
+		OPTIONS,
+		TIP,
+		SONG,
+		DIFFICULTY,
+		EXPERT,
+		PREGAME,
+		SONG_START,
+		RESULT_ENTER,
+		RESULT,
+		POSTGAME,
+		STATS,
+		LESSON_ENTER,
+		LESSON_INTRO,
+		LESSON,
+		LESSON_OUTRO,
+		LESSON_EXIT
+	}
+}

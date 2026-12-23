@@ -15,6 +15,8 @@ public static partial class ClassicMinigameDoubleCoins
 
 	public static int GamesPerDay { get; private set; } = 1;
 
+	public static List<string> BlockedGameIds { get; private set; } = new List<string>();
+
 	private static readonly string[] GAME_IDS =
 	{
 		"mg_BeanCounter",
@@ -31,12 +33,14 @@ public static partial class ClassicMinigameDoubleCoins
 		"mg_CatchinWaves",
 		"mg_ThinIce",
 		"mg_PuffleScape",
-		"mg_CardJitsu"
+		"mg_CardJitsu",
+		"mg_DanceContest"
 	};
 
 	public static List<string> GetActiveGameIds()
 	{
 		List<string> gameIds = GetDailyOrder();
+		gameIds.RemoveAll(BlockedGameIds.Contains);
 		int count = ForceAllGames ? gameIds.Count : Mathf.Clamp(GamesPerDay, 0, gameIds.Count);
 		return gameIds.GetRange(0, count);
 	}
@@ -88,17 +92,38 @@ public static partial class ClassicMinigameDoubleCoins
 	{
 		GamesPerDay = gamesPerDay;
 	}
+
+	public static void SetBlockedGames(mg_PlatformPopup platformPopup)
+	{
+		BlockedGameIds = new List<string>();
+		foreach (EMinigameTypes minigame in Enum.GetValues(typeof(EMinigameTypes)))
+		{
+			if (!platformPopup.Blocks(minigame))
+			{
+				continue;
+			}
+			string blockedId = "mg_" + minigame.ToString().Replace("_", string.Empty);
+			foreach (string gameId in GAME_IDS)
+			{
+				if (string.Equals(gameId, blockedId, StringComparison.OrdinalIgnoreCase))
+				{
+					BlockedGameIds.Add(gameId);
+				}
+			}
+		}
+	}
 }
 
 public class mg_DailyDoubleCoins : MonoBehaviour
 {
-	private const int GAME_COUNT = 15;
+	private const int GAME_COUNT = 16;
 
 	[Header("Double Coins")]
 	[Range(0, GAME_COUNT)]
 	public int gamesPerDay = 1;
 	public bool forceAllGamesDoubleCoins;
 	public List<string> todaysGames = new List<string>();
+	public mg_PlatformPopup platformPopup;
 
 	[Header("2x Badges")]
 	public GameObject beanCounterObject;
@@ -116,6 +141,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 	public GameObject thinIceObject;
 	public GameObject puffleScapeObject;
 	public GameObject cardJitsuObject;
+	public GameObject danceContestObject;
 
 	private DateTime m_nextUtcDay;
 	private bool m_previousForceAllGames;
@@ -123,6 +149,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 
 	private void Start()
 	{
+		ClassicMinigameDoubleCoins.SetBlockedGames(platformPopup);
 		ApplySettings();
 	}
 
@@ -167,6 +194,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 		SetGameObjectActive(thinIceObject, todaysGames.Contains("mg_ThinIce"));
 		SetGameObjectActive(puffleScapeObject, todaysGames.Contains("mg_PuffleScape"));
 		SetGameObjectActive(cardJitsuObject, todaysGames.Contains("mg_CardJitsu"));
+		SetGameObjectActive(danceContestObject, todaysGames.Contains("mg_DanceContest"));
 		m_nextUtcDay = utcDate.AddDays(1);
 	}
 

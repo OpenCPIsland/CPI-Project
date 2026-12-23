@@ -16,6 +16,7 @@ namespace MinigameFramework
 		CATCHIN_WAVES,
 		THIN_ICE,
 		PUFFLE_SCAPE,
-		CARD_JITSU
+		CARD_JITSU,
+		DANCE_CONTEST
 	}
 }

@@ -7,6 +7,7 @@ using UnityEngine;
 public class HarnessUIPanel : MonoBehaviour
 {
 	public AudioSource CloseButtonAudioSource;
+	public mg_PlatformPopup PlatformPopup;
 
 	public void Awake()
 	{
@@ -24,85 +25,100 @@ public class HarnessUIPanel : MonoBehaviour
 		ClassicMiniGames.RemoveBackButtonHandler(OnExitPressed);
 	}
 
+	private void ShowMinigame(EMinigameTypes _minigame)
+	{
+		if (PlatformPopup.Blocks(_minigame))
+		{
+			PlatformPopup.Show(transform.parent, CloseButtonAudioSource);
+			return;
+		}
+		MinigameManager.Instance.ShowMinigame(_minigame);
+	}
+
 	public void OnBeanCounterPressed()
 	{
 		Debug.Log("Bean Counter!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.BEAN_COUNTER);
+		ShowMinigame(EMinigameTypes.BEAN_COUNTER);
 	}
 
 	public void OnIceFishingPressed()
 	{
 		Debug.Log("Ice Fishing!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.ICE_FISHING);
+		ShowMinigame(EMinigameTypes.ICE_FISHING);
 	}
 
 	public void OnPuffleRoundupPressed()
 	{
 		Debug.Log("Puffle Roundup!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_ROUNDUP);
+		ShowMinigame(EMinigameTypes.PUFFLE_ROUNDUP);
 	}
 
 	public void OnPizzatronPressed()
 	{
 		Debug.Log("Pizzatron!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PIZZATRON);
+		ShowMinigame(EMinigameTypes.PIZZATRON);
 	}
 
 	public void OnSmoothieSmashPressed()
 	{
 		Debug.Log("Smoothie Smash!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SMOOTHIE_SMASH);
+		ShowMinigame(EMinigameTypes.SMOOTHIE_SMASH);
 	}
 
 	public void OnJetpackRebootPressed()
 	{
 		Debug.Log("Jetpack Boost!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.JETPACK_REBOOT);
+		ShowMinigame(EMinigameTypes.JETPACK_REBOOT);
 	}
 
 	public void OnSushiDropPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SUSHI_DROP);
+		ShowMinigame(EMinigameTypes.SUSHI_DROP);
 	}
 
 	public void OnPuffleRescuePressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_RESCUE);
+		ShowMinigame(EMinigameTypes.PUFFLE_RESCUE);
 	}
 
 	public void OnHydroHopperPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.HYDRO_HOPPER);
+		ShowMinigame(EMinigameTypes.HYDRO_HOPPER);
 	}
 
 	public void OnSystemDefenderPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SYSTEM_DEFENDER);
+		ShowMinigame(EMinigameTypes.SYSTEM_DEFENDER);
 	}
 
 	public void OnAquaGrabberPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.AQUA_GRABBER);
+		ShowMinigame(EMinigameTypes.AQUA_GRABBER);
 	}
 
 	public void OnCatchinWavesPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.CATCHIN_WAVES);
+		ShowMinigame(EMinigameTypes.CATCHIN_WAVES);
 	}
 
 	public void OnThinIcePressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.THIN_ICE);
+		ShowMinigame(EMinigameTypes.THIN_ICE);
 	}
 
 	public void OnPuffleScapePressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_SCAPE);
+		ShowMinigame(EMinigameTypes.PUFFLE_SCAPE);
 	}
 
 	public void OnCardJitsuPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.CARD_JITSU);
+		ShowMinigame(EMinigameTypes.CARD_JITSU);
+	}
+
+	public void OnDanceContestPressed()
+	{
+		ShowMinigame(EMinigameTypes.DANCE_CONTEST);
 	}
 
 	public void OnExitPressed()
@@ -124,6 +140,7 @@ using UnityEngine;
 public class HarnessUIPanel : MonoBehaviour
 {
 	public AudioSource CloseButtonAudioSource;
+	public mg_PlatformPopup PlatformPopup;
 
 	public void Awake()
 	{
@@ -141,85 +158,100 @@ public class HarnessUIPanel : MonoBehaviour
 		ClassicMiniGames.RemoveBackButtonHandler(OnExitPressed);
 	}
 
+	private void ShowMinigame(EMinigameTypes _minigame)
+	{
+		if (PlatformPopup.Blocks(_minigame))
+		{
+			PlatformPopup.Show(transform.parent, CloseButtonAudioSource);
+			return;
+		}
+		MinigameManager.Instance.ShowMinigame(_minigame);
+	}
+
 	public void OnBeanCounterPressed()
 	{
 		Debug.Log("Bean Counter!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.BEAN_COUNTER);
+		ShowMinigame(EMinigameTypes.BEAN_COUNTER);
 	}
 
 	public void OnIceFishingPressed()
 	{
 		Debug.Log("Ice Fishing!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.ICE_FISHING);
+		ShowMinigame(EMinigameTypes.ICE_FISHING);
 	}
 
 	public void OnPuffleRoundupPressed()
 	{
 		Debug.Log("Puffle Roundup!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_ROUNDUP);
+		ShowMinigame(EMinigameTypes.PUFFLE_ROUNDUP);
 	}
 
 	public void OnPizzatronPressed()
 	{
 		Debug.Log("Pizzatron!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PIZZATRON);
+		ShowMinigame(EMinigameTypes.PIZZATRON);
 	}
 
 	public void OnSmoothieSmashPressed()
 	{
 		Debug.Log("Smoothie Smash!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SMOOTHIE_SMASH);
+		ShowMinigame(EMinigameTypes.SMOOTHIE_SMASH);
 	}
 
 	public void OnJetpackRebootPressed()
 	{
 		Debug.Log("Jetpack Boost!");
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.JETPACK_REBOOT);
+		ShowMinigame(EMinigameTypes.JETPACK_REBOOT);
 	}
 
 	public void OnSushiDropPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SUSHI_DROP);
+		ShowMinigame(EMinigameTypes.SUSHI_DROP);
 	}
 
 	public void OnPuffleRescuePressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_RESCUE);
+		ShowMinigame(EMinigameTypes.PUFFLE_RESCUE);
 	}
 
 	public void OnHydroHopperPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.HYDRO_HOPPER);
+		ShowMinigame(EMinigameTypes.HYDRO_HOPPER);
 	}
 
 	public void OnSystemDefenderPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.SYSTEM_DEFENDER);
+		ShowMinigame(EMinigameTypes.SYSTEM_DEFENDER);
 	}
 
 	public void OnAquaGrabberPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.AQUA_GRABBER);
+		ShowMinigame(EMinigameTypes.AQUA_GRABBER);
 	}
 
 	public void OnCatchinWavesPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.CATCHIN_WAVES);
+		ShowMinigame(EMinigameTypes.CATCHIN_WAVES);
 	}
 
 	public void OnThinIcePressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.THIN_ICE);
+		ShowMinigame(EMinigameTypes.THIN_ICE);
 	}
 
 	public void OnPuffleScapePressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.PUFFLE_SCAPE);
+		ShowMinigame(EMinigameTypes.PUFFLE_SCAPE);
 	}
 
 	public void OnCardJitsuPressed()
 	{
-		MinigameManager.Instance.ShowMinigame(EMinigameTypes.CARD_JITSU);
+		ShowMinigame(EMinigameTypes.CARD_JITSU);
+	}
+
+	public void OnDanceContestPressed()
+	{
+		ShowMinigame(EMinigameTypes.DANCE_CONTEST);
 	}
 
 	public void OnExitPressed()
