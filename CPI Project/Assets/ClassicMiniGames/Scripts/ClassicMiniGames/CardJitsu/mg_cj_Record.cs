@@ -10,6 +10,8 @@ namespace CardJitsu
 
 			public bool DoubleXp;
 
+			public bool IsFire;
+
 			public bool IsWipe;
 
 			public bool IsNewBlock;
@@ -40,6 +42,18 @@ namespace CardJitsu
 		}
 
 		public int DoubleXpLosses
+		{
+			get;
+			private set;
+		}
+
+		public int FireWins
+		{
+			get;
+			private set;
+		}
+
+		public int DoubleXpFireWins
 		{
 			get;
 			private set;
@@ -102,12 +116,13 @@ namespace CardJitsu
 			}
 		}
 
-		public void Add(int _match, bool _won, bool _doubleXp)
+		public void Add(int _match, bool _won, bool _doubleXp, bool _isFire)
 		{
 			Result value = GetResult(_match);
 			value.IsMatch = true;
 			value.Won |= _won;
 			value.DoubleXp |= _doubleXp;
+			value.IsFire |= _isFire;
 		}
 
 		public void AddWipe(int _match, bool _newBlock)
@@ -164,6 +179,8 @@ namespace CardJitsu
 			Losses = 0;
 			DoubleXpWins = 0;
 			DoubleXpLosses = 0;
+			FireWins = 0;
+			DoubleXpFireWins = 0;
 			DailyVisits = 0;
 			Streak = 0;
 			BestWinStreak = 0;
@@ -178,6 +195,8 @@ namespace CardJitsu
 			{
 				Wins++;
 				DoubleXpWins += (_result.DoubleXp ? 1 : 0);
+				FireWins += (_result.IsFire ? 1 : 0);
+				DoubleXpFireWins += ((_result.IsFire && _result.DoubleXp) ? 1 : 0);
 				BestWinStreak = System.Math.Max(BestWinStreak, Streak);
 			}
 			else

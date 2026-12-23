@@ -24,6 +24,10 @@ namespace CardJitsu
 
 		public AudioSource SenseiMusic;
 
+		public AudioSource FireMusic;
+
+		public AudioSource FireAmbience;
+
 		private AudioSource m_current;
 
 		private float m_effectsVolume;
@@ -31,6 +35,10 @@ namespace CardJitsu
 		private float m_matchVolume;
 
 		private float m_senseiVolume;
+
+		private float m_fireVolume;
+
+		private float m_ambienceVolume;
 
 		private float m_musicSetting = -1f;
 
@@ -47,6 +55,8 @@ namespace CardJitsu
 			m_effectsVolume = Effects.volume;
 			m_matchVolume = MatchMusic.volume;
 			m_senseiVolume = SenseiMusic.volume;
+			m_fireVolume = FireMusic.volume;
+			m_ambienceVolume = FireAmbience.volume;
 			ApplySettings();
 		}
 
@@ -67,6 +77,11 @@ namespace CardJitsu
 			Effects.PlayOneShot(_clip);
 		}
 
+		public void PlayClip(AudioClip _clip, float _volume)
+		{
+			Effects.PlayOneShot(_clip, _volume);
+		}
+
 		public void PlayMatchMusic()
 		{
 			PlayMusic(MatchMusic);
@@ -75,6 +90,13 @@ namespace CardJitsu
 		public void PlaySenseiMusic()
 		{
 			PlayMusic(SenseiMusic);
+		}
+
+		public void PlayFireMusic()
+		{
+			PlayMusic(FireMusic);
+			FireAmbience.loop = true;
+			FireAmbience.Play();
 		}
 
 		private void PlayMusic(AudioSource _music)
@@ -95,6 +117,8 @@ namespace CardJitsu
 			m_current = null;
 			MatchMusic.Stop();
 			SenseiMusic.Stop();
+			FireMusic.Stop();
+			FireAmbience.Stop();
 		}
 
 		public void StopAll()
@@ -116,6 +140,8 @@ namespace CardJitsu
 			m_paused = _paused;
 			SetPaused(MatchMusic, _paused);
 			SetPaused(SenseiMusic, _paused);
+			SetPaused(FireMusic, _paused);
+			SetPaused(FireAmbience, _paused);
 			SetPaused(Effects, _paused);
 			foreach (Entry entry in Sounds)
 			{
@@ -155,11 +181,13 @@ namespace CardJitsu
 				m_musicSetting = active.MusicVolume;
 				MinigameAudioGain.Apply(MatchMusic, m_matchVolume * m_musicSetting);
 				MinigameAudioGain.Apply(SenseiMusic, m_senseiVolume * m_musicSetting);
+				MinigameAudioGain.Apply(FireMusic, m_fireVolume * m_musicSetting);
 			}
 			if (active.SFxVolume != m_soundSetting)
 			{
 				m_soundSetting = active.SFxVolume;
 				MinigameAudioGain.Apply(Effects, m_effectsVolume * m_soundSetting);
+				MinigameAudioGain.Apply(FireAmbience, m_ambienceVolume * m_soundSetting);
 				foreach (Entry entry in Sounds)
 				{
 					MinigameAudioGain.Apply(entry.Source, entry.Volume * m_soundSetting);

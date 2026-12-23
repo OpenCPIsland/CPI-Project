@@ -58,6 +58,20 @@ namespace CardJitsu
 
 		public int DoubleDayMultiplier = 2;
 
+		[Header("Card-Jitsu Fire")]
+		public int FireEnergy = 6;
+
+		public int FireBoardSeconds = 20;
+
+		public int FireBattleSeconds = 20;
+
+		public int FireWinXpMultiplier = 2;
+
+		[Range(0f, 1f)]
+		public float FireSenseiMistakes = 0.2f;
+
+		public int FireSenseiExtraValue = 2;
+
 		[Header("Cards for each level")]
 		public int CardsPerLevel = 3;
 
@@ -92,6 +106,19 @@ namespace CardJitsu
 		{
 			int num = Mathf.Max(0, _level - 1);
 			return num * Mathf.Max(1, FirstLevelXp) + num * (num - 1) / 2 * Mathf.Max(0, XpAddedPerLevel);
+		}
+
+		public Skill GetFireSenseiSkill(int _level)
+		{
+			Skill skill = GetSenseiSkill(_level);
+			skill.MistakeChance *= FireSenseiMistakes;
+			skill.MaxCardValue += FireSenseiExtraValue;
+			return skill;
+		}
+
+		public int GetMatchXp(bool _won, bool _doubleXp, bool _isFire)
+		{
+			return (_won ? (XpWin * (_isFire ? FireWinXpMultiplier : 1)) : XpLoss) * (_doubleXp ? DoubleDayMultiplier : 1);
 		}
 
 		public int GetBelt(int _level, bool _hasAllCards)

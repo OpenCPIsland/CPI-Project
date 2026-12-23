@@ -21,11 +21,22 @@ namespace CardJitsu
 
 		private const int DAILY = MATCH_GROUP * 6;
 
+		private const int FIRE = MATCH_GROUP * 8;
+
 		private const int DAY_GROUP = 250;
 
 		private const int CARD_SLOTS = 50;
 
 		private const int MAX_SAVED = 256;
+
+		private class WaitingMatch
+		{
+			public bool Won;
+
+			public bool DoubleXp;
+
+			public bool IsFire;
+		}
 
 		private class Request
 		{
@@ -46,7 +57,7 @@ namespace CardJitsu
 
 		private readonly List<Request> m_failed = new List<Request>();
 
-		private readonly List<KeyValuePair<bool, bool>> m_waiting = new List<KeyValuePair<bool, bool>>();
+		private readonly List<WaitingMatch> m_waiting = new List<WaitingMatch>();
 
 		private readonly List<mg_cj_Card> m_waitingCards = new List<mg_cj_Card>();
 
@@ -77,7 +88,8 @@ namespace CardJitsu
 			get
 			{
 				int num = m_config.DoubleDayMultiplier - 1;
-				return (m_record.Wins + m_record.DoubleXpWins * num) * m_config.XpWin + (m_record.Losses + m_record.DoubleXpLosses * num) * m_config.XpLoss + m_record.DailyVisits * m_config.XpDaily;
+				int num2 = (m_record.FireWins + m_record.DoubleXpFireWins * num) * (m_config.FireWinXpMultiplier - 1);
+				return (m_record.Wins + m_record.DoubleXpWins * num + num2) * m_config.XpWin + (m_record.Losses + m_record.DoubleXpLosses * num) * m_config.XpLoss + m_record.DailyVisits * m_config.XpDaily;
 			}
 		}
 
@@ -207,10 +219,10 @@ namespace CardJitsu
 			return m_owned.Contains(_id);
 		}
 
-		public mg_cj_LevelReward FinishMatch(bool _won, bool _doubleXp)
+		public mg_cj_LevelReward FinishMatch(bool _won, bool _doubleXp, bool _isFire)
 		{
-			mg_cj_LevelReward reward = StartReward((_won ? m_config.XpWin : m_config.XpLoss) * (_doubleXp ? m_config.DoubleDayMultiplier : 1));
-			SaveMatch(_won, _doubleXp);
+			mg_cj_LevelReward reward = StartReward(m_config.GetMatchXp(_won, _doubleXp, _isFire));
+			SaveMatch(_won, _doubleXp, _isFire);
 			FinishReward(reward);
 			return reward;
 		}
@@ -339,7 +351,11 @@ namespace CardJitsu
 				{
 					int match = _group * MATCH_GROUP + id % DOUBLE_XP / 2;
 					bool flag = id % 2 == 1;
-					if (id >= DAILY)
+					if (id >= FIRE)
+					{
+						_record.Add(match, flag, id >= FIRE + DOUBLE_XP, true);
+					}
+					else if (id >= DAILY)
 					{
 						_record.AddDaily(match);
 					}
@@ -349,7 +365,7 @@ namespace CardJitsu
 					}
 					else
 					{
-						_record.Add(match, flag, id >= DOUBLE_XP);
+						_record.Add(match, flag, id >= DOUBLE_XP, false);
 					}
 				}
 				_record.Count();
@@ -417,9 +433,9 @@ namespace CardJitsu
 			{
 				m_owned.UnionWith(m_loadedCards);
 			}
-			foreach (KeyValuePair<bool, bool> match in m_waiting)
+			foreach (WaitingMatch match in m_waiting)
 			{
-				SaveMatch(match.Key, match.Value);
+				SaveMatch(match.Won, match.DoubleXp, match.IsFire);
 			}
 			SaveCards(m_waitingCards);
 			m_waiting.Clear();
@@ -456,18 +472,22 @@ namespace CardJitsu
 			}
 		}
 
-		private void SaveMatch(bool _won, bool _doubleXp)
+		private void SaveMatch(bool _won, bool _doubleXp, bool _isFire)
 		{
 			int nextMatch = m_record.NextMatch;
-			m_record.Add(nextMatch, _won, _doubleXp);
+			m_record.Add(nextMatch, _won, _doubleXp, _isFire);
 			m_record.Count();
 			if (m_saveLoaded)
 			{
-				SendMatch(nextMatch, (_won ? 1 : 0) + (_doubleXp ? DOUBLE_XP : 0));
+				SendMatch(nextMatch, (_won ? 1 : 0) + (_doubleXp ? DOUBLE_XP : 0) + (_isFire ? FIRE : 0));
 			}
 			else
 			{
-				m_waiting.Add(new KeyValuePair<bool, bool>(_won, _doubleXp));
+				WaitingMatch waitingMatch = new WaitingMatch();
+				waitingMatch.Won = _won;
+				waitingMatch.DoubleXp = _doubleXp;
+				waitingMatch.IsFire = _isFire;
+				m_waiting.Add(waitingMatch);
 			}
 		}
 

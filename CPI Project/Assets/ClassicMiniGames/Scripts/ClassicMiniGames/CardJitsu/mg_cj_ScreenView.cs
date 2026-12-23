@@ -14,6 +14,8 @@ namespace CardJitsu
 
 		public mg_cj_Collection Collection;
 
+		public RectTransform FireLayer;
+
 		public GameObject Loading;
 
 		public mg_cj_Button ExitButton;

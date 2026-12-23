@@ -20,6 +20,8 @@ namespace CardJitsu
 			public string Token;
 
 			public string Speech;
+
+			public mg_cj_EMenuAction Action;
 		}
 
 		[Serializable]
@@ -42,12 +44,6 @@ namespace CardJitsu
 
 		private const float BELT_FADE_TIME = 1.4583334f;
 
-		private const int PLAY = 0;
-
-		private const int CARDS = 1;
-
-		private const int INSTRUCTIONS = 2;
-
 		public mg_cj_Anim[] Poses;
 
 		public GameObject Speech;
@@ -62,7 +58,11 @@ namespace CardJitsu
 
 		public Option[] Options;
 
+		public Option[] Modes;
+
 		public Page[] Instructions;
+
+		public Page[] FireInstructions;
 
 		public mg_cj_Button Continue;
 
@@ -110,9 +110,13 @@ namespace CardJitsu
 
 		private mg_cj_Anim m_pose;
 
+		private Option[] m_options;
+
 		private bool m_continue;
 
 		private bool m_inMenu;
+
+		private bool m_modesOpen;
 
 		private bool m_doubleXp;
 
@@ -121,6 +125,8 @@ namespace CardJitsu
 		private int m_dailyMinutes = -1;
 
 		public event Action Played;
+
+		public event Action FirePlayed;
 
 		public event Action CardsOpened;
 
@@ -138,6 +144,14 @@ namespace CardJitsu
 			private set;
 		}
 
+		public bool CanGoBack
+		{
+			get
+			{
+				return InstructionsOpen || (m_inMenu && m_modesOpen);
+			}
+		}
+
 		public void Init(mg_cj_Config _config, mg_cj_CardList _cardList, mg_cj_Progress _progress, mg_cj_Audio _audio, mg_cj_Input _input)
 		{
 			m_config = _config;
@@ -146,7 +160,14 @@ namespace CardJitsu
 			m_audio = _audio;
 			m_input = _input;
 			Continue.Clicked += OnContinue;
-			foreach (Option option in Options)
+			AddOptions(Options);
+			AddOptions(Modes);
+			m_options = Options;
+		}
+
+		private void AddOptions(Option[] _options)
+		{
+			foreach (Option option in _options)
 			{
 				option.Button.Clicked += OnOptionClicked;
 				option.Button.Hovered += OnOptionHovered;
@@ -155,13 +176,38 @@ namespace CardJitsu
 
 		public void ShowMenu()
 		{
+			m_modesOpen = false;
+			OpenMenu();
+		}
+
+		public void ShowModes()
+		{
+			m_modesOpen = true;
+			OpenMenu();
+		}
+
+		public void GoBack()
+		{
+			if (InstructionsOpen)
+			{
+				OpenMenu();
+			}
+			else
+			{
+				ShowMenu();
+			}
+		}
+
+		private void OpenMenu()
+		{
+			m_options = m_modesOpen ? Modes : Options;
 			Open();
 			m_doubleXp = ClassicMinigameDoubleCoins.IsActive(MinigameManager.GetActive());
 			m_inMenu = true;
 			InstructionsOpen = false;
 			ShowOptions(true);
 			SetPose(mg_cj_EPose.WAIT);
-			Say(null);
+			Say(m_modesOpen ? mg_cj_Text.Get("modes_choose") : null);
 			ShowProgress(m_progress.Xp);
 		}
 
@@ -184,6 +230,8 @@ namespace CardJitsu
 		{
 			m_routine.Stop();
 			ClearCards();
+			m_inMenu = false;
+			InstructionsOpen = false;
 			base.gameObject.SetActive(false);
 		}
 
@@ -230,15 +278,15 @@ namespace CardJitsu
 			InstructionsOpen = false;
 		}
 
-		private IEnumerator PlayInstructions()
+		private IEnumerator PlayInstructions(Page[] _pages)
 		{
-			foreach (Page page in Instructions)
+			foreach (Page page in _pages)
 			{
 				SetPose(page.Pose);
-				Say(page.DeviceText ? mg_cj_Text.Get(page.Token, m_input.Device) : mg_cj_Text.Get(page.Token, m_config.XpWin, m_config.XpLoss, m_config.XpAddedPerLevel, m_config.CardsPerLevel, m_cardList.Cards.Length, m_config.DoubleDayMultiplier, m_config.XpDaily));
+				Say(page.DeviceText ? mg_cj_Text.Get(page.Token, m_input.Device) : mg_cj_Text.Get(page.Token, m_config.XpWin, m_config.XpLoss, m_config.XpAddedPerLevel, m_config.CardsPerLevel, m_cardList.Cards.Length, m_config.DoubleDayMultiplier, m_config.XpDaily, m_config.FireEnergy, m_config.GetMatchXp(true, false, true)));
 				yield return WaitForContinue();
 			}
-			ShowMenu();
+			OpenMenu();
 		}
 
 		private IEnumerator PlayReward(mg_cj_LevelReward _reward, string _text)
@@ -266,7 +314,7 @@ namespace CardJitsu
 			{
 				yield return PlayBelt(_reward.NewBelt - 1);
 			}
-			ShowMenu();
+			OpenMenu();
 		}
 
 		private IEnumerator PlayCards(mg_cj_LevelReward _reward)
@@ -392,7 +440,13 @@ namespace CardJitsu
 		private void ShowOptions(bool _show)
 		{
 			Continue.gameObject.SetActive(!_show);
-			foreach (Option option in Options)
+			ShowOptions(Options, _show && !m_modesOpen);
+			ShowOptions(Modes, _show && m_modesOpen);
+		}
+
+		private static void ShowOptions(Option[] _options, bool _show)
+		{
+			foreach (Option option in _options)
 			{
 				option.Button.gameObject.SetActive(_show);
 				option.Label.text = mg_cj_Text.Get(option.Token);
@@ -412,20 +466,27 @@ namespace CardJitsu
 		{
 			if (m_input.Move.y != 0)
 			{
-				int num = (m_focus < 0) ? 0 : ((m_focus - m_input.Move.y + Options.Length) % Options.Length);
-				for (int i = 0; i < Options.Length; i++)
+				int num = (m_focus < 0) ? 0 : ((m_focus - m_input.Move.y + m_options.Length) % m_options.Length);
+				for (int i = 0; i < m_options.Length; i++)
 				{
 					if (i != num)
 					{
-						Options[i].Button.SetHovered(false);
+						m_options[i].Button.SetHovered(false);
 					}
 				}
-				Options[num].Button.SetHovered(true);
+				m_options[num].Button.SetHovered(true);
 			}
 			if (m_input.Submit && m_focus >= 0)
 			{
-				Options[m_focus].Button.Click();
+				m_options[m_focus].Button.Click();
 			}
+		}
+
+		private void OpenInstructions(Page[] _pages)
+		{
+			Open();
+			InstructionsOpen = true;
+			m_routine.Start(PlayInstructions(_pages));
 		}
 
 		private void OnContinue(mg_cj_Button _button)
@@ -439,12 +500,12 @@ namespace CardJitsu
 			{
 				return;
 			}
-			int num = Array.FindIndex(Options, (Option option) => option.Button == _button);
+			int num = Array.FindIndex(m_options, (Option option) => option.Button == _button);
 			if (_hovered)
 			{
 				m_focus = num;
 				SetPose(mg_cj_EPose.TALK);
-				Say(mg_cj_Text.Get(Options[num].Speech));
+				Say(mg_cj_Text.Get(m_options[num].Speech, m_config.GetMatchXp(true, m_doubleXp, true)));
 			}
 			else if (m_focus == num)
 			{
@@ -461,24 +522,37 @@ namespace CardJitsu
 				return;
 			}
 			m_audio.Play(mg_cj_ESound.CLICK);
-			switch (Array.FindIndex(Options, (Option option) => option.Button == _button))
+			switch (Array.Find(m_options, (Option option) => option.Button == _button).Action)
 			{
-			case PLAY:
+			case mg_cj_EMenuAction.MATCH:
 				if (Played != null)
 				{
 					Played();
 				}
 				break;
-			case CARDS:
+			case mg_cj_EMenuAction.FIRE_MATCH:
+				if (FirePlayed != null)
+				{
+					FirePlayed();
+				}
+				break;
+			case mg_cj_EMenuAction.MODES:
+				ShowModes();
+				break;
+			case mg_cj_EMenuAction.BACK:
+				ShowMenu();
+				break;
+			case mg_cj_EMenuAction.CARDS:
 				if (CardsOpened != null)
 				{
 					CardsOpened();
 				}
 				break;
-			case INSTRUCTIONS:
-				Open();
-				InstructionsOpen = true;
-				m_routine.Start(PlayInstructions());
+			case mg_cj_EMenuAction.INSTRUCTIONS:
+				OpenInstructions(Instructions);
+				break;
+			case mg_cj_EMenuAction.FIRE_INSTRUCTIONS:
+				OpenInstructions(FireInstructions);
 				break;
 			}
 		}

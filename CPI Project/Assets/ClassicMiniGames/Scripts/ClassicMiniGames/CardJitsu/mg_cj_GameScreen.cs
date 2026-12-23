@@ -19,6 +19,10 @@ namespace CardJitsu
 
 		private mg_cj_Match m_match;
 
+		private mg_cj_FireMatch m_fireMatch;
+
+		private mg_cj_FireTable m_fireTable;
+
 		private float m_loadTime;
 
 		private int m_coins;
@@ -45,6 +49,7 @@ namespace CardJitsu
 			m_progress = new mg_cj_Progress(m_view.Config, m_view.CardList, m_random);
 			m_view.Menu.Init(m_view.Config, m_view.CardList, m_progress, m_audio, m_input);
 			m_view.Menu.Played += StartMatch;
+			m_view.Menu.FirePlayed += StartFireMatch;
 			m_view.Menu.CardsOpened += OpenCollection;
 			m_view.Collection.Init(m_view.Config, m_view.CardList, m_progress, m_audio, m_input);
 			m_view.Collection.Closed += OnCollectionClosed;
@@ -84,7 +89,7 @@ namespace CardJitsu
 				return;
 			}
 			m_input.Update();
-			if (m_input.Exit || (m_input.Cancel && (m_view.Menu.InstructionsOpen || m_view.Collection.IsOpen)))
+			if (m_input.Exit || (m_input.Cancel && (m_view.Menu.CanGoBack || m_view.Collection.IsOpen)))
 			{
 				Exit();
 				return;
@@ -103,7 +108,14 @@ namespace CardJitsu
 			}
 			else if (m_inMatch)
 			{
-				m_view.Table.Tick(deltaTime);
+				if (m_fireTable != null)
+				{
+					m_fireTable.Tick(deltaTime);
+				}
+				else
+				{
+					m_view.Table.Tick(deltaTime);
+				}
 			}
 			else if (m_view.Collection.IsOpen)
 			{
@@ -137,18 +149,61 @@ namespace CardJitsu
 			mg_cj_Sensei sensei = new mg_cj_Sensei(config.GetSenseiSkill(m_progress.Level), m_random);
 			mg_cj_Fighter foe = new mg_cj_Fighter(sensei.CreateDeck(m_view.CardList.Cards), m_random);
 			mg_cj_Fighter player = new mg_cj_Fighter(m_progress.GetDeck(), m_random);
-			mg_cj_Look look = new mg_cj_Look();
-			look.Color = config.SenseiColor;
-			look.IsSensei = true;
-			mg_cj_Look look2 = new mg_cj_Look();
-			look2.Color = MinigameManager.Instance.GetPenguinColor();
-			look2.HasBelt = m_progress.Belt > 0;
-			look2.BeltColor = look2.HasBelt ? config.Belts[m_progress.Belt - 1].Color : Color.white;
 			m_view.Menu.Close();
 			m_inMatch = true;
 			m_audio.PlayMatchMusic();
 			m_match = new mg_cj_Match(foe, player);
-			m_view.Table.Begin(m_match, sensei, config, m_audio, m_input, look, look2, mg_cj_Text.Get("sensei_label").ToUpper(), MinigameManager.Instance.GetPenguinName().ToUpper());
+			m_view.Table.Begin(m_match, sensei, config, m_audio, m_input, GetSenseiLook(), GetPlayerLook(), mg_cj_Text.Get("sensei_label").ToUpper(), MinigameManager.Instance.GetPenguinName().ToUpper());
+		}
+
+		private mg_cj_Look GetSenseiLook()
+		{
+			mg_cj_Look look = new mg_cj_Look();
+			look.Color = m_view.Config.SenseiColor;
+			look.IsSensei = true;
+			return look;
+		}
+
+		private mg_cj_Look GetPlayerLook()
+		{
+			mg_cj_Look look = new mg_cj_Look();
+			look.Color = MinigameManager.Instance.GetPenguinColor();
+			look.HasBelt = m_progress.Belt > 0;
+			look.BeltColor = look.HasBelt ? m_view.Config.Belts[m_progress.Belt - 1].Color : Color.white;
+			return look;
+		}
+
+		private void StartFireMatch()
+		{
+			mg_cj_Config config = m_view.Config;
+			mg_cj_Config.Skill senseiSkill = config.GetFireSenseiSkill(m_progress.Level);
+			mg_cj_Fighter foe = new mg_cj_Fighter(new mg_cj_Sensei(senseiSkill, m_random).CreateDeck(m_view.CardList.Cards), m_random);
+			mg_cj_Fighter player = new mg_cj_Fighter(m_progress.GetDeck(), m_random);
+			m_view.Menu.Close();
+			m_inMatch = true;
+			m_audio.PlayFireMusic();
+			m_fireTable = MinigameManager.GetActive<mg_CardJitsu>().Resources.LoadFire(m_view.FireLayer);
+			m_fireMatch = new mg_cj_FireMatch(foe, player, System.Array.ConvertAll(m_fireTable.Spaces, (mg_cj_FireSpace space) => space.Type), config.FireEnergy, m_random);
+			m_fireTable.Finished += OnFireFinished;
+			m_fireTable.Begin(m_fireMatch, new mg_cj_FireSensei(senseiSkill, m_random, mg_cj_FireMatch.FOE), config, m_audio, m_input, GetSenseiLook(), GetPlayerLook(), mg_cj_Text.Get("sensei_label"), MinigameManager.Instance.GetPenguinName());
+		}
+
+		private void OnFireFinished(bool _won)
+		{
+			bool doubleXp = IsDoubleDay();
+			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp, true);
+			m_inMatch = false;
+			EndFire();
+			m_audio.PlaySenseiMusic();
+			m_view.Menu.ShowReward(reward, _won, doubleXp);
+		}
+
+		private void EndFire()
+		{
+			Object.Destroy(m_fireTable.gameObject);
+			m_fireTable = null;
+			m_fireMatch = null;
+			UnityEngine.Resources.UnloadUnusedAssets();
 		}
 
 		public void LeaveMatch()
@@ -158,9 +213,10 @@ namespace CardJitsu
 				return;
 			}
 			m_inMatch = false;
-			if (m_match.IsOver)
+			bool flag = m_fireTable != null;
+			if (flag ? m_fireMatch.IsOver : m_match.IsOver)
 			{
-				SaveMatch(m_match.WinnerSeat == mg_cj_Match.PLAYER, IsDoubleDay());
+				SaveMatch((flag ? m_fireMatch.WinnerSeat : m_match.WinnerSeat) == mg_cj_Match.PLAYER, IsDoubleDay(), flag);
 				SetCoins(m_coins);
 			}
 		}
@@ -170,16 +226,16 @@ namespace CardJitsu
 			return ClassicMinigameDoubleCoins.IsActive(MinigameManager.GetActive());
 		}
 
-		private mg_cj_LevelReward SaveMatch(bool _won, bool _doubleXp)
+		private mg_cj_LevelReward SaveMatch(bool _won, bool _doubleXp, bool _isFire)
 		{
 			m_coins += _won ? m_view.Config.CoinsWin : m_view.Config.CoinsLoss;
-			return m_progress.FinishMatch(_won, _doubleXp);
+			return m_progress.FinishMatch(_won, _doubleXp, _isFire);
 		}
 
 		private void OnMatchFinished(bool _won)
 		{
 			bool doubleXp = IsDoubleDay();
-			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp);
+			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp, false);
 			m_inMatch = false;
 			m_view.Table.End();
 			m_audio.PlaySenseiMusic();
@@ -215,9 +271,9 @@ namespace CardJitsu
 				m_view.Collection.Back();
 				return;
 			}
-			if (m_view.Menu.InstructionsOpen)
+			if (m_view.Menu.CanGoBack)
 			{
-				m_view.Menu.ShowMenu();
+				m_view.Menu.GoBack();
 				return;
 			}
 			if (m_inMatch)
