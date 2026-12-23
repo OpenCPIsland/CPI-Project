@@ -72,6 +72,26 @@ namespace CardJitsu
 
 		public int FireSenseiExtraValue = 2;
 
+		[Header("Card-Jitsu Water")]
+		public int WaterStartSeconds = 5;
+
+		public float WaterRowSeconds = 7f;
+
+		public float WaterCardSeconds = 2f;
+
+		public int WaterPowerValue = 9;
+
+		public int WaterPowerAmount = 4;
+
+		public int WaterWinXpMultiplier = 2;
+
+		public float WaterSenseiFirstSeconds = 2.6f;
+
+		public float WaterSenseiLastSeconds = 2.7f;
+
+		[Range(0f, 1f)]
+		public float WaterSenseiMistakes = 0.2f;
+
 		[Header("Cards for each level")]
 		public int CardsPerLevel = 3;
 
@@ -116,9 +136,34 @@ namespace CardJitsu
 			return skill;
 		}
 
-		public int GetMatchXp(bool _won, bool _doubleXp, bool _isFire)
+		public Skill GetWaterSenseiSkill(int _level)
 		{
-			return (_won ? (XpWin * (_isFire ? FireWinXpMultiplier : 1)) : XpLoss) * (_doubleXp ? DoubleDayMultiplier : 1);
+			Skill skill = GetSenseiSkill(_level);
+			skill.MistakeChance *= WaterSenseiMistakes;
+			return skill;
+		}
+
+		public float GetWaterSenseiSeconds(int _level)
+		{
+			return Mathf.Lerp(WaterSenseiFirstSeconds, WaterSenseiLastSeconds, GetSenseiProgress(_level));
+		}
+
+		public int GetWinMultiplier(mg_cj_EMode _mode)
+		{
+			switch (_mode)
+			{
+			case mg_cj_EMode.FIRE:
+				return FireWinXpMultiplier;
+			case mg_cj_EMode.WATER:
+				return WaterWinXpMultiplier;
+			default:
+				return 1;
+			}
+		}
+
+		public int GetMatchXp(bool _won, bool _doubleXp, mg_cj_EMode _mode)
+		{
+			return (_won ? (XpWin * GetWinMultiplier(_mode)) : XpLoss) * (_doubleXp ? DoubleDayMultiplier : 1);
 		}
 
 		public int GetBelt(int _level, bool _hasAllCards)
@@ -134,9 +179,14 @@ namespace CardJitsu
 			return result;
 		}
 
+		private float GetSenseiProgress(int _level)
+		{
+			return Mathf.Clamp01((_level - 1f) / Mathf.Max(1, SenseiMaxLevel - 1));
+		}
+
 		public Skill GetSenseiSkill(int _level)
 		{
-			float t = Mathf.Clamp01((_level - 1f) / Mathf.Max(1, SenseiMaxLevel - 1));
+			float t = GetSenseiProgress(_level);
 			Skill skill = new Skill();
 			skill.ThinkChance = Mathf.Lerp(SenseiEasiest.ThinkChance, SenseiHardest.ThinkChance, t);
 			skill.ReadChance = Mathf.Lerp(SenseiEasiest.ReadChance, SenseiHardest.ReadChance, t);

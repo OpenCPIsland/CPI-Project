@@ -491,8 +491,8 @@ namespace CardJitsu
 
 		private void Resolve()
 		{
-			int winner = m_match.Judge();
-			if (winner == mg_cj_Rules.TIE)
+			m_match.Judge();
+			if (m_match.GetResult(mg_cj_FireMatch.PLAYER) == mg_cj_EFireResult.TIE)
 			{
 				m_audio.PlayClip(TieSound, TieVolume);
 			}

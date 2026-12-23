@@ -52,6 +52,10 @@ namespace CardJitsu
 
 		public bool Timed;
 
+		public Image Picture;
+
+		public Sprite[] Pictures = new Sprite[0];
+
 		private readonly List<mg_cj_Clip> m_children = new List<mg_cj_Clip>();
 
 		private mg_cj_Audio m_audio;
@@ -248,6 +252,11 @@ namespace CardJitsu
 			if (Array.IndexOf(Stops, _frame + 1) >= 0)
 			{
 				m_playing = false;
+			}
+			if (Picture != null)
+			{
+				Picture.sprite = Pictures[_frame];
+				Picture.enabled = Pictures[_frame] != null;
 			}
 			if (Animator != null && Frames > 1 && base.gameObject.activeInHierarchy)
 			{

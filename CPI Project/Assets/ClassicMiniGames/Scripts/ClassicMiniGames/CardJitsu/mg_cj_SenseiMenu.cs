@@ -64,6 +64,8 @@ namespace CardJitsu
 
 		public Page[] FireInstructions;
 
+		public Page[] WaterInstructions;
+
 		public mg_cj_Button Continue;
 
 		public TextMeshProUGUI LevelText;
@@ -127,6 +129,8 @@ namespace CardJitsu
 		public event Action Played;
 
 		public event Action FirePlayed;
+
+		public event Action WaterPlayed;
 
 		public event Action CardsOpened;
 
@@ -283,7 +287,7 @@ namespace CardJitsu
 			foreach (Page page in _pages)
 			{
 				SetPose(page.Pose);
-				Say(page.DeviceText ? mg_cj_Text.Get(page.Token, m_input.Device) : mg_cj_Text.Get(page.Token, m_config.XpWin, m_config.XpLoss, m_config.XpAddedPerLevel, m_config.CardsPerLevel, m_cardList.Cards.Length, m_config.DoubleDayMultiplier, m_config.XpDaily, m_config.FireEnergy, m_config.GetMatchXp(true, false, true)));
+				Say(page.DeviceText ? mg_cj_Text.Get(page.Token, m_input.Device) : mg_cj_Text.Get(page.Token, m_config.XpWin, m_config.XpLoss, m_config.XpAddedPerLevel, m_config.CardsPerLevel, m_cardList.Cards.Length, m_config.DoubleDayMultiplier, m_config.XpDaily, m_config.FireEnergy, m_config.GetMatchXp(true, false, mg_cj_EMode.FIRE), m_config.GetMatchXp(true, false, mg_cj_EMode.WATER)));
 				yield return WaitForContinue();
 			}
 			OpenMenu();
@@ -505,7 +509,7 @@ namespace CardJitsu
 			{
 				m_focus = num;
 				SetPose(mg_cj_EPose.TALK);
-				Say(mg_cj_Text.Get(m_options[num].Speech, m_config.GetMatchXp(true, m_doubleXp, true)));
+				Say(mg_cj_Text.Get(m_options[num].Speech, m_config.GetMatchXp(true, m_doubleXp, (m_options[num].Action == mg_cj_EMenuAction.WATER_MATCH) ? mg_cj_EMode.WATER : mg_cj_EMode.FIRE)));
 			}
 			else if (m_focus == num)
 			{
@@ -536,6 +540,12 @@ namespace CardJitsu
 					FirePlayed();
 				}
 				break;
+			case mg_cj_EMenuAction.WATER_MATCH:
+				if (WaterPlayed != null)
+				{
+					WaterPlayed();
+				}
+				break;
 			case mg_cj_EMenuAction.MODES:
 				ShowModes();
 				break;
@@ -553,6 +563,9 @@ namespace CardJitsu
 				break;
 			case mg_cj_EMenuAction.FIRE_INSTRUCTIONS:
 				OpenInstructions(FireInstructions);
+				break;
+			case mg_cj_EMenuAction.WATER_INSTRUCTIONS:
+				OpenInstructions(WaterInstructions);
 				break;
 			}
 		}

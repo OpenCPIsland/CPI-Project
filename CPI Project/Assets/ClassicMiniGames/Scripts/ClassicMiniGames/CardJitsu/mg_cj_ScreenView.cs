@@ -14,7 +14,7 @@ namespace CardJitsu
 
 		public mg_cj_Collection Collection;
 
-		public RectTransform FireLayer;
+		public RectTransform ModeLayer;
 
 		public GameObject Loading;
 

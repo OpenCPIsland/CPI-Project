@@ -23,6 +23,8 @@ namespace CardJitsu
 
 		private const int FIRE = MATCH_GROUP * 8;
 
+		private const int WATER = MATCH_GROUP * 12;
+
 		private const int DAY_GROUP = 250;
 
 		private const int CARD_SLOTS = 50;
@@ -35,7 +37,7 @@ namespace CardJitsu
 
 			public bool DoubleXp;
 
-			public bool IsFire;
+			public mg_cj_EMode Mode;
 		}
 
 		private class Request
@@ -88,8 +90,12 @@ namespace CardJitsu
 			get
 			{
 				int num = m_config.DoubleDayMultiplier - 1;
-				int num2 = (m_record.FireWins + m_record.DoubleXpFireWins * num) * (m_config.FireWinXpMultiplier - 1);
-				return (m_record.Wins + m_record.DoubleXpWins * num + num2) * m_config.XpWin + (m_record.Losses + m_record.DoubleXpLosses * num) * m_config.XpLoss + m_record.DailyVisits * m_config.XpDaily;
+				int num2 = 0;
+				foreach (mg_cj_EMode mode in System.Enum.GetValues(typeof(mg_cj_EMode)))
+				{
+					num2 += (m_record.GetWins(mode) + m_record.GetDoubleXpWins(mode) * num) * m_config.GetWinMultiplier(mode);
+				}
+				return num2 * m_config.XpWin + (m_record.Losses + m_record.DoubleXpLosses * num) * m_config.XpLoss + m_record.DailyVisits * m_config.XpDaily;
 			}
 		}
 
@@ -219,10 +225,10 @@ namespace CardJitsu
 			return m_owned.Contains(_id);
 		}
 
-		public mg_cj_LevelReward FinishMatch(bool _won, bool _doubleXp, bool _isFire)
+		public mg_cj_LevelReward FinishMatch(bool _won, bool _doubleXp, mg_cj_EMode _mode)
 		{
-			mg_cj_LevelReward reward = StartReward(m_config.GetMatchXp(_won, _doubleXp, _isFire));
-			SaveMatch(_won, _doubleXp, _isFire);
+			mg_cj_LevelReward reward = StartReward(m_config.GetMatchXp(_won, _doubleXp, _mode));
+			SaveMatch(_won, _doubleXp, _mode);
 			FinishReward(reward);
 			return reward;
 		}
@@ -351,9 +357,13 @@ namespace CardJitsu
 				{
 					int match = _group * MATCH_GROUP + id % DOUBLE_XP / 2;
 					bool flag = id % 2 == 1;
-					if (id >= FIRE)
+					if (id >= WATER)
 					{
-						_record.Add(match, flag, id >= FIRE + DOUBLE_XP, true);
+						_record.Add(match, flag, id >= WATER + DOUBLE_XP, mg_cj_EMode.WATER);
+					}
+					else if (id >= FIRE)
+					{
+						_record.Add(match, flag, id >= FIRE + DOUBLE_XP, mg_cj_EMode.FIRE);
 					}
 					else if (id >= DAILY)
 					{
@@ -365,7 +375,7 @@ namespace CardJitsu
 					}
 					else
 					{
-						_record.Add(match, flag, id >= DOUBLE_XP, false);
+						_record.Add(match, flag, id >= DOUBLE_XP, mg_cj_EMode.NORMAL);
 					}
 				}
 				_record.Count();
@@ -435,7 +445,7 @@ namespace CardJitsu
 			}
 			foreach (WaitingMatch match in m_waiting)
 			{
-				SaveMatch(match.Won, match.DoubleXp, match.IsFire);
+				SaveMatch(match.Won, match.DoubleXp, match.Mode);
 			}
 			SaveCards(m_waitingCards);
 			m_waiting.Clear();
@@ -472,22 +482,35 @@ namespace CardJitsu
 			}
 		}
 
-		private void SaveMatch(bool _won, bool _doubleXp, bool _isFire)
+		private void SaveMatch(bool _won, bool _doubleXp, mg_cj_EMode _mode)
 		{
 			int nextMatch = m_record.NextMatch;
-			m_record.Add(nextMatch, _won, _doubleXp, _isFire);
+			m_record.Add(nextMatch, _won, _doubleXp, _mode);
 			m_record.Count();
 			if (m_saveLoaded)
 			{
-				SendMatch(nextMatch, (_won ? 1 : 0) + (_doubleXp ? DOUBLE_XP : 0) + (_isFire ? FIRE : 0));
+				SendMatch(nextMatch, (_won ? 1 : 0) + (_doubleXp ? DOUBLE_XP : 0) + GetModeId(_mode));
 			}
 			else
 			{
 				WaitingMatch waitingMatch = new WaitingMatch();
 				waitingMatch.Won = _won;
 				waitingMatch.DoubleXp = _doubleXp;
-				waitingMatch.IsFire = _isFire;
+				waitingMatch.Mode = _mode;
 				m_waiting.Add(waitingMatch);
+			}
+		}
+
+		private static int GetModeId(mg_cj_EMode _mode)
+		{
+			switch (_mode)
+			{
+			case mg_cj_EMode.FIRE:
+				return FIRE;
+			case mg_cj_EMode.WATER:
+				return WATER;
+			default:
+				return 0;
 			}
 		}
 

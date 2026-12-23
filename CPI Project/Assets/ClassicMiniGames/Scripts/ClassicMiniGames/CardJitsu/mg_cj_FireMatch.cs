@@ -183,9 +183,15 @@ namespace CardJitsu
 		public int Judge()
 		{
 			int winner = GetWinner(m_fighters[FOE].Pick.Card, m_fighters[PLAYER].Pick.Card);
+			bool flag = !IsDuel && Array.TrueForAll(m_fighters, (mg_cj_Fighter fighter) => fighter.Pick.Card.Element != Element);
 			for (int i = 0; i < SEATS; i++)
 			{
-				if (winner == mg_cj_Rules.TIE)
+				if (flag)
+				{
+					m_results[i] = mg_cj_EFireResult.LOSE;
+					m_energy[i]--;
+				}
+				else if (winner == mg_cj_Rules.TIE)
 				{
 					m_results[i] = mg_cj_EFireResult.TIE;
 				}

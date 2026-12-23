@@ -26,6 +26,18 @@ namespace CardJitsu
 			private set;
 		}
 
+		public Vector2 Direction
+		{
+			get;
+			private set;
+		}
+
+		public int Cycle
+		{
+			get;
+			private set;
+		}
+
 		public int Scroll
 		{
 			get;
@@ -65,11 +77,13 @@ namespace CardJitsu
 		{
 			Submit = false;
 			Scroll = 0;
+			Cycle = 0;
 			Cancel = false;
 			Help = false;
 			Exit = false;
 			Vector2 vector = ReadKeyboard() + ReadGamepads();
 			ReadPointers();
+			Direction = (vector.magnitude > STICK_PRESS) ? vector : Vector2.zero;
 			Vector2Int vector2Int = Vector2Int.zero;
 			if (vector.magnitude > STICK_PRESS)
 			{
@@ -94,6 +108,7 @@ namespace CardJitsu
 			}
 			Submit |= current.enterKey.wasPressedThisFrame || current.numpadEnterKey.wasPressedThisFrame || current.spaceKey.wasPressedThisFrame;
 			Help |= current.hKey.wasPressedThisFrame;
+			Cycle += (current.eKey.wasPressedThisFrame ? 1 : 0) - (current.qKey.wasPressedThisFrame ? 1 : 0);
 			float x = Axis(current.rightArrowKey, current.dKey) - Axis(current.leftArrowKey, current.aKey);
 			float y = Axis(current.upArrowKey, current.wKey) - Axis(current.downArrowKey, current.sKey);
 			return new Vector2(x, y);
@@ -117,6 +132,7 @@ namespace CardJitsu
 				bool wasPressedThisFrame3 = item.buttonNorth.wasPressedThisFrame;
 				bool wasPressedThisFrame4 = item.selectButton.wasPressedThisFrame;
 				Submit |= wasPressedThisFrame;
+				Cycle += (item.rightShoulder.wasPressedThisFrame ? 1 : 0) - (item.leftShoulder.wasPressedThisFrame ? 1 : 0);
 				Cancel |= wasPressedThisFrame2;
 				Help |= wasPressedThisFrame3;
 				Exit |= wasPressedThisFrame4;

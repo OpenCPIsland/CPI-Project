@@ -23,6 +23,10 @@ namespace CardJitsu
 
 		private mg_cj_FireTable m_fireTable;
 
+		private mg_cj_WaterMatch m_waterMatch;
+
+		private mg_cj_WaterTable m_waterTable;
+
 		private float m_loadTime;
 
 		private int m_coins;
@@ -50,6 +54,7 @@ namespace CardJitsu
 			m_view.Menu.Init(m_view.Config, m_view.CardList, m_progress, m_audio, m_input);
 			m_view.Menu.Played += StartMatch;
 			m_view.Menu.FirePlayed += StartFireMatch;
+			m_view.Menu.WaterPlayed += StartWaterMatch;
 			m_view.Menu.CardsOpened += OpenCollection;
 			m_view.Collection.Init(m_view.Config, m_view.CardList, m_progress, m_audio, m_input);
 			m_view.Collection.Closed += OnCollectionClosed;
@@ -111,6 +116,10 @@ namespace CardJitsu
 				if (m_fireTable != null)
 				{
 					m_fireTable.Tick(deltaTime);
+				}
+				else if (m_waterTable != null)
+				{
+					m_waterTable.Tick(deltaTime);
 				}
 				else
 				{
@@ -182,7 +191,7 @@ namespace CardJitsu
 			m_view.Menu.Close();
 			m_inMatch = true;
 			m_audio.PlayFireMusic();
-			m_fireTable = MinigameManager.GetActive<mg_CardJitsu>().Resources.LoadFire(m_view.FireLayer);
+			m_fireTable = MinigameManager.GetActive<mg_CardJitsu>().Resources.LoadFire(m_view.ModeLayer);
 			m_fireMatch = new mg_cj_FireMatch(foe, player, System.Array.ConvertAll(m_fireTable.Spaces, (mg_cj_FireSpace space) => space.Type), config.FireEnergy, m_random);
 			m_fireTable.Finished += OnFireFinished;
 			m_fireTable.Begin(m_fireMatch, new mg_cj_FireSensei(senseiSkill, m_random, mg_cj_FireMatch.FOE), config, m_audio, m_input, GetSenseiLook(), GetPlayerLook(), mg_cj_Text.Get("sensei_label"), MinigameManager.Instance.GetPenguinName());
@@ -191,18 +200,45 @@ namespace CardJitsu
 		private void OnFireFinished(bool _won)
 		{
 			bool doubleXp = IsDoubleDay();
-			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp, true);
+			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp, mg_cj_EMode.FIRE);
 			m_inMatch = false;
-			EndFire();
+			EndMode(m_fireTable);
+			m_fireTable = null;
+			m_fireMatch = null;
 			m_audio.PlaySenseiMusic();
 			m_view.Menu.ShowReward(reward, _won, doubleXp);
 		}
 
-		private void EndFire()
+		private void StartWaterMatch()
 		{
-			Object.Destroy(m_fireTable.gameObject);
-			m_fireTable = null;
-			m_fireMatch = null;
+			mg_cj_Config config = m_view.Config;
+			mg_cj_Config.Skill senseiSkill = config.GetWaterSenseiSkill(m_progress.Level);
+			mg_cj_Fighter foe = new mg_cj_Fighter(new mg_cj_Sensei(senseiSkill, m_random).CreateDeck(m_view.CardList.Cards), m_random);
+			mg_cj_Fighter player = new mg_cj_Fighter(m_progress.GetDeck(), m_random);
+			m_view.Menu.Close();
+			m_inMatch = true;
+			m_audio.PlayWaterMusic();
+			m_waterTable = MinigameManager.GetActive<mg_CardJitsu>().Resources.LoadWater(m_view.ModeLayer);
+			m_waterMatch = new mg_cj_WaterMatch(foe, player, config.WaterPowerValue, config.WaterPowerAmount, m_random);
+			m_waterTable.Finished += OnWaterFinished;
+			m_waterTable.Begin(m_waterMatch, new mg_cj_WaterSensei(m_waterMatch, senseiSkill, config.GetWaterSenseiSeconds(m_progress.Level), m_random, mg_cj_WaterMatch.FOE), config, m_audio, m_input, GetSenseiLook(), GetPlayerLook());
+		}
+
+		private void OnWaterFinished(bool _won)
+		{
+			bool doubleXp = IsDoubleDay();
+			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp, mg_cj_EMode.WATER);
+			m_inMatch = false;
+			EndMode(m_waterTable);
+			m_waterTable = null;
+			m_waterMatch = null;
+			m_audio.PlaySenseiMusic();
+			m_view.Menu.ShowReward(reward, _won, doubleXp);
+		}
+
+		private static void EndMode(Component _table)
+		{
+			Object.Destroy(_table.gameObject);
 			UnityEngine.Resources.UnloadUnusedAssets();
 		}
 
@@ -213,10 +249,25 @@ namespace CardJitsu
 				return;
 			}
 			m_inMatch = false;
-			bool flag = m_fireTable != null;
-			if (flag ? m_fireMatch.IsOver : m_match.IsOver)
+			if (m_fireMatch != null)
 			{
-				SaveMatch((flag ? m_fireMatch.WinnerSeat : m_match.WinnerSeat) == mg_cj_Match.PLAYER, IsDoubleDay(), flag);
+				SaveLeftMatch(m_fireMatch.IsOver, m_fireMatch.WinnerSeat, mg_cj_EMode.FIRE);
+			}
+			else if (m_waterMatch != null)
+			{
+				SaveLeftMatch(m_waterMatch.IsOver, m_waterMatch.WinnerSeat, mg_cj_EMode.WATER);
+			}
+			else
+			{
+				SaveLeftMatch(m_match.IsOver, m_match.WinnerSeat, mg_cj_EMode.NORMAL);
+			}
+		}
+
+		private void SaveLeftMatch(bool _isOver, int _winner, mg_cj_EMode _mode)
+		{
+			if (_isOver)
+			{
+				SaveMatch(_winner == mg_cj_Match.PLAYER, IsDoubleDay(), _mode);
 				SetCoins(m_coins);
 			}
 		}
@@ -226,16 +277,16 @@ namespace CardJitsu
 			return ClassicMinigameDoubleCoins.IsActive(MinigameManager.GetActive());
 		}
 
-		private mg_cj_LevelReward SaveMatch(bool _won, bool _doubleXp, bool _isFire)
+		private mg_cj_LevelReward SaveMatch(bool _won, bool _doubleXp, mg_cj_EMode _mode)
 		{
 			m_coins += _won ? m_view.Config.CoinsWin : m_view.Config.CoinsLoss;
-			return m_progress.FinishMatch(_won, _doubleXp, _isFire);
+			return m_progress.FinishMatch(_won, _doubleXp, _mode);
 		}
 
 		private void OnMatchFinished(bool _won)
 		{
 			bool doubleXp = IsDoubleDay();
-			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp, false);
+			mg_cj_LevelReward reward = SaveMatch(_won, doubleXp, mg_cj_EMode.NORMAL);
 			m_inMatch = false;
 			m_view.Table.End();
 			m_audio.PlaySenseiMusic();

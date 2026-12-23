@@ -9,6 +9,8 @@ namespace CardJitsu
 
 		private const string FIRE = "CardJitsu/Fire/mg_cj_pf_Fire";
 
+		private const string WATER = "CardJitsu/Water/mg_cj_pf_Water";
+
 		public override void LoadResources()
 		{
 			LoadResource("CardJitsu/mg_cj_pf_GameSounds", mg_cj_EResourceList.GAME_ASSET_SOUNDS);
@@ -27,6 +29,11 @@ namespace CardJitsu
 		public mg_cj_FireTable LoadFire(Transform _parent)
 		{
 			return Object.Instantiate(UnityEngine.Resources.Load<mg_cj_FireTable>(FIRE), _parent, false);
+		}
+
+		public mg_cj_WaterTable LoadWater(Transform _parent)
+		{
+			return Object.Instantiate(UnityEngine.Resources.Load<mg_cj_WaterTable>(WATER), _parent, false);
 		}
 
 		public void UnloadSounds()

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace CardJitsu
@@ -10,7 +11,7 @@ namespace CardJitsu
 
 			public bool DoubleXp;
 
-			public bool IsFire;
+			public mg_cj_EMode Mode;
 
 			public bool IsWipe;
 
@@ -20,6 +21,10 @@ namespace CardJitsu
 
 			public bool IsDaily;
 		}
+
+		private readonly int[] m_wins = new int[Enum.GetValues(typeof(mg_cj_EMode)).Length];
+
+		private readonly int[] m_doubleXpWins = new int[Enum.GetValues(typeof(mg_cj_EMode)).Length];
 
 		private readonly SortedDictionary<int, Result> m_matches = new SortedDictionary<int, Result>();
 
@@ -35,25 +40,7 @@ namespace CardJitsu
 			private set;
 		}
 
-		public int DoubleXpWins
-		{
-			get;
-			private set;
-		}
-
 		public int DoubleXpLosses
-		{
-			get;
-			private set;
-		}
-
-		public int FireWins
-		{
-			get;
-			private set;
-		}
-
-		public int DoubleXpFireWins
 		{
 			get;
 			private set;
@@ -116,13 +103,23 @@ namespace CardJitsu
 			}
 		}
 
-		public void Add(int _match, bool _won, bool _doubleXp, bool _isFire)
+		public int GetWins(mg_cj_EMode _mode)
+		{
+			return m_wins[(int)_mode];
+		}
+
+		public int GetDoubleXpWins(mg_cj_EMode _mode)
+		{
+			return m_doubleXpWins[(int)_mode];
+		}
+
+		public void Add(int _match, bool _won, bool _doubleXp, mg_cj_EMode _mode)
 		{
 			Result value = GetResult(_match);
 			value.IsMatch = true;
 			value.Won |= _won;
 			value.DoubleXp |= _doubleXp;
-			value.IsFire |= _isFire;
+			value.Mode = _mode;
 		}
 
 		public void AddWipe(int _match, bool _newBlock)
@@ -177,10 +174,9 @@ namespace CardJitsu
 		{
 			Wins = 0;
 			Losses = 0;
-			DoubleXpWins = 0;
 			DoubleXpLosses = 0;
-			FireWins = 0;
-			DoubleXpFireWins = 0;
+			Array.Clear(m_wins, 0, m_wins.Length);
+			Array.Clear(m_doubleXpWins, 0, m_doubleXpWins.Length);
 			DailyVisits = 0;
 			Streak = 0;
 			BestWinStreak = 0;
@@ -194,16 +190,15 @@ namespace CardJitsu
 			if (_result.Won)
 			{
 				Wins++;
-				DoubleXpWins += (_result.DoubleXp ? 1 : 0);
-				FireWins += (_result.IsFire ? 1 : 0);
-				DoubleXpFireWins += ((_result.IsFire && _result.DoubleXp) ? 1 : 0);
-				BestWinStreak = System.Math.Max(BestWinStreak, Streak);
+				m_wins[(int)_result.Mode]++;
+				m_doubleXpWins[(int)_result.Mode] += (_result.DoubleXp ? 1 : 0);
+				BestWinStreak = Math.Max(BestWinStreak, Streak);
 			}
 			else
 			{
 				Losses++;
 				DoubleXpLosses += (_result.DoubleXp ? 1 : 0);
-				LongestLosingStreak = System.Math.Max(LongestLosingStreak, Streak);
+				LongestLosingStreak = Math.Max(LongestLosingStreak, Streak);
 			}
 		}
 	}

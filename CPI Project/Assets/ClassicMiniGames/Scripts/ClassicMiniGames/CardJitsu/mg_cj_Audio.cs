@@ -28,6 +28,10 @@ namespace CardJitsu
 
 		public AudioSource FireAmbience;
 
+		public AudioSource WaterMusic;
+
+		public AudioSource WaterAmbience;
+
 		private AudioSource m_current;
 
 		private float m_effectsVolume;
@@ -39,6 +43,10 @@ namespace CardJitsu
 		private float m_fireVolume;
 
 		private float m_ambienceVolume;
+
+		private float m_waterVolume;
+
+		private float m_waterAmbienceVolume;
 
 		private float m_musicSetting = -1f;
 
@@ -57,6 +65,8 @@ namespace CardJitsu
 			m_senseiVolume = SenseiMusic.volume;
 			m_fireVolume = FireMusic.volume;
 			m_ambienceVolume = FireAmbience.volume;
+			m_waterVolume = WaterMusic.volume;
+			m_waterAmbienceVolume = WaterAmbience.volume;
 			ApplySettings();
 		}
 
@@ -99,6 +109,13 @@ namespace CardJitsu
 			FireAmbience.Play();
 		}
 
+		public void PlayWaterMusic()
+		{
+			PlayMusic(WaterMusic);
+			WaterAmbience.loop = true;
+			WaterAmbience.Play();
+		}
+
 		private void PlayMusic(AudioSource _music)
 		{
 			if (m_current == _music)
@@ -119,6 +136,8 @@ namespace CardJitsu
 			SenseiMusic.Stop();
 			FireMusic.Stop();
 			FireAmbience.Stop();
+			WaterMusic.Stop();
+			WaterAmbience.Stop();
 		}
 
 		public void StopAll()
@@ -142,6 +161,8 @@ namespace CardJitsu
 			SetPaused(SenseiMusic, _paused);
 			SetPaused(FireMusic, _paused);
 			SetPaused(FireAmbience, _paused);
+			SetPaused(WaterMusic, _paused);
+			SetPaused(WaterAmbience, _paused);
 			SetPaused(Effects, _paused);
 			foreach (Entry entry in Sounds)
 			{
@@ -182,12 +203,14 @@ namespace CardJitsu
 				MinigameAudioGain.Apply(MatchMusic, m_matchVolume * m_musicSetting);
 				MinigameAudioGain.Apply(SenseiMusic, m_senseiVolume * m_musicSetting);
 				MinigameAudioGain.Apply(FireMusic, m_fireVolume * m_musicSetting);
+				MinigameAudioGain.Apply(WaterMusic, m_waterVolume * m_musicSetting);
 			}
 			if (active.SFxVolume != m_soundSetting)
 			{
 				m_soundSetting = active.SFxVolume;
 				MinigameAudioGain.Apply(Effects, m_effectsVolume * m_soundSetting);
 				MinigameAudioGain.Apply(FireAmbience, m_ambienceVolume * m_soundSetting);
+				MinigameAudioGain.Apply(WaterAmbience, m_waterAmbienceVolume * m_soundSetting);
 				foreach (Entry entry in Sounds)
 				{
 					MinigameAudioGain.Apply(entry.Source, entry.Volume * m_soundSetting);
