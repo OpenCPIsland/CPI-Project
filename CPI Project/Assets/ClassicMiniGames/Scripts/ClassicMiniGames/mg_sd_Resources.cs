@@ -4,6 +4,14 @@ using UnityEngine;
 
 public class mg_sd_Resources : MinigameResources<mg_sd_EResourceList>
 {
+	protected override string Bundle
+	{
+		get
+		{
+			return "classicminigames/mg-sushidrop.sa.unity3d.txt";
+		}
+	}
+
 	private List<GameObject> m_loadedSounds = new List<GameObject>();
 
 	public override void LoadResources()

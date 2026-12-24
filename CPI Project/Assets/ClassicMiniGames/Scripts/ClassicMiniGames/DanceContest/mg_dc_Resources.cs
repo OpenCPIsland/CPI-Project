@@ -5,6 +5,14 @@ namespace DanceContest
 {
 	public class mg_dc_Resources : MinigameResources<mg_dc_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-dancecontest.sa.unity3d.txt";
+			}
+		}
+
 		private GameObject m_sounds;
 
 		public override void LoadResources()

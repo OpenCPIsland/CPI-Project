@@ -5,6 +5,14 @@ namespace CatchinWaves
 {
 	public class mg_cw_Resources : MinigameResources<mg_cw_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-catchinwaves.sa.unity3d.txt";
+			}
+		}
+
 		private GameObject m_sounds;
 
 		public override void LoadResources()

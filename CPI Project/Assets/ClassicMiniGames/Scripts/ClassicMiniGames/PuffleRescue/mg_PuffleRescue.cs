@@ -3,11 +3,26 @@ using Disney.MobileNetwork;
 using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace PuffleRescue
 {
 	public class mg_PuffleRescue : Minigame
 	{
+		private const string BUNDLE = "classicminigames/mg-pufflerescue.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private mg_pres_Resources m_resources = new mg_pres_Resources();
 
 		internal mg_pres_Resources Resources
@@ -67,7 +82,7 @@ namespace PuffleRescue
 			{
 				text = "MUS_MG_PuffleRescue_WaterThemeAmb";
 			}
-			GameObject gameObject = ClassicMinigameAssets.Load<GameObject>("PuffleRescue/mg_pres_pf_GameMusic");
+			GameObject gameObject = LoadFromBundle<GameObject>("PuffleRescue/mg_pres_pf_GameMusic");
 			if (gameObject != null)
 			{
 				foreach (AudioSource item in gameObject.GetComponentsInChildren<AudioSource>(true))

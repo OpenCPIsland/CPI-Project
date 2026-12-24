@@ -6,6 +6,14 @@ namespace BeanCounter
 {
 	public class mg_bc_Resouces : MinigameResources<mg_bc_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-beancounter.sa.unity3d.txt";
+			}
+		}
+
 		private mg_bc_EGameMode m_lastLoadedGameMode;
 
 		private bool m_hasLoadedGame = false;

@@ -4,12 +4,26 @@ using Disney.MobileNetwork;
 using TMPro;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace SystemDefender
 {
 	[AutoStaticsCleanup]
 	internal static partial class mg_sdef_Text
 	{
+		private const string BUNDLE = "classicminigames/mg-systemdefender.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		public const string TOKEN_PREFIX = "Activity.MiniGames.SystemDefender.";
 
 		public static TMP_Text Template;
@@ -25,7 +39,7 @@ namespace SystemDefender
 			{
 				return value;
 			}
-			Font font = ClassicMinigameAssets.Load<Font>("SystemDefender/Fonts/mg_sdef_font_" + id);
+			Font font = LoadFromBundle<Font>("SystemDefender/Fonts/mg_sdef_font_" + id);
 			value = (font != null) ? TMP_FontAsset.CreateFontAsset(font) : null;
 			if (value != null && Font != null)
 			{

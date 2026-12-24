@@ -3,11 +3,23 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace CardJitsu
 {
 	public class mg_cj_BattleView : MonoBehaviour
 	{
+		private const string BUNDLE = "classicminigames/mg-cardjitsu.sa.unity3d.txt";
+
+		private static AsyncOperationHandle<GameObject> LoadAsyncFromBundle(string _path)
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(GameObject));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			AsyncOperationHandle<GameObject> handle = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<GameObject>(found[0]) : default(AsyncOperationHandle<GameObject>);
+			Addressables.Release(locations);
+			return handle;
+		}
+
 		[Serializable]
 		public class Pair
 		{
@@ -59,7 +71,7 @@ namespace CardJitsu
 		{
 			if (_card.IsPower && !m_powers.ContainsKey(_card.Battle))
 			{
-				m_powers[_card.Battle] = ClassicMinigameAssets.LoadAsync<GameObject>(POWER_PATH + _card.Battle);
+				m_powers[_card.Battle] = LoadAsyncFromBundle(POWER_PATH + _card.Battle);
 			}
 		}
 

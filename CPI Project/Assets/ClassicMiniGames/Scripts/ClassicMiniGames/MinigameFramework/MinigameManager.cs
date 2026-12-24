@@ -18,8 +18,6 @@ namespace MinigameFramework
 
         private Minigame m_activeMinigame;
 
-        private bool m_loadingScene;
-
         public static bool IsPaused
         {
             get
@@ -72,7 +70,6 @@ namespace MinigameFramework
             {
                 UnityEngine.Object.DontDestroyOnLoad(this);
                 m_instance = this;
-                StartCoroutine(ClassicMinigameAssets.Preload());
             }
             else
             {
@@ -84,7 +81,6 @@ namespace MinigameFramework
         {
             m_instance = null;
             Time.timeScale = 1f;
-            ClassicMinigameAssets.Release();
             UnityEngine.Object.Destroy(base.gameObject);
         }
 
@@ -92,18 +88,7 @@ namespace MinigameFramework
         {
             string initialScene = MinigameFactory.GetInitialScene(_type);
             Debug.Log("Loading scene: " + initialScene);
-            if (!m_loadingScene)
-            {
-                StartCoroutine(LoadMinigameScene(initialScene));
-            }
-        }
-
-        private IEnumerator LoadMinigameScene(string _scene)
-        {
-            m_loadingScene = true;
-            yield return ClassicMinigameAssets.Preload();
-            m_loadingScene = false;
-            SceneManager.LoadScene(_scene);
+            SceneManager.LoadScene(initialScene);
         }
 
         public void OnMiniGameLoaded(Minigame _minigame)

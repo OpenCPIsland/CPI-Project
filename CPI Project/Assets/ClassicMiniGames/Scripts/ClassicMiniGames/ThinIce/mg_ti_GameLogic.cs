@@ -8,6 +8,14 @@ namespace ThinIce
 
 		private Camera m_camera;
 
+		public Camera Camera
+		{
+			get
+			{
+				return m_camera;
+			}
+		}
+
 		public void Init(Camera _camera, mg_ti_Audio _audio)
 		{
 			m_camera = _camera;

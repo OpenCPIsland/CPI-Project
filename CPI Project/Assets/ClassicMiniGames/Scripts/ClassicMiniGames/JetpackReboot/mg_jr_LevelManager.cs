@@ -4,11 +4,41 @@ using MinigameFramework;
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace JetpackReboot
 {
 	public class mg_jr_LevelManager : MonoBehaviour
 	{
+		private const string BUNDLE = "classicminigames/mg-jetpackreboot.sa.unity3d.txt";
+
+		private static T[] LoadFolderFromBundle<T>(string _folder) where T : UnityEngine.Object
+		{
+			string prefix = _folder.TrimEnd('/') + "/";
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(BUNDLE, typeof(T));
+			SortedDictionary<string, IResourceLocation> matches = new SortedDictionary<string, IResourceLocation>(System.StringComparer.Ordinal);
+			foreach (IResourceLocation location in locations.WaitForCompletion())
+			{
+				if (location.PrimaryKey.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase) && !matches.ContainsKey(location.PrimaryKey))
+				{
+					matches.Add(location.PrimaryKey, location);
+				}
+			}
+			List<T> assets = new List<T>();
+			foreach (IResourceLocation match in matches.Values)
+			{
+				T asset = Addressables.LoadAssetAsync<T>(match).WaitForCompletion();
+				if (asset != null)
+				{
+					assets.Add(asset);
+				}
+			}
+			Addressables.Release(locations);
+			return assets.ToArray();
+		}
+
 		protected struct DifficultyRange
 		{
 			public int Minimum
@@ -178,11 +208,11 @@ namespace JetpackReboot
 			m_resources = active.Resources;
 			m_fillLevelsTillX = Camera.main.RightEdgeInWorld() * 2f;
 			m_availableDifficulties = new Dictionary<EnvironmentType, DifficultyRange>();
-			LoadLevelDeffinitions(ClassicMinigameAssets.LoadAll<TextAsset>("JetpackReboot/Levels/forest/"));
-			LoadLevelDeffinitions(ClassicMinigameAssets.LoadAll<TextAsset>("JetpackReboot/Levels/cave/"));
-			LoadLevelDeffinitions(ClassicMinigameAssets.LoadAll<TextAsset>("JetpackReboot/Levels/town/"));
-			LoadLevelDeffinitions(ClassicMinigameAssets.LoadAll<TextAsset>("JetpackReboot/Levels/water/"));
-			LoadLevelDeffinitions(ClassicMinigameAssets.LoadAll<TextAsset>("JetpackReboot/Levels/common/"));
+			LoadLevelDeffinitions(LoadFolderFromBundle<TextAsset>("JetpackReboot/Levels/forest/"));
+			LoadLevelDeffinitions(LoadFolderFromBundle<TextAsset>("JetpackReboot/Levels/cave/"));
+			LoadLevelDeffinitions(LoadFolderFromBundle<TextAsset>("JetpackReboot/Levels/town/"));
+			LoadLevelDeffinitions(LoadFolderFromBundle<TextAsset>("JetpackReboot/Levels/water/"));
+			LoadLevelDeffinitions(LoadFolderFromBundle<TextAsset>("JetpackReboot/Levels/common/"));
 			Resources.UnloadUnusedAssets();
 		}
 

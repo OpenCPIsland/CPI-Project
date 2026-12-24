@@ -6,6 +6,14 @@ namespace PuffleRescue
 {
 	public class mg_pres_Resources : MinigameResources<mg_pres_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-pufflerescue.sa.unity3d.txt";
+			}
+		}
+
 		private List<GameObject> m_loadedSounds = new List<GameObject>();
 
 		public override void LoadResources()

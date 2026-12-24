@@ -10,6 +10,14 @@ namespace JetpackReboot
 {
 	public class mg_jr_Resources : MinigameResources<mg_jr_ResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-jetpackreboot.sa.unity3d.txt";
+			}
+		}
+
 		public const string PREFAB_FILE_PREFIX = "mg_jr_pf";
 
 		public const string RESOURCE_FOLDER = "JetpackReboot/";
@@ -325,7 +333,7 @@ namespace JetpackReboot
 				m_loadedMusic = new GameObject("mg_jr_music");
 				m_loadedMusic.transform.parent = m_loadedSoundsContainer.transform;
 			}
-			GameObject[] array = ClassicMinigameAssets.LoadAll<GameObject>("JetpackReboot/Sound/SinglePlay/");
+			GameObject[] array = LoadFolderFromBundle<GameObject>("JetpackReboot/Sound/SinglePlay/");
 			GameObject[] array2 = array;
 			foreach (GameObject original in array2)
 			{
@@ -334,7 +342,7 @@ namespace JetpackReboot
 				component.AudioTrack = gameObject.GetComponent<AudioSource>();
 				gameObject.transform.parent = m_loadedSingleSounds.transform;
 			}
-			GameObject[] array3 = ClassicMinigameAssets.LoadAll<GameObject>("JetpackReboot/Sound/MultiPlay/");
+			GameObject[] array3 = LoadFolderFromBundle<GameObject>("JetpackReboot/Sound/MultiPlay/");
 			array2 = array3;
 			foreach (GameObject original in array2)
 			{
@@ -348,7 +356,7 @@ namespace JetpackReboot
 					gameObject2.transform.parent = m_loadedMultiSounds.transform;
 				}
 			}
-			GameObject[] array4 = ClassicMinigameAssets.LoadAll<GameObject>("JetpackReboot/Sound/Loops/");
+			GameObject[] array4 = LoadFolderFromBundle<GameObject>("JetpackReboot/Sound/Loops/");
 			array2 = array4;
 			foreach (GameObject original2 in array2)
 			{
@@ -357,7 +365,7 @@ namespace JetpackReboot
 				component.AudioTrack = gameObject3.GetComponent<AudioSource>();
 				gameObject3.transform.parent = m_loadedSoundLoops.transform;
 			}
-			GameObject[] array5 = ClassicMinigameAssets.LoadAll<GameObject>("JetpackReboot/Sound/Music/");
+			GameObject[] array5 = LoadFolderFromBundle<GameObject>("JetpackReboot/Sound/Music/");
 			array2 = array5;
 			foreach (GameObject original3 in array2)
 			{
@@ -373,7 +381,7 @@ namespace JetpackReboot
 			bool result = false;
 			if (!m_layerResources.ContainsKey(_id))
 			{
-				GameObject gameObject = ClassicMinigameAssets.Load<GameObject>(_id.ResourceFileName());
+				GameObject gameObject = LoadFromBundle<GameObject>(_id.ResourceFileName());
 				if (gameObject != null)
 				{
 					m_layerResources.Add(_id, gameObject);

@@ -2,11 +2,25 @@ using DisneyMobile.CoreUnitySystems;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace MinigameFramework
 {
 	public class MinigameScreen : UIControlBase
 	{
+		private const string BUNDLE = "classicminigames/mg-screenelements.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private Button m_btnPause;
 
 		public bool ShouldShowPauseOver
@@ -31,7 +45,7 @@ namespace MinigameFramework
 		{
 			if (HasPauseButton)
 			{
-				GameObject prefab = ClassicMinigameAssets.Load<GameObject>("ScreenElements/Common/mg_btn_pause");
+				GameObject prefab = LoadFromBundle<GameObject>("ScreenElements/Common/mg_btn_pause");
 				m_btnPause = CreateUIElement(prefab).GetComponent<Button>();
 				m_btnPause.onClick.AddListener(OnCloseClicked);
 			}

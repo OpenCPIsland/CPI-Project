@@ -15,6 +15,10 @@ namespace ThinIce
 
 		public mg_ti_EndMenu EndMenu;
 
+		public mg_ti_LevelMaker LevelMaker;
+
+		public mg_ti_LevelList LevelList;
+
 		public mg_ti_SteerArea SteerArea;
 
 		public mg_ti_Arrow[] Arrows;
@@ -36,13 +40,35 @@ namespace ThinIce
 
 		public void ShowTitle()
 		{
+			LevelList.Close();
+			LevelMaker.Close();
 			EndMenu.Close();
 			SetPlaying(false);
 			TitleMenu.Open();
 		}
 
+		public void ShowLevels()
+		{
+			TitleMenu.Close();
+			EndMenu.Close();
+			LevelMaker.Close();
+			SetPlaying(false);
+			LevelList.Open();
+		}
+
+		public void ShowMaker()
+		{
+			LevelList.Close();
+			TitleMenu.Close();
+			EndMenu.Close();
+			SetPlaying(false);
+			LevelMaker.Open();
+		}
+
 		public void ShowGame()
 		{
+			LevelList.Close();
+			LevelMaker.Close();
 			TitleMenu.Close();
 			EndMenu.Close();
 			SetPlaying(true);
@@ -59,6 +85,10 @@ namespace ThinIce
 			if (TitleMenu.IsOpen)
 			{
 				return TitleMenu.Page;
+			}
+			if (LevelList.IsOpen)
+			{
+				return LevelList;
 			}
 			return EndMenu.IsOpen ? EndMenu : null;
 		}

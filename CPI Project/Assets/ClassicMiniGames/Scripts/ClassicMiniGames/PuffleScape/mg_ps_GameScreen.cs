@@ -6,11 +6,25 @@ using Disney.MobileNetwork;
 using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace PuffleScape
 {
 	public class mg_ps_GameScreen : MinigameScreen
 	{
+		private const string BUNDLE = "classicminigames/mg-pufflescape.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private const float PAD_CURSOR_SPEED = 520f;
 
 		private const string LEVEL_TOKEN = "pausescreen_levelnum_text";
@@ -256,7 +270,7 @@ namespace PuffleScape
 		{
 			m_puffle = Mathf.Max(0, Array.IndexOf(m_logic.Config.Puffles, _name));
 			m_logic.SetPuffleColor(_name);
-			m_intro = UnityEngine.Object.Instantiate(ClassicMinigameAssets.Load<GameObject>(mg_ps_Constants.PUFFLE_ROOT + "mg_ps_pf_Intro_" + _name), m_view.IntroRoot, false).GetComponent<mg_ps_Intro>();
+			m_intro = UnityEngine.Object.Instantiate(LoadFromBundle<GameObject>(mg_ps_Constants.PUFFLE_ROOT + "mg_ps_pf_Intro_" + _name), m_view.IntroRoot, false).GetComponent<mg_ps_Intro>();
 			m_intro.Finished += OnIntroFinished;
 			m_view.PuffleSelect.Close();
 			m_busy = true;

@@ -25,9 +25,13 @@ namespace ThinIce
 
 		private int m_coins;
 
+		private readonly mg_ti_LevelStore m_store = new mg_ti_LevelStore();
+
 		private bool m_paused;
 
 		private bool m_ended;
+
+		private bool m_fromList;
 
 		public mg_ti_GameScreen()
 		{
@@ -46,6 +50,33 @@ namespace ThinIce
 			m_focus = new mg_ti_Focus();
 			m_maze.Finished += OnMazeFinished;
 			m_view.TitleMenu.Played += StartGame;
+			m_view.TitleMenu.MakerOpened += m_view.ShowLevels;
+			m_view.LevelList.Init(m_store, m_logic);
+			m_view.LevelList.Closed += m_view.ShowTitle;
+			m_view.LevelList.PlayRequested += delegate(mg_ti_LevelData _level)
+			{
+				m_fromList = true;
+				PlayLevel(_level);
+			};
+			m_view.LevelList.Deleted += m_view.LevelMaker.Forget;
+			m_view.LevelList.EditRequested += delegate(int _slot)
+			{
+				m_view.LevelMaker.Slot = _slot;
+				m_view.ShowMaker();
+			};
+			m_view.LevelMaker.Init(m_store, m_logic);
+			m_view.LevelMaker.Closed += delegate
+			{
+				m_view.LevelList.Slot = m_view.LevelMaker.Slot;
+				m_view.ShowLevels();
+			};
+			m_view.LevelMaker.TestRequested += TestLevel;
+			m_view.LevelMaker.PlayRequested += delegate(mg_ti_LevelData _level)
+			{
+				m_fromList = false;
+				PlayLevel(_level);
+			};
+			m_store.Load();
 			m_view.EndMenu.Finished += FinishRound;
 			m_view.Hud.ResetPressed += m_maze.Restart;
 			m_view.ExitButton.onClick.AddListener(OnExit);
@@ -86,7 +117,30 @@ namespace ThinIce
 			m_input.Update();
 			m_view.TitleMenu.SetDevice(m_input.Device);
 			m_view.Touch.Visible = Application.isMobilePlatform && m_maze.Running && m_input.Device != mg_ti_EDevice.Pad;
+			bool flag2 = !Application.isMobilePlatform || !(m_view.LevelMaker.IsOpen || m_view.LevelList.IsOpen);
+			for (int j = 0; j < m_view.Arrows.Length; j++)
+			{
+				if (m_view.Arrows[j].gameObject.activeSelf != flag2)
+				{
+					m_view.Arrows[j].gameObject.SetActive(flag2);
+				}
+			}
 			ReadScreenControls();
+			if (m_view.LevelMaker.IsOpen && (m_input.Exit || m_input.Cancel))
+			{
+				m_view.LevelMaker.Back();
+				return;
+			}
+			if (m_view.LevelList.IsOpen && m_input.Exit)
+			{
+				m_view.LevelList.Back();
+				return;
+			}
+			if (m_maze.IsCustom && m_maze.Running && m_input.Exit)
+			{
+				LeaveCustom();
+				return;
+			}
 			if (m_input.Exit || (m_input.Cancel && m_view.TitleMenu.InstructionsOpen && m_view.TitleMenu.Page.CancelButton == null))
 			{
 				OnExit();
@@ -163,19 +217,88 @@ namespace ThinIce
 			m_view.Hud.Show(m_maze);
 		}
 
+		private void TestLevel(mg_ti_LevelData _level)
+		{
+			m_fromList = false;
+			StartCustom(_level, true);
+		}
+
+		private void PlayLevel(mg_ti_LevelData _level)
+		{
+			StartCustom(_level, false);
+		}
+
+		private void StartCustom(mg_ti_LevelData _level, bool _testing)
+		{
+			m_accumulator = 0f;
+			m_view.ShowGame();
+			m_maze.StartCustom(_level, _testing);
+			m_view.Hud.Show(m_maze);
+		}
+
+		private void LeaveCustom()
+		{
+			if (m_maze.Testing)
+			{
+				m_view.LevelMaker.TestFinished(false);
+			}
+			else
+			{
+				m_coins += m_maze.Coins;
+			}
+			m_maze.EndGame();
+			ShowCustomReturn();
+		}
+
+		private void ShowCustomReturn()
+		{
+			if (m_fromList)
+			{
+				m_view.ShowLevels();
+				return;
+			}
+			m_view.ShowMaker();
+		}
+
 		private void OnMazeFinished()
 		{
+			if (m_maze.Testing)
+			{
+				m_view.LevelMaker.TestFinished(true);
+				m_view.ShowMaker();
+				return;
+			}
 			m_view.ShowEnd(m_maze);
 		}
 
 		private void FinishRound()
 		{
 			m_coins += m_maze.Coins;
+			if (m_maze.IsCustom)
+			{
+				ShowCustomReturn();
+				return;
+			}
 			m_view.ShowTitle();
 		}
 
 		private void OnExit()
 		{
+			if (m_maze.IsCustom && m_maze.Running)
+			{
+				LeaveCustom();
+				return;
+			}
+			if (m_view.LevelMaker.IsOpen)
+			{
+				m_view.LevelMaker.Back();
+				return;
+			}
+			if (m_view.LevelList.IsOpen)
+			{
+				m_view.LevelList.Back();
+				return;
+			}
 			if (m_view.TitleMenu.InstructionsOpen)
 			{
 				m_view.TitleMenu.ShowPage(0);

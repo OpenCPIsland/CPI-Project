@@ -2,17 +2,31 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace Pizzatron
 {
 	public class mg_pt_ConveyorSpeedData
 	{
+		private const string BUNDLE = "classicminigames/mg-pizzatron.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private List<mg_pt_ConveyorTierData> m_tiers;
 
 		public mg_pt_ConveyorSpeedData(string p_xmlPath)
 		{
 			m_tiers = new List<mg_pt_ConveyorTierData>();
-			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>(p_xmlPath);
+			TextAsset textAsset = LoadFromBundle<TextAsset>(p_xmlPath);
 			XmlDocument xmlDocument = new XmlDocument();
 			xmlDocument.LoadXml(textAsset.text);
 			XmlNode xmlNode = xmlDocument.SelectSingleNode("/data");

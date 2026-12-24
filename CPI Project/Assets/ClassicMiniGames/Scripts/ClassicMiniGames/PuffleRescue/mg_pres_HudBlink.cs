@@ -1,10 +1,25 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace PuffleRescue
 {
 	public class mg_pres_HudBlink : MonoBehaviour
 	{
+		private const string BUNDLE = "classicminigames/mg-pufflerescue.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private const string ROOT = "PuffleRescue/HudBlink/mg_pres_hudpuffle_";
 
 		private const float FRAME = 1f / 24f;
@@ -49,7 +64,7 @@ namespace PuffleRescue
 			m_sprites = new Sprite[STATES.Length];
 			for (int i = 0; i < STATES.Length; i++)
 			{
-				m_sprites[i] = ClassicMinigameAssets.Load<Sprite>(ROOT + _theme + "_" + STATES[i]);
+				m_sprites[i] = LoadFromBundle<Sprite>(ROOT + _theme + "_" + STATES[i]);
 				if (m_sprites[i] == null)
 				{
 					m_sprites = null;

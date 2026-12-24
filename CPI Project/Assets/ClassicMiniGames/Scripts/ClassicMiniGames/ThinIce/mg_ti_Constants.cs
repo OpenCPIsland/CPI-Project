@@ -27,5 +27,7 @@ namespace ThinIce
 		public const float STICK_DEAD_ZONE = 0.5f;
 
 		public const float NAV_REPEAT = 0.35f;
+
+		public const float MESSAGE_TIME = 1.5f;
 	}
 }

@@ -156,7 +156,7 @@ public static class GenerateAddressables
             }
             schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
             schema.BundleNaming = BundledAssetGroupSchema.BundleNamingStyle.AppendHash;
-            schema.Compression = group.Name == "classicminigames.sa.unity3d.txt" ? BundledAssetGroupSchema.BundleCompressionMode.LZ4 : compression;
+            schema.Compression = compression;
             schema.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
             schema.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
         }

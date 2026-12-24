@@ -2,11 +2,25 @@ using System.Collections.Generic;
 using DisneyMobile.CoreUnitySystems;
 using MinigameFramework;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace PuffleLaunch
 {
 	public class mg_pl_GameScreen : MinigameScreen
 	{
+		private const string BUNDLE = "classicminigames/mg-pufflelaunch.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private mg_pl_ScreenView m_view;
 
 		private mg_pl_Audio m_audio;
@@ -136,7 +150,7 @@ namespace PuffleLaunch
 		{
 			m_level = _level;
 			m_loadingFrames = 0;
-			m_levelPrefab = ClassicMinigameAssets.Load<mg_pl_Level>(mg_pl_Constants.LEVEL_PATH + Config.Levels[_level].Name);
+			m_levelPrefab = LoadFromBundle<GameObject>(mg_pl_Constants.LEVEL_PATH + Config.Levels[_level].Name).GetComponent<mg_pl_Level>();
 			Show(mg_pl_EScreen.LEVEL);
 			m_view.Loading.Open(m_levelPrefab.Sky);
 		}

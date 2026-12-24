@@ -5,11 +5,25 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace SystemDefender
 {
 	public class mg_sdef_GameScreen : MinigameScreen
 	{
+		private const string BUNDLE = "classicminigames/mg-systemdefender.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private class Btn
 		{
 			public mg_sdef_Clip Clip;
@@ -408,7 +422,7 @@ namespace SystemDefender
 				}
 				button.Enabled = false;
 			}
-			VideoClip videoClip = ClassicMinigameAssets.Load<VideoClip>("SystemDefender/mg_sdef_Transition");
+			VideoClip videoClip = LoadFromBundle<VideoClip>("SystemDefender/mg_sdef_Transition");
 			if (videoClip == null)
 			{
 				StartLevel(level);

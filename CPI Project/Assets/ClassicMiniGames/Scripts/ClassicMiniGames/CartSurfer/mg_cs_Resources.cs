@@ -5,6 +5,14 @@ namespace CartSurfer
 {
 	public class mg_cs_Resources : MinigameResources<mg_cs_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-cartsurfer.sa.unity3d.txt";
+			}
+		}
+
 		private GameObject m_sounds;
 
 		public override void LoadResources()

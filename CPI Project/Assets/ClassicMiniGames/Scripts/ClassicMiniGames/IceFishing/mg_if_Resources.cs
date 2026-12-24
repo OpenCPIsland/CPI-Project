@@ -11,6 +11,14 @@ namespace IceFishing
 {
 	public class mg_if_Resources : MinigameResources<mg_if_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-icefishing.sa.unity3d.txt";
+			}
+		}
+
 		private bool m_hasLoadedGame = false;
 
 		private List<GameObject> m_loadedSounds = new List<GameObject>();
@@ -102,7 +110,7 @@ namespace IceFishing
 
 		private void LoadGameVariables()
 		{
-			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>("IceFishing/mg_if_Variables");
+			TextAsset textAsset = LoadFromBundle<TextAsset>("IceFishing/mg_if_Variables");
 			XmlDocument xmlDocument = new XmlDocument();
 			xmlDocument.LoadXml(textAsset.text);
 			m_variables = new mg_if_Variables();

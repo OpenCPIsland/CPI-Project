@@ -3,11 +3,25 @@ using MinigameFramework;
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace PuffleRescue
 {
 	internal partial class mg_pres_GameLogic
 	{
+		private const string BUNDLE = "classicminigames/mg-pufflerescue.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private partial class Tile
 		{
 			public int Col;
@@ -480,7 +494,7 @@ namespace PuffleRescue
 				return;
 			}
 			int num = BUOY_FALL_FRAMES[m_buoyFallTick - 1];
-			m_buoyFall.sprite = (num > 0) ? ClassicMinigameAssets.Load<Sprite>("PuffleRescue/BuoyFall/mg_pres_buoyfall_" + num.ToString("00")) : null;
+			m_buoyFall.sprite = (num > 0) ? LoadFromBundle<Sprite>("PuffleRescue/BuoyFall/mg_pres_buoyfall_" + num.ToString("00")) : null;
 			m_buoyFall.flipX = m_buoyFallRight;
 			float num2 = m_buoyFallOriginX + (m_buoyFallRight ? (0f - m_buoyFallX) : m_buoyFallX);
 			float num3 = m_buoyFallOriginY + m_buoyFallY;

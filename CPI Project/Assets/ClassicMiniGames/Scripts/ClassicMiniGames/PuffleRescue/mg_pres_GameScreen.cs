@@ -4,9 +4,23 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 public class mg_pres_GameScreen : MinigameScreen
 {
+	private const string BUNDLE = "classicminigames/mg-pufflerescue.sa.unity3d.txt";
+
+	private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+	{
+		AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+		IList<IResourceLocation> found = locations.WaitForCompletion();
+		T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+		Addressables.Release(locations);
+		return asset;
+	}
+
 	private GameObject[] m_lives = new GameObject[5];
 
 	private Sprite m_lifeEmpty;
@@ -266,7 +280,7 @@ public class mg_pres_GameScreen : MinigameScreen
 			{
 				if (m_lifeEmpty == null)
 				{
-					m_lifeEmpty = ClassicMinigameAssets.Load<Sprite>("PuffleRescue/mg_pres_life_empty");
+					m_lifeEmpty = LoadFromBundle<Sprite>("PuffleRescue/mg_pres_life_empty");
 				}
 				if (m_lifeFull == null)
 				{

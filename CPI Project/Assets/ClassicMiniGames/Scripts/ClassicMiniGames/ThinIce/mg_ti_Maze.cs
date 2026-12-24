@@ -72,6 +72,8 @@ namespace ThinIce
 
 		private bool m_restart;
 
+		private bool m_secretOpen;
+
 		private bool m_playerWarps;
 
 		private bool m_blockWarps;
@@ -87,6 +89,22 @@ namespace ThinIce
 		private int m_firstTryPoints;
 
 		private int m_frames;
+
+		private mg_ti_LevelData m_custom;
+
+		public bool IsCustom
+		{
+			get
+			{
+				return m_custom != null;
+			}
+		}
+
+		public bool Testing
+		{
+			get;
+			private set;
+		}
 
 		public bool Running
 		{
@@ -152,7 +170,7 @@ namespace ThinIce
 		{
 			get
 			{
-				return SolvedStages == Config.Levels.Length;
+				return m_custom == null && SolvedStages == Config.Levels.Length;
 			}
 		}
 
@@ -176,7 +194,7 @@ namespace ThinIce
 		{
 			get
 			{
-				return Score / Config.PointsPerCoin;
+				return Testing ? 0 : (Score / Config.PointsPerCoin);
 			}
 		}
 
@@ -194,6 +212,40 @@ namespace ThinIce
 
 		public void StartGame()
 		{
+			StartGame(null, false);
+		}
+
+		public void StartCustom(mg_ti_LevelData _level, bool _testing)
+		{
+			StartGame(_level, _testing);
+		}
+
+		public void ShowLevel(mg_ti_LevelData _level)
+		{
+			Running = false;
+			Testing = false;
+			m_custom = _level;
+			base.gameObject.SetActive(true);
+			Board.Load(_level, true);
+			if (_level.HasStart)
+			{
+				PlacePlayer(_level.StartColumn * SIZE, _level.StartRow * SIZE);
+				Player.Burn();
+			}
+			else
+			{
+				Player.Hide();
+			}
+			foreach (mg_ti_Warp warp in Board.Level.Warps)
+			{
+				warp.Show(true, false);
+			}
+		}
+
+		private void StartGame(mg_ti_LevelData _custom, bool _testing)
+		{
+			m_custom = _custom;
+			Testing = _testing;
 			base.gameObject.SetActive(true);
 			SolvedStages = 0;
 			FirstTries = 0;
@@ -206,8 +258,8 @@ namespace ThinIce
 			m_frames = 0;
 			m_tries = 1;
 			m_lastStageSolved = false;
-			m_startX = Config.StartColumn * SIZE;
-			m_startY = Config.StartRow * SIZE;
+			m_startX = ((m_custom != null) ? m_custom.StartColumn : Config.StartColumn) * SIZE;
+			m_startY = ((m_custom != null) ? m_custom.StartRow : Config.StartRow) * SIZE;
 			m_variant = Random.Range(0, 2);
 			Stage = 1;
 			Running = true;
@@ -250,7 +302,7 @@ namespace ThinIce
 			int num4 = Cell(m_blockTargetX);
 			for (int k = 0; k < DIRECTIONS; k++)
 			{
-				m_blockWalls[k] = mg_ti_Board.IsSolid(Board.Cell(num3 + STEP_ROW[k], num4 + STEP_COLUMN[k]));
+				m_blockWalls[k] = Solid(Board.Cell(num3 + STEP_ROW[k], num4 + STEP_COLUMN[k]));
 			}
 			ShowWarps(num, num2);
 			if (cell == mg_ti_ETile.Exit && m_waitPlayer == 0)
@@ -278,7 +330,7 @@ namespace ThinIce
 		private void CheckWall(int _direction, int _row, int _column)
 		{
 			mg_ti_ETile cell = Board.Cell(_row, _column);
-			if (mg_ti_Board.IsSolid(cell))
+			if (Solid(cell))
 			{
 				m_walls[_direction] = true;
 				if (cell == mg_ti_ETile.Lock && m_keys > 0)
@@ -290,6 +342,11 @@ namespace ThinIce
 				return;
 			}
 			m_walls[_direction] = BlockAhead(_direction) && m_blockWalls[_direction];
+		}
+
+		private bool Solid(mg_ti_ETile _tile)
+		{
+			return mg_ti_Board.IsSolid(_tile) || (m_custom != null && _tile == mg_ti_ETile.Empty);
 		}
 
 		private bool BlockAhead(int _direction)
@@ -371,16 +428,16 @@ namespace ThinIce
 
 		private void CompleteStage()
 		{
-			bool flag = Stage < Config.Levels.Length;
+			bool flag = m_custom == null && Stage < Config.Levels.Length;
 			m_startX = m_playerX;
 			m_startY = m_playerY;
 			m_variant = Random.Range(0, 2);
-			m_lastStageSolved = Melted == Goal;
+			m_lastStageSolved = (m_custom != null) ? (Melted >= Goal) : (Melted == Goal);
 			if (m_lastStageSolved)
 			{
 				m_solvedPoints += Melted;
 				SolvedStages++;
-				if (flag)
+				if (flag || m_custom != null)
 				{
 					m_audio.Play(mg_ti_ESound.LevelComplete);
 				}
@@ -472,7 +529,7 @@ namespace ThinIce
 				Melted++;
 				m_audio.Play(mg_ti_ESound.ThickIce);
 			}
-			else if (Board.Cell(_row + 1, _column) == mg_ti_ETile.SecretButton)
+			else if (Board.Cell(_row + 1, _column) == mg_ti_ETile.SecretButton || (m_custom != null && _cell == mg_ti_ETile.SecretButton))
 			{
 				m_audio.Play(mg_ti_ESound.Warp);
 				OpenSecret();
@@ -580,8 +637,15 @@ namespace ThinIce
 
 		private void Build(bool _ignite)
 		{
-			string[] maps = Config.Levels[Stage - 1].Maps;
-			Board.Load(maps[m_variant % maps.Length]);
+			if (m_custom != null)
+			{
+				Board.Load(m_custom);
+			}
+			else
+			{
+				string[] maps = Config.Levels[Stage - 1].Maps;
+				Board.Load(maps[m_variant % maps.Length]);
+			}
 			mg_ti_Level level = Board.Level;
 			if (level.BonusBag != null && m_lastStageSolved)
 			{
@@ -618,6 +682,7 @@ namespace ThinIce
 				Player.Burn();
 			}
 			m_restart = false;
+			m_secretOpen = false;
 			m_sinking = false;
 			m_waitPlayer = 0;
 			m_waitSlide = 0;
@@ -631,6 +696,11 @@ namespace ThinIce
 		private void OpenSecret()
 		{
 			mg_ti_Secret secret = Board.Level.Secret;
+			if (secret == null || (m_custom != null && m_secretOpen))
+			{
+				return;
+			}
+			m_secretOpen = true;
 			foreach (mg_ti_Tile tile in secret.Tiles.GetComponentsInChildren<mg_ti_Tile>(true))
 			{
 				Board.SetCell(tile.Row, tile.Column, tile.Type);

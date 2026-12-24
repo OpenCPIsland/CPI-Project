@@ -11,6 +11,14 @@ namespace Pizzatron
 {
 	public class mg_pt_Resources : MinigameResources<mg_pt_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-pizzatron.sa.unity3d.txt";
+			}
+		}
+
 		private int m_topping01Count;
 
 		private int m_topping02Count;
@@ -236,7 +244,7 @@ namespace Pizzatron
 		private void LoadComplexityData()
 		{
 			ComplexityDataHead = new mg_pt_ComplexityData();
-			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>("Pizzatron/mg_pt_complexity_data");
+			TextAsset textAsset = LoadFromBundle<TextAsset>("Pizzatron/mg_pt_complexity_data");
 			XmlDocument xmlDocument = new XmlDocument();
 			xmlDocument.LoadXml(textAsset.text);
 			XmlNode xmlNode = xmlDocument.SelectSingleNode("/data");

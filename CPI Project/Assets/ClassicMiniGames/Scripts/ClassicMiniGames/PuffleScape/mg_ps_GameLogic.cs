@@ -1,10 +1,25 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace PuffleScape
 {
 	public class mg_ps_GameLogic : MonoBehaviour
 	{
+		private const string BUNDLE = "classicminigames/mg-pufflescape.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private const float RELOAD_DELAY = 1f;
 
 		private const float GATE_BLING_DELAY = 0.11f;
@@ -197,7 +212,7 @@ namespace PuffleScape
 
 		public void SetPuffleColor(string _name)
 		{
-			Puffle.SetColor(ClassicMinigameAssets.Load<GameObject>(mg_ps_Constants.PUFFLE_ROOT + "mg_ps_pf_Puffle_" + _name));
+			Puffle.SetColor(LoadFromBundle<GameObject>(mg_ps_Constants.PUFFLE_ROOT + "mg_ps_pf_Puffle_" + _name));
 		}
 
 		public void StartLevel(int _level, bool _extreme)
@@ -244,7 +259,7 @@ namespace PuffleScape
 		{
 			UnloadLevel();
 			mg_ps_Config.Level level = Config.Levels[LevelIndex];
-			GameObject original = ClassicMinigameAssets.Load<GameObject>(mg_ps_Constants.LEVEL_ROOT + (IsExtreme ? level.Extreme : level.Parts[m_part]));
+			GameObject original = LoadFromBundle<GameObject>(mg_ps_Constants.LEVEL_ROOT + (IsExtreme ? level.Extreme : level.Parts[m_part]));
 			Level = Instantiate(original, LevelRoot, false).GetComponent<mg_ps_Level>();
 			Level.Init(HintMaterial);
 			foreach (mg_ps_Pickup pickup in Level.Pickups)

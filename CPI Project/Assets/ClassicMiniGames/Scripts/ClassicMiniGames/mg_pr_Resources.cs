@@ -2,6 +2,14 @@ using MinigameFramework;
 
 public class mg_pr_Resources : MinigameResources<mg_pr_EResourceList>
 {
+	protected override string Bundle
+	{
+		get
+		{
+			return "classicminigames/mg-puffleroundup.sa.unity3d.txt";
+		}
+	}
+
 	public override void LoadResources()
 	{
 		LoadResource("PuffleRoundup/mg_pr_pf_TitleBG", mg_pr_EResourceList.TITLE_ASSET_BACKGROUND);

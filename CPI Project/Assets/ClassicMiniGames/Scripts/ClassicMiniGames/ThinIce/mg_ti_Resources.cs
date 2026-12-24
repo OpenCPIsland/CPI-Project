@@ -5,6 +5,14 @@ namespace ThinIce
 {
 	public class mg_ti_Resources : MinigameResources<mg_ti_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-thinice.sa.unity3d.txt";
+			}
+		}
+
 		public override void LoadResources()
 		{
 			LoadResource(mg_ti_Constants.RESOURCE_ROOT + "mg_ti_pf_GameLogic", mg_ti_EResourceList.GAME_LOGIC);

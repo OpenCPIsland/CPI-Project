@@ -5,6 +5,14 @@ namespace SmoothieSmashClassic
 {
 	public class mg_sc_Resources : MinigameResources<mg_sc_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-smoothiesmashclassic.sa.unity3d.txt";
+			}
+		}
+
 		private GameObject m_sounds;
 
 		public override void LoadResources()

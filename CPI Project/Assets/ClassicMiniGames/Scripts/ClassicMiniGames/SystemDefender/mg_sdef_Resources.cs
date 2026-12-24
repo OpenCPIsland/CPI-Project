@@ -6,6 +6,14 @@ namespace SystemDefender
 {
 	public class mg_sdef_Resources : MinigameResources<mg_sdef_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-systemdefender.sa.unity3d.txt";
+			}
+		}
+
 		private List<GameObject> m_loaded = new List<GameObject>();
 
 		public override void LoadResources()

@@ -5,6 +5,14 @@ namespace PuffleScape
 {
 	public class mg_ps_Resources : MinigameResources<mg_ps_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-pufflescape.sa.unity3d.txt";
+			}
+		}
+
 		public override void LoadResources()
 		{
 			LoadResource(mg_ps_Constants.RESOURCE_ROOT + "mg_ps_pf_GameLogic", mg_ps_EResourceList.GAME_LOGIC);

@@ -12,6 +12,8 @@ namespace ThinIce
 
 		public event Action Played;
 
+		public event Action MakerOpened;
+
 		public bool IsOpen
 		{
 			get
@@ -53,6 +55,13 @@ namespace ThinIce
 					if (Played != null)
 					{
 						Played();
+					}
+				});
+				Listen(page.MakerButton, delegate
+				{
+					if (MakerOpened != null)
+					{
+						MakerOpened();
 					}
 				});
 			}

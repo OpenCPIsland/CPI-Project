@@ -34,6 +34,11 @@ namespace ThinIce
 			Show(Burning);
 		}
 
+		public void Hide()
+		{
+			Show(null);
+		}
+
 		public void Sink()
 		{
 			Show(Sinking);

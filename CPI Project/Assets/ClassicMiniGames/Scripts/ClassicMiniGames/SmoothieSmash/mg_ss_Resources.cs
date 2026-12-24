@@ -10,6 +10,14 @@ namespace SmoothieSmash
 {
 	public class mg_ss_Resources : MinigameResources<mg_ss_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-smoothiesmash.sa.unity3d.txt";
+			}
+		}
+
 		private mg_ss_EGameMode m_lastLoadedGameMode;
 
 		private bool m_hasLoadedGame = false;

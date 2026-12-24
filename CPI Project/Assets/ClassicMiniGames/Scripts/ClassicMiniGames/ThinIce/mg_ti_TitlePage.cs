@@ -10,6 +10,8 @@ namespace ThinIce
 
 		public Button BackButton;
 
+		public Button MakerButton;
+
 		public mg_ti_Text DeviceText;
 	}
 }

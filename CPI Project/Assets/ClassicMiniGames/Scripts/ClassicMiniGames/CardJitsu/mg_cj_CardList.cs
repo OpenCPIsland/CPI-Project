@@ -1,11 +1,39 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace CardJitsu
 {
 	public partial class mg_cj_CardList : ScriptableObject
 	{
+		private const string BUNDLE = "classicminigames/mg-cardjitsu.sa.unity3d.txt";
+
+		private static Sprite[] LoadSpritesFromBundle(string _path)
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(Sprite));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			List<Sprite> sprites = new List<Sprite>();
+			if (found != null && found.Count > 0)
+			{
+				IList<Sprite> list = Addressables.LoadAssetAsync<IList<Sprite>>(found[0]).WaitForCompletion();
+				if (list != null)
+				{
+					foreach (Sprite sprite in list)
+					{
+						if (sprite != null)
+						{
+							sprites.Add(sprite);
+						}
+					}
+				}
+			}
+			Addressables.Release(locations);
+			return sprites.ToArray();
+		}
+
 		private const string ART_FOLDER = "CardJitsu/Cards/";
 
 		private const string ART_NAME = "mg_cj_Card_";
@@ -40,7 +68,7 @@ namespace CardJitsu
 			Sprite[] sheet;
 			if (!s_sheets.TryGetValue(_card.ArtSheet, out sheet) || sheet.Length == 0 || sheet[0] == null)
 			{
-				sheet = ClassicMinigameAssets.LoadAll<Sprite>(ART_FOLDER + _card.ArtSheet);
+				sheet = LoadSpritesFromBundle(ART_FOLDER + _card.ArtSheet);
 				s_sheets[_card.ArtSheet] = sheet;
 			}
 			foreach (Sprite sprite in sheet)

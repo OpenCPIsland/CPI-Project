@@ -1,9 +1,24 @@
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace AquaGrabber
 {
 	public class mg_ag_PrefabSet : ScriptableObject
 	{
+		private const string BUNDLE = "classicminigames/mg-aquagrabber.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		public mg_ag_Clip Bubble;
 
 		public mg_ag_Clip TinyBubble;
@@ -44,7 +59,7 @@ namespace AquaGrabber
 
 		public mg_ag_Clip Level(int _level)
 		{
-			return ClassicMinigameAssets.Load<GameObject>("AquaGrabber/Levels/mg_ag_pf_Level" + _level).GetComponent<mg_ag_Clip>();
+			return LoadFromBundle<GameObject>("AquaGrabber/Levels/mg_ag_pf_Level" + _level).GetComponent<mg_ag_Clip>();
 		}
 
 		public mg_ag_Clip Title(string _locale)

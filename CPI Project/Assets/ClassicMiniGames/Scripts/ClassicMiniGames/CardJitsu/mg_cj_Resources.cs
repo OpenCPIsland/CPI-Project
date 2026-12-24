@@ -5,6 +5,14 @@ namespace CardJitsu
 {
 	public class mg_cj_Resources : MinigameResources<mg_cj_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-cardjitsu.sa.unity3d.txt";
+			}
+		}
+
 		private GameObject m_sounds;
 
 		private const string FIRE = "CardJitsu/Fire/mg_cj_pf_Fire";
@@ -28,12 +36,12 @@ namespace CardJitsu
 
 		public mg_cj_FireTable LoadFire(Transform _parent)
 		{
-			return Object.Instantiate(ClassicMinigameAssets.Load<mg_cj_FireTable>(FIRE), _parent, false);
+			return Object.Instantiate(LoadFromBundle<GameObject>(FIRE).GetComponent<mg_cj_FireTable>(), _parent, false);
 		}
 
 		public mg_cj_WaterTable LoadWater(Transform _parent)
 		{
-			return Object.Instantiate(ClassicMinigameAssets.Load<mg_cj_WaterTable>(WATER), _parent, false);
+			return Object.Instantiate(LoadFromBundle<GameObject>(WATER).GetComponent<mg_cj_WaterTable>(), _parent, false);
 		}
 
 		public void UnloadSounds()

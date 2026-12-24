@@ -57,9 +57,9 @@ namespace ThinIce
 			CoinsText.text = _maze.Coins.ToString();
 			bool flag = _maze.SolvedStages >= _maze.Config.BestEndingLevels;
 			bool flag2 = !flag && _maze.SolvedStages >= _maze.Config.HappyEndingLevels;
-			BestEnding.SetActive(flag);
-			HappyEnding.SetActive(flag2);
-			SadEnding.SetActive(!flag && !flag2);
+			BestEnding.SetActive(flag && !_maze.IsCustom);
+			HappyEnding.SetActive(flag2 && !_maze.IsCustom);
+			SadEnding.SetActive(!flag && !flag2 && !_maze.IsCustom);
 			Open();
 			Curtain.Play(_maze.Mastered ? CURTAIN_MASTERED : CURTAIN, 0, 0f);
 		}

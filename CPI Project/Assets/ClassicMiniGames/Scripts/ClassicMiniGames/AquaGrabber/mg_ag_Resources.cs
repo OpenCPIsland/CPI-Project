@@ -5,6 +5,14 @@ namespace AquaGrabber
 {
 	public class mg_ag_Resources : MinigameResources<mg_ag_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-aquagrabber.sa.unity3d.txt";
+			}
+		}
+
 		private GameObject m_sounds;
 
 		public override void LoadResources()

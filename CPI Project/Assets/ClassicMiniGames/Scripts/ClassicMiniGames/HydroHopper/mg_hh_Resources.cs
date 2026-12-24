@@ -6,6 +6,14 @@ namespace HydroHopper
 {
 	public class mg_hh_Resources : MinigameResources<mg_hh_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-hydrohopper.sa.unity3d.txt";
+			}
+		}
+
 		private List<GameObject> m_loadedSounds = new List<GameObject>();
 
 		public override void LoadResources()

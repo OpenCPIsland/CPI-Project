@@ -1,12 +1,49 @@
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace PuffleRescue
 {
 	[AutoStaticsCleanup]
 	internal static partial class mg_pres_ThemeArt
 	{
+		private const string BUNDLE = "classicminigames/mg-pufflerescue.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
+		private static Sprite[] LoadSpritesFromBundle(string _path)
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(Sprite));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			List<Sprite> sprites = new List<Sprite>();
+			if (found != null && found.Count > 0)
+			{
+				IList<Sprite> list = Addressables.LoadAssetAsync<IList<Sprite>>(found[0]).WaitForCompletion();
+				if (list != null)
+				{
+					foreach (Sprite sprite in list)
+					{
+						if (sprite != null)
+						{
+							sprites.Add(sprite);
+						}
+					}
+				}
+			}
+			Addressables.Release(locations);
+			return sprites.ToArray();
+		}
+
 		internal class Clip
 		{
 			public string Name;
@@ -58,7 +95,7 @@ namespace PuffleRescue
 			}
 			Unload();
 			m_theme = _theme;
-			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>(ROOT + _theme + "/mg_pres_" + _theme + "_anims");
+			TextAsset textAsset = LoadFromBundle<TextAsset>(ROOT + _theme + "/mg_pres_" + _theme + "_anims");
 			if (textAsset == null)
 			{
 				Debug.LogWarning("Puffle Rescue: no art manifest for climate " + _theme);
@@ -117,7 +154,7 @@ namespace PuffleRescue
 				return value;
 			}
 			value = new Dictionary<string, Sprite>();
-			Sprite[] array = ClassicMinigameAssets.LoadAll<Sprite>(ROOT + m_theme + "/" + _atlas);
+			Sprite[] array = LoadSpritesFromBundle(ROOT + m_theme + "/" + _atlas);
 			foreach (Sprite sprite in array)
 			{
 				value[sprite.name] = sprite;
@@ -155,7 +192,7 @@ namespace PuffleRescue
 
 		internal static Sprite GetUISprite(string _theme, string _name)
 		{
-			Sprite[] array = ClassicMinigameAssets.LoadAll<Sprite>(ROOT + _theme + "/mg_pres_" + _theme + "_ui");
+			Sprite[] array = LoadSpritesFromBundle(ROOT + _theme + "/mg_pres_" + _theme + "_ui");
 			foreach (Sprite sprite in array)
 			{
 				if (sprite.name == _name)

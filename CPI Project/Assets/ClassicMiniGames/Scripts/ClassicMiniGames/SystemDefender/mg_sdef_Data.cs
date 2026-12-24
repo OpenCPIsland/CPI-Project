@@ -3,6 +3,9 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace SystemDefender
 {
@@ -234,6 +237,17 @@ namespace SystemDefender
 	[AutoStaticsCleanup]
 	internal static partial class mg_sdef_Art
 	{
+		private const string BUNDLE = "classicminigames/mg-systemdefender.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private static List<Texture2D> m_atlases;
 
 		private static List<string> m_atlasNames;
@@ -394,7 +408,7 @@ namespace SystemDefender
 
 		private static string LoadText(string name)
 		{
-			TextAsset textAsset = ClassicMinigameAssets.Load<TextAsset>("SystemDefender/Atlas/" + name);
+			TextAsset textAsset = LoadFromBundle<TextAsset>("SystemDefender/Atlas/" + name);
 			return (textAsset != null) ? textAsset.text : "{}";
 		}
 
@@ -457,7 +471,7 @@ namespace SystemDefender
 				Texture2D texture2D = m_atlases[spriteInfo.Atlas];
 				if (texture2D == null)
 				{
-					texture2D = ClassicMinigameAssets.Load<Texture2D>("SystemDefender/Atlas/" + m_atlasNames[spriteInfo.Atlas]);
+					texture2D = LoadFromBundle<Texture2D>("SystemDefender/Atlas/" + m_atlasNames[spriteInfo.Atlas]);
 					m_atlases[spriteInfo.Atlas] = texture2D;
 					if (texture2D == null)
 					{

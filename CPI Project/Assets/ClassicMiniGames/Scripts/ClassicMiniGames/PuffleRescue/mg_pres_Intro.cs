@@ -3,11 +3,26 @@ using MinigameFramework;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using System.Collections.Generic;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
 
 namespace PuffleRescue
 {
 	public class mg_pres_Intro : MonoBehaviour
 	{
+		private const string BUNDLE = "classicminigames/mg-pufflerescue.sa.unity3d.txt";
+
+		private static T LoadFromBundle<T>(string _path) where T : UnityEngine.Object
+		{
+			AsyncOperationHandle<IList<IResourceLocation>> locations = Addressables.LoadResourceLocationsAsync(new List<object> { _path, BUNDLE }, Addressables.MergeMode.Intersection, typeof(T));
+			IList<IResourceLocation> found = locations.WaitForCompletion();
+			T asset = (found != null && found.Count > 0) ? Addressables.LoadAssetAsync<T>(found[0]).WaitForCompletion() : null;
+			Addressables.Release(locations);
+			return asset;
+		}
+
 		private const string ROOT = "PuffleRescue/Intros/";
 
 		private const float STAGE_W = 760f;
@@ -37,7 +52,7 @@ namespace PuffleRescue
 
 		internal static mg_pres_Intro Play(string _theme, Transform _parent, Action _done)
 		{
-			VideoClip videoClip = ClassicMinigameAssets.Load<VideoClip>(ROOT + "mg_pres_intro_" + ClipName(_theme));
+			VideoClip videoClip = LoadFromBundle<VideoClip>(ROOT + "mg_pres_intro_" + ClipName(_theme));
 			if (videoClip == null || _parent == null)
 			{
 				_done?.Invoke();
@@ -78,7 +93,7 @@ namespace PuffleRescue
 
 		private static Sprite LoadSprite(string _name)
 		{
-			return ClassicMinigameAssets.Load<Sprite>(ROOT + "mg_pres_intro_skip_" + _name);
+			return LoadFromBundle<Sprite>(ROOT + "mg_pres_intro_skip_" + _name);
 		}
 
 		private static Button AddSkip(Transform _parent)

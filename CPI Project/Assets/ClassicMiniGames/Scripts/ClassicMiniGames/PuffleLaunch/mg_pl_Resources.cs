@@ -5,6 +5,14 @@ namespace PuffleLaunch
 {
 	public class mg_pl_Resources : MinigameResources<mg_pl_EResourceList>
 	{
+		protected override string Bundle
+		{
+			get
+			{
+				return "classicminigames/mg-pufflelaunch.sa.unity3d.txt";
+			}
+		}
+
 		private GameObject m_sounds;
 
 		public override void LoadResources()
