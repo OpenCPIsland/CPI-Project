@@ -25,6 +25,12 @@ namespace DanceContest
 
 		public mg_dc_Puffle Puffle;
 
+		public bool HasPuffle
+		{
+			get;
+			set;
+		}
+
 		private readonly Dictionary<mg_dc_Dance, mg_dc_Dance> m_dances = new Dictionary<mg_dc_Dance, mg_dc_Dance>();
 
 		private mg_dc_Config m_config;
@@ -61,7 +67,7 @@ namespace DanceContest
 			base.gameObject.SetActive(true);
 			SetDance(Pick(Ok));
 			Puffle.gameObject.SetActive(false);
-			if (_config.PurplePuffle)
+			if (HasPuffle)
 			{
 				Puffle.Show(0);
 			}
@@ -161,7 +167,7 @@ namespace DanceContest
 
 		private void DancePuffle(mg_dc_ERating _rating, bool _ending)
 		{
-			if (!m_config.PurplePuffle)
+			if (!HasPuffle)
 			{
 				return;
 			}

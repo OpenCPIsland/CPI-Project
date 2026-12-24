@@ -20,6 +20,8 @@ namespace CartSurfer
 
 		public mg_cs_Config Config;
 
+		public mg_PuffleToggle PuffleToggle;
+
 		public void Fit()
 		{
 			Rect rect = ((RectTransform)base.transform).rect;

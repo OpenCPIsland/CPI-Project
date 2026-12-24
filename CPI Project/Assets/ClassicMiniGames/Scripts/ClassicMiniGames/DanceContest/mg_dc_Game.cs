@@ -159,7 +159,7 @@ namespace DanceContest
 				m_view.Club.Dancer.SetSpecial(mg_dc_ESpecial.WORM);
 				break;
 			case DISCO_COMBO:
-				if (m_view.Config.PurplePuffle)
+				if (m_view.Club.Dancer.HasPuffle)
 				{
 					m_view.Club.Dancer.SetSpecial(mg_dc_ESpecial.PUFFLE_SPIN);
 				}

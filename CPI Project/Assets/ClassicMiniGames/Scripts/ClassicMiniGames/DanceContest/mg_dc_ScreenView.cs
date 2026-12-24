@@ -24,6 +24,8 @@ namespace DanceContest
 
 		public mg_dc_Config Config;
 
+		public mg_PuffleToggle PuffleToggle;
+
 		public void Fit()
 		{
 			Rect rect = ((RectTransform)base.transform).rect;

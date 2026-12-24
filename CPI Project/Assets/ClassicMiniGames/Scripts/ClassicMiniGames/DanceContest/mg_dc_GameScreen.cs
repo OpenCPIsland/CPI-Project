@@ -15,6 +15,8 @@ namespace DanceContest
 
 		private mg_dc_Game m_game;
 
+		private mg_PuffleToggle m_puffleToggle;
+
 		private Color m_color;
 
 		private int m_coins;
@@ -52,6 +54,10 @@ namespace DanceContest
 			m_view.Menu.ResultClosed += m_view.Club.Dancer.Hide;
 			m_view.Menu.Quit += Quit;
 			m_view.Menu.Show(mg_dc_EMenu.WELCOME_ENTER);
+			m_view.Club.Dancer.HasPuffle = m_view.Config.PurplePuffle;
+			m_puffleToggle = UnityEngine.Object.Instantiate(m_view.PuffleToggle, m_view.Stage, false);
+			m_puffleToggle.Set(m_view.Config.PurplePuffle);
+			m_puffleToggle.Changed += OnPuffleChanged;
 			m_audio.PlayNightClub();
 		}
 
@@ -72,6 +78,8 @@ namespace DanceContest
 					SetCoins(m_coins);
 				}
 			}
+			mg_dc_EMenu current = m_view.Menu.Current;
+			m_puffleToggle.SetVisible(!flag && !m_game.IsPlaying && current != mg_dc_EMenu.NONE && current != mg_dc_EMenu.SONG_START && !m_view.Menu.LessonOpen);
 			if (flag)
 			{
 				return;
@@ -103,6 +111,12 @@ namespace DanceContest
 			}
 			m_view.Hud.Tick(deltaTime);
 			m_view.Club.Tick(deltaTime, m_game.IsPlaying ? m_game.Score.Multiplier : 1);
+		}
+
+		private void OnPuffleChanged(bool _on)
+		{
+			m_audio.Play(mg_dc_ESound.CLICK);
+			m_view.Club.Dancer.HasPuffle = _on;
 		}
 
 		private void OnSongStarted(mg_dc_Song _song, mg_dc_EDifficulty _difficulty)

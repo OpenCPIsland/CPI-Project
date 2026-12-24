@@ -91,16 +91,21 @@ namespace CartSurfer
 			{
 				bodyImage.color = _color;
 			}
-			foreach (GameObject puffle in Puffles)
-			{
-				puffle.SetActive(_puffle);
-			}
+			SetPuffle(_puffle);
 			ShowTitle();
 			PlayButton.Clicked += OnPlayClicked;
 			InstructionsPlayButton.Clicked += OnPlayClicked;
 			InstructionsButton.Clicked += OnInstructionsClicked;
 			ContinueButton.Clicked += OnContinueClicked;
 			SetDevice(m_input.Device);
+		}
+
+		public void SetPuffle(bool _puffle)
+		{
+			foreach (GameObject puffle in Puffles)
+			{
+				puffle.SetActive(_puffle);
+			}
 		}
 
 		public void Show(mg_cs_EMenu _menu)

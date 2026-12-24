@@ -47,6 +47,11 @@ namespace CartSurfer
 			{
 				bodyImage.color = _color;
 			}
+			SetPuffle(_puffle);
+		}
+
+		public void SetPuffle(bool _puffle)
+		{
 			foreach (GameObject puffle in Puffles)
 			{
 				puffle.SetActive(_puffle);

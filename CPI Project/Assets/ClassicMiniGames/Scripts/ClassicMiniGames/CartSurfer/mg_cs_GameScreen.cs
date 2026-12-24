@@ -15,6 +15,8 @@ namespace CartSurfer
 
 		private mg_cs_Ride m_ride;
 
+		private mg_PuffleToggle m_puffleToggle;
+
 		private int m_coins;
 
 		private float m_time;
@@ -56,6 +58,9 @@ namespace CartSurfer
 			m_view.Menu.RideStarted += OnRideStarted;
 			m_view.Menu.ResultClosed += OnResultClosed;
 			m_view.Menu.Show(mg_cs_EMenu.START);
+			m_puffleToggle = UnityEngine.Object.Instantiate(m_view.PuffleToggle, m_view.Stage, false);
+			m_puffleToggle.Set(m_view.Config.BlackPuffle);
+			m_puffleToggle.Changed += OnPuffleChanged;
 			m_audio.PlayMusic();
 		}
 
@@ -76,6 +81,7 @@ namespace CartSurfer
 					SetCoins(Coins);
 				}
 			}
+			m_puffleToggle.SetVisible(!flag && !m_ride.IsRiding && m_view.Menu.Current == mg_cs_EMenu.START);
 			if (flag)
 			{
 				return;
@@ -117,6 +123,13 @@ namespace CartSurfer
 					return;
 				}
 			}
+		}
+
+		private void OnPuffleChanged(bool _on)
+		{
+			m_audio.Play(mg_cs_ESound.CLICK);
+			m_view.Menu.SetPuffle(_on);
+			m_view.Cart.SetPuffle(_on);
 		}
 
 		private void OnKeyDown()
