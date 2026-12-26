@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.Build.Pipeline.Utilities;
@@ -22,6 +23,7 @@ public enum ClientBuildPlatform
 }
 
 [InitializeOnLoad]
+[NoAutoStaticsCleanup]
 public static class ClientPlatformBuilder
 {
     private enum RunStep
