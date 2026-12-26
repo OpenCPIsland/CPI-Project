@@ -1,4 +1,3 @@
-using Fabric;
 using UnityEngine;
 
 namespace ClubPenguin.Audio

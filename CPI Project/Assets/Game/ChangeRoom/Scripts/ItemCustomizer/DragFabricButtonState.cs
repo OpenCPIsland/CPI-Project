@@ -2,7 +2,7 @@ using ClubPenguin.Core;
 using ClubPenguin.UI;
 using CpRemixShaders;
 using Disney.LaunchPadFramework;
-using Fabric;
+using ClubPenguin.Audio;
 using UnityEngine;
 
 namespace ClubPenguin.ClothingDesigner.ItemCustomizer

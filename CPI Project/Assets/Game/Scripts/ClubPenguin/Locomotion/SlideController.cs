@@ -3,7 +3,7 @@ using ClubPenguin.Cinematography;
 using ClubPenguin.Core;
 using ClubPenguin.Locomotion.Primitives;
 using ClubPenguin.Tubes;
-using Fabric;
+using ClubPenguin.Audio;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
 

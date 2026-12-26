@@ -8,7 +8,7 @@ using Disney.Kelowna.Common;
 using Disney.Kelowna.Common.DataModel;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
-using Fabric;
+using ClubPenguin.Audio;
 using HutongGames.PlayMaker;
 using System;
 using System.Collections;
@@ -271,7 +271,7 @@ namespace ClubPenguin.Adventure
 			resetQuestItems();
 			if (questAudioInstance != null)
 			{
-				unloadFabricAudio(questAudioInstance);
+				stopQuestAudio(questAudioInstance);
 				UnityEngine.Object.Destroy(questAudioInstance);
 			}
 			if (PrefabInstance != null)
@@ -303,20 +303,12 @@ namespace ClubPenguin.Adventure
 			}
 		}
 
-		private void unloadFabricAudio(GameObject gameObject)
+		private void stopQuestAudio(GameObject gameObject)
 		{
-			AudioComponent[] componentsInChildren = gameObject.GetComponentsInChildren<AudioComponent>(true);
-			int num = componentsInChildren.Length;
-			for (int i = 0; i < num; i++)
+			AudioEventBank audioEventBank = gameObject.GetComponent<AudioEventBank>();
+			if (audioEventBank != null)
 			{
-				AudioComponent audioComponent = componentsInChildren[i];
-				audioComponent.Stop();
-				audioComponent.UnloadAudio();
-				AudioClip audioClip = audioComponent.AudioClip;
-				if (audioClip != null && !audioClip.UnloadAudioData())
-				{
-					Log.LogError(this, "Failed to unload audio data for: " + audioClip.name);
-				}
+				audioEventBank.StopAll();
 			}
 		}
 

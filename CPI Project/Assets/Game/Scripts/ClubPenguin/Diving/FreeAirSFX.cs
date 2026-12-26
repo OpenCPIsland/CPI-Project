@@ -1,5 +1,5 @@
+using ClubPenguin.Audio;
 using ClubPenguin.Locomotion;
-using Fabric;
 using UnityEngine;
 
 namespace ClubPenguin.Diving

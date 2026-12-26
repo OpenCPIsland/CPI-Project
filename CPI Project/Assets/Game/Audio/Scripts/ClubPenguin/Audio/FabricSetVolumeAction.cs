@@ -1,4 +1,3 @@
-using Fabric;
 using HutongGames.PlayMaker;
 
 namespace ClubPenguin.Audio

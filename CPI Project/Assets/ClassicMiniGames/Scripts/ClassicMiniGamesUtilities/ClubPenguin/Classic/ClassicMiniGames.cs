@@ -107,7 +107,7 @@ namespace ClubPenguin.Classic
 		{
 			if (Service.IsSet<AudioController>())
 			{
-				Service.Get<AudioController>().StopFabric();
+				Service.Get<AudioController>().StopAllEvents();
 			}
 		}
 

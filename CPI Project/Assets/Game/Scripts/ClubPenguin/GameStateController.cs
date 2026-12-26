@@ -196,7 +196,7 @@ namespace ClubPenguin
 			Service.Get<ICPSwrveService>().Action("intro_video_replay", "start");
 			if (Service.IsSet<AudioController>())
 			{
-				Service.Get<AudioController>().StopFabric();
+				Service.Get<AudioController>().StopAllEvents();
 			}
 			GameSettings gameSettings = Service.Get<GameSettings>();
 			gameSettings.FirstSession = false;

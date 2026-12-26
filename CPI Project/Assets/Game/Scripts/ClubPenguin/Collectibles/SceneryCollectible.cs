@@ -1,5 +1,5 @@
 using Disney.LaunchPadFramework;
-using Fabric;
+using ClubPenguin.Audio;
 using UnityEngine;
 
 namespace ClubPenguin.Collectibles

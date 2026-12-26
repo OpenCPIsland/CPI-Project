@@ -6,7 +6,7 @@ using ClubPenguin.Locomotion;
 using Disney.Kelowna.Common.DataModel;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
-using Fabric;
+using ClubPenguin.Audio;
 using UnityEngine;
 
 public class BounceInputTrampoline : MonoBehaviour

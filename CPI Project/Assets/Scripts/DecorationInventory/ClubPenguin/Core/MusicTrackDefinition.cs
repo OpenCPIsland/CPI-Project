@@ -16,7 +16,7 @@ namespace ClubPenguin.Core
 		public int Id;
 
 		[Header("The name used to identify the item in Axis and other internal tools")]
-        [Tooltip("The name that you use in the MusicTrack prefab Play/ Fabric event.\n" +
+        [Tooltip("The name after Play/ in the MusicTrack prefab's Audio Event Bank, under Listeners > Event Name.\n" +
             "Example: \n" +
             "Play/RainbowMigration2018 would = RainbowMigration2018")]
         public string InternalName;

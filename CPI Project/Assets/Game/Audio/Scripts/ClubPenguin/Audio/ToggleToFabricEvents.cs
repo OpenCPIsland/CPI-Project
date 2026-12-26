@@ -1,4 +1,3 @@
-using Fabric;
 using UnityEngine;
 using UnityEngine.UI;
 

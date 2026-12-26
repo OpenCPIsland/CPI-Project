@@ -1,0 +1,127 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+namespace FMOD
+{
+    public partial class VERSION
+    {
+        public const string dll = "fmodstudio" + suffix;
+    }
+}
+
+namespace FMOD.Studio
+{
+    public partial class STUDIO_VERSION
+    {
+        public const string dll = "fmodstudio" + VERSION.suffix;
+    }
+}
+#endif
+
+namespace FMODUnity
+{
+#if UNITY_EDITOR
+    [InitializeOnLoad]
+#endif
+    public class PlatformLinux : Platform
+    {
+        static PlatformLinux()
+        {
+            Settings.AddPlatformTemplate<PlatformLinux>("b7716510a1f36934c87976f3a81dbf3d");
+        }
+
+        internal override string DisplayName { get { return "Linux"; } }
+        internal override void DeclareRuntimePlatforms(Settings settings)
+        {
+            settings.DeclareRuntimePlatform(RuntimePlatform.LinuxPlayer, this);
+        }
+
+#if UNITY_EDITOR
+        internal override IEnumerable<BuildTarget> GetBuildTargets()
+        {
+            yield return BuildTarget.StandaloneLinux64;
+        }
+
+        internal override Legacy.Platform LegacyIdentifier { get { return Legacy.Platform.Linux; } }
+
+        protected override BinaryAssetFolderInfo GetBinaryAssetFolder(BuildTarget buildTarget)
+        {
+            return new BinaryAssetFolderInfo("linux", "Plugins");
+        }
+
+        protected override IEnumerable<FileRecord> GetBinaryFiles(BuildTarget buildTarget, bool allVariants, string suffix)
+        {
+            yield return new FileRecord(string.Format("x86_64/libfmodstudio{0}.so", suffix));
+        }
+
+        protected override IEnumerable<FileRecord> GetOptionalBinaryFiles(BuildTarget buildTarget, bool allVariants)
+        {
+            if (allVariants)
+            {
+                yield return new FileRecord("x86_64/libfmod.so");
+                yield return new FileRecord("x86_64/libfmodL.so");
+            }
+
+            yield return new FileRecord("x86_64/libgvraudio.so");
+            yield return new FileRecord("x86_64/libresonanceaudio.so");
+        }
+
+        protected override IEnumerable<string> GetObsoleteFiles()
+        {
+            yield return "lib/linux/x86/libfmodstudio.so";
+            yield return "platforms/linux/lib/x86/libfmodstudio.so";
+            yield return "lib/linux/x86/libfmodstudioL.so";
+            yield return "platforms/linux/lib/x86/libfmodstudioL.so";
+        }
+#endif
+
+        internal override string GetPluginPath(string pluginName)
+        {
+            string pluginPath = string.Format("{0}/{1}/lib{2}.so", GetPluginBasePath(), RuntimeUtils.GetPluginArchitectureFolder(), pluginName);
+#if !UNITY_6000_5_OR_NEWER
+            if (!System.IO.File.Exists(pluginPath))
+            {
+                pluginPath = string.Format("{0}/lib{1}.so", GetPluginBasePath(), pluginName);
+            }
+#endif
+            return pluginPath;
+        }
+
+#if UNITY_EDITOR
+        internal override OutputType[] ValidOutputTypes
+        {
+            get
+            {
+                return sValidOutputTypes;
+            }
+        }
+
+        [NoAutoStaticsCleanup]
+        private static OutputType[] sValidOutputTypes = {
+           new OutputType() { displayName = "Pulse Audio", outputType = FMOD.OUTPUTTYPE.PULSEAUDIO },
+           new OutputType() { displayName = "Advanced Linux Sound Architecture", outputType = FMOD.OUTPUTTYPE.ALSA },
+        };
+#endif
+
+        internal override List<CodecChannelCount> DefaultCodecChannels { get { return staticCodecChannels; } }
+
+        [NoAutoStaticsCleanup]
+        private static List<CodecChannelCount> staticCodecChannels = new List<CodecChannelCount>()
+        {
+            new CodecChannelCount { format = CodecType.FADPCM, channels = 0 },
+            new CodecChannelCount { format = CodecType.Vorbis, channels = 32 },
+        };
+
+        internal override FMOD.THREAD_STACK_SIZE GetStackSize() { return staticGetStackSize(); }
+
+        internal static FMOD.THREAD_STACK_SIZE staticGetStackSize()
+        {
+            return Settings.Instance.LoggingLevel != FMOD.DEBUG_FLAGS.NONE ? (FMOD.THREAD_STACK_SIZE)(1024 * 1024) : FMOD.THREAD_STACK_SIZE.DEFAULT;
+        }
+    }
+}
