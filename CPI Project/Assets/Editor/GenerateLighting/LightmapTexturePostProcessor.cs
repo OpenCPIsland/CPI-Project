@@ -3,7 +3,14 @@ using UnityEngine;
 
 internal static class LightmapTexturePostProcessor
 {
-    private const int LightmapTextureSize = 1024;
+    private const int LightmapTextureSize = 2048;
+
+    [InitializeOnLoadMethod]
+    private static void RegisterBakeCallback()
+    {
+        Lightmapping.bakeCompleted -= SetLightmapTextureSize;
+        Lightmapping.bakeCompleted += SetLightmapTextureSize;
+    }
 
     internal static void SetLightmapTextureSize()
     {
@@ -43,30 +50,13 @@ internal static class LightmapTexturePostProcessor
 
         if (isHdr)
         {
-            needsReimport |= SetHdrPlatformOverride(importer, "Android", TextureImporterFormat.RGB9E5);
-            needsReimport |= SetHdrPlatformOverride(importer, "iPhone", TextureImporterFormat.RGB9E5);
+            needsReimport |= assetPath.EndsWith(".exr", System.StringComparison.OrdinalIgnoreCase)
+                && LightmapExrCompactor.Compact(assetPath);
         }
 
         if (needsReimport)
         {
             importer.SaveAndReimport();
         }
-    }
-
-    private static bool SetHdrPlatformOverride(TextureImporter importer, string platform, TextureImporterFormat format)
-    {
-        TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platform);
-        if (settings.overridden
-            && settings.format == format
-            && settings.compressionQuality == 100)
-        {
-            return false;
-        }
-
-        settings.overridden = true;
-        settings.format = format;
-        settings.compressionQuality = 100;
-        importer.SetPlatformTextureSettings(settings);
-        return true;
     }
 }
