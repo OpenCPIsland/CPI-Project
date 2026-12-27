@@ -64,6 +64,8 @@ namespace ClubPenguin.Audio
 
 			public Category Category;
 
+			public bool BypassMixer;
+
 			public ControlType Control;
 
 			public string ControlParameter;
@@ -76,6 +78,9 @@ namespace ClubPenguin.Audio
 
 			[NonSerialized]
 			public AudioEventBank Bank;
+
+			[NonSerialized]
+			public Event Parent;
 
 			[NonSerialized]
 			internal FMOD.Studio.EventDescription Description;
@@ -109,6 +114,16 @@ namespace ClubPenguin.Audio
 			public AudioEventBank Bank;
 		}
 
+		[Serializable]
+		public class NestedControl
+		{
+			public int Event;
+
+			public int Parent;
+
+			public int Switch;
+		}
+
 		public string[] Banks = new string[0];
 
 		public Group[] Groups = new Group[0];
@@ -116,6 +131,8 @@ namespace ClubPenguin.Audio
 		public Event[] Events = new Event[0];
 
 		public Listener[] Listeners = new Listener[0];
+
+		public NestedControl[] NestedControls = new NestedControl[0];
 
 		private EventManager manager;
 
@@ -136,6 +153,10 @@ namespace ClubPenguin.Audio
 				Events[i].Volume = 1f;
 				Events[i].Pitch = 1f;
 				Events[i].ControlValue = Events[i].ControlDefault;
+			}
+			for (int i = 0; i < NestedControls.Length; i++)
+			{
+				Events[NestedControls[i].Event].Parent = Events[NestedControls[i].Parent];
 			}
 			for (int i = 0; i < Listeners.Length; i++)
 			{

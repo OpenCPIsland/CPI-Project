@@ -22,6 +22,8 @@ namespace ClubPenguin.Audio
 
 		private const float MIXER_GAIN = 2.5f;
 
+		private static readonly float[] bypassGains = new float[4] { 0.4f, 0.316f, 0.316f, 0.4f };
+
 		private class ActiveEvent
 		{
 			public AudioEventBank.Event Definition;
@@ -118,6 +120,8 @@ namespace ClubPenguin.Audio
 		private bool initialized;
 
 		private AudioListener audioListener;
+
+		private bool muted;
 
 		public static EventManager Instance
 		{
@@ -541,6 +545,10 @@ namespace ClubPenguin.Audio
 			case EventAction.UnloadAudio:
 				return getDescription(definition) && definition.Description.unloadSampleData() == FMOD.RESULT.OK;
 			}
+			if (definition.Parent != null && (action == EventAction.SetSwitch || action == EventAction.AdvanceSequence || action == EventAction.ResetSequence))
+			{
+				return processNestedControl(definition, action, parameter as string, owner);
+			}
 			if (action == EventAction.StopSound || action == EventAction.StopScheduled || action == EventAction.StopAll)
 			{
 				for (int i = pendingPlays.Count - 1; i >= 0; i--)
@@ -593,6 +601,47 @@ namespace ClubPenguin.Audio
 				}
 			}
 			return true;
+		}
+
+		private bool processNestedControl(AudioEventBank.Event definition, EventAction action, string switchName, GameObject owner)
+		{
+			bool found = false;
+			for (int i = 0; i < activeEvents.Count; i++)
+			{
+				if (activeEvents[i].Definition != definition.Parent || activeEvents[i].Owner != owner)
+				{
+					continue;
+				}
+				float value = 0f;
+				if (action == EventAction.SetSwitch)
+				{
+					value = Array.IndexOf(definition.Switches, switchName);
+				}
+				else if (action == EventAction.AdvanceSequence)
+				{
+					activeEvents[i].Instance.getParameterByName(definition.ControlParameter, out value);
+					value = Mathf.Min(value + 1f, definition.ControlCount - 1);
+				}
+				if (value >= 0f)
+				{
+					activeEvents[i].Instance.setParameterByName(definition.ControlParameter, value);
+					found = true;
+				}
+			}
+			return found;
+		}
+
+		private void resetNestedControls(ActiveEvent activeEvent, int value)
+		{
+			AudioEventBank bank = activeEvent.Definition.Bank;
+			for (int i = 0; i < bank.NestedControls.Length; i++)
+			{
+				AudioEventBank.Event nested = bank.Events[bank.NestedControls[i].Event];
+				if (nested.Parent == activeEvent.Definition && bank.NestedControls[i].Switch == value)
+				{
+					activeEvent.Instance.setParameterByName(nested.ControlParameter, nested.ControlDefault);
+				}
+			}
 		}
 
 		private void applyAction(ActiveEvent activeEvent, EventAction action, object parameter, bool shared)
@@ -804,6 +853,10 @@ namespace ClubPenguin.Audio
 
 		private void setControl(ActiveEvent activeEvent, int value)
 		{
+			if (activeEvent.ControlValue != value)
+			{
+				resetNestedControls(activeEvent, value);
+			}
 			activeEvent.ControlValue = value;
 			activeEvent.Instance.setParameterByName(activeEvent.Definition.ControlParameter, value);
 		}
@@ -818,8 +871,9 @@ namespace ClubPenguin.Audio
 			{
 				volume /= loudness;
 			}
-			activeEvent.Instance.setVolume(volume);
-			activeEvent.Instance.setReverbLevel(0, (reverbRegions > 0) ? (definition.Reverb * Mathf.Min(loudness, 1f) / MIXER_GAIN) : 0f);
+			float bypassGain = definition.BypassMixer ? bypassGains[(int)definition.Category] : 1f;
+			activeEvent.Instance.setVolume(volume * bypassGain);
+			activeEvent.Instance.setReverbLevel(0, (reverbRegions > 0) ? (definition.Reverb * Mathf.Min(loudness, 1f) / (MIXER_GAIN * bypassGain)) : 0f);
 		}
 
 		private void transitionToSnapshot(string snapshotName, float timeToReach)
@@ -880,6 +934,17 @@ namespace ClubPenguin.Audio
 			if (audioListener != null && Listener != null)
 			{
 				Listener.SetPositionAndRotation(audioListener.transform.position, audioListener.transform.rotation);
+			}
+			updateMute();
+		}
+
+		private void updateMute()
+		{
+			bool mute = audioListener == null;
+			FMOD.ChannelGroup masterGroup;
+			if (muted != mute && RuntimeManager.IsInitialized && RuntimeManager.CoreSystem.getMasterChannelGroup(out masterGroup) == FMOD.RESULT.OK && masterGroup.setMute(mute) == FMOD.RESULT.OK)
+			{
+				muted = mute;
 			}
 		}
 
