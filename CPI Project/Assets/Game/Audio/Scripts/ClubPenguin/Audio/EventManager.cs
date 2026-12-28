@@ -208,6 +208,14 @@ namespace ClubPenguin.Audio
 			}
 		}
 
+		public void SetMixerParameter(string parameterName, float value)
+		{
+			if (RuntimeManager.IsInitialized)
+			{
+				RuntimeManager.StudioSystem.setParameterByName(parameterName, value);
+			}
+		}
+
 		private void Awake()
 		{
 			instance = this;

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using ClubPenguin.Audio;
 using Tweaker.Core;
 using UnityEngine;
-using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 using Unity.Scripting.LifecycleManagement;
 
@@ -24,9 +24,6 @@ namespace ClubPenguin.Interactables
                 MixFunctionNames = mixFunctionNames;
             }
         }
-
-        [Tooltip("The audio mixer for the instruments")]
-        public AudioMixer MainMixer;
 
         [Tooltip("100% volume in dB")]
         public float MuteVolumedB = -80f;
@@ -231,7 +228,7 @@ namespace ClubPenguin.Interactables
             {
                 for (int i = 0; i < count && group.Length != i; i++)
                 {
-                    MainMixer.SetFloat(group[i], FullVolumedB);
+                    EventManager.Instance.SetMixerParameter(group[i], FullVolumedB);
                 }
             }
         }
@@ -260,7 +257,7 @@ namespace ClubPenguin.Interactables
                 int num = count - 1;
                 for (int num2 = group.Length - 1; num2 >= num; num2--)
                 {
-                    MainMixer.SetFloat(group[num2], MuteVolumedB);
+                    EventManager.Instance.SetMixerParameter(group[num2], MuteVolumedB);
                 }
             }
         }
@@ -278,9 +275,12 @@ namespace ClubPenguin.Interactables
             {
                 list.AddRange(InstrumentData[i].MixFunctionNames);
             }
-            foreach (string item in list)
+            if (EventManager.Instance != null)
             {
-                MainMixer.SetFloat(item, MuteVolumedB);
+                foreach (string item in list)
+                {
+                    EventManager.Instance.SetMixerParameter(item, MuteVolumedB);
+                }
             }
             dispatcher.RemoveListener<InteractionZoneEvents.InteractivePropEquipEvent>(OnInteractiveItemLoop);
             instrumentPlayCountDictionary.Clear();
