@@ -51,10 +51,10 @@ namespace ClubPenguin.Puffles
 		private float minSpeed = 0.8f;
 
 		[SerializeField]
-		private float maxSpeed = 7f;
+		private float maxSpeed = 5f;
 
 		[SerializeField]
-		private float acceleration = 14f;
+		private float acceleration = 12f;
 
 		[SerializeField]
 		private float turnSpeed = 600f;
@@ -108,7 +108,7 @@ namespace ClubPenguin.Puffles
 
 		[Header("Animation")]
 		[SerializeField]
-		private float normalHopSpeed = 2.6f;
+		private float normalHopSpeed = 2f;
 
 		[SerializeField]
 		private Vector2 hopSpeedRange = new Vector2(0.8f, 0.8f);
