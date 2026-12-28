@@ -76,6 +76,8 @@ namespace ClubPenguin.Net.Offline
 
 		public ClassicMinigameProgressData ClassicMinigameProgress;
 
+		public PuffleInventoryData Puffles;
+
 		public DailyTaskProgress DailyTaskProgress;
 
 		public ClothingCatalogOfflineData ClothingCatalog;
@@ -128,6 +130,7 @@ namespace ClubPenguin.Net.Offline
 			offlineDataExport.Tutorials = OfflineDatabase.Read<TutorialData>(token);
 			offlineDataExport.Playtime = OfflineDatabase.Read<PlayTimeData>(token);
 			offlineDataExport.ClassicMinigameProgress = OfflineDatabase.Read<ClassicMinigameProgressData>(token);
+			offlineDataExport.Puffles = OfflineDatabase.Read<PuffleInventoryData>(token);
 			OfflineDataExport objectToSerialize = offlineDataExport;
 			objectToSerialize.UserName = !string.IsNullOrEmpty(objectToSerialize.RegistrationProfile.userName)
 				? objectToSerialize.RegistrationProfile.userName
@@ -421,6 +424,10 @@ namespace ClubPenguin.Net.Offline
 			OfflineDatabase.Write(offlineDataExport.Tube, token);
 			OfflineDatabase.Write(offlineDataExport.Tutorials, token);
 			OfflineDatabase.Write(offlineDataExport.Playtime, token);
+			if (offlineDataExport.Puffles.Puffles != null)
+			{
+				OfflineDatabase.Write(offlineDataExport.Puffles, token);
+			}
 			if (offlineDataExport.ClassicMinigameProgress.Challenges != null)
 			{
 				OfflineDatabase.Write(offlineDataExport.ClassicMinigameProgress, token);

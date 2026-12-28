@@ -22,7 +22,7 @@ using UnityEngine;
 
 namespace ClubPenguin
 {
-	public class NetworkController : IBaseNetworkErrorHandler
+	public partial class NetworkController : IBaseNetworkErrorHandler
 	{
 		private GameSceneConfig sceneConfig;
 
@@ -72,6 +72,7 @@ namespace ClubPenguin
 			eventDispatcher.AddListener<SessionEvents.SessionStartedEvent>(onSessionStarted, EventDispatcher.Priority.FIRST);
 			eventDispatcher.AddListener<SessionEvents.SessionEndedEvent>(onSessionEnded);
 			eventDispatcher.AddListener<PlayerStateServiceEvents.PlayerOutfitChanged>(OnPlayerOutfit);
+			eventDispatcher.AddListener<PlayerStateServiceEvents.PlayerPuffleChanged>(OnPlayerPuffleChanged);
 			eventDispatcher.AddListener<PlayerStateServiceEvents.PlayerProfileChanged>(OnPlayerProfile);
 			eventDispatcher.AddListener<PlayerStateServiceEvents.TubeSelected>(OnPlayerTubeSelected);
 			eventDispatcher.AddListener<WorldServiceEvents.PlayerJoinRoomEvent>(OnPlayerJoins, EventDispatcher.Priority.FIRST);
@@ -926,6 +927,7 @@ namespace ClubPenguin
 			eventDispatcher.AddListener<SessionEvents.SessionStartedEvent>(onSessionStarted, EventDispatcher.Priority.FIRST);
 			eventDispatcher.AddListener<SessionEvents.SessionEndedEvent>(onSessionEnded);
 			eventDispatcher.AddListener<PlayerStateServiceEvents.PlayerOutfitChanged>(OnPlayerOutfit);
+			eventDispatcher.AddListener<PlayerStateServiceEvents.PlayerPuffleChanged>(OnPlayerPuffleChanged);
 			eventDispatcher.AddListener<PlayerStateServiceEvents.PlayerProfileChanged>(OnPlayerProfile);
 			eventDispatcher.AddListener<PlayerStateServiceEvents.TubeSelected>(OnPlayerTubeSelected);
 			eventDispatcher.AddListener<WorldServiceEvents.PlayerJoinRoomEvent>(OnPlayerJoins, EventDispatcher.Priority.FIRST);

@@ -25,6 +25,8 @@ namespace ClubPenguin.Net.Lan
 
 		public string OutfitJson;
 
+		public string PuffleId;
+
 		public int? Colour;
 
 		public int? SelectedTubeId;

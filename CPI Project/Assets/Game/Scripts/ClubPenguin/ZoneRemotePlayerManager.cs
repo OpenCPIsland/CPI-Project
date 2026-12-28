@@ -172,6 +172,7 @@ namespace ClubPenguin
 					placeRemotePlayer(gameObject, handle, component3.Position);
 				}
 			}
+			PuffleAvatar.Attach(gameObject, component.Handle);
 			Service.Get<EventDispatcher>().DispatchEvent(new PlayerSpawnedEvents.RemotePlayerSpawned(gameObject, component.Handle));
 		}
 

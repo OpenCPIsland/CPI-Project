@@ -157,6 +157,12 @@ namespace ClubPenguin.Net.Client
                 playerOutfitDetails.sessionId = getSessionId(user);
                 mt.triggerEvent(GameServerEvent.USER_OUTFIT_CHANGED, playerOutfitDetails);
             }
+            if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PUFFLE.GetKey())))
+            {
+                UserVariable puffleVariable = user.GetVariable(SocketUserVars.PUFFLE.GetKey());
+                string puffleId = puffleVariable != null && !puffleVariable.IsNull && puffleVariable.Type == VariableType.STRING ? puffleVariable.StringValue : null;
+                mt.triggerEvent(GameServerEvent.USER_PUFFLE_CHANGED, new PlayerPuffleChangedEvent(getSessionId(user), puffleId));
+            }
             if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PROFILE.GetKey())) && user.ContainsVariable(SocketUserVars.PROFILE.GetKey()))
             {
                 ProfileEvent profileEvent = default(ProfileEvent);
@@ -1036,6 +1042,12 @@ namespace ClubPenguin.Net.Client
                 PlayerOutfitDetails playerOutfitDetails = mt.JsonService.Deserialize<PlayerOutfitDetails>(user.GetVariable(SocketUserVars.OUTFIT.GetKey()).StringValue);
                 playerOutfitDetails.sessionId = getSessionId(user);
                 mt.triggerEvent(GameServerEvent.USER_OUTFIT_CHANGED, playerOutfitDetails);
+            }
+            if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PUFFLE.GetKey())))
+            {
+                UserVariable puffleVariable = user.GetVariable(SocketUserVars.PUFFLE.GetKey());
+                string puffleId = puffleVariable != null && !puffleVariable.IsNull && puffleVariable.Type == VariableType.STRING ? puffleVariable.StringValue : null;
+                mt.triggerEvent(GameServerEvent.USER_PUFFLE_CHANGED, new PlayerPuffleChangedEvent(getSessionId(user), puffleId));
             }
             if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PROFILE.GetKey())) && user.ContainsVariable(SocketUserVars.PROFILE.GetKey()))
             {

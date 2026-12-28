@@ -102,5 +102,29 @@ namespace ClubPenguin.Net.Client
 			SetPlaytimeOperation operation = new SetPlaytimeOperation(totalSeconds);
 			return new APICall<SetPlaytimeOperation>(clubPenguinClient, operation);
 		}
+
+		public APICall<GetPuffleInventoryOperation> GetPuffleInventory()
+		{
+			GetPuffleInventoryOperation operation = new GetPuffleInventoryOperation();
+			return new APICall<GetPuffleInventoryOperation>(clubPenguinClient, operation);
+		}
+
+		public APICall<PurchasePuffleOperation> PurchasePuffle(string puffleId, string name, int cost)
+		{
+			PurchasePuffleOperation operation = new PurchasePuffleOperation(puffleId, name, cost);
+			return new APICall<PurchasePuffleOperation>(clubPenguinClient, operation);
+		}
+
+		public APICall<RenamePuffleOperation> RenamePuffle(string id, string name)
+		{
+			RenamePuffleOperation operation = new RenamePuffleOperation(id, name);
+			return new APICall<RenamePuffleOperation>(clubPenguinClient, operation);
+		}
+
+		public APICall<EquipPuffleOperation> EquipPuffle(string id)
+		{
+			EquipPuffleOperation operation = new EquipPuffleOperation(id);
+			return new APICall<EquipPuffleOperation>(clubPenguinClient, operation);
+		}
 	}
 }

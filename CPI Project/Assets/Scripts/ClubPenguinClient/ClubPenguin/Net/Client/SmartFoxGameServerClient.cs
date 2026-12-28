@@ -398,6 +398,17 @@ namespace ClubPenguin.Net.Client
 			sendVariableCommand("player.outfit", mt.JsonService.Serialize(outfit));
 		}
 
+		public void SetPuffle(string puffleId)
+		{
+			updateUserVars(new Dictionary<SocketUserVars, object>
+			{
+				{
+					SocketUserVars.PUFFLE,
+					puffleId
+				}
+			});
+		}
+
 		public void SetProfile(SignedResponse<Profile> profile)
 		{
 			sendVariableCommand("player.colour", mt.JsonService.Serialize(profile));

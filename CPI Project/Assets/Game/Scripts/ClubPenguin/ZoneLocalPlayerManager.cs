@@ -4,6 +4,7 @@ using ClubPenguin.Core;
 using ClubPenguin.Igloo;
 using ClubPenguin.Net.Locomotion;
 using ClubPenguin.Participation;
+using ClubPenguin.Puffles;
 using ClubPenguin.UI;
 using Disney.Kelowna.Common.DataModel;
 using Disney.LaunchPadFramework;
@@ -111,6 +112,8 @@ namespace ClubPenguin
 		private void onAvatarIsReady(AvatarBaseAsync view)
 		{
 			avatarView.OnReady -= onAvatarIsReady;
+			PuffleAvatar.Attach(view.gameObject, dataEntityCollection.LocalPlayerHandle);
+			view.gameObject.AddComponent<LocalPlayerPuffles>();
 			Service.Get<EventDispatcher>().DispatchEvent(new PlayerSpawnedEvents.LocalPlayerSpawned(view.gameObject, dataEntityCollection.LocalPlayerHandle));
 		}
 

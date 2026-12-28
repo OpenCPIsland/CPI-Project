@@ -11,6 +11,8 @@ namespace ClubPenguin.Audio
 
 		private FMOD.System system;
 
+		private bool isQuitting;
+
 		private void OnEnable()
 		{
 			AudioReverbZone zone = GetComponent<AudioReverbZone>();
@@ -30,11 +32,16 @@ namespace ClubPenguin.Audio
 			}
 		}
 
+		private void OnApplicationQuit()
+		{
+			isQuitting = true;
+		}
+
 		private void OnDisable()
 		{
 			if (reverb.hasHandle())
 			{
-				if (RuntimeManager.IsInitialized && RuntimeManager.CoreSystem.handle == system.handle)
+				if (!isQuitting && RuntimeManager.IsInitialized && RuntimeManager.CoreSystem.handle == system.handle)
 				{
 					reverb.release();
 				}

@@ -18,6 +18,7 @@ namespace ClubPenguin.Net.Client
 		PROTOTYPE_ACTION,
 		PROTOTYPE_STATE,
 		USER_OUTFIT_CHANGED,
+		USER_PUFFLE_CHANGED,
 		USER_LOCO_STATE_CHANGED,
 		USER_LOCO_ACTION,
 		QUEST_OBJECTIVES_UPDATED,
@@ -60,5 +61,18 @@ namespace ClubPenguin.Net.Client
 		PARTY_GAME_MESSAGE,
 		IGLOO_UPDATED,
 		FORCE_LEAVE
+	}
+
+	public struct PlayerPuffleChangedEvent
+	{
+		public readonly long SessionId;
+
+		public readonly string PuffleId;
+
+		public PlayerPuffleChangedEvent(long sessionId, string puffleId)
+		{
+			SessionId = sessionId;
+			PuffleId = puffleId;
+		}
 	}
 }

@@ -13,6 +13,16 @@ namespace ClubPenguin.Net
 
 		void SetOutfit(PlayerOutfit outfit);
 
+		void SetPuffle(string puffleId);
+
+		void GetPuffleInventory();
+
+		void PurchasePuffle(string puffleId, string name, int cost);
+
+		void RenamePuffle(string id, string name);
+
+		void EquipPuffle(string id);
+
 		void SetProfile(Profile profile);
 
 		void UploadAvatarImage(byte[] png, byte[] thumbnail, System.Action<bool> onComplete);

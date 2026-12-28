@@ -14,6 +14,7 @@ namespace ClubPenguin.Net
 		protected override void setupListeners()
 		{
 			clubPenguinClient.GameServer.AddEventListener(GameServerEvent.USER_OUTFIT_CHANGED, onPlayerOutfitChanged);
+			clubPenguinClient.GameServer.AddEventListener(GameServerEvent.USER_PUFFLE_CHANGED, onPlayerPuffleChanged);
 			clubPenguinClient.GameServer.AddEventListener(GameServerEvent.USER_PROFILE_CHANGED, onPlayerProfileChanged);
 			clubPenguinClient.GameServer.AddEventListener(GameServerEvent.USER_LOCO_STATE_CHANGED, onPlayerLocoStateChanged);
 			clubPenguinClient.GameServer.AddEventListener(GameServerEvent.HELD_OBJECT_DEQUIPPED, onHeldObjectDequipped);
@@ -71,6 +72,92 @@ namespace ClubPenguin.Net
 			aPICall.OnError += handleCPResponseError;
 			aPICall.OnError += outfitChangeError;
 			aPICall.Execute();
+		}
+
+		public void SetPuffle(string puffleId)
+		{
+			clubPenguinClient.GameServer.SetPuffle(puffleId);
+		}
+
+		public void GetPuffleInventory()
+		{
+			APICall<GetPuffleInventoryOperation> aPICall = clubPenguinClient.PlayerApi.GetPuffleInventory();
+			aPICall.OnResponse += delegate(GetPuffleInventoryOperation operation, HttpResponse response)
+			{
+				dispatchPuffleInventory(operation.ResponseBody);
+			};
+			aPICall.OnError += delegate
+			{
+				dispatchPuffleRequestFailed();
+			};
+			aPICall.Execute();
+		}
+
+		public void PurchasePuffle(string puffleId, string name, int cost)
+		{
+			APICall<PurchasePuffleOperation> aPICall = clubPenguinClient.PlayerApi.PurchasePuffle(puffleId, name, cost);
+			aPICall.OnResponse += delegate(PurchasePuffleOperation operation, HttpResponse response)
+			{
+				dispatchPufflePurchased(operation.ResponseBody);
+			};
+			aPICall.OnError += delegate
+			{
+				dispatchPuffleRequestFailed();
+			};
+			aPICall.Execute();
+		}
+
+		public void RenamePuffle(string id, string name)
+		{
+			APICall<RenamePuffleOperation> aPICall = clubPenguinClient.PlayerApi.RenamePuffle(id, name);
+			aPICall.OnResponse += delegate(RenamePuffleOperation operation, HttpResponse response)
+			{
+				dispatchPuffleInventory(operation.ResponseBody);
+			};
+			aPICall.OnError += delegate
+			{
+				dispatchPuffleRequestFailed();
+			};
+			aPICall.Execute();
+		}
+
+		public void EquipPuffle(string id)
+		{
+			APICall<EquipPuffleOperation> aPICall = clubPenguinClient.PlayerApi.EquipPuffle(id);
+			aPICall.OnResponse += delegate(EquipPuffleOperation operation, HttpResponse response)
+			{
+				dispatchPuffleInventory(operation.ResponseBody);
+			};
+			aPICall.OnError += delegate
+			{
+				dispatchPuffleRequestFailed();
+			};
+			aPICall.Execute();
+		}
+
+		private void dispatchPuffleInventory(PuffleInventory inventory)
+		{
+			if (inventory == null || inventory.puffles == null)
+			{
+				dispatchPuffleRequestFailed();
+				return;
+			}
+			Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.PuffleInventoryReceived(inventory));
+		}
+
+		private void dispatchPufflePurchased(PufflePurchaseResponse purchase)
+		{
+			if (purchase == null || purchase.inventory == null || purchase.inventory.puffles == null)
+			{
+				dispatchPuffleRequestFailed();
+				return;
+			}
+			Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.PufflePurchased(purchase));
+		}
+
+		private void dispatchPuffleRequestFailed()
+		{
+			Service.Get<EventDispatcher>().DispatchEvent(default(PlayerStateServiceEvents.PuffleRequestFailed));
 		}
 
 		public void SetProfile(Profile profile)
@@ -289,6 +376,12 @@ namespace ClubPenguin.Net
 		{
 			PlayerOutfitDetails outfit = (PlayerOutfitDetails)data;
 			Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.PlayerOutfitChanged(outfit));
+		}
+
+		private void onPlayerPuffleChanged(GameServerEvent evt, object data)
+		{
+			PlayerPuffleChangedEvent puffleEvent = (PlayerPuffleChangedEvent)data;
+			Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.PlayerPuffleChanged(puffleEvent.SessionId, puffleEvent.PuffleId));
 		}
 
 		private void onPlayerProfileChanged(GameServerEvent evt, object data)

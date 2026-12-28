@@ -6,6 +6,8 @@ namespace ClubPenguin.Net.Client.Smartfox
 	{
 		[SocketUserVar("outfit", VariableType.STRING)]
 		OUTFIT,
+		[SocketUserVar("puffle", VariableType.STRING)]
+		PUFFLE,
 		[SocketUserVar("proto", VariableType.STRING)]
 		PROTOTYPE,
 		[SocketUserVar("con", VariableType.OBJECT)]

@@ -40,6 +40,44 @@ namespace ClubPenguin.Net
 			}
 		}
 
+		public struct PlayerPuffleChanged
+		{
+			public readonly long SessionId;
+
+			public readonly string PuffleId;
+
+			public PlayerPuffleChanged(long sessionId, string puffleId)
+			{
+				SessionId = sessionId;
+				PuffleId = puffleId;
+			}
+		}
+
+		public struct PuffleInventoryReceived
+		{
+			public readonly PuffleInventory Inventory;
+
+			public PuffleInventoryReceived(PuffleInventory inventory)
+			{
+				Inventory = inventory;
+			}
+		}
+
+		public struct PufflePurchased
+		{
+			public readonly PufflePurchaseResponse Purchase;
+
+			public PufflePurchased(PufflePurchaseResponse purchase)
+			{
+				Purchase = purchase;
+			}
+		}
+
+		[StructLayout(LayoutKind.Sequential, Size = 1)]
+		public struct PuffleRequestFailed
+		{
+		}
+
 		public struct PlayerProfileChanged
 		{
 			public readonly long SessionId;
