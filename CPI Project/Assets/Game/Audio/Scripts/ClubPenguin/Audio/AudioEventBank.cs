@@ -76,6 +76,10 @@ namespace ClubPenguin.Audio
 
 			public string[] Switches = new string[0];
 
+			public string AudibleSnapshot;
+
+			public string[] AudibleParameters = new string[0];
+
 			[NonSerialized]
 			public AudioEventBank Bank;
 

@@ -22,6 +22,10 @@ namespace ClubPenguin.Audio
 
 		private const float MIXER_GAIN = 2.5f;
 
+		private const float MIXER_MUTED = -80f;
+
+		private const float SNAPSHOT_FULL = 100f;
+
 		private static readonly float[] bypassGains = new float[4] { 0.4f, 0.316f, 0.316f, 0.4f };
 
 		private class ActiveEvent
@@ -112,6 +116,8 @@ namespace ClubPenguin.Audio
 		private readonly Dictionary<string, ActiveSnapshot> snapshots = new Dictionary<string, ActiveSnapshot>();
 
 		private readonly List<string> finishedSnapshots = new List<string>();
+
+		private readonly Dictionary<string, float> mixerParameters = new Dictionary<string, float>();
 
 		private readonly float[] categoryVolumes = new float[4] { 1f, 1f, 1f, 1f };
 
@@ -214,6 +220,37 @@ namespace ClubPenguin.Audio
 			{
 				RuntimeManager.StudioSystem.setParameterByName(parameterName, value);
 			}
+			mixerParameters[parameterName] = value;
+			applyAudibility();
+		}
+
+		private void applyAudibility()
+		{
+			for (int i = 0; i < activeEvents.Count; i++)
+			{
+				if (!string.IsNullOrEmpty(activeEvents[i].Definition.AudibleSnapshot))
+				{
+					applyVolume(activeEvents[i]);
+				}
+			}
+		}
+
+		private float getAudibility(AudioEventBank.Event definition)
+		{
+			if (string.IsNullOrEmpty(definition.AudibleSnapshot))
+			{
+				return 1f;
+			}
+			for (int i = 0; i < definition.AudibleParameters.Length; i++)
+			{
+				float value;
+				if (mixerParameters.TryGetValue(definition.AudibleParameters[i], out value) && value > MIXER_MUTED)
+				{
+					return 1f;
+				}
+			}
+			ActiveSnapshot snapshot;
+			return snapshots.TryGetValue(definition.AudibleSnapshot, out snapshot) ? (snapshot.Intensity / SNAPSHOT_FULL) : 0f;
 		}
 
 		private void Awake()
@@ -872,7 +909,7 @@ namespace ClubPenguin.Audio
 		private void applyVolume(ActiveEvent activeEvent)
 		{
 			AudioEventBank.Event definition = activeEvent.Definition;
-			float volume = definition.Volume * activeEvent.Volume * definition.Bank.GetGroupVolume(definition.Group);
+			float volume = definition.Volume * activeEvent.Volume * definition.Bank.GetGroupVolume(definition.Group) * getAudibility(definition);
 			float categoryVolume = categoryVolumes[(int)definition.Category];
 			float loudness = definition.Loudness * volume * categoryVolume;
 			if (loudness > 1f)
@@ -1013,6 +1050,7 @@ namespace ClubPenguin.Audio
 				return;
 			}
 			finishedSnapshots.Clear();
+			bool changed = false;
 			foreach (KeyValuePair<string, ActiveSnapshot> pair in snapshots)
 			{
 				ActiveSnapshot snapshot = pair.Value;
@@ -1020,6 +1058,7 @@ namespace ClubPenguin.Audio
 				{
 					snapshot.Intensity = (snapshot.Speed == float.MaxValue) ? snapshot.Target : Mathf.MoveTowards(snapshot.Intensity, snapshot.Target, snapshot.Speed * Time.unscaledDeltaTime);
 					snapshot.Instance.setParameterByName(SNAPSHOT_INTENSITY, snapshot.Intensity);
+					changed = true;
 				}
 				if (snapshot.Intensity == 0f && snapshot.Target == 0f)
 				{
@@ -1032,6 +1071,10 @@ namespace ClubPenguin.Audio
 				snapshot.Instance.stop(FMOD.Studio.STOP_MODE.IMMEDIATE);
 				snapshot.Instance.release();
 				snapshots.Remove(finishedSnapshots[i]);
+			}
+			if (changed)
+			{
+				applyAudibility();
 			}
 		}
 
