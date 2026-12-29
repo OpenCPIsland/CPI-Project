@@ -60,6 +60,7 @@ MonoBehaviour:
   trailSpacing: 0.15
   tubeExtraDistance: 0.35
   playerSpeedMultiplier: 1.2
+  tubeGroundSnap: 1
   groundCheckUp: 0.5
   groundCheckDown: 4
   heightSpeed: 5
@@ -72,6 +73,9 @@ MonoBehaviour:
   jumpClearance: 0.1
   jumpLookTime: 0.35
   maxBlockedTime: 1.5
+  leapHeight: 1
+  leapSpeed: 6
+  leapTimeRange: {x: 0.4, y: 1.2}
   normalHopSpeed: 2
   hopSpeedRange: {x: 0.8, y: 0.8}
   idleActionDelay: {x: 3, y: 6}
@@ -91,7 +95,7 @@ MonoBehaviour:
   chewDuration: 0.8
   tapRadius: 0.3
   tapHeight: 0.2
-  reactSizzleClipId: 30
+  reactSizzleClipIds: 0d0000001e000000i
   reactDuration: 3.6
   audioSource: {fileID: 7300000000000000009}
   soundVolume: 1.5
@@ -107,21 +111,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: b3fab15416094e07a5772ffd1f59e3d9, type: 3}
   reactSounds: []
   busyCancelDistance: 3
---- !u!114 &7300000000000000004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7300000000000000013}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a0b71869b97c3b6c7886b40275afbe2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ScaleX: 0.4
-  ScaleZ: 0.4
-  GeoVisible: 0
 --- !u!1 &7300000000000000011
 GameObject:
   m_ObjectHideFlags: 0
@@ -154,6 +143,53 @@ Transform:
   - {fileID: 7116943258926147566}
   m_Father: {fileID: 7300000000000000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7300000000000000013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7300000000000000014}
+  - component: {fileID: 7300000000000000004}
+  m_Layer: 0
+  m_Name: Shadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7300000000000000014
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300000000000000013}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.08, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7300000000000000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7300000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300000000000000013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a0b71869b97c3b6c7886b40275afbe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ScaleX: 0.4
+  ScaleZ: 0.4
+  GeoVisible: 0
 --- !u!1001 &7300000000000000005
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -378,35 +414,3 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 22d529870143525a87c4b619cea1fd0c, type: 3}
   volume: 0.25
   pitchRange: {x: 0.95, y: 1.08}
---- !u!1 &7300000000000000013
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7300000000000000014}
-  - component: {fileID: 7300000000000000004}
-  m_Layer: 0
-  m_Name: Shadow
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7300000000000000014
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7300000000000000013}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.08, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7300000000000000002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
