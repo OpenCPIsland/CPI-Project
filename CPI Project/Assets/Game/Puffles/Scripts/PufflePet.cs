@@ -206,7 +206,7 @@ namespace ClubPenguin.Puffles
 
 		[Header("Reaction")]
 		[SerializeField]
-		private int reactSizzleClipId;
+		private int[] reactSizzleClipIds = new int[0];
 
 		[SerializeField]
 		private float reactDuration = 3.6f;
@@ -326,11 +326,11 @@ namespace ClubPenguin.Puffles
 				eventChannel = new EventChannel(Service.Get<EventDispatcher>());
 				eventChannel.AddListener<TiltATubesEvents.AddPlayer>(onTiltATubeAddPlayer);
 				eventChannel.AddListener<TiltATubesEvents.RemovePlayer>(onTiltATubeRemovePlayer);
-				if (reactSizzleClipId > 0 && isLocal)
+				if (reactSizzleClipIds.Length > 0 && isLocal)
 				{
 					eventChannel.AddListener<ChatMessageSender.SendChatMessage>(onSendChatMessage);
 				}
-				else if (reactSizzleClipId > 0)
+				else if (reactSizzleClipIds.Length > 0)
 				{
 					eventChannel.AddListener<ChatServiceEvents.ChatMessageReceived>(onChatMessageReceived);
 				}
@@ -1048,7 +1048,7 @@ namespace ClubPenguin.Puffles
 
 		private bool onSendChatMessage(ChatMessageSender.SendChatMessage evt)
 		{
-			if (evt.SizzleClip != null && evt.SizzleClip.Id == reactSizzleClipId)
+			if (evt.SizzleClip != null && reactsTo(evt.SizzleClip.Id))
 			{
 				react();
 			}
@@ -1057,11 +1057,16 @@ namespace ClubPenguin.Puffles
 
 		private bool onChatMessageReceived(ChatServiceEvents.ChatMessageReceived evt)
 		{
-			if (evt.SizzleClipID == reactSizzleClipId && isOwnedBy(evt.SessionId))
+			if (reactsTo(evt.SizzleClipID) && isOwnedBy(evt.SessionId))
 			{
 				react();
 			}
 			return false;
+		}
+
+		private bool reactsTo(int sizzleClipId)
+		{
+			return sizzleClipId > 0 && System.Array.IndexOf(reactSizzleClipIds, sizzleClipId) >= 0;
 		}
 
 		private bool isOwnedBy(long sessionId)
