@@ -282,6 +282,15 @@ namespace ClubPenguin.Puffles
 
 		private bool isPreview;
 
+		private bool waiting;
+
+		private enum FollowState
+		{
+			Hidden,
+			Waiting,
+			Following
+		}
+
 		private bool isLocal;
 
 		private float busyTime;
@@ -373,20 +382,36 @@ namespace ClubPenguin.Puffles
 			{
 				return;
 			}
-			bool canFollow = canPlayerBeFollowed();
-			if (canFollow != shown)
+			FollowState state = getFollowState();
+			bool canShow = state != FollowState.Hidden;
+			if (canShow != shown)
 			{
-				setShown(canFollow);
+				setShown(canShow);
 			}
-			if (!canFollow)
+			if (!canShow)
 			{
+				return;
+			}
+			if (state == FollowState.Waiting)
+			{
+				waitForPlayer();
 				return;
 			}
 			updatePlayerSpeed();
 			if (playerWarped)
 			{
+				waiting = false;
 				placeBehindPlayer();
 				return;
+			}
+			if (waiting)
+			{
+				waiting = false;
+				if (busyTime <= 0f && getTrailDistance() > startDistance + getFollowDistance())
+				{
+					startLeap();
+					return;
+				}
 			}
 			if (busyTime > 0f)
 			{
@@ -474,21 +499,57 @@ namespace ClubPenguin.Puffles
 			animator.SetFloat(hopSpeedParam, Mathf.Clamp(speed / normalHopSpeed, hopSpeedRange.x, hopSpeedRange.y));
 		}
 
-		private bool canPlayerBeFollowed()
+		private FollowState getFollowState()
 		{
 			if (!player.gameObject.activeInHierarchy || locomotion == null)
 			{
-				return false;
+				return FollowState.Hidden;
 			}
 			LocomotionController controller = locomotion.GetCurrentController();
 			inTube = controller is SlideController || controller is RaceController;
 			collisionMask = (inTube ? LayerConstants.GetTubeLayerCollisionMask() : LayerConstants.GetPlayerLayerCollisionMask());
 			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer);
+			if (controller is SwimController)
+			{
+				return FollowState.Waiting;
+			}
 			if (!inTube && !(controller is RunController) && !(controller is SitController))
 			{
-				return false;
+				return FollowState.Hidden;
 			}
-			return !isOverWater(player.position) && !isOverWater(player.position - player.forward * getFollowDistance());
+			if (isOverWater(player.position) || isOverWater(player.position - player.forward * getFollowDistance()))
+			{
+				return FollowState.Waiting;
+			}
+			return FollowState.Following;
+		}
+
+		private void waitForPlayer()
+		{
+			lastPlayerPosition = player.position;
+			playerSpeed = 0f;
+			if (!waiting)
+			{
+				waiting = true;
+				resetMotion();
+				resetIdleTimer();
+			}
+			if (busyTime > 0f)
+			{
+				busyTime -= Time.deltaTime;
+				if (busyTime <= 0f)
+				{
+					busyTime = 0f;
+					resetIdleTimer();
+				}
+			}
+			else
+			{
+				turnIdle();
+				updateIdleActions();
+			}
+			updateHeight();
+			animator.SetBool(movingParam, false);
 		}
 
 		private bool isOverWater(Vector3 position)
@@ -521,6 +582,7 @@ namespace ClubPenguin.Puffles
 
 		private void setShown(bool show)
 		{
+			waiting = false;
 			if (!show)
 			{
 				stopBusy();
