@@ -2,6 +2,7 @@ using ClubPenguin.Audio;
 using ClubPenguin.BlobShadows;
 using ClubPenguin.Core;
 using ClubPenguin.Locomotion;
+using ClubPenguin.MiniGames.TiltATube;
 using ClubPenguin.Net;
 using Disney.Kelowna.Common.DataModel;
 using Disney.Kelowna.Common;
@@ -284,6 +285,8 @@ namespace ClubPenguin.Puffles
 
 		private bool waiting;
 
+		private readonly HashSet<string> tiltATubeVolumes = new HashSet<string>();
+
 		private enum FollowState
 		{
 			Hidden,
@@ -318,14 +321,16 @@ namespace ClubPenguin.Puffles
 			{
 				localPet = this;
 			}
-			if (eventChannel == null && reactSizzleClipId > 0 && Service.IsSet<EventDispatcher>())
+			if (eventChannel == null && Service.IsSet<EventDispatcher>())
 			{
 				eventChannel = new EventChannel(Service.Get<EventDispatcher>());
-				if (isLocal)
+				eventChannel.AddListener<TiltATubesEvents.AddPlayer>(onTiltATubeAddPlayer);
+				eventChannel.AddListener<TiltATubesEvents.RemovePlayer>(onTiltATubeRemovePlayer);
+				if (reactSizzleClipId > 0 && isLocal)
 				{
 					eventChannel.AddListener<ChatMessageSender.SendChatMessage>(onSendChatMessage);
 				}
-				else
+				else if (reactSizzleClipId > 0)
 				{
 					eventChannel.AddListener<ChatServiceEvents.ChatMessageReceived>(onChatMessageReceived);
 				}
@@ -506,7 +511,11 @@ namespace ClubPenguin.Puffles
 				return FollowState.Hidden;
 			}
 			LocomotionController controller = locomotion.GetCurrentController();
-			inTube = controller is SlideController || controller is RaceController;
+			if (controller is RaceController || tiltATubeVolumes.Count > 0)
+			{
+				return FollowState.Hidden;
+			}
+			inTube = controller is SlideController;
 			collisionMask = (inTube ? LayerConstants.GetTubeLayerCollisionMask() : LayerConstants.GetPlayerLayerCollisionMask());
 			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer);
 			if (controller is SwimController)
@@ -1017,6 +1026,24 @@ namespace ClubPenguin.Puffles
 				Destroy(berry);
 				berry = null;
 			}
+		}
+
+		private bool onTiltATubeAddPlayer(TiltATubesEvents.AddPlayer evt)
+		{
+			if (player != null && evt.PlayerGameObj == player.gameObject)
+			{
+				tiltATubeVolumes.Add(evt.VolumeId);
+			}
+			return false;
+		}
+
+		private bool onTiltATubeRemovePlayer(TiltATubesEvents.RemovePlayer evt)
+		{
+			if (player != null && evt.PlayerGameObj == player.gameObject)
+			{
+				tiltATubeVolumes.Remove(evt.VolumeId);
+			}
+			return false;
 		}
 
 		private bool onSendChatMessage(ChatMessageSender.SendChatMessage evt)
