@@ -35,6 +35,10 @@ namespace ClubPenguin.Puffles
 
 		private const float MAX_ALIGN_TIME = 1.5f;
 
+		private const int CAMERA_TRANSITION_PRIORITY = 1000;
+
+		private const float CAMERA_CLEANUP_DELAY = 1f;
+
 		private const float WATER_GROUND_TOLERANCE = 0.05f;
 
 		private const string WATER_TAG = "Water";
@@ -231,6 +235,12 @@ namespace ClubPenguin.Puffles
 
 		[SerializeField]
 		private float feedCameraHold = 0.5f;
+
+		[SerializeField]
+		private float feedCameraInTime = 1f;
+
+		[SerializeField]
+		private float feedCameraOutTime = 1.2f;
 
 		[SerializeField]
 		private float feedCameraDistance = 3f;
@@ -1200,6 +1210,18 @@ namespace ClubPenguin.Puffles
 			setCameraFocus(false);
 		}
 
+		private static void addCameraTransition(GameObject cameraObject, bool transitionIn, float duration)
+		{
+			CameraControllerTransition transition = cameraObject.AddComponent<CameraControllerTransition>();
+			transition.TransitionType = CameraControllerTransition.CameraTransitionType.CURVE;
+			transition.Curve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+			transition.Duration = duration;
+			transition.DefaultTransitionIn = transitionIn;
+			transition.DefaultTransitionOut = !transitionIn;
+			transition.DefaultTransitionInPriority = CAMERA_TRANSITION_PRIORITY;
+			transition.DefaultTransitionOutPriority = CAMERA_TRANSITION_PRIORITY;
+		}
+
 		private GameObject pickBerryPrefab()
 		{
 			int count = 0;
@@ -1242,6 +1264,8 @@ namespace ClubPenguin.Puffles
 					return;
 				}
 				GameObject cameraObject = new GameObject("PuffleFeedCameraController");
+				addCameraTransition(cameraObject, true, feedCameraInTime);
+				addCameraTransition(cameraObject, false, feedCameraOutTime);
 				cameraObject.AddComponent<FixedPositionGoalPlanner>();
 				cameraObject.AddComponent<FixedOffsetFramer>().Offset = transform.position - player.position + feedCameraLookOffset;
 				feedCamera = cameraObject.AddComponent<CameraController>();
@@ -1257,7 +1281,7 @@ namespace ClubPenguin.Puffles
 				CinematographyEvents.CameraLogicResetEvent evt = default(CinematographyEvents.CameraLogicResetEvent);
 				evt.Controller = feedCamera;
 				dispatcher.DispatchEvent(evt);
-				Destroy(feedCamera.gameObject);
+				Destroy(feedCamera.gameObject, feedCameraOutTime + CAMERA_CLEANUP_DELAY);
 				feedCamera = null;
 			}
 		}
