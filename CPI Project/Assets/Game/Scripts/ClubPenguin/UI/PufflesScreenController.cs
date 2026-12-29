@@ -27,7 +27,7 @@ namespace ClubPenguin.UI
 
 		private const float DETAILS_SIDE_MARGIN = 40f;
 
-		private const float DETAILS_TOP_MARGIN = 140f;
+		private const float DETAILS_TOP_MARGIN = 224f;
 
 		private const float DETAILS_BOTTOM_MARGIN = 50f;
 
@@ -108,6 +108,9 @@ namespace ClubPenguin.UI
 		private GameObject namingPanel;
 
 		[SerializeField]
+		private GameObject detailsCloseButton;
+
+		[SerializeField]
 		private InputField nameInput;
 
 		[SerializeField]
@@ -136,6 +139,14 @@ namespace ClubPenguin.UI
 		public void OnPointerClick(PointerEventData eventData)
 		{
 			if (selected != null && !isNaming && !eventData.dragging && !RectTransformUtility.RectangleContainsScreenPoint(details, eventData.position, eventData.pressEventCamera))
+			{
+				select(selected);
+			}
+		}
+
+		public void OnDetailsCloseButtonClicked()
+		{
+			if (selected != null)
 			{
 				select(selected);
 			}
@@ -388,6 +399,7 @@ namespace ClubPenguin.UI
 			statusText.text = getStatus(owned, canAfford);
 			info.SetActive(!isNaming);
 			namingPanel.SetActive(isNaming);
+			detailsCloseButton.SetActive(!isNaming);
 			buyButton.SetActive(!isNaming && owned == null && canAfford);
 			buyDisabledButton.SetActive(!isNaming && owned == null && !canAfford);
 			equipButton.SetActive(!isNaming && owned != null && !isEquipped(owned));

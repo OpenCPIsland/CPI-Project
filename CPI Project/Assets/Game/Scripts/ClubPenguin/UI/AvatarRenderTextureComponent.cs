@@ -43,6 +43,16 @@ namespace ClubPenguin.UI
 
 		public event System.Action OnAvatarImageSet;
 
+		public event Action<float> OnModelRotated;
+
+		public GameObject AvatarInstance
+		{
+			get
+			{
+				return avatarInstance;
+			}
+		}
+
 		private void Awake()
 		{
 			imageBuilderCameraData = GetComponent<ImageBuilderCameraData>();
@@ -68,6 +78,7 @@ namespace ClubPenguin.UI
 			cleanupRenderObjects();
 			continueAvatarRender = false;
 			this.OnAvatarImageSet = null;
+			this.OnModelRotated = null;
 		}
 
 		private void cleanupRenderObjects()
@@ -156,6 +167,10 @@ namespace ClubPenguin.UI
 				modelRotation *= Quaternion.Euler(0f, rotationAmount * Time.deltaTime, 0f);
 				modelRenderer.SetModelRotation(modelRotation);
 				updateRotation = false;
+				if (this.OnModelRotated != null)
+				{
+					this.OnModelRotated(rotationAmount * Time.deltaTime);
+				}
 			}
 			return continueAvatarRender;
 		}

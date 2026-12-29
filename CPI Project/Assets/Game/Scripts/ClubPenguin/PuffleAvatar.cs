@@ -88,7 +88,7 @@ namespace ClubPenguin
 			{
 				pet = Instantiate(puffle.Prefab);
 				SceneManager.MoveGameObjectToScene(pet.gameObject, gameObject.scene);
-				pet.Follow(gameObject);
+				pet.Follow(gameObject, handle == dataEntityCollection.LocalPlayerHandle);
 			}
 		}
 

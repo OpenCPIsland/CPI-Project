@@ -1,4 +1,5 @@
 using ClubPenguin.Cinematography;
+using ClubPenguin.Puffles;
 using Disney.LaunchPadFramework;
 using Disney.MobileNetwork;
 using UnityEngine;
@@ -64,7 +65,7 @@ namespace ClubPenguin.Input
 
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
-                if (!EventSystem.current.IsPointerOverGameObject())
+                if (!EventSystem.current.IsPointerOverGameObject() && !PufflePet.IsLocalPetAt(currentMousePosition))
                 {
                     movementStarted = true;
                 }

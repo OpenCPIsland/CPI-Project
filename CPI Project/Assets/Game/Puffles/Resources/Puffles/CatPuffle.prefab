@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7300000000000000002}
   - component: {fileID: 7300000000000000003}
-  - component: {fileID: 7300000000000000004}
   m_Layer: 0
   m_Name: CatPuffle
   m_TagString: Untagged
@@ -32,6 +31,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7300000000000000012}
+  - {fileID: 7300000000000000014}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7300000000000000003
@@ -77,13 +77,43 @@ MonoBehaviour:
   idleActionDelay: {x: 3, y: 6}
   lookAroundChance: 0.3
   previewBlinkDelay: {x: 1.5, y: 3}
+  idleTurnChance: 0.35
+  idleTurnAngle: {x: 40, y: 140}
+  idleTurnHold: {x: 2, y: 4}
+  idleTurnSpeed: 160
+  berryPrefab: {fileID: 7400000000000000001, guid: ae8770b4826d4df18ddecf80a4dfeec7, type: 3}
+  berryScale: 1
+  berryStart: {x: 0, y: 0.9, z: 0.7}
+  berryMouth: {x: 0, y: 0.09, z: 0.16}
+  berryFlightTime: 0.5
+  berryArc: 0.3
+  berrySpin: 540
+  chewDuration: 0.8
+  tapRadius: 0.3
+  tapHeight: 0.2
+  reactSizzleClipId: 30
+  reactDuration: 3.6
+  audioSource: {fileID: 7300000000000000009}
+  soundVolume: 1.5
+  eatSoundVolume: 1.5
+  feedSounds:
+  - {fileID: 8300000, guid: 36a308ea899a40c79062f21e1e31404b, type: 3}
+  - {fileID: 8300000, guid: 9e80abbfb11546018068bae5038d16d9, type: 3}
+  - {fileID: 8300000, guid: 303e699812de404fa89ae45ae9e71990, type: 3}
+  eatSounds:
+  - {fileID: 8300000, guid: 7fabcbfe6cca4e05b049948f8dc1e729, type: 3}
+  - {fileID: 8300000, guid: 96e5eece5c2f4cb89faca64001d2bfe6, type: 3}
+  - {fileID: 8300000, guid: 41d85b04edb24da290e24d362ba53c7d, type: 3}
+  - {fileID: 8300000, guid: b3fab15416094e07a5772ffd1f59e3d9, type: 3}
+  reactSounds: []
+  busyCancelDistance: 3
 --- !u!114 &7300000000000000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7300000000000000001}
+  m_GameObject: {fileID: 7300000000000000013}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3a0b71869b97c3b6c7886b40275afbe2, type: 3}
@@ -261,7 +291,7 @@ AudioSource:
   rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
-  BypassReverbZones: 0
+  BypassReverbZones: 1
   rolloffCustomCurve:
     serializedVersion: 2
     m_Curve:
@@ -306,7 +336,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 0.5
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -348,3 +378,35 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 22d529870143525a87c4b619cea1fd0c, type: 3}
   volume: 0.25
   pitchRange: {x: 0.95, y: 1.08}
+--- !u!1 &7300000000000000013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7300000000000000014}
+  - component: {fileID: 7300000000000000004}
+  m_Layer: 0
+  m_Name: Shadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7300000000000000014
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300000000000000013}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.08, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7300000000000000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace ClubPenguin.Puffles
 {
 	[RequireComponent(typeof(RawImage))]
-	public class PufflePreview : MonoBehaviour
+	public class PufflePreview : MonoBehaviour, IDragHandler
 	{
 		private const string PREVIEW_LAYER = "IconRender";
 
@@ -23,7 +24,13 @@ namespace ClubPenguin.Puffles
 		private Vector3 lightRotation = new Vector3(40f, 20f, 0f);
 
 		[SerializeField]
+		private Vector3 cameraRotation = Vector3.zero;
+
+		[SerializeField]
 		private float fieldOfView = 21f;
+
+		[SerializeField]
+		private float dragRotationSpeed = 0f;
 
 		[SerializeField]
 		private int textureSize = 512;
@@ -36,16 +43,41 @@ namespace ClubPenguin.Puffles
 
 		private RenderTexture renderTexture;
 
+		private float yaw;
+
 		public void Show(PuffleDefinition puffle)
 		{
 			if (this.puffle != puffle)
 			{
 				this.puffle = puffle;
+				yaw = 0f;
 				if (stage != null)
 				{
 					showPet();
 				}
 			}
+		}
+
+		public void Rotate(float degrees)
+		{
+			yaw += degrees;
+			if (pet != null)
+			{
+				pet.transform.localRotation = getPetRotation();
+			}
+		}
+
+		public void OnDrag(PointerEventData eventData)
+		{
+			if (dragRotationSpeed > 0f)
+			{
+				Rotate((0f - eventData.delta.x) * dragRotationSpeed);
+			}
+		}
+
+		private void Awake()
+		{
+			image.raycastTarget = dragRotationSpeed > 0f;
 		}
 
 		private void OnEnable()
@@ -74,6 +106,7 @@ namespace ClubPenguin.Puffles
 			stage = new GameObject("PufflePreviewStage");
 			stage.transform.position = STAGE_POSITION;
 			Camera previewCamera = createStageObject("Camera", layer).AddComponent<Camera>();
+			previewCamera.transform.localRotation = Quaternion.Euler(cameraRotation);
 			previewCamera.clearFlags = CameraClearFlags.SolidColor;
 			previewCamera.backgroundColor = Color.clear;
 			previewCamera.cullingMask = 1 << layer;
@@ -111,7 +144,7 @@ namespace ClubPenguin.Puffles
 			}
 			PufflePet instance = Instantiate(puffle.Prefab, stage.transform, false);
 			instance.transform.localPosition = modelPosition;
-			instance.transform.localRotation = Quaternion.Euler(modelRotation);
+			instance.transform.localRotation = getPetRotation();
 			instance.ShowPreview();
 			pet = instance.gameObject;
 			int layer = LayerMask.NameToLayer(PREVIEW_LAYER);
@@ -126,6 +159,11 @@ namespace ClubPenguin.Puffles
 				}
 			}
 			image.texture = renderTexture;
+		}
+
+		private Quaternion getPetRotation()
+		{
+			return Quaternion.Euler(modelRotation) * Quaternion.Euler(0f, yaw, 0f);
 		}
 	}
 }

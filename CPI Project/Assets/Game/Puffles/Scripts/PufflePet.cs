@@ -1,9 +1,18 @@
+using ClubPenguin.Audio;
 using ClubPenguin.BlobShadows;
 using ClubPenguin.Core;
 using ClubPenguin.Locomotion;
+using ClubPenguin.Net;
+using Disney.Kelowna.Common.DataModel;
+using Disney.Kelowna.Common;
+using Disney.LaunchPadFramework;
+using Disney.MobileNetwork;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace ClubPenguin.Puffles
 {
@@ -17,6 +26,10 @@ namespace ClubPenguin.Puffles
 
 		private const float MIN_JUMP_LOOK_DISTANCE = 0.15f;
 
+		private const float PLAYER_STOPPED_SPEED = 0.2f;
+
+		private const float TAP_SCREEN_PADDING = 12f;
+
 		private static readonly int movingParam = Animator.StringToHash("Moving");
 
 		private static readonly int hopSpeedParam = Animator.StringToHash("HopSpeed");
@@ -24,6 +37,18 @@ namespace ClubPenguin.Puffles
 		private static readonly int blinkParam = Animator.StringToHash("Blink");
 
 		private static readonly int lookAroundParam = Animator.StringToHash("LookAround");
+
+		private static readonly int idleState = Animator.StringToHash("Base Layer.Idle");
+
+		private static readonly int toEatState = Animator.StringToHash("Base Layer.ToEat");
+
+		private static readonly int reactState = Animator.StringToHash("Base Layer.React");
+
+		private static readonly int toEatShortState = Animator.StringToHash("ToEat");
+
+		private static readonly int fromEatState = Animator.StringToHash("Base Layer.FromEat");
+
+		private static readonly int fromEatShortState = Animator.StringToHash("FromEat");
 
 		[SerializeField]
 		private Animator animator;
@@ -106,6 +131,16 @@ namespace ClubPenguin.Puffles
 		[SerializeField]
 		private float maxBlockedTime = 1.5f;
 
+		[Header("Catching Up")]
+		[SerializeField]
+		private float leapHeight = 1f;
+
+		[SerializeField]
+		private float leapSpeed = 6f;
+
+		[SerializeField]
+		private Vector2 leapTimeRange = new Vector2(0.4f, 1.2f);
+
 		[Header("Animation")]
 		[SerializeField]
 		private float normalHopSpeed = 2f;
@@ -122,6 +157,78 @@ namespace ClubPenguin.Puffles
 		[SerializeField]
 		private Vector2 previewBlinkDelay = new Vector2(1.5f, 3f);
 
+		[SerializeField]
+		private float idleTurnChance = 0.35f;
+
+		[SerializeField]
+		private Vector2 idleTurnAngle = new Vector2(40f, 140f);
+
+		[SerializeField]
+		private Vector2 idleTurnHold = new Vector2(2f, 4f);
+
+		[SerializeField]
+		private float idleTurnSpeed = 160f;
+
+		[Header("Feeding")]
+		[SerializeField]
+		private GameObject berryPrefab;
+
+		[SerializeField]
+		private float berryScale = 0.18f;
+
+		[SerializeField]
+		private Vector3 berryStart = new Vector3(0f, 0.75f, 0.55f);
+
+		[SerializeField]
+		private Vector3 berryMouth = new Vector3(0f, 0.09f, 0.16f);
+
+		[SerializeField]
+		private float berryFlightTime = 0.5f;
+
+		[SerializeField]
+		private float berryArc = 0.3f;
+
+		[SerializeField]
+		private float berrySpin = 540f;
+
+		[SerializeField]
+		private float chewDuration = 0.8f;
+
+		[SerializeField]
+		private float tapRadius = 0.3f;
+
+		[SerializeField]
+		private float tapHeight = 0.2f;
+
+		[Header("Reaction")]
+		[SerializeField]
+		private int reactSizzleClipId;
+
+		[SerializeField]
+		private float reactDuration = 3.6f;
+
+		[Header("Sounds")]
+		[SerializeField]
+		private AudioSource audioSource;
+
+		[SerializeField]
+		private float soundVolume = 0.5f;
+
+		[SerializeField]
+		private float eatSoundVolume = 1.5f;
+
+		[SerializeField]
+		private AudioClip[] feedSounds = new AudioClip[0];
+
+		[SerializeField]
+		private AudioClip[] eatSounds = new AudioClip[0];
+
+		[SerializeField]
+		private AudioClip[] reactSounds = new AudioClip[0];
+
+		[SerializeField]
+		private float busyCancelDistance = 3f;
+
 		private readonly List<Vector3> trail = new List<Vector3>();
 
 		private Transform player;
@@ -129,6 +236,10 @@ namespace ClubPenguin.Puffles
 		private LocomotionTracker locomotion;
 
 		private int collisionMask;
+
+		private int groundMask;
+
+		private int waterMask;
 
 		private float speed;
 
@@ -150,12 +261,63 @@ namespace ClubPenguin.Puffles
 
 		private bool grounded;
 
+		private bool jumping;
+
+		private bool leaping;
+
+		private Vector3 leapStart;
+
+		private float leapTime;
+
+		private float leapDuration;
+
+		private bool playerWarped;
+
+		private bool playerStopped;
+
 		private bool shown = true;
 
 		private bool isPreview;
 
-		public void Follow(GameObject target)
+		private bool isLocal;
+
+		private float busyTime;
+
+		private float idleTurnOffset;
+
+		private float idleTurnTimer;
+
+		private GameObject berry;
+
+		private EventChannel eventChannel;
+
+		[NoAutoStaticsCleanup]
+		private static PufflePet localPet;
+
+		public static bool IsLocalPetAt(Vector2 screenPosition)
 		{
+			return localPet != null && localPet.canBeTapped() && localPet.isAt(screenPosition);
+		}
+
+		public void Follow(GameObject target, bool isLocalPlayer)
+		{
+			isLocal = isLocalPlayer;
+			if (isLocal)
+			{
+				localPet = this;
+			}
+			if (eventChannel == null && reactSizzleClipId > 0 && Service.IsSet<EventDispatcher>())
+			{
+				eventChannel = new EventChannel(Service.Get<EventDispatcher>());
+				if (isLocal)
+				{
+					eventChannel.AddListener<ChatMessageSender.SendChatMessage>(onSendChatMessage);
+				}
+				else
+				{
+					eventChannel.AddListener<ChatServiceEvents.ChatMessageReceived>(onChatMessageReceived);
+				}
+			}
 			player = target.transform;
 			locomotion = target.GetComponent<LocomotionTracker>();
 			lastPlayerPosition = player.position;
@@ -171,7 +333,23 @@ namespace ClubPenguin.Puffles
 
 		private void Awake()
 		{
+			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer);
+			waterMask = LayerMask.GetMask(LayerConstants.WaterLayer);
 			resetIdleTimer();
+		}
+
+		private void OnDestroy()
+		{
+			if (localPet == this)
+			{
+				localPet = null;
+			}
+			if (eventChannel != null)
+			{
+				eventChannel.RemoveAllListeners();
+				eventChannel = null;
+			}
+			removeBerry();
 		}
 
 		private IEnumerator Start()
@@ -202,14 +380,44 @@ namespace ClubPenguin.Puffles
 				return;
 			}
 			updatePlayerSpeed();
-			float distance = getTrailDistance();
-			if (distance > teleportDistance || blockedTime > maxBlockedTime || airTime > maxAirTime)
+			if (playerWarped)
 			{
 				placeBehindPlayer();
 				return;
 			}
+			if (busyTime > 0f)
+			{
+				updateBusy();
+				return;
+			}
+			if (canBeTapped() && wasTapped())
+			{
+				startFeeding();
+				return;
+			}
+			if (leaping)
+			{
+				updateLeap();
+				return;
+			}
+			float distance = getTrailDistance();
+			if (inTube)
+			{
+				followTubePath(distance);
+				return;
+			}
+			if ((grounded && (distance > teleportDistance || blockedTime > maxBlockedTime)) || airTime > maxAirTime)
+			{
+				startLeap();
+				return;
+			}
+			bool falling = !grounded && !jumping;
 			updateMoving(distance);
-			if (moving)
+			if (falling)
+			{
+				speed = 0f;
+			}
+			else if (moving)
 			{
 				recordTrail();
 				float target = Mathf.Clamp((distance - getFollowDistance()) * catchUp, minSpeed, Mathf.Max(maxSpeed, playerSpeed * playerSpeedMultiplier));
@@ -219,11 +427,42 @@ namespace ClubPenguin.Puffles
 			else
 			{
 				speed = 0f;
-				turnTowards(player.position - transform.position);
+				turnIdle();
 				updateIdleActions();
 			}
 			updateHeight();
-			animator.SetBool(movingParam, moving || !grounded);
+			animator.SetBool(movingParam, jumping || (moving && grounded));
+			animator.SetFloat(hopSpeedParam, Mathf.Clamp(speed / normalHopSpeed, hopSpeedRange.x, hopSpeedRange.y));
+		}
+
+		private void followTubePath(float distance)
+		{
+			grounded = true;
+			jumping = false;
+			verticalSpeed = 0f;
+			airTime = 0f;
+			blockedTime = 0f;
+			updateMoving(distance);
+			if (moving)
+			{
+				recordTrail();
+				float target = Mathf.Clamp((distance - getFollowDistance()) * catchUp, minSpeed, Mathf.Max(maxSpeed, playerSpeed * playerSpeedMultiplier));
+				speed = Mathf.MoveTowards(speed, target, acceleration * Time.deltaTime);
+				Vector3 start = transform.position;
+				int passedPoints;
+				Vector3 point = getTrailPoint(start, Mathf.Min(speed * Time.deltaTime, Mathf.Max(0f, distance - getFollowDistance())), out passedPoints);
+				trail.RemoveRange(0, passedPoints);
+				turnTowards(point - start);
+				transform.position = point;
+			}
+			else
+			{
+				speed = 0f;
+				turnIdle();
+				updateIdleActions();
+				updateHeight();
+			}
+			animator.SetBool(movingParam, moving);
 			animator.SetFloat(hopSpeedParam, Mathf.Clamp(speed / normalHopSpeed, hopSpeedRange.x, hopSpeedRange.y));
 		}
 
@@ -236,6 +475,7 @@ namespace ClubPenguin.Puffles
 			LocomotionController controller = locomotion.GetCurrentController();
 			inTube = controller is SlideController || controller is RaceController;
 			collisionMask = (inTube ? LayerConstants.GetTubeLayerCollisionMask() : LayerConstants.GetPlayerLayerCollisionMask());
+			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer) | (inTube ? waterMask : 0);
 			return inTube || controller is RunController || controller is SitController;
 		}
 
@@ -246,9 +486,12 @@ namespace ClubPenguin.Puffles
 
 		private void updatePlayerSpeed()
 		{
-			if (Time.deltaTime > 0f)
+			float moved = flatDistance(player.position, lastPlayerPosition);
+			playerWarped = moved > teleportDistance;
+			playerStopped = Time.deltaTime <= 0f || moved / Time.deltaTime < PLAYER_STOPPED_SPEED;
+			if (Time.deltaTime > 0f && !playerWarped)
 			{
-				float currentSpeed = flatDistance(player.position, lastPlayerPosition) / Time.deltaTime;
+				float currentSpeed = moved / Time.deltaTime;
 				playerSpeed = Mathf.Lerp(playerSpeed, currentSpeed, 10f * Time.deltaTime);
 			}
 			lastPlayerPosition = player.position;
@@ -256,6 +499,10 @@ namespace ClubPenguin.Puffles
 
 		private void setShown(bool show)
 		{
+			if (!show)
+			{
+				stopBusy();
+			}
 			shown = show;
 			animator.gameObject.SetActive(show);
 			shadow.SetIsActive(show);
@@ -267,22 +514,69 @@ namespace ClubPenguin.Puffles
 
 		private void placeBehindPlayer()
 		{
+			resetMotion();
+			playerSpeed = 0f;
+			lastPlayerPosition = player.position;
+			Vector3 position = getSpotBehindPlayer(out grounded);
+			transform.SetPositionAndRotation(position, Quaternion.Euler(0f, player.eulerAngles.y, 0f));
+		}
+
+		private void resetMotion()
+		{
 			trail.Clear();
 			moving = false;
+			jumping = false;
+			leaping = false;
 			speed = 0f;
 			verticalSpeed = 0f;
 			airTime = 0f;
 			blockedTime = 0f;
-			playerSpeed = 0f;
-			lastPlayerPosition = player.position;
+		}
+
+		private Vector3 getSpotBehindPlayer(out bool hasGround)
+		{
 			Vector3 position = moveWithCollision(player.position, -player.forward * getFollowDistance());
 			float ground;
-			grounded = tryGetGroundHeight(position, out ground);
-			if (grounded)
+			hasGround = tryGetGroundHeight(position, out ground);
+			if (hasGround)
 			{
 				position.y = ground;
 			}
-			transform.SetPositionAndRotation(position, Quaternion.Euler(0f, player.eulerAngles.y, 0f));
+			return position;
+		}
+
+		private void startLeap()
+		{
+			stopBusy();
+			resetMotion();
+			bool hasGround;
+			Vector3 target = getSpotBehindPlayer(out hasGround);
+			leaping = true;
+			grounded = false;
+			leapStart = transform.position;
+			leapTime = 0f;
+			leapDuration = Mathf.Clamp(Vector3.Distance(leapStart, target) / leapSpeed, leapTimeRange.x, leapTimeRange.y);
+			animator.SetBool(movingParam, true);
+			animator.SetFloat(hopSpeedParam, hopSpeedRange.y);
+		}
+
+		private void updateLeap()
+		{
+			bool hasGround;
+			Vector3 target = getSpotBehindPlayer(out hasGround);
+			leapTime += Time.deltaTime;
+			float t = Mathf.Clamp01(leapTime / leapDuration);
+			float arc = leapHeight + Mathf.Max(0f, target.y - leapStart.y);
+			Vector3 position = Vector3.Lerp(leapStart, target, t);
+			position.y += arc * 4f * t * (1f - t);
+			turnTowards(target - transform.position);
+			transform.position = position;
+			if (t >= 1f)
+			{
+				leaping = false;
+				grounded = hasGround;
+				resetIdleTimer();
+			}
 		}
 
 		private void updateMoving(float distance)
@@ -295,13 +589,18 @@ namespace ClubPenguin.Puffles
 			{
 				return;
 			}
-			else if (distance <= getFollowDistance() + 0.01f || flatDistance(transform.position, player.position) <= getFollowDistance())
+			else if (distance <= getFollowDistance() + 0.01f || isCloseEnough(getFollowDistance()) || (playerStopped && isCloseEnough(startDistance + getFollowDistance() - followDistance)))
 			{
 				moving = false;
 				blockedTime = 0f;
 				trail.Clear();
 				resetIdleTimer();
 			}
+		}
+
+		private bool isCloseEnough(float range)
+		{
+			return flatDistance(transform.position, player.position) <= range;
 		}
 
 		private float getTrailDistance()
@@ -385,6 +684,7 @@ namespace ClubPenguin.Puffles
 				{
 					verticalSpeed = Mathf.Sqrt(2f * gravity * (height + jumpClearance));
 					grounded = false;
+					jumping = true;
 					return;
 				}
 			}
@@ -434,6 +734,7 @@ namespace ClubPenguin.Puffles
 			{
 				position.y = ground;
 				grounded = true;
+				jumping = false;
 				verticalSpeed = 0f;
 				airTime = 0f;
 			}
@@ -443,7 +744,7 @@ namespace ClubPenguin.Puffles
 		private bool tryGetGroundHeight(Vector3 position, out float height)
 		{
 			RaycastHit hit;
-			bool hasGround = Physics.Raycast(position + Vector3.up * groundCheckUp, Vector3.down, out hit, groundCheckUp + groundCheckDown, collisionMask, QueryTriggerInteraction.Ignore);
+			bool hasGround = Physics.Raycast(position + Vector3.up * groundCheckUp, Vector3.down, out hit, groundCheckUp + groundCheckDown, groundMask, QueryTriggerInteraction.Ignore);
 			height = hit.point.y;
 			return hasGround;
 		}
@@ -459,12 +760,285 @@ namespace ClubPenguin.Puffles
 
 		private void updateIdleActions()
 		{
+			if (idleTurnTimer > 0f)
+			{
+				idleTurnTimer -= Time.deltaTime;
+				if (idleTurnTimer <= 0f)
+				{
+					idleTurnOffset = 0f;
+				}
+			}
 			idleTimer -= Time.deltaTime;
 			if (idleTimer <= 0f)
 			{
 				resetIdleTimer();
-				animator.SetTrigger(Random.value < lookAroundChance ? lookAroundParam : blinkParam);
+				if (idleTurnOffset == 0f && Random.value < idleTurnChance)
+				{
+					idleTurnOffset = Random.Range(idleTurnAngle.x, idleTurnAngle.y) * (Random.value < 0.5f ? -1f : 1f);
+					idleTurnTimer = Random.Range(idleTurnHold.x, idleTurnHold.y);
+				}
+				else
+				{
+					animator.SetTrigger(Random.value < lookAroundChance ? lookAroundParam : blinkParam);
+				}
 			}
+		}
+
+		private void turnIdle()
+		{
+			Vector3 direction = player.position - transform.position;
+			direction.y = 0f;
+			if (idleTurnOffset == 0f || direction.sqrMagnitude < 0.000001f)
+			{
+				turnTowards(direction);
+				return;
+			}
+			Quaternion target = Quaternion.LookRotation(Quaternion.Euler(0f, idleTurnOffset, 0f) * direction);
+			transform.rotation = Quaternion.RotateTowards(transform.rotation, target, idleTurnSpeed * Time.deltaTime);
+		}
+
+		private void clearIdleTurn()
+		{
+			idleTurnOffset = 0f;
+			idleTurnTimer = 0f;
+		}
+
+		private bool wasTapped()
+		{
+			Vector2 screenPosition;
+			return tryGetPress(out screenPosition) && isAt(screenPosition);
+		}
+
+		private bool canBeTapped()
+		{
+			return isLocal && shown && !isPreview && player != null && animator.gameObject.activeInHierarchy && !leaping && !inTube && busyTime <= 0f;
+		}
+
+		private bool isAt(Vector2 screenPosition)
+		{
+			Camera camera = Camera.main;
+			if (camera == null || (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
+			{
+				return false;
+			}
+			Bounds bounds = new Bounds(transform.position + Vector3.up * tapHeight, Vector3.one * tapRadius * 2f);
+			Renderer[] renderers = animator.GetComponentsInChildren<Renderer>();
+			for (int i = 0; i < renderers.Length; i++)
+			{
+				bounds.Encapsulate(renderers[i].bounds);
+			}
+			Vector3 center = bounds.center;
+			Vector3 extents = bounds.extents;
+			Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
+			Vector2 max = new Vector2(float.MinValue, float.MinValue);
+			for (int i = 0; i < 8; i++)
+			{
+				Vector3 corner = center + Vector3.Scale(extents, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+				Vector3 point = camera.WorldToScreenPoint(corner);
+				if (point.z <= 0f)
+				{
+					return false;
+				}
+				min = Vector2.Min(min, point);
+				max = Vector2.Max(max, point);
+			}
+			return screenPosition.x >= min.x - TAP_SCREEN_PADDING && screenPosition.x <= max.x + TAP_SCREEN_PADDING && screenPosition.y >= min.y - TAP_SCREEN_PADDING && screenPosition.y <= max.y + TAP_SCREEN_PADDING;
+		}
+
+		private static bool tryGetPress(out Vector2 screenPosition)
+		{
+			if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+			{
+				screenPosition = Touchscreen.current.primaryTouch.position.ReadValue();
+				return true;
+			}
+			if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+			{
+				screenPosition = Mouse.current.position.ReadValue();
+				return true;
+			}
+			screenPosition = Vector2.zero;
+			return false;
+		}
+
+		private bool hasState(int state)
+		{
+			return animator.gameObject.activeInHierarchy && animator.HasState(0, state);
+		}
+
+		private void startFeeding()
+		{
+			beginBusy(berryFlightTime + chewDuration + 1f);
+			crossFade(toEatState, toEatShortState, 0.1f);
+			playSound(feedSounds);
+			StartCoroutine(feed());
+		}
+
+		private IEnumerator feed()
+		{
+			removeBerry();
+			GameObject current = null;
+			if (berryPrefab != null)
+			{
+				current = Instantiate(berryPrefab, transform);
+				current.transform.localPosition = berryStart;
+				current.transform.localRotation = Quaternion.identity;
+				current.transform.localScale = Vector3.one * berryScale;
+				berry = current;
+			}
+			float time = 0f;
+			while (time < berryFlightTime)
+			{
+				if (busyTime <= 0f)
+				{
+					yield break;
+				}
+				time += Time.deltaTime;
+				if (current != null)
+				{
+					float t = Mathf.Clamp01(time / berryFlightTime);
+					Vector3 position = Vector3.Lerp(berryStart, berryMouth, t);
+					position.y += berryArc * 4f * t * (1f - t);
+					current.transform.localPosition = position;
+					current.transform.localRotation = Quaternion.Euler(berrySpin * time, 0f, 0f);
+				}
+				yield return null;
+			}
+			removeBerry();
+			if (busyTime <= 0f)
+			{
+				yield break;
+			}
+			playSound(eatSounds, eatSoundVolume);
+			crossFade(fromEatState, fromEatShortState, 0.08f);
+			busyTime = chewDuration;
+		}
+
+		private void crossFade(int fullPathState, int shortState, float duration)
+		{
+			if (hasState(fullPathState))
+			{
+				animator.CrossFadeInFixedTime(fullPathState, duration);
+			}
+			else if (hasState(shortState))
+			{
+				animator.CrossFadeInFixedTime(shortState, duration);
+			}
+		}
+
+		private void removeBerry()
+		{
+			if (berry != null)
+			{
+				Destroy(berry);
+				berry = null;
+			}
+		}
+
+		private bool onSendChatMessage(ChatMessageSender.SendChatMessage evt)
+		{
+			if (evt.SizzleClip != null && evt.SizzleClip.Id == reactSizzleClipId)
+			{
+				react();
+			}
+			return false;
+		}
+
+		private bool onChatMessageReceived(ChatServiceEvents.ChatMessageReceived evt)
+		{
+			if (evt.SizzleClipID == reactSizzleClipId && isOwnedBy(evt.SessionId))
+			{
+				react();
+			}
+			return false;
+		}
+
+		private bool isOwnedBy(long sessionId)
+		{
+			if (player == null || !Service.IsSet<CPDataEntityCollection>())
+			{
+				return false;
+			}
+			CPDataEntityCollection dataEntityCollection = Service.Get<CPDataEntityCollection>();
+			DataEntityHandle handle = dataEntityCollection.FindEntity<SessionIdData, long>(sessionId);
+			if (DataEntityHandle.IsNullValue(handle))
+			{
+				return false;
+			}
+			GameObjectReferenceData reference = dataEntityCollection.GetComponent<GameObjectReferenceData>(handle);
+			return reference != null && reference.GameObject == player.gameObject;
+		}
+
+		private void react()
+		{
+			if (canReact())
+			{
+				beginBusy(reactDuration);
+				animator.CrossFadeInFixedTime(reactState, 0.15f);
+				playSound(reactSounds);
+			}
+		}
+
+		private bool canReact()
+		{
+			return shown && !isPreview && player != null && !inTube && !leaping && grounded && !moving && busyTime <= 0f && hasState(reactState);
+		}
+
+		private void beginBusy(float duration)
+		{
+			busyTime = duration;
+			clearIdleTurn();
+			resetMotion();
+			animator.SetBool(movingParam, false);
+			animator.ResetTrigger(blinkParam);
+			animator.ResetTrigger(lookAroundParam);
+		}
+
+		private void updateBusy()
+		{
+			busyTime -= Time.deltaTime;
+			if (inTube || getTrailDistance() > busyCancelDistance)
+			{
+				stopBusy();
+				return;
+			}
+			updateHeight();
+			if (busyTime <= 0f)
+			{
+				busyTime = 0f;
+				resetIdleTimer();
+			}
+		}
+
+		private void stopBusy()
+		{
+			if (busyTime <= 0f)
+			{
+				return;
+			}
+			busyTime = 0f;
+			removeBerry();
+			if (animator.gameObject.activeInHierarchy)
+			{
+				animator.CrossFadeInFixedTime(idleState, 0.1f);
+			}
+			resetIdleTimer();
+		}
+
+		private void playSound(AudioClip[] clips)
+		{
+			playSound(clips, soundVolume);
+		}
+
+		private void playSound(AudioClip[] clips, float volume)
+		{
+			if (audioSource == null || clips.Length == 0 || !Service.IsSet<AudioController>())
+			{
+				return;
+			}
+			audioSource.pitch = 1f;
+			audioSource.volume = 1f;
+			audioSource.PlayOneShot(clips[Random.Range(0, clips.Length)], volume * Service.Get<AudioController>().SFXVolume);
 		}
 
 		private void updatePreviewBlink()
