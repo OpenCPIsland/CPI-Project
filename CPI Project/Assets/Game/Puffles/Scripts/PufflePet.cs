@@ -743,7 +743,7 @@ namespace ClubPenguin.Puffles
 				Transform current = rayHits[i].collider.transform;
 				while (current != null)
 				{
-					if (current.name.IndexOf(TRAMPOLINE_NAME, System.StringComparison.OrdinalIgnoreCase) >= 0)
+					if (current.name.IndexOf(TRAMPOLINE_NAME, System.StringComparison.OrdinalIgnoreCase) >= 0 || isBouncy(current))
 					{
 						return true;
 					}
@@ -751,6 +751,11 @@ namespace ClubPenguin.Puffles
 				}
 			}
 			return false;
+		}
+
+		private static bool isBouncy(Transform target)
+		{
+			return target.GetComponent<BoxImpulse>() != null || target.GetComponent<SoftSphericalImpulse>() != null || target.GetComponent<SoftCapsuleImpulse>() != null || target.GetComponent<SuperTrampolineCollider>() != null || target.GetComponent<ClubPenguin.Actions.ImpulseAction>() != null;
 		}
 
 		private float getFollowDistance()

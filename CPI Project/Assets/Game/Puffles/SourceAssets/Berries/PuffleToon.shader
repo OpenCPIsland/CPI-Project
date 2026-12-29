@@ -5,7 +5,8 @@ Shader "Puffle Wild/Toon"
         [MainTexture] _MainTex ("Texture", 2D) = "white" {}
         _ToonTex ("Toon Ramp", 2D) = "white" {}
         [MainColor] _Color ("Color", Color) = (1,1,1,1)
-        _Specular ("Shine Color (A = Sharpness)", Vector) = (0,0,0,8)
+        _Specular ("Shine Color", Color) = (0,0,0,1)
+        _Shininess ("Shine Sharpness", Range(1,64)) = 8
         _LightFrom ("Light Comes From", Vector) = (0.4,0.1,-0.9,0)
         [Toggle] _Outlined ("Dark Edges", Float) = 0
         _EdgeColor ("Edge Outer Color", Color) = (1,1,1,1)
@@ -35,6 +36,7 @@ Shader "Puffle Wild/Toon"
             float4 _ToonTex_ST;
             float4 _Color;
             float4 _Specular;
+            float _Shininess;
             float4 _LightFrom;
             float4 _EdgeColor;
             float4 _EdgeInner;
@@ -71,7 +73,7 @@ Shader "Puffle Wild/Toon"
                 float d = dot(l, n);
                 half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
                 half3 ramp = SAMPLE_TEXTURE2D(_ToonTex, sampler_ToonTex, float2(saturate(d), 0.5)).rgb;
-                float s = pow(max(dot(2 * d * n - l, v), 0), max(_Specular.a, 1)) * step(0, d);
+                float s = pow(max(dot(2 * d * n - l, v), 0), max(_Shininess, 1)) * step(0, d);
                 half3 color = c.rgb * _Color.rgb * ramp + _Specular.rgb * s;
                 float facing = dot(v, n);
                 half3 edge = lerp(_EdgeColor.rgb, _EdgeInner.rgb, smoothstep(_EdgeStart, _EdgeEnd, facing));
