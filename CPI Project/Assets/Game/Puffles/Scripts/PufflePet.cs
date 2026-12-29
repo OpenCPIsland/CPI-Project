@@ -93,6 +93,9 @@ namespace ClubPenguin.Puffles
 		[SerializeField]
 		private float playerSpeedMultiplier = 1.2f;
 
+		[SerializeField]
+		private float tubeGroundSnap = 1f;
+
 		[Header("Ground")]
 		[SerializeField]
 		private float groundCheckUp = 0.5f;
@@ -452,6 +455,11 @@ namespace ClubPenguin.Puffles
 				int passedPoints;
 				Vector3 point = getTrailPoint(start, Mathf.Min(speed * Time.deltaTime, Mathf.Max(0f, distance - getFollowDistance())), out passedPoints);
 				trail.RemoveRange(0, passedPoints);
+				float ground;
+				if (tryGetGroundHeight(point, out ground) && point.y - ground <= tubeGroundSnap)
+				{
+					point.y = ground;
+				}
 				turnTowards(point - start);
 				transform.position = point;
 			}
@@ -475,8 +483,22 @@ namespace ClubPenguin.Puffles
 			LocomotionController controller = locomotion.GetCurrentController();
 			inTube = controller is SlideController || controller is RaceController;
 			collisionMask = (inTube ? LayerConstants.GetTubeLayerCollisionMask() : LayerConstants.GetPlayerLayerCollisionMask());
-			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer) | (inTube ? waterMask : 0);
-			return inTube || controller is RunController || controller is SitController;
+			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer);
+			if (!inTube && !(controller is RunController) && !(controller is SitController))
+			{
+				return false;
+			}
+			return !isOverWater(player.position) && !isOverWater(player.position - player.forward * getFollowDistance());
+		}
+
+		private bool isOverWater(Vector3 position)
+		{
+			RaycastHit hit;
+			if (!Physics.Raycast(position + Vector3.up * groundCheckUp, Vector3.down, out hit, groundCheckUp + groundCheckDown, groundMask | waterMask, QueryTriggerInteraction.Collide))
+			{
+				return false;
+			}
+			return ((1 << hit.collider.gameObject.layer) & waterMask) != 0;
 		}
 
 		private float getFollowDistance()
