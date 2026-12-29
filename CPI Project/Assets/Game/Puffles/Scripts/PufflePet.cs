@@ -1,9 +1,11 @@
 using ClubPenguin.Audio;
 using ClubPenguin.BlobShadows;
+using ClubPenguin.Cinematography;
 using ClubPenguin.Core;
 using ClubPenguin.Locomotion;
 using ClubPenguin.MiniGames.TiltATube;
 using ClubPenguin.Net;
+using ClubPenguin.Props;
 using Disney.Kelowna.Common.DataModel;
 using Disney.Kelowna.Common;
 using Disney.LaunchPadFramework;
@@ -31,6 +33,20 @@ namespace ClubPenguin.Puffles
 
 		private const float TAP_SCREEN_PADDING = 12f;
 
+		private const float MAX_ALIGN_TIME = 1.5f;
+
+		private const float WATER_GROUND_TOLERANCE = 0.05f;
+
+		private const string WATER_TAG = "Water";
+
+		private const string WATER_VOLUME_TAG = "WaterVolume";
+
+		private const string TRAMPOLINE_NAME = "Trampoline";
+
+		private const float PROP_REACTION_FADE = 0.2f;
+
+		private const float ALIGN_TURN_TIME = 0.3f;
+
 		private static readonly int movingParam = Animator.StringToHash("Moving");
 
 		private static readonly int hopSpeedParam = Animator.StringToHash("HopSpeed");
@@ -43,7 +59,13 @@ namespace ClubPenguin.Puffles
 
 		private static readonly int toEatState = Animator.StringToHash("Base Layer.ToEat");
 
-		private static readonly int reactState = Animator.StringToHash("Base Layer.React");
+		private static readonly int slideState = Animator.StringToHash("Base Layer.Slide");
+
+		private static readonly int zipLineState = Animator.StringToHash("Base Layer.ZipLine");
+
+		private static readonly int sitDownState = Animator.StringToHash("Base Layer.SitDown");
+
+		private static readonly int sitUpState = Animator.StringToHash("Base Layer.SitUp");
 
 		private static readonly int toEatShortState = Animator.StringToHash("ToEat");
 
@@ -96,6 +118,9 @@ namespace ClubPenguin.Puffles
 
 		[SerializeField]
 		private float tubeGroundSnap = 1f;
+
+		[SerializeField]
+		private float trampolineCheckDistance = 8f;
 
 		[Header("Ground")]
 		[SerializeField]
@@ -199,17 +224,54 @@ namespace ClubPenguin.Puffles
 		private float chewDuration = 0.8f;
 
 		[SerializeField]
+		private float feedCameraLead = 0.8f;
+
+		[SerializeField]
+		private float feedCameraHold = 0f;
+
+		[SerializeField]
+		private float feedCameraDistance = 3f;
+
+		[SerializeField]
+		private float feedCameraHeight = 1f;
+
+		[SerializeField]
+		private Vector3 feedCameraLookOffset = new Vector3(0f, 0.2f, 0f);
+
+		[SerializeField]
 		private float tapRadius = 0.3f;
 
 		[SerializeField]
 		private float tapHeight = 0.2f;
 
-		[Header("Reaction")]
+		[Header("Reactions")]
 		[SerializeField]
-		private int[] reactSizzleClipIds = new int[0];
+		private PuffleReaction[] reactions = new PuffleReaction[0];
+
+		[Header("Poses")]
+		[SerializeField]
+		private AudioClip[] slideSounds = new AudioClip[0];
 
 		[SerializeField]
-		private float reactDuration = 3.6f;
+		private AudioClip[] zipLineSounds = new AudioClip[0];
+
+		[SerializeField]
+		private float zipLineHeight = 0.8f;
+
+		[SerializeField]
+		private float zipLineHeightSpeed = 3f;
+
+		[SerializeField]
+		private GameObject zipLineHandlePrefab;
+
+		[SerializeField]
+		private Vector3 zipLineHandleOffset = new Vector3(0f, 0.5f, 0f);
+
+		[SerializeField]
+		private float sitDelay = 0.5f;
+
+		[SerializeField]
+		private float alignSpeed = 2f;
 
 		[Header("Sounds")]
 		[SerializeField]
@@ -226,9 +288,6 @@ namespace ClubPenguin.Puffles
 
 		[SerializeField]
 		private AudioClip[] eatSounds = new AudioClip[0];
-
-		[SerializeField]
-		private AudioClip[] reactSounds = new AudioClip[0];
 
 		[SerializeField]
 		private float busyCancelDistance = 3f;
@@ -285,6 +344,42 @@ namespace ClubPenguin.Puffles
 
 		private bool waiting;
 
+		private bool cameraFocused;
+
+		private readonly RaycastHit[] rayHits = new RaycastHit[32];
+
+		private PropUser playerPropUser;
+
+		private Animator playerAnimator;
+
+		private bool hasPropActionParam;
+
+		private PuffleReaction propReaction;
+
+		private static readonly int propActionParam = Animator.StringToHash("GameMode");
+
+		private CameraController feedCamera;
+
+		private float zipLineOffset;
+
+		private GameObject zipLineHandle;
+
+		private bool onZipLine;
+
+		private bool playerSitting;
+
+		private float sitTimer;
+
+		private Pose pose;
+
+		private enum Pose
+		{
+			None,
+			Slide,
+			ZipLine,
+			Sit
+		}
+
 		private readonly HashSet<string> tiltATubeVolumes = new HashSet<string>();
 
 		private enum FollowState
@@ -326,11 +421,11 @@ namespace ClubPenguin.Puffles
 				eventChannel = new EventChannel(Service.Get<EventDispatcher>());
 				eventChannel.AddListener<TiltATubesEvents.AddPlayer>(onTiltATubeAddPlayer);
 				eventChannel.AddListener<TiltATubesEvents.RemovePlayer>(onTiltATubeRemovePlayer);
-				if (reactSizzleClipIds.Length > 0 && isLocal)
+				if (reactions.Length > 0 && isLocal)
 				{
 					eventChannel.AddListener<ChatMessageSender.SendChatMessage>(onSendChatMessage);
 				}
-				else if (reactSizzleClipIds.Length > 0)
+				else if (reactions.Length > 0)
 				{
 					eventChannel.AddListener<ChatServiceEvents.ChatMessageReceived>(onChatMessageReceived);
 				}
@@ -361,6 +456,7 @@ namespace ClubPenguin.Puffles
 			{
 				localPet = null;
 			}
+			setCameraFocus(false);
 			if (eventChannel != null)
 			{
 				eventChannel.RemoveAllListeners();
@@ -388,6 +484,7 @@ namespace ClubPenguin.Puffles
 				return;
 			}
 			FollowState state = getFollowState();
+			updateZipLineVisuals();
 			bool canShow = state != FollowState.Hidden;
 			if (canShow != shown)
 			{
@@ -418,6 +515,7 @@ namespace ClubPenguin.Puffles
 					return;
 				}
 			}
+			updatePropReactions();
 			if (busyTime > 0f)
 			{
 				updateBusy();
@@ -434,7 +532,7 @@ namespace ClubPenguin.Puffles
 				return;
 			}
 			float distance = getTrailDistance();
-			if (inTube)
+			if (inTube || onZipLine)
 			{
 				followTubePath(distance);
 				return;
@@ -464,6 +562,11 @@ namespace ClubPenguin.Puffles
 				updateIdleActions();
 			}
 			updateHeight();
+			updateSitPose();
+			if (moving && pose == Pose.None && isInState(sitUpState))
+			{
+				animator.CrossFadeInFixedTime(idleState, 0.1f);
+			}
 			animator.SetBool(movingParam, jumping || (moving && grounded));
 			animator.SetFloat(hopSpeedParam, Mathf.Clamp(speed / normalHopSpeed, hopSpeedRange.x, hopSpeedRange.y));
 		}
@@ -475,7 +578,14 @@ namespace ClubPenguin.Puffles
 			verticalSpeed = 0f;
 			airTime = 0f;
 			blockedTime = 0f;
-			updateMoving(distance);
+			if (onZipLine)
+			{
+				moving = distance > getFollowDistance() + 0.01f;
+			}
+			else
+			{
+				updateMoving(distance);
+			}
 			if (moving)
 			{
 				recordTrail();
@@ -486,21 +596,39 @@ namespace ClubPenguin.Puffles
 				Vector3 point = getTrailPoint(start, Mathf.Min(speed * Time.deltaTime, Mathf.Max(0f, distance - getFollowDistance())), out passedPoints);
 				trail.RemoveRange(0, passedPoints);
 				float ground;
-				if (tryGetGroundHeight(point, out ground) && point.y - ground <= tubeGroundSnap)
+				if (!onZipLine && tryGetGroundHeight(point, out ground) && point.y - ground <= tubeGroundSnap)
 				{
 					point.y = ground;
 				}
-				turnTowards(point - start);
+				if (onZipLine)
+				{
+					faceZipLine();
+				}
+				else
+				{
+					turnTowards(point - start);
+				}
 				transform.position = point;
 			}
 			else
 			{
 				speed = 0f;
-				turnIdle();
-				updateIdleActions();
-				updateHeight();
+				if (onZipLine)
+				{
+					faceZipLine();
+				}
+				else
+				{
+					turnIdle();
+				}
+				if (!onZipLine)
+				{
+					updateIdleActions();
+					updateHeight();
+				}
 			}
-			animator.SetBool(movingParam, moving);
+			setPose(onZipLine ? Pose.ZipLine : Pose.None, true);
+			animator.SetBool(movingParam, moving && !onZipLine);
 			animator.SetFloat(hopSpeedParam, Mathf.Clamp(speed / normalHopSpeed, hopSpeedRange.x, hopSpeedRange.y));
 		}
 
@@ -516,6 +644,12 @@ namespace ClubPenguin.Puffles
 				return FollowState.Hidden;
 			}
 			inTube = controller is SlideController;
+			onZipLine = controller is ZiplineController;
+			playerSitting = controller is SitController;
+			if (onZipLine)
+			{
+				return FollowState.Following;
+			}
 			collisionMask = (inTube ? LayerConstants.GetTubeLayerCollisionMask() : LayerConstants.GetPlayerLayerCollisionMask());
 			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer);
 			if (controller is SwimController)
@@ -526,7 +660,7 @@ namespace ClubPenguin.Puffles
 			{
 				return FollowState.Hidden;
 			}
-			if (isOverWater(player.position) || isOverWater(player.position - player.forward * getFollowDistance()))
+			if (isOverWater(player.position) || isOverWater(player.position - player.forward * getFollowDistance()) || (!inTube && isOnTrampoline()))
 			{
 				return FollowState.Waiting;
 			}
@@ -540,6 +674,7 @@ namespace ClubPenguin.Puffles
 			if (!waiting)
 			{
 				waiting = true;
+				setPose(Pose.None, true);
 				resetMotion();
 				resetIdleTimer();
 			}
@@ -549,6 +684,7 @@ namespace ClubPenguin.Puffles
 				if (busyTime <= 0f)
 				{
 					busyTime = 0f;
+					setCameraFocus(false);
 					resetIdleTimer();
 				}
 			}
@@ -563,12 +699,45 @@ namespace ClubPenguin.Puffles
 
 		private bool isOverWater(Vector3 position)
 		{
-			RaycastHit hit;
-			if (!Physics.Raycast(position + Vector3.up * groundCheckUp, Vector3.down, out hit, groundCheckUp + groundCheckDown, groundMask | waterMask, QueryTriggerInteraction.Collide))
+			int count = Physics.RaycastNonAlloc(position + Vector3.up * groundCheckUp, Vector3.down, rayHits, groundCheckUp + groundCheckDown, ~0, QueryTriggerInteraction.Collide);
+			float groundDistance = float.MaxValue;
+			float waterDistance = float.MaxValue;
+			for (int i = 0; i < count; i++)
 			{
-				return false;
+				Collider hitCollider = rayHits[i].collider;
+				if (isWater(hitCollider))
+				{
+					waterDistance = Mathf.Min(waterDistance, rayHits[i].distance);
+				}
+				else if (!hitCollider.isTrigger && ((1 << hitCollider.gameObject.layer) & groundMask) != 0)
+				{
+					groundDistance = Mathf.Min(groundDistance, rayHits[i].distance);
+				}
 			}
-			return ((1 << hit.collider.gameObject.layer) & waterMask) != 0;
+			return waterDistance < float.MaxValue && waterDistance <= groundDistance + WATER_GROUND_TOLERANCE;
+		}
+
+		private bool isWater(Collider hitCollider)
+		{
+			return ((1 << hitCollider.gameObject.layer) & waterMask) != 0 || hitCollider.CompareTag(WATER_TAG) || hitCollider.CompareTag(WATER_VOLUME_TAG);
+		}
+
+		private bool isOnTrampoline()
+		{
+			int count = Physics.RaycastNonAlloc(player.position + Vector3.up * groundCheckUp, Vector3.down, rayHits, groundCheckUp + trampolineCheckDistance, ~0, QueryTriggerInteraction.Collide);
+			for (int i = 0; i < count; i++)
+			{
+				Transform current = rayHits[i].collider.transform;
+				while (current != null)
+				{
+					if (current.name.IndexOf(TRAMPOLINE_NAME, System.StringComparison.OrdinalIgnoreCase) >= 0)
+					{
+						return true;
+					}
+					current = current.parent;
+				}
+			}
+			return false;
 		}
 
 		private float getFollowDistance()
@@ -592,6 +761,7 @@ namespace ClubPenguin.Puffles
 		private void setShown(bool show)
 		{
 			waiting = false;
+			pose = Pose.None;
 			if (!show)
 			{
 				stopBusy();
@@ -641,6 +811,7 @@ namespace ClubPenguin.Puffles
 		private void startLeap()
 		{
 			stopBusy();
+			setPose(Pose.None, true);
 			resetMotion();
 			bool hasGround;
 			Vector3 target = getSpotBehindPlayer(out hasGround);
@@ -961,14 +1132,25 @@ namespace ClubPenguin.Puffles
 
 		private void startFeeding()
 		{
-			beginBusy(berryFlightTime + chewDuration + 1f);
-			crossFade(toEatState, toEatShortState, 0.1f);
-			playSound(feedSounds);
+			beginBusy(feedCameraLead + berryFlightTime + chewDuration + 1f);
+			setCameraFocus(true);
 			StartCoroutine(feed());
 		}
 
 		private IEnumerator feed()
 		{
+			float wait = 0f;
+			while (wait < feedCameraLead)
+			{
+				if (busyTime <= 0f)
+				{
+					yield break;
+				}
+				wait += Time.deltaTime;
+				yield return null;
+			}
+			crossFade(toEatState, toEatShortState, 0.1f);
+			playSound(feedSounds);
 			removeBerry();
 			GameObject current = null;
 			if (berryPrefab != null)
@@ -1005,6 +1187,50 @@ namespace ClubPenguin.Puffles
 			playSound(eatSounds, eatSoundVolume);
 			crossFade(fromEatState, fromEatShortState, 0.08f);
 			busyTime = chewDuration;
+			float hold = 0f;
+			while (hold < feedCameraHold && busyTime > 0f)
+			{
+				hold += Time.deltaTime;
+				yield return null;
+			}
+			setCameraFocus(false);
+		}
+
+		private void setCameraFocus(bool focus)
+		{
+			if (focus == cameraFocused || !isLocal || !Service.IsSet<EventDispatcher>())
+			{
+				return;
+			}
+			cameraFocused = focus;
+			EventDispatcher dispatcher = Service.Get<EventDispatcher>();
+			if (focus)
+			{
+				Camera camera = Camera.main;
+				if (camera == null)
+				{
+					cameraFocused = false;
+					return;
+				}
+				GameObject cameraObject = new GameObject("PuffleFeedCameraController");
+				cameraObject.AddComponent<FixedPositionGoalPlanner>();
+				cameraObject.AddComponent<FixedOffsetFramer>().Offset = transform.position - player.position + feedCameraLookOffset;
+				feedCamera = cameraObject.AddComponent<CameraController>();
+				Vector3 forward = camera.transform.position - transform.position;
+				forward.y = 0f;
+				cameraObject.transform.position = transform.position + forward.normalized * feedCameraDistance + new Vector3(0f, feedCameraHeight, 0f);
+				CinematographyEvents.CameraLogicChangeEvent evt = default(CinematographyEvents.CameraLogicChangeEvent);
+				evt.Controller = feedCamera;
+				dispatcher.DispatchEvent(evt);
+			}
+			else if (feedCamera != null)
+			{
+				CinematographyEvents.CameraLogicResetEvent evt = default(CinematographyEvents.CameraLogicResetEvent);
+				evt.Controller = feedCamera;
+				dispatcher.DispatchEvent(evt);
+				Destroy(feedCamera.gameObject);
+				feedCamera = null;
+			}
 		}
 
 		private void crossFade(int fullPathState, int shortState, float duration)
@@ -1048,25 +1274,95 @@ namespace ClubPenguin.Puffles
 
 		private bool onSendChatMessage(ChatMessageSender.SendChatMessage evt)
 		{
-			if (evt.SizzleClip != null && reactsTo(evt.SizzleClip.Id))
-			{
-				react();
-			}
+			react(findReaction(evt.SizzleClip != null ? evt.SizzleClip.Id : 0, evt.Message));
 			return false;
 		}
 
 		private bool onChatMessageReceived(ChatServiceEvents.ChatMessageReceived evt)
 		{
-			if (reactsTo(evt.SizzleClipID) && isOwnedBy(evt.SessionId))
+			PuffleReaction reaction = findReaction(evt.SizzleClipID, evt.Message);
+			if (reaction != null && isOwnedBy(evt.SessionId))
 			{
-				react();
+				react(reaction);
 			}
 			return false;
 		}
 
-		private bool reactsTo(int sizzleClipId)
+		private void updatePropReactions()
 		{
-			return sizzleClipId > 0 && System.Array.IndexOf(reactSizzleClipIds, sizzleClipId) >= 0;
+			if (playerPropUser == null || playerPropUser.transform != player)
+			{
+				playerPropUser = player.GetComponent<PropUser>();
+				playerAnimator = player.GetComponent<Animator>();
+				hasPropActionParam = false;
+				if (playerAnimator != null)
+				{
+					AnimatorControllerParameter[] parameters = playerAnimator.parameters;
+					for (int i = 0; i < parameters.Length; i++)
+					{
+						if (parameters[i].nameHash == propActionParam && parameters[i].type == AnimatorControllerParameterType.Int)
+						{
+							hasPropActionParam = true;
+							break;
+						}
+					}
+				}
+				propReaction = null;
+			}
+			if (playerPropUser == null || !hasPropActionParam)
+			{
+				return;
+			}
+			Prop prop = playerPropUser.Prop;
+			PuffleReaction reaction = null;
+			if (prop != null && playerAnimator.GetInteger(propActionParam) != 0)
+			{
+				for (int i = 0; i < reactions.Length; i++)
+				{
+					if (reactions[i] != null && reactions[i].MatchesProp(prop.PropDef))
+					{
+						reaction = reactions[i];
+						break;
+					}
+				}
+			}
+			if (reaction == null)
+			{
+				if (propReaction != null && busyTime > PROP_REACTION_FADE)
+				{
+					busyTime = PROP_REACTION_FADE;
+				}
+				propReaction = null;
+				return;
+			}
+			if (propReaction == reaction && busyTime > 0f)
+			{
+				busyTime = Mathf.Max(busyTime, PROP_REACTION_FADE * 2f);
+			}
+			else if (busyTime <= 0f && canReact())
+			{
+				react(reaction);
+				propReaction = (busyTime > 0f) ? reaction : null;
+			}
+		}
+
+		private PuffleReaction findReaction(int sizzleClipId, string message)
+		{
+			for (int i = 0; i < reactions.Length; i++)
+			{
+				if (reactions[i] != null && reactions[i].MatchesSizzleClip(sizzleClipId))
+				{
+					return reactions[i];
+				}
+			}
+			for (int i = 0; i < reactions.Length; i++)
+			{
+				if (reactions[i] != null && reactions[i].MatchesMessage(message))
+				{
+					return reactions[i];
+				}
+			}
+			return null;
 		}
 
 		private bool isOwnedBy(long sessionId)
@@ -1085,23 +1381,239 @@ namespace ClubPenguin.Puffles
 			return reference != null && reference.GameObject == player.gameObject;
 		}
 
-		private void react()
+		private void react(PuffleReaction reaction)
 		{
-			if (canReact())
+			if (reaction == null || string.IsNullOrEmpty(reaction.State))
 			{
-				beginBusy(reactDuration);
-				animator.CrossFadeInFixedTime(reactState, 0.15f);
-				playSound(reactSounds);
+				return;
 			}
+			int state = Animator.StringToHash("Base Layer." + reaction.State);
+			if (canReact() && hasState(state))
+			{
+				if (reaction.AlignToPlayer)
+				{
+					beginBusy(reaction.Duration + MAX_ALIGN_TIME + ALIGN_TURN_TIME);
+					StartCoroutine(alignedReaction(reaction, state));
+					return;
+				}
+				beginBusy(reaction.Duration);
+				animator.CrossFadeInFixedTime(state, 0.15f);
+				playSound(reaction.Sounds);
+			}
+		}
+
+		private IEnumerator alignedReaction(PuffleReaction reaction, int state)
+		{
+			trail.Clear();
+			Vector3 alignOffset = getCameraSideOffset(reaction.AlignOffset);
+			animator.SetBool(movingParam, true);
+			animator.SetFloat(hopSpeedParam, 1f);
+			float time = 0f;
+			while (time < MAX_ALIGN_TIME)
+			{
+				if (busyTime <= 0f)
+				{
+					animator.SetBool(movingParam, false);
+					yield break;
+				}
+				Vector3 target = player.position + Quaternion.Euler(0f, player.eulerAngles.y, 0f) * alignOffset;
+				Vector3 offset = target - transform.position;
+				offset.y = 0f;
+				if (offset.magnitude <= 0.03f)
+				{
+					break;
+				}
+				Vector3 next = Vector3.MoveTowards(transform.position, new Vector3(target.x, transform.position.y, target.z), alignSpeed * Time.deltaTime);
+				float ground;
+				if (tryGetGroundHeight(next, out ground))
+				{
+					next.y = ground;
+				}
+				transform.position = next;
+				turnTowards(offset);
+				time += Time.deltaTime;
+				yield return null;
+			}
+			animator.SetBool(movingParam, false);
+			time = 0f;
+			while (time < ALIGN_TURN_TIME && busyTime > 0f)
+			{
+				transform.rotation = Quaternion.RotateTowards(transform.rotation, getAlignRotation(reaction), turnSpeed * Time.deltaTime);
+				time += Time.deltaTime;
+				yield return null;
+			}
+			if (busyTime <= 0f)
+			{
+				yield break;
+			}
+			transform.rotation = getAlignRotation(reaction);
+			animator.CrossFadeInFixedTime(state, 0.15f);
+			playSound(reaction.Sounds);
+			busyTime = reaction.Duration;
+			while (busyTime > 0f)
+			{
+				transform.rotation = Quaternion.RotateTowards(transform.rotation, getAlignRotation(reaction), turnSpeed * Time.deltaTime);
+				yield return null;
+			}
+		}
+
+		private Vector3 getCameraSideOffset(Vector3 offset)
+		{
+			Camera camera = Camera.main;
+			if (camera == null)
+			{
+				return offset;
+			}
+			Quaternion rotation = Quaternion.Euler(0f, player.eulerAngles.y, 0f);
+			Vector3 cameraPosition = camera.transform.position;
+			Vector3 best = offset;
+			float bestDistance = float.MaxValue;
+			for (int x = -1; x <= 1; x += 2)
+			{
+				for (int z = -1; z <= 1; z += 2)
+				{
+					Vector3 candidate = new Vector3(Mathf.Abs(offset.x) * x, offset.y, Mathf.Abs(offset.z) * z);
+					float distance = flatDistance(player.position + rotation * candidate, cameraPosition);
+					if (distance < bestDistance)
+					{
+						bestDistance = distance;
+						best = candidate;
+					}
+				}
+			}
+			return best;
+		}
+
+		private Quaternion getAlignRotation(PuffleReaction reaction)
+		{
+			Camera camera = Camera.main;
+			Vector3 direction = (camera != null) ? (camera.transform.position - transform.position) : (player.position - transform.position);
+			direction.y = 0f;
+			if (direction.sqrMagnitude < 0.000001f)
+			{
+				return transform.rotation;
+			}
+			Vector3 toPlayer = player.position - transform.position;
+			float side = (Vector3.Cross(direction, toPlayer).y > 0f) ? -1f : 1f;
+			return Quaternion.LookRotation(direction) * Quaternion.Euler(0f, reaction.AlignYaw * side, 0f);
 		}
 
 		private bool canReact()
 		{
-			return shown && !isPreview && player != null && !inTube && !leaping && grounded && !moving && busyTime <= 0f && hasState(reactState);
+			return shown && !isPreview && player != null && !inTube && !onZipLine && !leaping && grounded && !moving && busyTime <= 0f;
+		}
+
+		private void faceZipLine()
+		{
+			Quaternion target = Quaternion.Euler(0f, player.eulerAngles.y, 0f);
+			transform.rotation = Quaternion.RotateTowards(transform.rotation, target, idleTurnSpeed * 2f * Time.deltaTime);
+		}
+
+		private void updateZipLineVisuals()
+		{
+			float target = (onZipLine && shown) ? zipLineHeight : 0f;
+			zipLineOffset = Mathf.MoveTowards(zipLineOffset, target, zipLineHeightSpeed * Time.deltaTime);
+			Transform model = animator.transform;
+			Vector3 local = model.localPosition;
+			if (!Mathf.Approximately(local.y, zipLineOffset))
+			{
+				local.y = zipLineOffset;
+				model.localPosition = local;
+			}
+			bool wantHandle = onZipLine && shown && zipLineHandlePrefab != null;
+			if (wantHandle && zipLineHandle == null)
+			{
+				zipLineHandle = Instantiate(zipLineHandlePrefab, model);
+				zipLineHandle.transform.localPosition = zipLineHandleOffset;
+			}
+			else if (!wantHandle && zipLineHandle != null)
+			{
+				Destroy(zipLineHandle);
+				zipLineHandle = null;
+			}
+			bool showShadow = zipLineOffset <= 0f;
+			if (shadow != null && !isPreview && shadow.enabled != showShadow)
+			{
+				shadow.enabled = showShadow;
+			}
+		}
+
+		private void updateSitPose()
+		{
+			bool canSit = playerSitting && grounded && !moving && !jumping;
+			sitTimer = canSit ? sitTimer + Time.deltaTime : 0f;
+			if (canSit && sitTimer >= sitDelay)
+			{
+				setPose(Pose.Sit, true);
+			}
+			else if (!canSit)
+			{
+				setPose(Pose.None, true);
+			}
+		}
+
+		private void setPose(Pose next, bool animate)
+		{
+			if (pose == next)
+			{
+				return;
+			}
+			Pose previous = pose;
+			pose = next;
+			if (!animate || !animator.gameObject.activeInHierarchy)
+			{
+				return;
+			}
+			switch (next)
+			{
+			case Pose.Slide:
+				crossFadeIfPresent(slideState, 0.15f);
+				playSound(slideSounds);
+				break;
+			case Pose.ZipLine:
+				crossFadeIfPresent(zipLineState, 0.15f);
+				playSound(zipLineSounds);
+				break;
+			case Pose.Sit:
+				crossFadeIfPresent(sitDownState, 0.2f);
+				break;
+			default:
+				if (previous == Pose.Sit && !moving && hasState(sitUpState))
+				{
+					animator.CrossFadeInFixedTime(sitUpState, 0.15f);
+				}
+				else
+				{
+					animator.CrossFadeInFixedTime(idleState, 0.15f);
+				}
+				break;
+			}
+		}
+
+		private bool isInState(int state)
+		{
+			if (!animator.gameObject.activeInHierarchy)
+			{
+				return false;
+			}
+			if (animator.IsInTransition(0))
+			{
+				return animator.GetNextAnimatorStateInfo(0).fullPathHash == state;
+			}
+			return animator.GetCurrentAnimatorStateInfo(0).fullPathHash == state;
+		}
+
+		private void crossFadeIfPresent(int state, float duration)
+		{
+			if (hasState(state))
+			{
+				animator.CrossFadeInFixedTime(state, duration);
+			}
 		}
 
 		private void beginBusy(float duration)
 		{
+			setPose(Pose.None, false);
 			busyTime = duration;
 			clearIdleTurn();
 			resetMotion();
@@ -1122,6 +1634,8 @@ namespace ClubPenguin.Puffles
 			if (busyTime <= 0f)
 			{
 				busyTime = 0f;
+				setCameraFocus(false);
+				animator.CrossFadeInFixedTime(idleState, 0.2f);
 				resetIdleTimer();
 			}
 		}
@@ -1133,6 +1647,7 @@ namespace ClubPenguin.Puffles
 				return;
 			}
 			busyTime = 0f;
+			setCameraFocus(false);
 			removeBerry();
 			if (animator.gameObject.activeInHierarchy)
 			{
