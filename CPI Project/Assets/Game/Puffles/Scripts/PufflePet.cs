@@ -203,6 +203,9 @@ namespace ClubPenguin.Puffles
 		private GameObject berryPrefab;
 
 		[SerializeField]
+		private GameObject[] berryPrefabs = new GameObject[0];
+
+		[SerializeField]
 		private float berryScale = 0.18f;
 
 		[SerializeField]
@@ -227,7 +230,7 @@ namespace ClubPenguin.Puffles
 		private float feedCameraLead = 0.8f;
 
 		[SerializeField]
-		private float feedCameraHold = 0f;
+		private float feedCameraHold = 0.5f;
 
 		[SerializeField]
 		private float feedCameraDistance = 3f;
@@ -1153,9 +1156,10 @@ namespace ClubPenguin.Puffles
 			playSound(feedSounds);
 			removeBerry();
 			GameObject current = null;
-			if (berryPrefab != null)
+			GameObject prefab = pickBerryPrefab();
+			if (prefab != null)
 			{
-				current = Instantiate(berryPrefab, transform);
+				current = Instantiate(prefab, transform);
 				current.transform.localPosition = berryStart;
 				current.transform.localRotation = Quaternion.identity;
 				current.transform.localScale = Vector3.one * berryScale;
@@ -1194,6 +1198,31 @@ namespace ClubPenguin.Puffles
 				yield return null;
 			}
 			setCameraFocus(false);
+		}
+
+		private GameObject pickBerryPrefab()
+		{
+			int count = 0;
+			for (int i = 0; i < berryPrefabs.Length; i++)
+			{
+				if (berryPrefabs[i] != null)
+				{
+					count++;
+				}
+			}
+			if (count == 0)
+			{
+				return berryPrefab;
+			}
+			int pick = Random.Range(0, count);
+			for (int i = 0; i < berryPrefabs.Length; i++)
+			{
+				if (berryPrefabs[i] != null && pick-- == 0)
+				{
+					return berryPrefabs[i];
+				}
+			}
+			return berryPrefab;
 		}
 
 		private void setCameraFocus(bool focus)
