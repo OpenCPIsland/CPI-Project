@@ -127,9 +127,6 @@ public class BeachLightingBake : MonoBehaviour
 
             temporarilyStaticObjects.Clear();
 
-            Gol.StaticObject2.isStatic = true;
-            SetStaticRecursively(Gol.StaticObject2, true);
-
             Gol.ChangeSource(AmbientMode.Flat);
         };
 
