@@ -49,6 +49,8 @@ namespace ClubPenguin.Puffles
 
 		private const float PROP_REACTION_FADE = 0.2f;
 
+		private const float PLAYER_AIR_HEIGHT = 0.3f;
+
 		private const float ALIGN_TURN_TIME = 0.3f;
 
 		private static readonly int movingParam = Animator.StringToHash("Moving");
@@ -144,6 +146,9 @@ namespace ClubPenguin.Puffles
 
 		[SerializeField]
 		private float maxAirTime = 3f;
+
+		[SerializeField]
+		private float fallCheckDistance = 100f;
 
 		[Header("Obstacles")]
 		[SerializeField]
@@ -311,6 +316,10 @@ namespace ClubPenguin.Puffles
 
 		private LocomotionTracker locomotion;
 
+		private CharacterController playerController;
+
+		private bool jumpBlocked;
+
 		private int collisionMask;
 
 		private int groundMask;
@@ -417,6 +426,59 @@ namespace ClubPenguin.Puffles
 		[NoAutoStaticsCleanup]
 		private static PufflePet localPet;
 
+		[NoAutoStaticsCleanup]
+		private static readonly List<PufflePet> namedPets = new List<PufflePet>();
+
+		private string displayName;
+
+		private DataEntityHandle ownerHandle;
+
+		public static List<PufflePet> NamedPets
+		{
+			get
+			{
+				return namedPets;
+			}
+		}
+
+		public string DisplayName
+		{
+			get
+			{
+				return displayName;
+			}
+		}
+
+		public DataEntityHandle OwnerHandle
+		{
+			get
+			{
+				return ownerHandle;
+			}
+		}
+
+		public bool IsNameVisible
+		{
+			get
+			{
+				return shown && !isPreview && player != null && animator.gameObject.activeInHierarchy;
+			}
+		}
+
+		public void SetName(string puffleName, DataEntityHandle owner)
+		{
+			displayName = puffleName;
+			ownerHandle = owner;
+			if (string.IsNullOrEmpty(puffleName))
+			{
+				namedPets.Remove(this);
+			}
+			else if (!namedPets.Contains(this))
+			{
+				namedPets.Add(this);
+			}
+		}
+
 		public static bool IsLocalPetAt(Vector2 screenPosition)
 		{
 			return localPet != null && localPet.canBeTapped() && localPet.isAt(screenPosition);
@@ -445,6 +507,7 @@ namespace ClubPenguin.Puffles
 			}
 			player = target.transform;
 			locomotion = target.GetComponent<LocomotionTracker>();
+			playerController = target.GetComponent<CharacterController>();
 			lastPlayerPosition = player.position;
 			placeBehindPlayer();
 		}
@@ -465,6 +528,7 @@ namespace ClubPenguin.Puffles
 
 		private void OnDestroy()
 		{
+			namedPets.Remove(this);
 			if (localPet == this)
 			{
 				localPet = null;
@@ -513,6 +577,7 @@ namespace ClubPenguin.Puffles
 				return;
 			}
 			updatePlayerSpeed();
+			jumpBlocked = isPlayerAirborne() && !isInSafeZone();
 			if (playerWarped)
 			{
 				waiting = false;
@@ -522,7 +587,7 @@ namespace ClubPenguin.Puffles
 			if (waiting)
 			{
 				waiting = false;
-				if (busyTime <= 0f && getTrailDistance() > startDistance + getFollowDistance())
+				if (busyTime <= 0f && !jumpBlocked && getTrailDistance() > startDistance + getFollowDistance())
 				{
 					startLeap();
 					return;
@@ -541,8 +606,16 @@ namespace ClubPenguin.Puffles
 			}
 			if (leaping)
 			{
-				updateLeap();
-				return;
+				if (!jumpBlocked)
+				{
+					updateLeap();
+					return;
+				}
+				dropFromAir();
+			}
+			else if (jumpBlocked && jumping)
+			{
+				dropFromAir();
 			}
 			float distance = getTrailDistance();
 			if (inTube || onZipLine)
@@ -550,7 +623,7 @@ namespace ClubPenguin.Puffles
 				followTubePath(distance);
 				return;
 			}
-			if ((grounded && (distance > teleportDistance || blockedTime > maxBlockedTime)) || airTime > maxAirTime)
+			if (!jumpBlocked && ((grounded && (distance > teleportDistance || blockedTime > maxBlockedTime)) || airTime > maxAirTime))
 			{
 				startLeap();
 				return;
@@ -673,7 +746,7 @@ namespace ClubPenguin.Puffles
 			{
 				return FollowState.Hidden;
 			}
-			if (isOverWater(player.position) || isOverWater(player.position - player.forward * getFollowDistance()) || (!inTube && isOnTrampoline()))
+			if (isOverUnsafeWater(player.position) || isOverUnsafeWater(player.position - player.forward * getFollowDistance()) || (!inTube && isOnTrampoline()))
 			{
 				return FollowState.Waiting;
 			}
@@ -708,6 +781,40 @@ namespace ClubPenguin.Puffles
 			}
 			updateHeight();
 			animator.SetBool(movingParam, false);
+		}
+
+		private bool isOverUnsafeWater(Vector3 position)
+		{
+			return !PuffleSafeZone.Contains(position) && isOverWater(position);
+		}
+
+		private bool isInSafeZone()
+		{
+			return PuffleSafeZone.Contains(player.position) || PuffleSafeZone.Contains(transform.position);
+		}
+
+		private bool isPlayerAirborne()
+		{
+			if (playerController != null && playerController.enabled && playerController.isGrounded)
+			{
+				return false;
+			}
+			RaycastHit hit;
+			if (!Physics.Raycast(player.position + Vector3.up * groundCheckUp, Vector3.down, out hit, groundCheckUp + fallCheckDistance, collisionMask | groundMask, QueryTriggerInteraction.Ignore))
+			{
+				return true;
+			}
+			return player.position.y - hit.point.y > PLAYER_AIR_HEIGHT;
+		}
+
+		private void dropFromAir()
+		{
+			leaping = false;
+			jumping = false;
+			grounded = false;
+			speed = 0f;
+			airTime = 0f;
+			verticalSpeed = Mathf.Min(verticalSpeed, 0f);
 		}
 
 		private bool isOverWater(Vector3 position)
@@ -818,7 +925,7 @@ namespace ClubPenguin.Puffles
 		{
 			Vector3 position = moveWithCollision(player.position, -player.forward * getFollowDistance());
 			float ground;
-			hasGround = tryGetGroundHeight(position, out ground);
+			hasGround = tryGetGroundHeight(position, fallCheckDistance, out ground);
 			if (hasGround)
 			{
 				position.y = ground;
@@ -912,7 +1019,7 @@ namespace ClubPenguin.Puffles
 				return;
 			}
 			Vector3 start = transform.position;
-			if (grounded)
+			if (grounded && !jumpBlocked)
 			{
 				tryJump(start);
 			}
@@ -997,7 +1104,7 @@ namespace ClubPenguin.Puffles
 		{
 			Vector3 position = transform.position;
 			float ground;
-			bool hasGround = tryGetGroundHeight(position, out ground);
+			bool hasGround = tryGetGroundHeight(position, grounded ? groundCheckDown : fallCheckDistance, out ground);
 			if (grounded && hasGround && position.y - ground <= dropHeight)
 			{
 				position.y = Mathf.MoveTowards(position.y, ground, heightSpeed * Time.deltaTime);
@@ -1025,8 +1132,13 @@ namespace ClubPenguin.Puffles
 
 		private bool tryGetGroundHeight(Vector3 position, out float height)
 		{
+			return tryGetGroundHeight(position, groundCheckDown, out height);
+		}
+
+		private bool tryGetGroundHeight(Vector3 position, float checkDown, out float height)
+		{
 			RaycastHit hit;
-			bool hasGround = Physics.Raycast(position + Vector3.up * groundCheckUp, Vector3.down, out hit, groundCheckUp + groundCheckDown, groundMask, QueryTriggerInteraction.Ignore);
+			bool hasGround = Physics.Raycast(position + Vector3.up * groundCheckUp, Vector3.down, out hit, groundCheckUp + checkDown, groundMask, QueryTriggerInteraction.Ignore);
 			height = hit.point.y;
 			return hasGround;
 		}

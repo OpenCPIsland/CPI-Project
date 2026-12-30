@@ -43,6 +43,8 @@ namespace ClubPenguin.Net.Client
 
 		void SetPuffle(string puffleId);
 
+		void SetPuffleName(string puffleName);
+
 		void SetProfile(SignedResponse<Profile> profile);
 
 		void QuestCompleteObjective(string objective);

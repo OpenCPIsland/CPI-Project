@@ -27,6 +27,8 @@ namespace ClubPenguin.Net.Lan
 
 		public string PuffleId;
 
+		public string PuffleName;
+
 		public int? Colour;
 
 		public int? SelectedTubeId;

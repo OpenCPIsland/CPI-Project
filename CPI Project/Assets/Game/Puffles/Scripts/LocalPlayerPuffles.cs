@@ -15,6 +15,8 @@ namespace ClubPenguin.Puffles
 
 		private string sentPuffleId;
 
+		private string sentPuffleName;
+
 		private void Start()
 		{
 			eventChannel = new EventChannel(Service.Get<EventDispatcher>());
@@ -39,12 +41,20 @@ namespace ClubPenguin.Puffles
 			{
 				return false;
 			}
-			string puffleId = getEquippedPuffleId(evt.Inventory);
+			OwnedPuffle equipped = getEquippedPuffle(evt.Inventory);
+			string puffleId = equipped != null ? equipped.puffleId : null;
+			string puffleName = equipped != null && !string.IsNullOrEmpty(equipped.name) ? equipped.name : null;
+			details.PuffleName = puffleName;
 			details.PuffleId = puffleId;
 			if (sentPuffleId != puffleId)
 			{
 				sentPuffleId = puffleId;
 				Service.Get<INetworkServicesManager>().PlayerStateService.SetPuffle(puffleId);
+			}
+			if (sentPuffleName != puffleName)
+			{
+				sentPuffleName = puffleName;
+				Service.Get<INetworkServicesManager>().PlayerStateService.SetPuffleName(puffleName);
 			}
 			return false;
 		}
@@ -60,13 +70,13 @@ namespace ClubPenguin.Puffles
 			return false;
 		}
 
-		private static string getEquippedPuffleId(PuffleInventory inventory)
+		private static OwnedPuffle getEquippedPuffle(PuffleInventory inventory)
 		{
 			for (int i = 0; i < inventory.puffles.Count; i++)
 			{
 				if (inventory.puffles[i].id == inventory.equippedId)
 				{
-					return inventory.puffles[i].puffleId;
+					return inventory.puffles[i];
 				}
 			}
 			return null;

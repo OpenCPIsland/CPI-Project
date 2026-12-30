@@ -79,6 +79,11 @@ namespace ClubPenguin.Net
 			clubPenguinClient.GameServer.SetPuffle(puffleId);
 		}
 
+		public void SetPuffleName(string puffleName)
+		{
+			clubPenguinClient.GameServer.SetPuffleName(puffleName);
+		}
+
 		public void GetPuffleInventory()
 		{
 			APICall<GetPuffleInventoryOperation> aPICall = clubPenguinClient.PlayerApi.GetPuffleInventory();
@@ -381,7 +386,7 @@ namespace ClubPenguin.Net
 		private void onPlayerPuffleChanged(GameServerEvent evt, object data)
 		{
 			PlayerPuffleChangedEvent puffleEvent = (PlayerPuffleChangedEvent)data;
-			Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.PlayerPuffleChanged(puffleEvent.SessionId, puffleEvent.PuffleId));
+			Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.PlayerPuffleChanged(puffleEvent.SessionId, puffleEvent.PuffleId, puffleEvent.PuffleName));
 		}
 
 		private void onPlayerProfileChanged(GameServerEvent evt, object data)

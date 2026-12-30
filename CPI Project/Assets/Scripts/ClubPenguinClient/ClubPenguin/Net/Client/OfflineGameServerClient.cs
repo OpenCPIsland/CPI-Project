@@ -728,6 +728,10 @@ namespace ClubPenguin.Net.Client
 		{
 		}
 
+		public void SetPuffleName(string puffleName)
+		{
+		}
+
 		public void SetProfile(SignedResponse<ClubPenguin.Net.Domain.Profile> profile)
 		{
 		}

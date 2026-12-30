@@ -15,6 +15,8 @@ namespace ClubPenguin.Net
 
 		void SetPuffle(string puffleId);
 
+		void SetPuffleName(string puffleName);
+
 		void GetPuffleInventory();
 
 		void PurchasePuffle(string puffleId, string name, int cost);

@@ -69,10 +69,13 @@ namespace ClubPenguin.Net.Client
 
 		public readonly string PuffleId;
 
-		public PlayerPuffleChangedEvent(long sessionId, string puffleId)
+		public readonly string PuffleName;
+
+		public PlayerPuffleChangedEvent(long sessionId, string puffleId, string puffleName)
 		{
 			SessionId = sessionId;
 			PuffleId = puffleId;
+			PuffleName = puffleName;
 		}
 	}
 }

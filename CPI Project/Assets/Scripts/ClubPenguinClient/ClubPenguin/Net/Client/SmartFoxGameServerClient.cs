@@ -409,6 +409,17 @@ namespace ClubPenguin.Net.Client
 			});
 		}
 
+		public void SetPuffleName(string puffleName)
+		{
+			updateUserVars(new Dictionary<SocketUserVars, object>
+			{
+				{
+					SocketUserVars.PUFFLE_NAME,
+					puffleName
+				}
+			});
+		}
+
 		public void SetProfile(SignedResponse<Profile> profile)
 		{
 			sendVariableCommand("player.colour", mt.JsonService.Serialize(profile));

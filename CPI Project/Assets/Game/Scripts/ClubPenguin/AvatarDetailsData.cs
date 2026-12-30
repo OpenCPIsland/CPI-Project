@@ -17,6 +17,9 @@ namespace ClubPenguin
 		[SerializeField]
 		private string puffleId;
 
+		[SerializeField]
+		private string puffleName;
+
 		public Color BodyColor
 		{
 			get
@@ -73,6 +76,26 @@ namespace ClubPenguin
 			}
 		}
 
+		public string PuffleName
+		{
+			get
+			{
+				return puffleName;
+			}
+			set
+			{
+				string normalizedPuffleName = string.IsNullOrEmpty(value) ? null : value;
+				if (puffleName != normalizedPuffleName)
+				{
+					puffleName = normalizedPuffleName;
+					if (this.PlayerPuffleNameChanged != null)
+					{
+						this.PlayerPuffleNameChanged(normalizedPuffleName);
+					}
+				}
+			}
+		}
+
 		protected override Type monoBehaviourType
 		{
 			get
@@ -88,6 +111,8 @@ namespace ClubPenguin
 		public event Action<Color> PlayerColorChanged;
 
 		public event Action<string> PlayerPuffleChanged;
+
+		public event Action<string> PlayerPuffleNameChanged;
 
 		public void Init(DCustomEquipment[] outfit, Color bodyColor)
 		{
@@ -109,6 +134,7 @@ namespace ClubPenguin
 			this.PlayerOutfitChanged = null;
 			this.PlayerColorChanged = null;
 			this.PlayerPuffleChanged = null;
+			this.PlayerPuffleNameChanged = null;
 			this.OnInitialized = null;
 		}
 

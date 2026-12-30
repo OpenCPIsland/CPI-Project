@@ -157,11 +157,13 @@ namespace ClubPenguin.Net.Client
                 playerOutfitDetails.sessionId = getSessionId(user);
                 mt.triggerEvent(GameServerEvent.USER_OUTFIT_CHANGED, playerOutfitDetails);
             }
-            if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PUFFLE.GetKey())))
+            if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PUFFLE.GetKey()) || changedVars.Contains(SocketUserVars.PUFFLE_NAME.GetKey())))
             {
                 UserVariable puffleVariable = user.GetVariable(SocketUserVars.PUFFLE.GetKey());
                 string puffleId = puffleVariable != null && !puffleVariable.IsNull && puffleVariable.Type == VariableType.STRING ? puffleVariable.StringValue : null;
-                mt.triggerEvent(GameServerEvent.USER_PUFFLE_CHANGED, new PlayerPuffleChangedEvent(getSessionId(user), puffleId));
+                UserVariable puffleNameVariable = user.GetVariable(SocketUserVars.PUFFLE_NAME.GetKey());
+                string puffleName = puffleNameVariable != null && !puffleNameVariable.IsNull && puffleNameVariable.Type == VariableType.STRING ? puffleNameVariable.StringValue : null;
+                mt.triggerEvent(GameServerEvent.USER_PUFFLE_CHANGED, new PlayerPuffleChangedEvent(getSessionId(user), puffleId, puffleName));
             }
             if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PROFILE.GetKey())) && user.ContainsVariable(SocketUserVars.PROFILE.GetKey()))
             {
@@ -1043,11 +1045,13 @@ namespace ClubPenguin.Net.Client
                 playerOutfitDetails.sessionId = getSessionId(user);
                 mt.triggerEvent(GameServerEvent.USER_OUTFIT_CHANGED, playerOutfitDetails);
             }
-            if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PUFFLE.GetKey())))
+            if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PUFFLE.GetKey()) || changedVars.Contains(SocketUserVars.PUFFLE_NAME.GetKey())))
             {
                 UserVariable puffleVariable = user.GetVariable(SocketUserVars.PUFFLE.GetKey());
                 string puffleId = puffleVariable != null && !puffleVariable.IsNull && puffleVariable.Type == VariableType.STRING ? puffleVariable.StringValue : null;
-                mt.triggerEvent(GameServerEvent.USER_PUFFLE_CHANGED, new PlayerPuffleChangedEvent(getSessionId(user), puffleId));
+                UserVariable puffleNameVariable = user.GetVariable(SocketUserVars.PUFFLE_NAME.GetKey());
+                string puffleName = puffleNameVariable != null && !puffleNameVariable.IsNull && puffleNameVariable.Type == VariableType.STRING ? puffleNameVariable.StringValue : null;
+                mt.triggerEvent(GameServerEvent.USER_PUFFLE_CHANGED, new PlayerPuffleChangedEvent(getSessionId(user), puffleId, puffleName));
             }
             if (!flag && (changedVars == null || changedVars.Contains(SocketUserVars.PROFILE.GetKey())) && user.ContainsVariable(SocketUserVars.PROFILE.GetKey()))
             {
