@@ -143,7 +143,7 @@ namespace ClubPenguin.Puffles
 				return;
 			}
 			PufflePet instance = Instantiate(puffle.Prefab, stage.transform, false);
-			instance.transform.localPosition = modelPosition;
+			instance.transform.localPosition = modelPosition + instance.PreviewOffset;
 			instance.transform.localRotation = getPetRotation();
 			instance.ShowPreview();
 			pet = instance.gameObject;

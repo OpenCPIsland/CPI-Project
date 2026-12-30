@@ -1,4 +1,5 @@
 using ClubPenguin.Core;
+using ClubPenguin.Input;
 using ClubPenguin.Net;
 using ClubPenguin.Net.Domain;
 using ClubPenguin.Puffles;
@@ -134,6 +135,8 @@ namespace ClubPenguin.UI
 
 		private bool requestFailed;
 
+		private bool cancelInputSuppressed;
+
 		private int coins;
 
 		public void OnPointerClick(PointerEventData eventData)
@@ -236,6 +239,38 @@ namespace ClubPenguin.UI
 			setCoins(coinsData.Coins);
 			setBusy(true);
 			Service.Get<INetworkServicesManager>().PlayerStateService.GetPuffleInventory();
+		}
+
+		private void OnEnable()
+		{
+			setCancelInputSuppressed(true);
+		}
+
+		private void OnDisable()
+		{
+			setCancelInputSuppressed(false);
+		}
+
+		private void setCancelInputSuppressed(bool suppress)
+		{
+			if (cancelInputSuppressed == suppress || !Service.IsSet<InputService>())
+			{
+				return;
+			}
+			ControlScheme controlScheme = Service.Get<InputService>().ControlScheme;
+			if (controlScheme == null)
+			{
+				return;
+			}
+			cancelInputSuppressed = suppress;
+			if (controlScheme.Cancel != null)
+			{
+				controlScheme.Cancel.Suppress(suppress);
+			}
+			if (controlScheme.UI_Cancel != null)
+			{
+				controlScheme.UI_Cancel.Suppress(suppress);
+			}
 		}
 
 		private void OnDestroy()

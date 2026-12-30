@@ -18,6 +18,9 @@ namespace ClubPenguin.Input
 		[NonSerialized]
 		private bool[] gamepadHeldPrev = Array.Empty<bool>();
 
+		[NonSerialized]
+		private int suppressCount;
+
 		private const float TriggerThreshold = 0.5f;
 
 		public KeyCode PrimaryKey
@@ -26,6 +29,19 @@ namespace ClubPenguin.Input
 			{
 				return (mutableKeys != null && mutableKeys.Length != 0) ? mutableKeys[0] : KeyCode.None;
 			}
+		}
+
+		public bool IsSuppressed
+		{
+			get
+			{
+				return suppressCount > 0;
+			}
+		}
+
+		public void Suppress(bool suppress)
+		{
+			suppressCount = Mathf.Max(0, suppressCount + (suppress ? 1 : -1));
 		}
 
 		public override void Initialize(KeyCodeRemapper keyCodeRemapper)
@@ -46,6 +62,16 @@ namespace ClubPenguin.Input
 
 		protected override bool process(int filter)
 		{
+			if (suppressCount > 0)
+			{
+				Gamepad suppressedGamepad = Gamepad.current;
+				for (int i = 0; i < gamepadHeldPrev.Length; i++)
+				{
+					gamepadHeldPrev[i] = suppressedGamepad != null && IsGamepadControlHeld(suppressedGamepad, gamepadControls[i]);
+				}
+				inputEvent.Reset();
+				return false;
+			}
 			bool isPressed = false;
 			bool wasPressedThisFrame = false;
 

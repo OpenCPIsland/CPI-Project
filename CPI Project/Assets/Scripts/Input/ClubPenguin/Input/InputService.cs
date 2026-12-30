@@ -8,6 +8,14 @@ namespace ClubPenguin.Input
 
 		private InputMapPriority inputMapPriority;
 
+		public ControlScheme ControlScheme
+		{
+			get
+			{
+				return controlScheme;
+			}
+		}
+
 		public InputMapLib ModalInputMap
 		{
 			get

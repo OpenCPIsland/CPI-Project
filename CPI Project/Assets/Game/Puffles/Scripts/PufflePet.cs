@@ -82,6 +82,8 @@ namespace ClubPenguin.Puffles
 		[SerializeField]
 		private Animator animator;
 
+		private PuffleSpecialIdle specialIdle;
+
 		[SerializeField]
 		private BlobShadowCaster shadow;
 
@@ -194,6 +196,9 @@ namespace ClubPenguin.Puffles
 
 		[SerializeField]
 		private Vector2 previewBlinkDelay = new Vector2(1.5f, 3f);
+
+		[SerializeField]
+		private Vector3 previewOffset = Vector3.zero;
 
 		[SerializeField]
 		private float idleTurnChance = 0.35f;
@@ -388,6 +393,8 @@ namespace ClubPenguin.Puffles
 
 		private bool onZipLine;
 
+		private bool playerLaunched;
+
 		private bool playerSitting;
 
 		private float sitTimer;
@@ -512,6 +519,14 @@ namespace ClubPenguin.Puffles
 			placeBehindPlayer();
 		}
 
+		public Vector3 PreviewOffset
+		{
+			get
+			{
+				return previewOffset;
+			}
+		}
+
 		public void ShowPreview()
 		{
 			isPreview = true;
@@ -523,6 +538,7 @@ namespace ClubPenguin.Puffles
 		{
 			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer);
 			waterMask = LayerMask.GetMask(LayerConstants.WaterLayer);
+			specialIdle = animator != null ? animator.GetComponent<PuffleSpecialIdle>() : null;
 			resetIdleTimer();
 		}
 
@@ -746,7 +762,20 @@ namespace ClubPenguin.Puffles
 			{
 				return FollowState.Hidden;
 			}
-			if (isOverUnsafeWater(player.position) || isOverUnsafeWater(player.position - player.forward * getFollowDistance()) || (!inTube && isOnTrampoline()))
+			if (!inTube && isOnTrampoline())
+			{
+				playerLaunched = true;
+				return FollowState.Waiting;
+			}
+			if (playerLaunched)
+			{
+				if (!inTube && isPlayerAirborne())
+				{
+					return FollowState.Waiting;
+				}
+				playerLaunched = false;
+			}
+			if (isOverUnsafeWater(player.position) || isOverUnsafeWater(player.position - player.forward * getFollowDistance()))
 			{
 				return FollowState.Waiting;
 			}
@@ -1162,6 +1191,10 @@ namespace ClubPenguin.Puffles
 					idleTurnOffset = 0f;
 				}
 			}
+			if (specialIdle != null && specialIdle.IsPlaying)
+			{
+				return;
+			}
 			idleTimer -= Time.deltaTime;
 			if (idleTimer <= 0f)
 			{
@@ -1171,7 +1204,7 @@ namespace ClubPenguin.Puffles
 					idleTurnOffset = Random.Range(idleTurnAngle.x, idleTurnAngle.y) * (Random.value < 0.5f ? -1f : 1f);
 					idleTurnTimer = Random.Range(idleTurnHold.x, idleTurnHold.y);
 				}
-				else
+				else if (specialIdle == null || !specialIdle.TryPlay())
 				{
 					animator.SetTrigger(Random.value < lookAroundChance ? lookAroundParam : blinkParam);
 				}
@@ -1790,6 +1823,10 @@ namespace ClubPenguin.Puffles
 			animator.SetBool(movingParam, false);
 			animator.ResetTrigger(blinkParam);
 			animator.ResetTrigger(lookAroundParam);
+			if (specialIdle != null)
+			{
+				specialIdle.Cancel();
+			}
 		}
 
 		private void updateBusy()
@@ -1858,6 +1895,10 @@ namespace ClubPenguin.Puffles
 			idleTimer = Random.Range(delay.x, delay.y);
 			animator.ResetTrigger(blinkParam);
 			animator.ResetTrigger(lookAroundParam);
+			if (specialIdle != null)
+			{
+				specialIdle.Cancel();
+			}
 		}
 
 		private static Vector3 flatOffset(Vector3 from, Vector3 to)
