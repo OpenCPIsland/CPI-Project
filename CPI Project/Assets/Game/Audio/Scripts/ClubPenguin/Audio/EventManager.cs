@@ -732,6 +732,10 @@ namespace ClubPenguin.Audio
 			case EventAction.AdvanceSequence:
 				if (activeEvent.Definition.Control == AudioEventBank.ControlType.Sequence && activeEvent.ControlValue < activeEvent.Definition.ControlCount - 1)
 				{
+					if (activeEvent.Definition.Category == AudioEventBank.Category.DIA)
+					{
+						stopSequenceEntry(activeEvent);
+					}
 					setControl(activeEvent, activeEvent.ControlValue + 1);
 				}
 				break;
@@ -1074,6 +1078,16 @@ namespace ClubPenguin.Audio
 				activeEvent.EntryFinished = true;
 				notifyFinished(activeEvent);
 			}
+		}
+
+		private void stopSequenceEntry(ActiveEvent activeEvent)
+		{
+			FMOD.ChannelGroup channelGroup;
+			if (activeEvent.Instance.getChannelGroup(out channelGroup) == FMOD.RESULT.OK)
+			{
+				channelGroup.stop();
+			}
+			activeEvent.EntryPlaying = false;
 		}
 
 		private void notifyFinished(ActiveEvent activeEvent)
