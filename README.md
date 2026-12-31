@@ -43,6 +43,9 @@
 > [!IMPORTANT]  
 > ## System Requirements
 
+> ### Global
+> - The latest version of [FMOD Studio](https://fmod.com/download#fmodstudio) 2.03 to be installed.
+
 > ### Windows
 > - Latest version of Visual Studio Community.
 > - [Git for Windows](https://gitforwindows.org/) installed. **Restart your PC after installing Git.**
