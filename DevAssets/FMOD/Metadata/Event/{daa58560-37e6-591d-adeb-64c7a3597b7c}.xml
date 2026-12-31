@@ -27,6 +27,7 @@
 		</relationship>
 		<relationship name="groupTracks">
 			<destination>{e241688e-7ad7-5b36-a363-308511db902d}</destination>
+			<destination>{1240439b-c20a-5788-94a9-16bd3fd9f970}</destination>
 		</relationship>
 		<relationship name="timeline">
 			<destination>{5027e841-053f-53cb-b87b-09d6b87eb443}</destination>
@@ -58,10 +59,13 @@
 			<value>1000</value>
 		</property>
 		<property name="releaseShape">
-			<value>0.2</value>
+			<value>0.5</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>
+		</property>
+		<property name="attackShape">
+			<value>-0.5</value>
 		</property>
 	</object>
 	<object class="SingleSound" id="{7a2e30a8-216e-5812-bc68-48e75ac771e3}">
@@ -107,10 +111,13 @@
 			<value>500.0</value>
 		</property>
 		<property name="releaseShape">
-			<value>0.2</value>
+			<value>0.5</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>
+		</property>
+		<property name="attackShape">
+			<value>-0.5</value>
 		</property>
 	</object>
 	<object class="SingleSound" id="{4fbc2ac2-f10f-5fb1-9a07-08a7cc3a8e4e}">
@@ -413,10 +420,13 @@
 			<value>1000</value>
 		</property>
 		<property name="releaseShape">
-			<value>0.2</value>
+			<value>0.5</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>
+		</property>
+		<property name="attackShape">
+			<value>-0.5</value>
 		</property>
 	</object>
 	<object class="SingleSound" id="{e39efb29-a0ba-5cb1-8bd2-0920c758be81}">
@@ -521,10 +531,13 @@
 			<value>1000</value>
 		</property>
 		<property name="releaseShape">
-			<value>0.2</value>
+			<value>0.5</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>
+		</property>
+		<property name="attackShape">
+			<value>-0.5</value>
 		</property>
 	</object>
 	<object class="SingleSound" id="{3f3f1b76-cadd-5131-8470-e0bfe21aab3f}">
@@ -628,17 +641,6 @@
 		</relationship>
 	</object>
 	<object class="MixerBusFader" id="{985b5534-73a6-547c-8838-59cce0485f11}" />
-	<object class="SpatialiserEffect" id="{540159db-8ab4-5191-a325-3f24d002ee49}">
-		<property name="distanceRolloffType">
-			<value>1</value>
-		</property>
-		<property name="extentMode">
-			<value>1</value>
-		</property>
-		<property name="minimumExtent">
-			<value>360</value>
-		</property>
-	</object>
 	<object class="ADSRModulator" id="{39dc9e1f-1b7d-5046-86f6-5425e17a9146}">
 		<property name="nameOfPropertyBeingModulated">
 			<value>volume</value>
@@ -659,15 +661,17 @@
 			<value>2000</value>
 		</property>
 		<property name="releaseShape">
-			<value>0.2</value>
+			<value>0.5</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>
 		</property>
+		<property name="attackShape">
+			<value>-0.5</value>
+		</property>
 	</object>
 	<object class="MixerBusEffectChain" id="{e14521fa-edc4-52ef-b8dd-585f0657e701}">
 		<relationship name="effects">
-			<destination>{540159db-8ab4-5191-a325-3f24d002ee49}</destination>
 			<destination>{985b5534-73a6-547c-8838-59cce0485f11}</destination>
 		</relationship>
 	</object>
@@ -731,7 +735,6 @@
 			<destination>{7a2e30a8-216e-5812-bc68-48e75ac771e3}</destination>
 			<destination>{a76493de-3963-5c4f-9a74-53222bf211ef}</destination>
 			<destination>{d76fb035-c052-5810-a726-204f9238f1cf}</destination>
-			<destination>{dd290de5-c8f6-5240-847d-0a489ca16603}</destination>
 		</relationship>
 		<relationship name="mixerGroup">
 			<destination>{25ddf297-05bb-59b5-976a-a88ecb29bbcf}</destination>
@@ -754,6 +757,7 @@
 	<object class="MixerBusFader" id="{cf2b88b5-6914-5723-837f-7248ff25af3d}" />
 	<object class="MixerBusEffectChain" id="{57509784-97b7-593b-ae13-7f5af394026d}">
 		<relationship name="effects">
+			<destination>{3f3a6d86-1a5e-5446-a7d3-4cf48ce9bbc8}</destination>
 			<destination>{cf2b88b5-6914-5723-837f-7248ff25af3d}</destination>
 		</relationship>
 	</object>
@@ -773,5 +777,75 @@
 		<relationship name="preset">
 			<destination>{592c85ba-315e-51af-be27-15c6e235c8fa}</destination>
 		</relationship>
+	</object>
+	<object class="SpatialiserEffect" id="{3f3a6d86-1a5e-5446-a7d3-4cf48ce9bbc8}">
+		<property name="distanceRolloffType">
+			<value>1</value>
+		</property>
+		<property name="extentMode">
+			<value>1</value>
+		</property>
+		<property name="minimumExtent">
+			<value>360</value>
+		</property>
+		<property name="overrideRange">
+			<value>true</value>
+		</property>
+		<property name="minimumDistance">
+			<value>7</value>
+		</property>
+		<property name="maximumDistance">
+			<value>40</value>
+		</property>
+	</object>
+	<object class="GroupTrack" id="{1240439b-c20a-5788-94a9-16bd3fd9f970}">
+		<relationship name="modules">
+			<destination>{dd290de5-c8f6-5240-847d-0a489ca16603}</destination>
+		</relationship>
+		<relationship name="mixerGroup">
+			<destination>{604bcd86-09c6-54b0-ab08-bd867fa0f513}</destination>
+		</relationship>
+	</object>
+	<object class="EventMixerGroup" id="{604bcd86-09c6-54b0-ab08-bd867fa0f513}">
+		<property name="name">
+			<value>FunHut 2</value>
+		</property>
+		<relationship name="effectChain">
+			<destination>{6095798a-0c42-5309-bf15-3b596d269ee6}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{bbbade3d-c654-5f64-8c0a-efe5656993f9}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{a92f3e7e-fed5-52e1-9789-549a0918fca7}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusFader" id="{5fdbf08e-46e8-533d-9c69-d55ccaf24774}" />
+	<object class="MixerBusEffectChain" id="{6095798a-0c42-5309-bf15-3b596d269ee6}">
+		<relationship name="effects">
+			<destination>{a59c562e-f32a-5476-9129-7dc185e70746}</destination>
+			<destination>{5fdbf08e-46e8-533d-9c69-d55ccaf24774}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{bbbade3d-c654-5f64-8c0a-efe5656993f9}" />
+	<object class="SpatialiserEffect" id="{a59c562e-f32a-5476-9129-7dc185e70746}">
+		<property name="distanceRolloffType">
+			<value>1</value>
+		</property>
+		<property name="extentMode">
+			<value>1</value>
+		</property>
+		<property name="minimumExtent">
+			<value>360</value>
+		</property>
+		<property name="overrideRange">
+			<value>true</value>
+		</property>
+		<property name="minimumDistance">
+			<value>5</value>
+		</property>
+		<property name="maximumDistance">
+			<value>40</value>
+		</property>
 	</object>
 </objects>

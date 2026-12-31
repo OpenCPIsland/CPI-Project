@@ -42,6 +42,16 @@ namespace ClubPenguin.Audio
 		}
 
 		[Serializable]
+		public class MusicTransition
+		{
+			public int From;
+
+			public int To;
+
+			public int Value;
+		}
+
+		[Serializable]
 		public class Event
 		{
 			public string Path;
@@ -62,6 +72,8 @@ namespace ClubPenguin.Audio
 
 			public float Loudness = 1f;
 
+			public float CurveDistance;
+
 			public Category Category;
 
 			public bool BypassMixer;
@@ -75,6 +87,12 @@ namespace ClubPenguin.Audio
 			public int ControlDefault;
 
 			public string[] Switches = new string[0];
+
+			public float Tempo;
+
+			public int WaitSwitch;
+
+			public MusicTransition[] Transitions = new MusicTransition[0];
 
 			public string AudibleSnapshot;
 

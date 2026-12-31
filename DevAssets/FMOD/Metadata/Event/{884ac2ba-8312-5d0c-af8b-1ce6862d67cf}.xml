@@ -5,7 +5,7 @@
 			<value>PirateOTA</value>
 		</property>
 		<property name="outputFormat">
-			<value>1</value>
+			<value>2</value>
 		</property>
 		<relationship name="folder">
 			<destination>{0afa1f28-7038-557a-adc0-5fd40ed56cc0}</destination>
@@ -27,6 +27,7 @@
 		</relationship>
 		<relationship name="groupTracks">
 			<destination>{e8d8bc9a-40c0-59c9-9bfd-442c53a9ea58}</destination>
+			<destination>{ac16d95c-a695-596f-9584-69e599e08b91}</destination>
 		</relationship>
 		<relationship name="timeline">
 			<destination>{177420a3-04a6-5374-8a47-aa9aebbc2b96}</destination>
@@ -128,10 +129,13 @@
 			<value>1000.0</value>
 		</property>
 		<property name="releaseShape">
-			<value>0.2</value>
+			<value>0.25</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>
+		</property>
+		<property name="attackShape">
+			<value>-0.5</value>
 		</property>
 	</object>
 	<object class="MixerBusEffectChain" id="{9beb0510-e26a-55eb-80c6-43034ea33eb5}">
@@ -182,12 +186,18 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{e6beebd7-2724-541c-8451-d534ac44c58e}" />
-	<object class="EventAutomatableProperties" id="{8a8c6e91-75be-54cd-8490-88b259d5ba85}" />
+	<object class="EventAutomatableProperties" id="{8a8c6e91-75be-54cd-8490-88b259d5ba85}">
+		<property name="minimumDistance">
+			<value>13</value>
+		</property>
+		<property name="maximumDistance">
+			<value>25</value>
+		</property>
+	</object>
 	<object class="MarkerTrack" id="{06cd8966-5e0b-542e-9d31-6e674bf219b7}" />
 	<object class="GroupTrack" id="{e8d8bc9a-40c0-59c9-9bfd-442c53a9ea58}">
 		<relationship name="modules">
 			<destination>{9d1dccdd-b749-5355-b5c6-8e7312030475}</destination>
-			<destination>{44b08aeb-4554-56e9-8a49-c56cec253c33}</destination>
 		</relationship>
 		<relationship name="mixerGroup">
 			<destination>{33c603f2-c2ae-5882-b12d-d0e828141933}</destination>
@@ -227,5 +237,46 @@
 		<relationship name="preset">
 			<destination>{12a45090-2592-5473-88c9-e1a7c1806c3b}</destination>
 		</relationship>
+	</object>
+	<object class="GroupTrack" id="{ac16d95c-a695-596f-9584-69e599e08b91}">
+		<relationship name="modules">
+			<destination>{44b08aeb-4554-56e9-8a49-c56cec253c33}</destination>
+		</relationship>
+		<relationship name="mixerGroup">
+			<destination>{26ee0e6d-3ac8-5c2c-89a5-cb1fd155ae4d}</destination>
+		</relationship>
+	</object>
+	<object class="EventMixerGroup" id="{26ee0e6d-3ac8-5c2c-89a5-cb1fd155ae4d}">
+		<property name="name">
+			<value>Shellbeard</value>
+		</property>
+		<relationship name="effectChain">
+			<destination>{22d72e82-4445-5ee0-9106-017d9cd05768}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{aa95fd0e-0546-5449-82a1-8812f5f83af7}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{79c95c02-8b7b-5556-86cd-8346f91905c9}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusFader" id="{57d14553-4e70-526f-90cb-566b46914d8c}" />
+	<object class="MixerBusEffectChain" id="{22d72e82-4445-5ee0-9106-017d9cd05768}">
+		<relationship name="effects">
+			<destination>{3e21c190-44fa-5a67-8d86-09bc157982a4}</destination>
+			<destination>{57d14553-4e70-526f-90cb-566b46914d8c}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{aa95fd0e-0546-5449-82a1-8812f5f83af7}" />
+	<object class="SpatialiserEffect" id="{3e21c190-44fa-5a67-8d86-09bc157982a4}">
+		<property name="distanceRolloffType">
+			<value>1</value>
+		</property>
+		<property name="extentMode">
+			<value>1</value>
+		</property>
+		<property name="minimumExtent">
+			<value>360</value>
+		</property>
 	</object>
 </objects>

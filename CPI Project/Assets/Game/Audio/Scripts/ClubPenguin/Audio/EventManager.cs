@@ -26,6 +26,8 @@ namespace ClubPenguin.Audio
 
 		private const float SNAPSHOT_FULL = 100f;
 
+		private const int BEATS_PER_BAR = 4;
+
 		private static readonly float[] bypassGains = new float[4] { 0.4f, 0.316f, 0.316f, 0.4f };
 
 		private class ActiveEvent
@@ -51,6 +53,16 @@ namespace ClubPenguin.Audio
 			public bool EntryPlaying;
 
 			public bool EntryFinished;
+
+			public float CurveVolume = 1f;
+
+			public AudioEventBank.Event Music;
+
+			public int MusicSwitch;
+
+			public int PendingMusicSwitch;
+
+			public double MusicTime = -1.0;
 		}
 
 		private class ActiveSnapshot
@@ -665,6 +677,11 @@ namespace ClubPenguin.Audio
 				if (action == EventAction.SetSwitch)
 				{
 					value = Array.IndexOf(definition.Switches, switchName);
+					if (definition.Tempo > 0f)
+					{
+						found |= setMusicSwitch(activeEvents[i], definition, (int)value);
+						continue;
+					}
 				}
 				else if (action == EventAction.AdvanceSequence)
 				{
@@ -680,14 +697,60 @@ namespace ClubPenguin.Audio
 			return found;
 		}
 
+		private bool setMusicSwitch(ActiveEvent activeEvent, AudioEventBank.Event definition, int value)
+		{
+			if (activeEvent.Music != definition)
+			{
+				return false;
+			}
+			for (int i = 0; i < definition.Transitions.Length; i++)
+			{
+				if (definition.Transitions[i].From == activeEvent.MusicSwitch && definition.Transitions[i].To == value)
+				{
+					activeEvent.PendingMusicSwitch = definition.Transitions[i].Value;
+					activeEvent.MusicTime = getMusicTime(definition, 1);
+					return true;
+				}
+			}
+			return false;
+		}
+
+		private double getMusicTime(AudioEventBank.Event definition, int beats)
+		{
+			double beat = 60.0 / definition.Tempo;
+			double length = beat * beats;
+			return Math.Ceiling((Time.realtimeSinceStartupAsDouble + beat) / length) * length;
+		}
+
+		private void updateMusic(ActiveEvent activeEvent)
+		{
+			if (activeEvent.MusicTime >= 0.0 && Time.realtimeSinceStartupAsDouble >= activeEvent.MusicTime)
+			{
+				activeEvent.MusicTime = -1.0;
+				activeEvent.MusicSwitch = activeEvent.PendingMusicSwitch;
+				activeEvent.Instance.setParameterByName(activeEvent.Music.ControlParameter, activeEvent.MusicSwitch);
+			}
+		}
+
 		private void resetNestedControls(ActiveEvent activeEvent, int value)
 		{
+			activeEvent.Music = null;
+			activeEvent.MusicTime = -1.0;
 			AudioEventBank bank = activeEvent.Definition.Bank;
 			for (int i = 0; i < bank.NestedControls.Length; i++)
 			{
 				AudioEventBank.Event nested = bank.Events[bank.NestedControls[i].Event];
 				if (nested.Parent == activeEvent.Definition && bank.NestedControls[i].Switch == value)
 				{
+					if (nested.Tempo > 0f)
+					{
+						activeEvent.Music = nested;
+						activeEvent.MusicSwitch = nested.ControlDefault;
+						activeEvent.PendingMusicSwitch = nested.ControlDefault;
+						activeEvent.MusicTime = getMusicTime(nested, BEATS_PER_BAR);
+						activeEvent.Instance.setParameterByName(nested.ControlParameter, nested.WaitSwitch);
+						continue;
+					}
 					activeEvent.Instance.setParameterByName(nested.ControlParameter, nested.ControlDefault);
 				}
 			}
@@ -930,8 +993,18 @@ namespace ClubPenguin.Audio
 				volume /= loudness;
 			}
 			float bypassGain = definition.BypassMixer ? bypassGains[(int)definition.Category] : 1f;
-			activeEvent.Instance.setVolume(volume * bypassGain);
+			activeEvent.Instance.setVolume(volume * bypassGain * getCurveVolume(activeEvent));
 			activeEvent.Instance.setReverbLevel(0, (reverbRegions > 0) ? (definition.Reverb * Mathf.Min(loudness, 1f) / (MIXER_GAIN * bypassGain)) : 0f);
+		}
+
+		private float getCurveVolume(ActiveEvent activeEvent)
+		{
+			if (activeEvent.Definition.CurveDistance > 0f && activeEvent.Owner != null)
+			{
+				float distance = Vector3.Distance(activeEvent.Owner.transform.position, ListenerPosition);
+				activeEvent.CurveVolume = Mathf.SmoothStep(1f, 0f, distance / activeEvent.Definition.CurveDistance);
+			}
+			return activeEvent.CurveVolume;
 		}
 
 		private void transitionToSnapshot(string snapshotName, float timeToReach)
@@ -1039,6 +1112,14 @@ namespace ClubPenguin.Audio
 					continue;
 				}
 				ActiveEvent activeEvent = activeEvents[i];
+				if (activeEvent.Music != null)
+				{
+					updateMusic(activeEvent);
+				}
+				if (activeEvent.Definition.CurveDistance > 0f)
+				{
+					applyVolume(activeEvent);
+				}
 				FMOD.Studio.PLAYBACK_STATE state;
 				if (activeEvent.Instance.getPlaybackState(out state) != FMOD.RESULT.OK || state == FMOD.Studio.PLAYBACK_STATE.STOPPED)
 				{

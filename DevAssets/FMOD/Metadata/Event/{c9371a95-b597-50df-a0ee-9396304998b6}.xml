@@ -5,7 +5,7 @@
 			<value>CrabLavaLair</value>
 		</property>
 		<property name="outputFormat">
-			<value>1</value>
+			<value>2</value>
 		</property>
 		<relationship name="folder">
 			<destination>{9e5b22dc-6f1a-5282-96a5-ba2ca01afb8f}</destination>
@@ -82,7 +82,7 @@
 			<value>-80</value>
 		</property>
 		<property name="attackTime">
-			<value>4000</value>
+			<value>6000.0</value>
 		</property>
 		<property name="holdTime">
 			<value>0</value>
@@ -94,10 +94,13 @@
 			<value>4000</value>
 		</property>
 		<property name="releaseShape">
-			<value>0.2</value>
+			<value>0.35</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>
+		</property>
+		<property name="attackShape">
+			<value>-0.4</value>
 		</property>
 	</object>
 	<object class="MixerBusEffectChain" id="{e7ed6d81-0009-51dd-80f0-0be5b59d3dfc}">
@@ -151,7 +154,14 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{b0bc3671-71cd-59ed-b92f-362b7f6c8561}" />
-	<object class="EventAutomatableProperties" id="{ae8605e0-379b-56ff-b42e-06998127b227}" />
+	<object class="EventAutomatableProperties" id="{ae8605e0-379b-56ff-b42e-06998127b227}">
+		<property name="minimumDistance">
+			<value>7</value>
+		</property>
+		<property name="maximumDistance">
+			<value>10</value>
+		</property>
+	</object>
 	<object class="MarkerTrack" id="{de11dc82-72e2-5e48-b284-45a6e6b31575}" />
 	<object class="GroupTrack" id="{79d759cd-b869-57c5-888f-e7e1f767e383}">
 		<relationship name="modules">
@@ -207,6 +217,7 @@
 	<object class="MixerBusFader" id="{d49ae865-6020-5b8a-aa05-6e04f22664f4}" />
 	<object class="MixerBusEffectChain" id="{48481a48-7c2b-5f53-b9ec-8ab65ab2d209}">
 		<relationship name="effects">
+			<destination>{761fdcf5-df3b-5f29-8609-44fbd81c8181}</destination>
 			<destination>{d49ae865-6020-5b8a-aa05-6e04f22664f4}</destination>
 		</relationship>
 	</object>
@@ -230,5 +241,16 @@
 		<relationship name="markerTrack">
 			<destination>{de11dc82-72e2-5e48-b284-45a6e6b31575}</destination>
 		</relationship>
+	</object>
+	<object class="SpatialiserEffect" id="{761fdcf5-df3b-5f29-8609-44fbd81c8181}">
+		<property name="distanceRolloffType">
+			<value>1</value>
+		</property>
+		<property name="extentMode">
+			<value>1</value>
+		</property>
+		<property name="minimumExtent">
+			<value>360</value>
+		</property>
 	</object>
 </objects>
