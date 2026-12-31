@@ -47,6 +47,10 @@ namespace ClubPenguin.Audio
 			public int ControlValue;
 
 			public bool Stopping;
+
+			public bool EntryPlaying;
+
+			public bool EntryFinished;
 		}
 
 		private class ActiveSnapshot
@@ -859,6 +863,10 @@ namespace ClubPenguin.Audio
 				{
 					continue;
 				}
+				if (activeEvent.EntryFinished)
+				{
+					return activeEvent;
+				}
 				switch (definition.Stealing)
 				{
 				case AudioEventBank.StealingBehaviour.Oldest:
@@ -903,6 +911,7 @@ namespace ClubPenguin.Audio
 				resetNestedControls(activeEvent, value);
 			}
 			activeEvent.ControlValue = value;
+			activeEvent.EntryFinished = false;
 			activeEvent.Instance.setParameterByName(activeEvent.Definition.ControlParameter, value);
 		}
 
@@ -1031,15 +1040,47 @@ namespace ClubPenguin.Audio
 				{
 					activeEvents.RemoveAt(i);
 					activeEvent.Instance.release();
-					if (activeEvent.Notify != null)
+					if (!activeEvent.EntryFinished)
 					{
-						activeEvent.Notify(EventNotificationType.OnFinished, activeEvent.EventName, null, activeEvent.Owner);
+						notifyFinished(activeEvent);
 					}
 				}
 				else if (activeEvent.Owner == null && !activeEvent.Definition.KeepOnDestroy && !activeEvent.Stopping)
 				{
 					stopEvent(activeEvent, true);
 				}
+				else if (activeEvent.Definition.Control == AudioEventBank.ControlType.Sequence)
+				{
+					updateSequenceEntry(activeEvent);
+				}
+			}
+		}
+
+		private void updateSequenceEntry(ActiveEvent activeEvent)
+		{
+			FMOD.ChannelGroup channelGroup;
+			bool playing;
+			if (activeEvent.Instance.getChannelGroup(out channelGroup) != FMOD.RESULT.OK || channelGroup.isPlaying(out playing) != FMOD.RESULT.OK)
+			{
+				return;
+			}
+			if (playing)
+			{
+				activeEvent.EntryPlaying = true;
+			}
+			else if (activeEvent.EntryPlaying)
+			{
+				activeEvent.EntryPlaying = false;
+				activeEvent.EntryFinished = true;
+				notifyFinished(activeEvent);
+			}
+		}
+
+		private void notifyFinished(ActiveEvent activeEvent)
+		{
+			if (activeEvent.Notify != null)
+			{
+				activeEvent.Notify(EventNotificationType.OnFinished, activeEvent.EventName, null, activeEvent.Owner);
 			}
 		}
 
