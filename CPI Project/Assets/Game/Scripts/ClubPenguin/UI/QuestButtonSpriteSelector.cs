@@ -99,14 +99,15 @@ namespace ClubPenguin.UI
 
 		private void onSpriteLoaded(string path, Sprite sprite)
 		{
-			if (!(base.gameObject == null))
+			if (this == null || starIcon == null)
 			{
-				if (GetComponent<Button>().interactable)
-				{
-					starIcon.gameObject.SetActive(true);
-				}
-				starIcon.sprite = sprite;
+				return;
 			}
+			if (GetComponent<Button>().interactable)
+			{
+				starIcon.gameObject.SetActive(true);
+			}
+			starIcon.sprite = sprite;
 		}
 	}
 }
