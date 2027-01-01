@@ -24,14 +24,6 @@ namespace ClubPenguin.UI
 
 		private const string UNAVAILABLE_TOKEN = "PufflesScreen.UnavailableText";
 
-		private const float DETAILS_SLOT_GAP = 32f;
-
-		private const float DETAILS_SIDE_MARGIN = 40f;
-
-		private const float DETAILS_TOP_MARGIN = 224f;
-
-		private const float DETAILS_BOTTOM_MARGIN = 50f;
-
 		[SerializeField]
 		private TextMeshProUGUI coinsText;
 
@@ -63,13 +55,7 @@ namespace ClubPenguin.UI
 		private RectTransform details;
 
 		[SerializeField]
-		private RectTransform detailsArea;
-
-		[SerializeField]
-		private RectTransform topArrow;
-
-		[SerializeField]
-		private RectTransform bottomArrow;
+		private StoreItemConfirmationPlacement detailsPlacement;
 
 		[SerializeField]
 		private GameObject info;
@@ -442,15 +428,8 @@ namespace ClubPenguin.UI
 			renameButton.SetActive(!isNaming && owned != null);
 			Canvas.ForceUpdateCanvases();
 			scrollToSelected();
-			placeDetails();
-		}
-
-		private void LateUpdate()
-		{
-			if (selected != null)
-			{
-				placeDetails();
-			}
+			Canvas.ForceUpdateCanvases();
+			detailsPlacement.PositionConfirmation((RectTransform)selected.transform, (RectTransform)slotScroll.transform);
 		}
 
 		private void scrollToSelected()
@@ -461,32 +440,6 @@ namespace ClubPenguin.UI
 			Vector2 position = slotScroll.content.anchoredPosition;
 			position.y = Mathf.Clamp(position.y, lowest, highest);
 			slotScroll.content.anchoredPosition = position;
-		}
-
-		private void placeDetails()
-		{
-			RectTransform slot = (RectTransform)selected.transform;
-			Vector2 slotCenter = detailsArea.InverseTransformPoint(slot.TransformPoint(slot.rect.center));
-			Rect area = detailsArea.rect;
-			Vector2 size = details.rect.size;
-			float scale = Mathf.Clamp((area.width - DETAILS_SIDE_MARGIN * 2f) / size.x, 0.25f, 1f);
-			details.localScale = new Vector3(scale, scale, 1f);
-			float slotOffset = slot.rect.height * 0.5f + DETAILS_SLOT_GAP * scale;
-			Vector2 halfSize = size * 0.5f * scale;
-			float lowest = area.yMin + DETAILS_BOTTOM_MARGIN + halfSize.y;
-			float highest = area.yMax - DETAILS_TOP_MARGIN - halfSize.y;
-			float x = Mathf.Clamp(slotCenter.x, area.xMin + DETAILS_SIDE_MARGIN + halfSize.x, area.xMax - DETAILS_SIDE_MARGIN - halfSize.x);
-			float y = slotCenter.y - slotOffset - halfSize.y;
-			bool isBelow = y >= lowest;
-			if (!isBelow)
-			{
-				y = slotCenter.y + slotOffset + halfSize.y;
-			}
-			details.anchoredPosition = new Vector2(x, Mathf.Clamp(y, lowest, highest)) - area.center;
-			RectTransform arrow = (isBelow ? topArrow : bottomArrow);
-			topArrow.gameObject.SetActive(isBelow);
-			bottomArrow.gameObject.SetActive(!isBelow);
-			arrow.anchoredPosition = new Vector2((slotCenter.x - x) / scale, arrow.anchoredPosition.y);
 		}
 
 		private string getStatus(OwnedPuffle owned, bool canAfford)
