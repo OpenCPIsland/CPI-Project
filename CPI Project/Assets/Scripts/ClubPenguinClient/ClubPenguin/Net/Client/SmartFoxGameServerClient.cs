@@ -420,6 +420,17 @@ namespace ClubPenguin.Net.Client
 			});
 		}
 
+		public void SetPuffleOutfit(string outfitId)
+		{
+			updateUserVars(new Dictionary<SocketUserVars, object>
+			{
+				{
+					SocketUserVars.PUFFLE_OUTFIT,
+					outfitId
+				}
+			});
+		}
+
 		public void SetProfile(SignedResponse<Profile> profile)
 		{
 			sendVariableCommand("player.colour", mt.JsonService.Serialize(profile));

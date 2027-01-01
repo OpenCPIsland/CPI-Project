@@ -60,6 +60,7 @@ namespace ClubPenguin
 			{
 				avatarDetailsData.PlayerPuffleChanged -= onPlayerPuffleChanged;
 				avatarDetailsData.PlayerPuffleNameChanged -= onPlayerPuffleNameChanged;
+				avatarDetailsData.PlayerPuffleOutfitChanged -= onPlayerPuffleOutfitChanged;
 				avatarDetailsData = null;
 			}
 		}
@@ -79,6 +80,7 @@ namespace ClubPenguin
 			avatarDetailsData = component;
 			avatarDetailsData.PlayerPuffleChanged += onPlayerPuffleChanged;
 			avatarDetailsData.PlayerPuffleNameChanged += onPlayerPuffleNameChanged;
+			avatarDetailsData.PlayerPuffleOutfitChanged += onPlayerPuffleOutfitChanged;
 			onPlayerPuffleChanged(avatarDetailsData.PuffleId);
 		}
 
@@ -92,6 +94,15 @@ namespace ClubPenguin
 				SceneManager.MoveGameObjectToScene(pet.gameObject, gameObject.scene);
 				pet.Follow(gameObject, handle == dataEntityCollection.LocalPlayerHandle);
 				pet.SetName(avatarDetailsData.PuffleName, handle);
+				pet.SetOutfit(avatarDetailsData.PuffleOutfit);
+			}
+		}
+
+		private void onPlayerPuffleOutfitChanged(string puffleOutfit)
+		{
+			if (pet != null)
+			{
+				pet.SetOutfit(puffleOutfit);
 			}
 		}
 

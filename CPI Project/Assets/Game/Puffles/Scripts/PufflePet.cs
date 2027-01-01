@@ -440,6 +440,26 @@ namespace ClubPenguin.Puffles
 
 		private DataEntityHandle ownerHandle;
 
+		private GameObject outfit;
+
+		private string outfitId;
+
+		private readonly List<Renderer> outfitHiddenRenderers = new List<Renderer>();
+
+		private readonly List<KeyValuePair<Renderer, Material[]>> outfitReplacedMaterials = new List<KeyValuePair<Renderer, Material[]>>();
+
+		private RenderTexture outfitBodyTexture;
+
+		private Material outfitBodyMaterial;
+
+		private RenderTexture outfitItemTexture;
+
+		private Material outfitItemMaterial;
+
+		private readonly List<Mesh> outfitMeshes = new List<Mesh>();
+
+		private static readonly int puffleCullProperty = Shader.PropertyToID("_PuffleCull");
+
 		public static List<PufflePet> NamedPets
 		{
 			get
@@ -519,6 +539,251 @@ namespace ClubPenguin.Puffles
 			placeBehindPlayer();
 		}
 
+		public string OutfitId
+		{
+			get
+			{
+				return outfitId;
+			}
+		}
+
+		public void SetOutfit(string id)
+		{
+			string normalizedId = string.IsNullOrEmpty(id) ? null : id;
+			if (normalizedId == outfitId)
+			{
+				return;
+			}
+			removeOutfit();
+			outfitId = normalizedId;
+			if (outfitId == null || animator == null)
+			{
+				return;
+			}
+			PuffleOutfitCatalog catalog = PuffleOutfitCatalog.Instance;
+			GameObject prefab = PuffleOutfitCatalog.LoadPrefab(outfitId);
+			if (prefab == null)
+			{
+				return;
+			}
+			Transform model = animator.transform;
+			Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
+			Transform[] modelTransforms = model.GetComponentsInChildren<Transform>(true);
+			for (int i = 0; i < modelTransforms.Length; i++)
+			{
+				if (!bones.ContainsKey(modelTransforms[i].name))
+				{
+					bones.Add(modelTransforms[i].name, modelTransforms[i]);
+				}
+			}
+			SkinnedMeshRenderer[] modelRenderers = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+			SkinnedMeshRenderer template = modelRenderers.Length > 0 ? modelRenderers[0] : null;
+			Material skinMaterial = template != null ? template.sharedMaterial : null;
+			PuffleOutfitDefinition definition = catalog != null ? catalog.Find(outfitId) : null;
+			if (definition != null && definition.BodyOverlay != null && skinMaterial != null && catalog.BodyOverlayMaterial != null)
+			{
+				Material overlaid = createOverlaidMaterial(skinMaterial, definition.BodyOverlay, catalog.BodyOverlayMaterial, "PuffleOutfitBody", out outfitBodyTexture);
+				outfitBodyMaterial = overlaid;
+				if (overlaid != null)
+				{
+					for (int i = 0; i < modelRenderers.Length; i++)
+					{
+						Material[] current = modelRenderers[i].sharedMaterials;
+						Material[] replaced = (Material[])current.Clone();
+						bool changed = false;
+						for (int j = 0; j < replaced.Length; j++)
+						{
+							if (replaced[j] == skinMaterial)
+							{
+								replaced[j] = overlaid;
+								changed = true;
+							}
+						}
+						if (changed)
+						{
+							outfitReplacedMaterials.Add(new KeyValuePair<Renderer, Material[]>(modelRenderers[i], current));
+							modelRenderers[i].sharedMaterials = replaced;
+						}
+					}
+					skinMaterial = overlaid;
+				}
+			}
+			outfit = Instantiate(prefab, model, false);
+			bool replacesHair = definition != null && definition.HideHair;
+			List<SkinnedMeshRenderer> hairRenderers = new List<SkinnedMeshRenderer>();
+			if (catalog != null && !string.IsNullOrEmpty(catalog.HairRendererName))
+			{
+				for (int i = 0; i < modelRenderers.Length; i++)
+				{
+					if (modelRenderers[i].name == catalog.HairRendererName)
+					{
+						hairRenderers.Add(modelRenderers[i]);
+					}
+				}
+			}
+			SkinnedMeshRenderer[] renderers = outfit.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+			for (int i = 0; i < renderers.Length; i++)
+			{
+				SkinnedMeshRenderer outfitRenderer = renderers[i];
+				Transform[] sourceBones = outfitRenderer.bones;
+				Transform[] mappedBones = new Transform[sourceBones.Length];
+				for (int j = 0; j < sourceBones.Length; j++)
+				{
+					Transform bone;
+					mappedBones[j] = (sourceBones[j] != null && bones.TryGetValue(sourceBones[j].name, out bone)) ? bone : sourceBones[j];
+				}
+				outfitRenderer.bones = mappedBones;
+				Transform rootBone;
+				if (outfitRenderer.rootBone != null && bones.TryGetValue(outfitRenderer.rootBone.name, out rootBone))
+				{
+					outfitRenderer.rootBone = rootBone;
+				}
+				Material[] materials = outfitRenderer.sharedMaterials;
+				Material hairMaterial = catalog != null ? catalog.HairMaterial : null;
+				Material itemMaterial = null;
+				List<int> hairSubmeshes = new List<int>();
+				for (int j = 0; j < materials.Length; j++)
+				{
+					if (hairMaterial != null && materials[j] == hairMaterial)
+					{
+						hairSubmeshes.Add(j);
+					}
+					else if (itemMaterial == null)
+					{
+						itemMaterial = materials[j];
+					}
+				}
+				if (outfitItemMaterial == null && itemMaterial != null && itemMaterial.mainTexture != null && skinMaterial != null && catalog != null && catalog.BodyOverlayMaterial != null)
+				{
+					outfitItemMaterial = createOverlaidMaterial(skinMaterial, itemMaterial.mainTexture, catalog.BodyOverlayMaterial, "PuffleOutfitItem", out outfitItemTexture);
+					if (outfitItemMaterial != null && itemMaterial.HasProperty(puffleCullProperty) && outfitItemMaterial.HasProperty(puffleCullProperty))
+					{
+						outfitItemMaterial.SetFloat(puffleCullProperty, itemMaterial.GetFloat(puffleCullProperty));
+					}
+				}
+				for (int j = 0; j < materials.Length; j++)
+				{
+					if (hairSubmeshes.Contains(j))
+					{
+						materials[j] = hairRenderers.Count > 0 ? skinMaterial : outfitItemMaterial;
+					}
+					else if (outfitItemMaterial != null)
+					{
+						materials[j] = outfitItemMaterial;
+					}
+				}
+				outfitRenderer.sharedMaterials = materials;
+				if (hairSubmeshes.Count > 0 && hairRenderers.Count == 0 && outfitRenderer.sharedMesh != null)
+				{
+					Mesh trimmed = Instantiate(outfitRenderer.sharedMesh);
+					for (int j = 0; j < hairSubmeshes.Count; j++)
+					{
+						if (hairSubmeshes[j] < trimmed.subMeshCount)
+						{
+							trimmed.SetTriangles(new int[0], hairSubmeshes[j]);
+						}
+					}
+					outfitMeshes.Add(trimmed);
+					outfitRenderer.sharedMesh = trimmed;
+				}
+				if (template != null)
+				{
+					outfitRenderer.shadowCastingMode = template.shadowCastingMode;
+					outfitRenderer.receiveShadows = template.receiveShadows;
+					outfitRenderer.updateWhenOffscreen = template.updateWhenOffscreen;
+				}
+			}
+			Transform[] outfitTransforms = outfit.GetComponentsInChildren<Transform>(true);
+			for (int i = 0; i < outfitTransforms.Length; i++)
+			{
+				outfitTransforms[i].gameObject.layer = model.gameObject.layer;
+			}
+			if (replacesHair)
+			{
+				for (int i = 0; i < hairRenderers.Count; i++)
+				{
+					if (hairRenderers[i].enabled)
+					{
+						hairRenderers[i].enabled = false;
+						outfitHiddenRenderers.Add(hairRenderers[i]);
+					}
+				}
+			}
+		}
+
+		private Material createOverlaidMaterial(Material skinMaterial, Texture overlay, Material blendMaterial, string textureName, out RenderTexture texture)
+		{
+			texture = null;
+			Texture skin = skinMaterial.mainTexture;
+			if (skin == null)
+			{
+				return null;
+			}
+			texture = new RenderTexture(skin.width, skin.height, 0, RenderTextureFormat.ARGB32);
+			texture.name = textureName;
+			Graphics.Blit(skin, texture);
+			Graphics.Blit(overlay, texture, blendMaterial);
+			Material material = new Material(skinMaterial);
+			material.mainTexture = texture;
+			return material;
+		}
+
+		private void removeOutfit()
+		{
+			if (outfit != null)
+			{
+				Destroy(outfit);
+				outfit = null;
+			}
+			for (int i = 0; i < outfitHiddenRenderers.Count; i++)
+			{
+				if (outfitHiddenRenderers[i] != null)
+				{
+					outfitHiddenRenderers[i].enabled = true;
+				}
+			}
+			outfitHiddenRenderers.Clear();
+			for (int i = 0; i < outfitReplacedMaterials.Count; i++)
+			{
+				if (outfitReplacedMaterials[i].Key != null)
+				{
+					outfitReplacedMaterials[i].Key.sharedMaterials = outfitReplacedMaterials[i].Value;
+				}
+			}
+			outfitReplacedMaterials.Clear();
+			if (outfitBodyMaterial != null)
+			{
+				Destroy(outfitBodyMaterial);
+				outfitBodyMaterial = null;
+			}
+			if (outfitBodyTexture != null)
+			{
+				outfitBodyTexture.Release();
+				Destroy(outfitBodyTexture);
+				outfitBodyTexture = null;
+			}
+			if (outfitItemMaterial != null)
+			{
+				Destroy(outfitItemMaterial);
+				outfitItemMaterial = null;
+			}
+			if (outfitItemTexture != null)
+			{
+				outfitItemTexture.Release();
+				Destroy(outfitItemTexture);
+				outfitItemTexture = null;
+			}
+			for (int i = 0; i < outfitMeshes.Count; i++)
+			{
+				if (outfitMeshes[i] != null)
+				{
+					Destroy(outfitMeshes[i]);
+				}
+			}
+			outfitMeshes.Clear();
+			outfitId = null;
+		}
+
 		public Vector3 PreviewOffset
 		{
 			get
@@ -556,6 +821,7 @@ namespace ClubPenguin.Puffles
 				eventChannel = null;
 			}
 			removeBerry();
+			removeOutfit();
 		}
 
 		private IEnumerator Start()

@@ -424,7 +424,7 @@ namespace ClubPenguin.UI
 			OwnedPuffle owned = selected.Owned;
 			bool canAfford = coins >= selected.Puffle.Cost;
 			string typeName = localizer.GetTokenTranslation(selected.Puffle.NameToken);
-			preview.Show(selected.Puffle);
+			preview.Show(selected.Puffle, (owned != null) ? owned.outfit : null);
 			nameText.text = ((owned != null) ? owned.name : typeName);
 			typeText.text = ((owned != null) ? typeName : string.Empty);
 			for (int i = 0; i < priceTexts.Length; i++)

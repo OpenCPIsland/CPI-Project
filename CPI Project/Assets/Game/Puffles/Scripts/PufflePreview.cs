@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,6 +11,14 @@ namespace ClubPenguin.Puffles
 		private const string PREVIEW_LAYER = "IconRender";
 
 		private static readonly Vector3 STAGE_POSITION = new Vector3(0f, -500f, 0f);
+
+		private const float STAGE_SPACING = 20f;
+
+		private static readonly HashSet<int> usedStageIndices = new HashSet<int>();
+
+		private static Light sharedLight;
+
+		private static int sharedLightUsers;
 
 		[SerializeField]
 		private RawImage image;
@@ -37,23 +46,47 @@ namespace ClubPenguin.Puffles
 
 		private PuffleDefinition puffle;
 
+		private string outfitId;
+
 		private GameObject stage;
 
 		private GameObject pet;
 
 		private RenderTexture renderTexture;
 
+		private int stageIndex = -1;
+
 		private float yaw;
 
 		public void Show(PuffleDefinition puffle)
 		{
+			Show(puffle, null);
+		}
+
+		public void Show(PuffleDefinition puffle, string outfitId)
+		{
+			string normalizedOutfit = string.IsNullOrEmpty(outfitId) ? null : outfitId;
 			if (this.puffle != puffle)
 			{
 				this.puffle = puffle;
+				this.outfitId = normalizedOutfit;
 				yaw = 0f;
 				if (stage != null)
 				{
 					showPet();
+				}
+			}
+			else if (this.outfitId != normalizedOutfit)
+			{
+				this.outfitId = normalizedOutfit;
+				if (pet != null)
+				{
+					PufflePet instance = pet.GetComponent<PufflePet>();
+					if (instance != null)
+					{
+						instance.SetOutfit(this.outfitId);
+						applyPreviewLayer();
+					}
 				}
 			}
 		}
@@ -96,6 +129,15 @@ namespace ClubPenguin.Puffles
 			renderTexture.Release();
 			Destroy(renderTexture);
 			renderTexture = null;
+			usedStageIndices.Remove(stageIndex);
+			stageIndex = -1;
+			sharedLightUsers--;
+			if (sharedLightUsers <= 0 && sharedLight != null)
+			{
+				Destroy(sharedLight.gameObject);
+				sharedLight = null;
+				sharedLightUsers = 0;
+			}
 		}
 
 		private void createStage()
@@ -104,7 +146,13 @@ namespace ClubPenguin.Puffles
 			renderTexture = new RenderTexture(textureSize, textureSize, 24, RenderTextureFormat.ARGB32);
 			renderTexture.antiAliasing = 4;
 			stage = new GameObject("PufflePreviewStage");
-			stage.transform.position = STAGE_POSITION;
+			stageIndex = 0;
+			while (usedStageIndices.Contains(stageIndex))
+			{
+				stageIndex++;
+			}
+			usedStageIndices.Add(stageIndex);
+			stage.transform.position = STAGE_POSITION + Vector3.right * (STAGE_SPACING * stageIndex);
 			Camera previewCamera = createStageObject("Camera", layer).AddComponent<Camera>();
 			previewCamera.transform.localRotation = Quaternion.Euler(cameraRotation);
 			previewCamera.clearFlags = CameraClearFlags.SolidColor;
@@ -115,11 +163,18 @@ namespace ClubPenguin.Puffles
 			previewCamera.farClipPlane = 10f;
 			previewCamera.fieldOfView = fieldOfView;
 			previewCamera.targetTexture = renderTexture;
-			Light previewLight = createStageObject("Light", layer).AddComponent<Light>();
-			previewLight.type = LightType.Directional;
-			previewLight.cullingMask = 1 << layer;
-			previewLight.shadows = LightShadows.None;
-			previewLight.transform.localRotation = Quaternion.Euler(lightRotation);
+			if (sharedLight == null)
+			{
+				GameObject lightObject = new GameObject("PufflePreviewLight");
+				lightObject.layer = layer;
+				sharedLight = lightObject.AddComponent<Light>();
+				sharedLight.type = LightType.Directional;
+				sharedLight.cullingMask = 1 << layer;
+				sharedLight.shadows = LightShadows.None;
+				lightObject.transform.rotation = Quaternion.Euler(lightRotation);
+				sharedLightUsers = 0;
+			}
+			sharedLightUsers++;
 		}
 
 		private GameObject createStageObject(string objectName, int layer)
@@ -146,7 +201,14 @@ namespace ClubPenguin.Puffles
 			instance.transform.localPosition = modelPosition + instance.PreviewOffset;
 			instance.transform.localRotation = getPetRotation();
 			instance.ShowPreview();
+			instance.SetOutfit(outfitId);
 			pet = instance.gameObject;
+			applyPreviewLayer();
+			image.texture = renderTexture;
+		}
+
+		private void applyPreviewLayer()
+		{
 			int layer = LayerMask.NameToLayer(PREVIEW_LAYER);
 			Renderer[] renderers = pet.GetComponentsInChildren<Renderer>(true);
 			for (int i = 0; i < renderers.Length; i++)
@@ -158,7 +220,6 @@ namespace ClubPenguin.Puffles
 					skinnedRenderer.updateWhenOffscreen = true;
 				}
 			}
-			image.texture = renderTexture;
 		}
 
 		private Quaternion getPetRotation()

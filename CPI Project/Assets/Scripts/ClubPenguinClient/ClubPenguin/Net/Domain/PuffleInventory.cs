@@ -7,5 +7,7 @@ namespace ClubPenguin.Net.Domain
 		public List<OwnedPuffle> puffles;
 
 		public string equippedId;
+
+		public string equippedOutfit;
 	}
 }

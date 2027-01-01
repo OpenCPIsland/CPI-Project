@@ -48,11 +48,14 @@ namespace ClubPenguin.Net
 
 			public readonly string PuffleName;
 
-			public PlayerPuffleChanged(long sessionId, string puffleId, string puffleName)
+			public readonly string PuffleOutfit;
+
+			public PlayerPuffleChanged(long sessionId, string puffleId, string puffleName, string puffleOutfit)
 			{
 				SessionId = sessionId;
 				PuffleId = puffleId;
 				PuffleName = puffleName;
+				PuffleOutfit = puffleOutfit;
 			}
 		}
 

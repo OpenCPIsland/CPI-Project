@@ -126,5 +126,11 @@ namespace ClubPenguin.Net.Client
 			EquipPuffleOperation operation = new EquipPuffleOperation(id);
 			return new APICall<EquipPuffleOperation>(clubPenguinClient, operation);
 		}
+
+		public APICall<EquipPuffleOutfitOperation> EquipPuffleOutfit(string outfit)
+		{
+			EquipPuffleOutfitOperation operation = new EquipPuffleOutfitOperation(outfit);
+			return new APICall<EquipPuffleOutfitOperation>(clubPenguinClient, operation);
+		}
 	}
 }

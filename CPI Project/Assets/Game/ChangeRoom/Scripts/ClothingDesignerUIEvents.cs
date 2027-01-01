@@ -87,6 +87,16 @@ namespace ClubPenguin.ClothingDesigner
 		{
 		}
 
+		[StructLayout(LayoutKind.Sequential, Size = 1)]
+		public struct ShowSavedOutfits
+		{
+		}
+
+		[StructLayout(LayoutKind.Sequential, Size = 1)]
+		public struct ShowPuffleOutfits
+		{
+		}
+
 		public struct CategoryChange
 		{
 			public readonly string Category;

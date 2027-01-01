@@ -15,6 +15,8 @@ namespace ClubPenguin
 
 		private TutorialManager tutorialManager;
 
+		private AvatarDetailsData localAvatarData;
+
 		public LocalPlayerDataMediator(CPDataEntityCollection dataEntityCollection, TutorialManager tutorialManager)
 		{
 			this.dataEntityCollection = dataEntityCollection;
@@ -133,6 +135,28 @@ namespace ClubPenguin
 			onPlayerColorChanged(avatarData.BodyColor);
 			avatarData.PlayerOutfitChanged += onPlayerOutfitChanged;
 			avatarData.PlayerColorChanged += onPlayerColorChanged;
+			localAvatarData = avatarData;
+			avatarData.PlayerPuffleChanged += onPlayerPuffleChanged;
+			avatarData.PlayerPuffleOutfitChanged += onPlayerPuffleOutfitChanged;
+		}
+
+		private void onPlayerPuffleChanged(string puffleId)
+		{
+			savePuffle(puffleId, localAvatarData.PuffleOutfit);
+		}
+
+		private void onPlayerPuffleOutfitChanged(string puffleOutfit)
+		{
+			savePuffle(localAvatarData.PuffleId, puffleOutfit);
+		}
+
+		private void savePuffle(string puffleId, string puffleOutfit)
+		{
+			RememberMeData component;
+			if (dataEntityCollection.TryGetComponent(dataEntityCollection.LocalPlayerHandle, out component))
+			{
+				component.PuffleChanged(puffleId, puffleOutfit);
+			}
 		}
 
 		private void onPlayerOutfitChanged(DCustomEquipment[] outfit)

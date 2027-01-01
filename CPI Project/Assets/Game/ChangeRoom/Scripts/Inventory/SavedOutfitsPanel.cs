@@ -157,6 +157,7 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 			inventoryEventChannel.AddListener<ClothingDesignerUIEvents.ShowEquippedItems>(onShowEquippedItems);
 			inventoryEventChannel.AddListener<ClothingDesignerUIEvents.ShowHiddenItems>(onShowHiddenItems);
 			inventoryEventChannel.AddListener<ClothingDesignerUIEvents.CategoryChange>(onCategoryChange);
+			inventoryEventChannel.AddListener<ClothingDesignerUIEvents.ShowPuffleOutfits>(onShowPuffleOutfits);
 			inventoryEventChannel.AddListener<InventoryModelEvents.DisplayedInventoryUpdated>(onDisplayedInventoryUpdated);
 			inventoryEventChannel.AddListener<InventoryModelEvents.CurrentAvatarEquipmentChanged>(onCurrentAvatarEquipmentChanged);
 			dispatcher.AddListener<SavedOutfitServiceEvents.SavedOutfitsLoaded>(onSavedOutfitsLoaded);
@@ -188,6 +189,7 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 				return;
 			}
 			isShowing = true;
+			InventoryContext.EventBus.DispatchEvent(default(ClothingDesignerUIEvents.ShowSavedOutfits));
 			if (equipmentList != null)
 			{
 				equipmentList.SetActive(false);
@@ -254,6 +256,12 @@ namespace ClubPenguin.ClothingDesigner.Inventory
 		}
 
 		private bool onCategoryChange(ClothingDesignerUIEvents.CategoryChange evt)
+		{
+			hide();
+			return false;
+		}
+
+		private bool onShowPuffleOutfits(ClothingDesignerUIEvents.ShowPuffleOutfits evt)
 		{
 			hide();
 			return false;

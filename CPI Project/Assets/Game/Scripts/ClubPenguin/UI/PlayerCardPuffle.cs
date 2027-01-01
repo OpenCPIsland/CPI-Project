@@ -54,6 +54,7 @@ namespace ClubPenguin.UI
 			if (Service.Get<CPDataEntityCollection>().TryGetComponent(handle, out avatarDetails))
 			{
 				avatarDetails.PlayerPuffleChanged += onPuffleChanged;
+				avatarDetails.PlayerPuffleOutfitChanged += onPuffleOutfitChanged;
 			}
 			showPuffle((avatarDetails != null) ? avatarDetails.PuffleId : null);
 		}
@@ -63,6 +64,7 @@ namespace ClubPenguin.UI
 			if (avatarDetails != null)
 			{
 				avatarDetails.PlayerPuffleChanged -= onPuffleChanged;
+				avatarDetails.PlayerPuffleOutfitChanged -= onPuffleOutfitChanged;
 				avatarDetails = null;
 			}
 		}
@@ -78,6 +80,11 @@ namespace ClubPenguin.UI
 			showPuffle(puffleId);
 		}
 
+		private void onPuffleOutfitChanged(string puffleOutfit)
+		{
+			showPuffle((avatarDetails != null) ? avatarDetails.PuffleId : null);
+		}
+
 		private void onModelRotated(float degrees)
 		{
 			preview.Rotate(degrees);
@@ -85,7 +92,7 @@ namespace ClubPenguin.UI
 
 		private void showPuffle(string puffleId)
 		{
-			preview.Show(isAvatarShown ? PuffleCatalog.Instance.Find(puffleId) : null);
+			preview.Show(isAvatarShown ? PuffleCatalog.Instance.Find(puffleId) : null, (avatarDetails != null) ? avatarDetails.PuffleOutfit : null);
 		}
 	}
 }

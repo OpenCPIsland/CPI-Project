@@ -103,6 +103,16 @@ namespace ClubPenguin
 			}
 		}
 
+		public void PuffleChanged(string puffleId, string puffleOutfit)
+		{
+			if (isForCurrentData() && (AccountData.PuffleId != puffleId || AccountData.PuffleOutfit != puffleOutfit))
+			{
+				AccountData.PuffleId = puffleId;
+				AccountData.PuffleOutfit = puffleOutfit;
+				accountDataUpdated();
+			}
+		}
+
 		private bool isForCurrentData()
 		{
 			string a = string.Empty;

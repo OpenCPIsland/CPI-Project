@@ -31,6 +31,8 @@ namespace ClubPenguin.Net.Client.Smartfox
 		[SocketUserVar("tempheadstatus", VariableType.INT)]
 		TEMPORARY_HEAD_STATUS,
 		[SocketUserVar("pufflename", VariableType.STRING)]
-		PUFFLE_NAME
+		PUFFLE_NAME,
+		[SocketUserVar("puffleoutfit", VariableType.STRING)]
+		PUFFLE_OUTFIT
 	}
 }

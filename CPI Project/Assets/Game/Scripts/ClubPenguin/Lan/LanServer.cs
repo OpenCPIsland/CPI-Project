@@ -52,6 +52,8 @@ namespace ClubPenguin.Net.Lan
 
 		private const int MaxPuffleNameLength = 32;
 
+		private const int MaxPuffleOutfitLength = 32;
+
 		public readonly LanLoop Loop = new LanLoop();
 
 		public readonly LanServices Services;
@@ -796,6 +798,10 @@ namespace ClubPenguin.Net.Lan
 			{
 				vl.AddArray(StringVar("pufflename", player.PuffleName));
 			}
+			if (player.PuffleOutfit != null)
+			{
+				vl.AddArray(StringVar("puffleoutfit", player.PuffleOutfit));
+			}
 			if (!forOwner)
 			{
 				vl.AddArray(IntVar("colour", player.Colour.GetValueOrDefault()));
@@ -950,6 +956,10 @@ namespace ClubPenguin.Net.Lan
 				SfsVar.String
 			},
 			{
+				"puffleoutfit",
+				SfsVar.String
+			},
+			{
 				"colour",
 				SfsVar.String
 			},
@@ -989,6 +999,11 @@ namespace ClubPenguin.Net.Lan
 			return text.Length > 0 && text.Length <= MaxPuffleIdLength && text.All((char c) => (c >= 'a' && c <= 'z') || c == '_');
 		}
 
+		private static bool IsPuffleOutfit(string text)
+		{
+			return text.Length > 0 && text.Length <= MaxPuffleOutfitLength && text.All((char c) => (c >= 'a' && c <= 'z') || c == '_');
+		}
+
 		private static bool IsClientVariable(SfsValue v)
 		{
 			SfsArray a = v.AsArray;
@@ -1022,6 +1037,10 @@ namespace ClubPenguin.Net.Lan
 				return false;
 			}
 			if (name == "pufflename" && kind == SfsVar.String && !IsPuffleName((string)value.Value))
+			{
+				return false;
+			}
+			if (name == "puffleoutfit" && kind == SfsVar.String && !IsPuffleOutfit((string)value.Value))
 			{
 				return false;
 			}
@@ -1072,6 +1091,11 @@ namespace ClubPenguin.Net.Lan
 			if (name == "pufflename")
 			{
 				player.PuffleName = a[2].Type == SfsType.UtfString ? (string)a[2].Value : null;
+				return v;
+			}
+			if (name == "puffleoutfit")
+			{
+				player.PuffleOutfit = a[2].Type == SfsType.UtfString ? (string)a[2].Value : null;
 				return v;
 			}
 			if (a[2].Type != SfsType.UtfString)

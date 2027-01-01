@@ -1,5 +1,6 @@
 using ClubPenguin.Core;
 using ClubPenguin.Input;
+using ClubPenguin.Puffles;
 using ClubPenguin.UI;
 using Disney.Kelowna.Common.SEDFSM;
 using Disney.Mix.SDK;
@@ -31,6 +32,8 @@ namespace ClubPenguin
 
 		public GameObject BannedOverlay;
 
+		public PufflePreview PufflePreview;
+
 		public OnOffGameObjectSelector SoftLoginSelector;
 
 		[Header("FSM Events")]
@@ -42,6 +45,8 @@ namespace ClubPenguin
 		private RememberMeData rememberedData;
 
 		private bool setPasswordValid;
+
+		private AvatarRenderTextureComponent avatarRenderer;
 
 		public void OnValidate()
 		{
@@ -60,6 +65,11 @@ namespace ClubPenguin
 			RemoveButton.onClick.RemoveListener(onRemoveClicked);
 			PlayButton.GetComponent<ButtonClickListener>().OnClick.RemoveListener(onPlayClicked);
 			RememberPassword.onValueChanged.RemoveListener(onRememberPasswordToggled);
+			if (avatarRenderer != null)
+			{
+				avatarRenderer.OnAvatarImageSet -= onAvatarImageSet;
+				avatarRenderer = null;
+			}
 		}
 
 		public override void Start()
@@ -89,8 +99,17 @@ namespace ClubPenguin
 				setPasswordValid = true;
 			}
 			AvatarRenderTextureComponent componentInChildren = GetComponentInChildren<AvatarRenderTextureComponent>();
+			if (PufflePreview != null)
+			{
+				PufflePreview.Show(null);
+			}
 			if (componentInChildren != null)
 			{
+				if (PufflePreview != null)
+				{
+					avatarRenderer = componentInChildren;
+					avatarRenderer.OnAvatarImageSet += onAvatarImageSet;
+				}
 				componentInChildren.RenderAvatar(rememberedData.AccountData.Outfit, rememberedData.AccountData.BodyColor);
 			}
 			if (DisplayName != null)
@@ -132,6 +151,14 @@ namespace ClubPenguin
 			}
 			updateBannedState(isBanned);
 			base.Start();
+		}
+
+		private void onAvatarImageSet()
+		{
+			if (PufflePreview != null && rememberedData != null && rememberedData.AccountData != null)
+			{
+				PufflePreview.Show(PuffleCatalog.Instance.Find(rememberedData.AccountData.PuffleId), rememberedData.AccountData.PuffleOutfit);
+			}
 		}
 
 		private void Update()

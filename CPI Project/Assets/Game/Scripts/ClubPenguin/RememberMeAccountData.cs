@@ -47,6 +47,10 @@ namespace ClubPenguin
 
 		public DCustomEquipment[] Outfit = new DCustomEquipment[0];
 
+		public string PuffleId;
+
+		public string PuffleOutfit;
+
 		public BannedInfo? Banned;
 
 		[JsonIgnore(JsonIgnoreWhen.Serializing | JsonIgnoreWhen.Deserializing)]
@@ -84,6 +88,8 @@ namespace ClubPenguin
 			IsMember = false;
 			BodyColor = AvatarService.DefaultBodyColor;
 			Outfit = new DCustomEquipment[0];
+			PuffleId = null;
+			PuffleOutfit = null;
 			Banned = null;
 		}
 	}

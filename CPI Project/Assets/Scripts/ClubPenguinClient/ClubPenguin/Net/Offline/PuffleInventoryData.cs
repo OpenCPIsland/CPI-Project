@@ -34,10 +34,12 @@ namespace ClubPenguin.Net.Offline
 
 		public PuffleInventory ToInventory()
 		{
+			OwnedPuffle equipped = Find(EquippedId);
 			return new PuffleInventory
 			{
 				puffles = Puffles,
-				equippedId = EquippedId
+				equippedId = EquippedId,
+				equippedOutfit = (equipped != null) ? equipped.outfit : null
 			};
 		}
 	}

@@ -204,6 +204,11 @@ namespace ClubPenguin.Net.Client
 			active.SetPuffleName(puffleName);
 		}
 
+		public void SetPuffleOutfit(string outfitId)
+		{
+			active.SetPuffleOutfit(outfitId);
+		}
+
 		public void SetProfile(SignedResponse<Profile> profile)
 		{
 			active.SetProfile(profile);

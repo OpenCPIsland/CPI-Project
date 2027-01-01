@@ -732,6 +732,10 @@ namespace ClubPenguin.Net.Client
 		{
 		}
 
+		public void SetPuffleOutfit(string outfitId)
+		{
+		}
+
 		public void SetProfile(SignedResponse<ClubPenguin.Net.Domain.Profile> profile)
 		{
 		}

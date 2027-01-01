@@ -19,6 +19,9 @@ namespace ClubPenguin.UI
 		private Image icon;
 
 		[SerializeField]
+		private PufflePreview liveIcon;
+
+		[SerializeField]
 		private TextMeshProUGUI nameText;
 
 		[SerializeField]
@@ -56,6 +59,16 @@ namespace ClubPenguin.UI
 			Owned = owned;
 			this.onSelected = onSelected;
 			icon.sprite = puffle.Icon;
+			icon.enabled = owned == null;
+			if (owned != null)
+			{
+				liveIcon.Show(puffle, owned.outfit);
+				liveIcon.gameObject.SetActive(true);
+			}
+			else
+			{
+				liveIcon.gameObject.SetActive(false);
+			}
 			nameText.text = ((owned != null) ? owned.name : Service.Get<Localizer>().GetTokenTranslation(puffle.NameToken));
 			priceText.text = puffle.Cost.ToString();
 			priceTag.SetActive(owned == null);

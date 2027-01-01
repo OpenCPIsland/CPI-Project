@@ -7,5 +7,7 @@ namespace ClubPenguin.Net.Domain
 		public string puffleId;
 
 		public string name;
+
+		public string outfit;
 	}
 }

@@ -16,6 +16,7 @@ namespace ClubPenguin
 					component = dataEntityCollection.AddComponent<AvatarDetailsData>(dataEntityHandle);
 				}
 				component.PuffleName = evt.PuffleName;
+				component.PuffleOutfit = evt.PuffleOutfit;
 				component.PuffleId = evt.PuffleId;
 			}
 			return false;
