@@ -467,9 +467,12 @@ namespace ClubPenguin.UI
 		{
 			RectTransform slot = (RectTransform)selected.transform;
 			Vector2 slotCenter = detailsArea.InverseTransformPoint(slot.TransformPoint(slot.rect.center));
-			float slotOffset = slot.rect.height * 0.5f + DETAILS_SLOT_GAP;
 			Rect area = detailsArea.rect;
-			Vector2 halfSize = details.rect.size * 0.5f;
+			Vector2 size = details.rect.size;
+			float scale = Mathf.Clamp((area.width - DETAILS_SIDE_MARGIN * 2f) / size.x, 0.25f, 1f);
+			details.localScale = new Vector3(scale, scale, 1f);
+			float slotOffset = slot.rect.height * 0.5f + DETAILS_SLOT_GAP * scale;
+			Vector2 halfSize = size * 0.5f * scale;
 			float lowest = area.yMin + DETAILS_BOTTOM_MARGIN + halfSize.y;
 			float highest = area.yMax - DETAILS_TOP_MARGIN - halfSize.y;
 			float x = Mathf.Clamp(slotCenter.x, area.xMin + DETAILS_SIDE_MARGIN + halfSize.x, area.xMax - DETAILS_SIDE_MARGIN - halfSize.x);
@@ -483,7 +486,7 @@ namespace ClubPenguin.UI
 			RectTransform arrow = (isBelow ? topArrow : bottomArrow);
 			topArrow.gameObject.SetActive(isBelow);
 			bottomArrow.gameObject.SetActive(!isBelow);
-			arrow.anchoredPosition = new Vector2(slotCenter.x - x, arrow.anchoredPosition.y);
+			arrow.anchoredPosition = new Vector2((slotCenter.x - x) / scale, arrow.anchoredPosition.y);
 		}
 
 		private string getStatus(OwnedPuffle owned, bool canAfford)
