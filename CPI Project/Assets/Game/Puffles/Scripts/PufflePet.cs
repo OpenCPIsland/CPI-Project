@@ -65,8 +65,6 @@ namespace ClubPenguin.Puffles
 
 		private static readonly int toEatState = Animator.StringToHash("Base Layer.ToEat");
 
-		private static readonly int slideState = Animator.StringToHash("Base Layer.Slide");
-
 		private static readonly int zipLineState = Animator.StringToHash("Base Layer.ZipLine");
 
 		private static readonly int sitDownState = Animator.StringToHash("Base Layer.SitDown");
@@ -273,9 +271,6 @@ namespace ClubPenguin.Puffles
 
 		[Header("Poses")]
 		[SerializeField]
-		private AudioClip[] slideSounds = new AudioClip[0];
-
-		[SerializeField]
 		private AudioClip[] zipLineSounds = new AudioClip[0];
 
 		[SerializeField]
@@ -404,7 +399,6 @@ namespace ClubPenguin.Puffles
 		private enum Pose
 		{
 			None,
-			Slide,
 			ZipLine,
 			Sit
 		}
@@ -2035,10 +2029,6 @@ namespace ClubPenguin.Puffles
 			}
 			switch (next)
 			{
-			case Pose.Slide:
-				crossFadeIfPresent(slideState, 0.15f);
-				playSound(slideSounds);
-				break;
 			case Pose.ZipLine:
 				crossFadeIfPresent(zipLineState, 0.15f);
 				playSound(zipLineSounds);
