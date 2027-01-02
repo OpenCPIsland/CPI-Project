@@ -136,6 +136,11 @@ public class HarnessUIPanel : MonoBehaviour
 		ShowMinigame(EMinigameTypes.SMOOTHIE_SMASH_CLASSIC);
 	}
 
+	public void OnIceFishingClassicPressed()
+	{
+		ShowMinigame(EMinigameTypes.ICE_FISHING_CLASSIC);
+	}
+
 	public void OnExitPressed()
 	{
 		Debug.Log("Mini Games - OnExitPressed");
@@ -282,6 +287,11 @@ public class HarnessUIPanel : MonoBehaviour
 	public void OnSmoothieSmashClassicPressed()
 	{
 		ShowMinigame(EMinigameTypes.SMOOTHIE_SMASH_CLASSIC);
+	}
+
+	public void OnIceFishingClassicPressed()
+	{
+		ShowMinigame(EMinigameTypes.ICE_FISHING_CLASSIC);
 	}
 
 	public void OnExitPressed()

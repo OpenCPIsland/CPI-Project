@@ -37,7 +37,8 @@ public static partial class ClassicMinigameDoubleCoins
 		"mg_DanceContest",
 		"mg_CartSurfer",
 		"mg_PuffleLaunch",
-		"mg_SmoothieSmashClassic"
+		"mg_SmoothieSmashClassic",
+		"mg_IceFishingClassic"
 	};
 
 	public static List<string> GetActiveGameIds()
@@ -119,7 +120,7 @@ public static partial class ClassicMinigameDoubleCoins
 
 public class mg_DailyDoubleCoins : MonoBehaviour
 {
-	private const int GAME_COUNT = 19;
+	private const int GAME_COUNT = 20;
 
 	[Header("Double Coins")]
 	[Range(0, GAME_COUNT)]
@@ -148,6 +149,8 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 	public GameObject cartSurferObject;
 	public GameObject puffleLaunchObject;
 	public GameObject smoothieSmashClassicObject;
+
+	public GameObject iceFishingClassicObject;
 
 	private DateTime m_nextUtcDay;
 	private bool m_previousForceAllGames;
@@ -204,6 +207,7 @@ public class mg_DailyDoubleCoins : MonoBehaviour
 		SetGameObjectActive(cartSurferObject, todaysGames.Contains("mg_CartSurfer"));
 		SetGameObjectActive(puffleLaunchObject, todaysGames.Contains("mg_PuffleLaunch"));
 		SetGameObjectActive(smoothieSmashClassicObject, todaysGames.Contains("mg_SmoothieSmashClassic"));
+		SetGameObjectActive(iceFishingClassicObject, todaysGames.Contains("mg_IceFishingClassic"));
 		m_nextUtcDay = utcDate.AddDays(1);
 	}
 

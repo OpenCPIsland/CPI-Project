@@ -66,6 +66,9 @@ namespace MinigameFramework
 			case EMinigameTypes.SMOOTHIE_SMASH_CLASSIC:
 				result = "mg_sc_LoadScene";
 				break;
+			case EMinigameTypes.ICE_FISHING_CLASSIC:
+				result = "mg_ifc_LoadScene";
+				break;
 			default:
 				Logger.LogWarning(_type, "Unhandled EMinigameType trying to get initial scene.");
 				break;
