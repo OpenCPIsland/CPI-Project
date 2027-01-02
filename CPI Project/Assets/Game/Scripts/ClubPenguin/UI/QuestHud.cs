@@ -255,7 +255,10 @@ namespace ClubPenguin.UI
 			{
 				return;
 			}
-			QuestPointerPanel.SetActive(false);
+			if (!animator.GetBool("isMessageOpen"))
+			{
+				QuestPointerPanel.SetActive(false);
+			}
 			if (Service.Get<QuestService>().IsSplashScreenOpen)
 			{
 				showCommunicatorPending = true;
