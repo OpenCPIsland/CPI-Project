@@ -2,6 +2,8 @@ using ClubPenguin.Core;
 using ClubPenguin.Puffles;
 using Disney.Kelowna.Common.DataModel;
 using Disney.MobileNetwork;
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,6 +11,10 @@ namespace ClubPenguin
 {
 	public sealed class PuffleAvatar : MonoBehaviour
 	{
+		[NoAutoStaticsCleanup]
+		private static readonly List<PuffleAvatar> avatars = new List<PuffleAvatar>();
+
+		private static DataEntityHandle roamingOwner = DataEntityHandle.NullHandle;
 		private CPDataEntityCollection dataEntityCollection;
 
 		private DataEntityHandle handle;
@@ -27,12 +33,32 @@ namespace ClubPenguin
 			puffleAvatar.initialize(handle);
 		}
 
+		public static void SetRoamingOwner(DataEntityHandle owner)
+		{
+			if (roamingOwner == owner)
+			{
+				return;
+			}
+			roamingOwner = owner;
+			for (int i = 0; i < avatars.Count; i++)
+			{
+				if (avatars[i].avatarDetailsData != null)
+				{
+					avatars[i].onPlayerPuffleChanged(avatars[i].avatarDetailsData.PuffleId);
+				}
+			}
+		}
+
 		private void initialize(DataEntityHandle playerHandle)
 		{
 			unbind();
 			removePet();
 			dataEntityCollection = Service.Get<CPDataEntityCollection>();
 			handle = playerHandle;
+			if (!avatars.Contains(this))
+			{
+				avatars.Add(this);
+			}
 			AvatarDetailsData component;
 			if (dataEntityCollection.TryGetComponent(handle, out component))
 			{
@@ -46,6 +72,7 @@ namespace ClubPenguin
 
 		private void OnDestroy()
 		{
+			avatars.Remove(this);
 			unbind();
 			removePet();
 		}
@@ -87,6 +114,10 @@ namespace ClubPenguin
 		private void onPlayerPuffleChanged(string puffleId)
 		{
 			removePet();
+			if (!roamingOwner.IsNull && handle == roamingOwner)
+			{
+				return;
+			}
 			PuffleDefinition puffle = PuffleCatalog.Instance.Find(puffleId);
 			if (puffle != null)
 			{

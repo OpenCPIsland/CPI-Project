@@ -131,6 +131,20 @@ namespace ClubPenguin.Net
 			aPICall.Execute();
 		}
 
+		public void FreePuffle(string id)
+		{
+			APICall<FreePuffleOperation> aPICall = clubPenguinClient.PlayerApi.FreePuffle(id);
+			aPICall.OnResponse += delegate(FreePuffleOperation operation, HttpResponse response)
+			{
+				dispatchPuffleInventory(operation.ResponseBody);
+			};
+			aPICall.OnError += delegate
+			{
+				dispatchPuffleRequestFailed();
+			};
+			aPICall.Execute();
+		}
+
 		public void EquipPuffle(string id)
 		{
 			APICall<EquipPuffleOperation> aPICall = clubPenguinClient.PlayerApi.EquipPuffle(id);
@@ -157,6 +171,44 @@ namespace ClubPenguin.Net
 				dispatchPuffleRequestFailed();
 			};
 			aPICall.Execute();
+		}
+
+		public void GetPuffleRoaming()
+		{
+			APICall<GetPuffleRoamingOperation> aPICall = clubPenguinClient.PlayerApi.GetPuffleRoaming();
+			aPICall.OnResponse += delegate(GetPuffleRoamingOperation operation, HttpResponse response)
+			{
+				dispatchPuffleRoaming(operation.ResponseBody, null);
+			};
+			aPICall.Execute();
+		}
+
+		public void SetPuffleRoaming(bool enabled)
+		{
+			APICall<SetPuffleRoamingOperation> aPICall = clubPenguinClient.PlayerApi.SetPuffleRoaming(enabled);
+			aPICall.OnResponse += delegate(SetPuffleRoamingOperation operation, HttpResponse response)
+			{
+				dispatchPuffleRoaming(operation.ResponseBody, null);
+			};
+			aPICall.Execute();
+		}
+
+		public void GetOwnerRoamingPuffles(string ownerName)
+		{
+			APICall<GetOwnerRoamingPufflesOperation> aPICall = clubPenguinClient.PlayerApi.GetOwnerRoamingPuffles(ownerName);
+			aPICall.OnResponse += delegate(GetOwnerRoamingPufflesOperation operation, HttpResponse response)
+			{
+				dispatchPuffleRoaming(operation.ResponseBody, ownerName);
+			};
+			aPICall.Execute();
+		}
+
+		private void dispatchPuffleRoaming(PuffleRoaming roaming, string ownerName)
+		{
+			if (roaming != null)
+			{
+				Service.Get<EventDispatcher>().DispatchEvent(new PlayerStateServiceEvents.PuffleRoamingReceived(roaming, ownerName));
+			}
 		}
 
 		private void dispatchPuffleInventory(PuffleInventory inventory)

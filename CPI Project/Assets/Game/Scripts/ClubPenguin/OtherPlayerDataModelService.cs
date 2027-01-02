@@ -142,6 +142,12 @@ namespace ClubPenguin
 				component4 = dataEntityCollection.AddComponent<PresenceData>(handle);
 			}
 			setUpAvatarDetails(component, data);
+			if (data.puffleId != null)
+			{
+				component.PuffleName = data.puffleName;
+				component.PuffleOutfit = data.puffleOutfit;
+				component.PuffleId = data.puffleId;
+			}
 			setUpProfile(component2, component4, component3, data);
 			component4.IsDisconnecting = false;
 		}

@@ -24,6 +24,10 @@ namespace ClubPenguin.UI
 
 		private const string UNAVAILABLE_TOKEN = "PufflesScreen.UnavailableText";
 
+		private const string FREE_PROMPT_TITLE_TOKEN = "GlobalUI.AreYouSure.Title";
+
+		private const string FREE_PROMPT_BODY_TOKEN = "PufflesScreen.FreePromptBody";
+
 		[SerializeField]
 		private TextMeshProUGUI coinsText;
 
@@ -89,6 +93,9 @@ namespace ClubPenguin.UI
 
 		[SerializeField]
 		private GameObject renameButton;
+
+		[SerializeField]
+		private GameObject freeButton;
 
 		[Header("Naming")]
 		[SerializeField]
@@ -165,6 +172,21 @@ namespace ClubPenguin.UI
 		public void OnRenameButtonClicked()
 		{
 			startNaming(selected.Owned.name);
+		}
+
+		public void OnFreeButtonClicked()
+		{
+			string id = selected.Owned.id;
+			string body = string.Format(localizer.GetTokenTranslation(FREE_PROMPT_BODY_TOKEN), selected.Owned.name);
+			DPrompt prompt = new DPrompt(localizer.GetTokenTranslation(FREE_PROMPT_TITLE_TOKEN), body, DPrompt.ButtonFlags.YES | DPrompt.ButtonFlags.NO, null, true, true, true);
+			Service.Get<PromptManager>().ShowPrompt(prompt, delegate(DPrompt.ButtonFlags pressed)
+			{
+				if (pressed == DPrompt.ButtonFlags.YES && this != null)
+				{
+					setBusy(true);
+					Service.Get<INetworkServicesManager>().PlayerStateService.FreePuffle(id);
+				}
+			});
 		}
 
 		public void OnEquipButtonClicked()
@@ -426,6 +448,7 @@ namespace ClubPenguin.UI
 			equipButton.SetActive(!isNaming && owned != null && !isEquipped(owned));
 			unequipButton.SetActive(!isNaming && isEquipped(owned));
 			renameButton.SetActive(!isNaming && owned != null);
+			freeButton.SetActive(!isNaming && owned != null);
 			Canvas.ForceUpdateCanvases();
 			scrollToSelected();
 			Canvas.ForceUpdateCanvases();

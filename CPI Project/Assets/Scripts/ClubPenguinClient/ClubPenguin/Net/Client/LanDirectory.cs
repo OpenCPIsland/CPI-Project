@@ -37,6 +37,12 @@ namespace ClubPenguin.Net.Client
 			public int? DaysOld;
 
 			public Dictionary<string, long> MascotXP;
+
+			public string PuffleId;
+
+			public string PuffleName;
+
+			public string PuffleOutfit;
 		}
 
 		[NoAutoStaticsCleanup]
@@ -49,6 +55,8 @@ namespace ClubPenguin.Net.Client
 		private static List<Entry> botEntries = new List<Entry>();
 
 		private static readonly Dictionary<string, string> layouts = new Dictionary<string, string>();
+
+		private static readonly Dictionary<string, string> roamingPuffles = new Dictionary<string, string>();
 
 		private static HashSet<string> friendSwids = new HashSet<string>();
 
@@ -151,6 +159,7 @@ namespace ClubPenguin.Net.Client
 					{
 						known.Remove(stale);
 						layouts.Remove(stale);
+						roamingPuffles.Remove(stale);
 					}
 				}
 			}
@@ -213,6 +222,58 @@ namespace ClubPenguin.Net.Client
 			}
 		}
 
+		public static void SetRoamingPuffles(string swid, string json)
+		{
+			if (string.IsNullOrEmpty(swid))
+			{
+				return;
+			}
+			lock (sync)
+			{
+				if (json == null)
+				{
+					roamingPuffles.Remove(swid);
+				}
+				else
+				{
+					roamingPuffles[swid] = json;
+				}
+			}
+		}
+
+		public static Dictionary<string, string> RoamingPuffles()
+		{
+			lock (sync)
+			{
+				return new Dictionary<string, string>(roamingPuffles);
+			}
+		}
+
+		public static PuffleRoaming RoamingPuffles(string ownerName)
+		{
+			Entry e = Find((Entry x) => string.Equals(x.Name, ownerName, StringComparison.OrdinalIgnoreCase)) ?? Departed((Entry x) => string.Equals(x.Name, ownerName, StringComparison.OrdinalIgnoreCase));
+			if (e == null || e.Swid == null)
+			{
+				return null;
+			}
+			string json;
+			lock (sync)
+			{
+				if (!roamingPuffles.TryGetValue(e.Swid, out json))
+				{
+					return null;
+				}
+			}
+			try
+			{
+				return Service.Get<JsonService>().Deserialize<PuffleRoaming>(json);
+			}
+			catch (Exception)
+			{
+				return null;
+			}
+		}
+
 		public static void ClearDeparted()
 		{
 			lock (sync)
@@ -227,6 +288,10 @@ namespace ClubPenguin.Net.Client
 				foreach (string swid in layouts.Keys.Where((string x) => !live.Contains(x)).ToList())
 				{
 					layouts.Remove(swid);
+				}
+				foreach (string swid in roamingPuffles.Keys.Where((string x) => !live.Contains(x)).ToList())
+				{
+					roamingPuffles.Remove(swid);
 				}
 			}
 		}
@@ -355,7 +420,10 @@ namespace ClubPenguin.Net.Client
 							IglooInstance = e.IglooInstance,
 							Visibility = e.Visibility,
 							DaysOld = e.DaysOld,
-							MascotXP = e.MascotXP
+							MascotXP = e.MascotXP,
+							PuffleId = e.PuffleId,
+							PuffleName = e.PuffleName,
+							PuffleOutfit = e.PuffleOutfit
 						};
 					}
 				}
@@ -377,7 +445,10 @@ namespace ClubPenguin.Net.Client
 				IglooInstance = e.IglooInstance,
 				Visibility = e.Visibility,
 				DaysOld = e.DaysOld,
-				MascotXP = e.MascotXP
+				MascotXP = e.MascotXP,
+				PuffleId = e.PuffleId,
+				PuffleName = e.PuffleName,
+				PuffleOutfit = e.PuffleOutfit
 			};
 		}
 
@@ -401,7 +472,10 @@ namespace ClubPenguin.Net.Client
 						IglooInstance = p.IglooInstance,
 						Visibility = p.Visibility,
 						DaysOld = p.DaysOld,
-						MascotXP = p.MascotXP
+						MascotXP = p.MascotXP,
+						PuffleId = p.PuffleId,
+						PuffleName = p.PuffleName,
+						PuffleOutfit = p.PuffleOutfit
 					};
 				}
 			}
@@ -533,6 +607,9 @@ namespace ClubPenguin.Net.Client
 				colour = e.Colour.GetValueOrDefault(),
 				daysOld = e.DaysOld.GetValueOrDefault()
 			};
+			d.puffleId = e.PuffleId;
+			d.puffleName = e.PuffleName;
+			d.puffleOutfit = e.PuffleOutfit;
 			if (!string.IsNullOrEmpty(e.Room) && e.Room.Split(':').Length >= 5)
 			{
 				d.onlineLocation = new RoomIdentifier(e.Room);

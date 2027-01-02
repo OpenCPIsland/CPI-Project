@@ -114,6 +114,7 @@ namespace ClubPenguin
 			avatarView.OnReady -= onAvatarIsReady;
 			PuffleAvatar.Attach(view.gameObject, dataEntityCollection.LocalPlayerHandle);
 			view.gameObject.AddComponent<LocalPlayerPuffles>();
+			view.gameObject.AddComponent<IglooRoamingPuffles>();
 			Service.Get<EventDispatcher>().DispatchEvent(new PlayerSpawnedEvents.LocalPlayerSpawned(view.gameObject, dataEntityCollection.LocalPlayerHandle));
 		}
 

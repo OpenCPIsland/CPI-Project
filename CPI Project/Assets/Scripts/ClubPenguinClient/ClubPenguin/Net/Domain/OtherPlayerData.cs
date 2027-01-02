@@ -21,5 +21,11 @@ namespace ClubPenguin.Net.Domain
 		public Dictionary<string, long> mascotXP;
 
 		public ZoneId zoneId;
+
+		public string puffleId;
+
+		public string puffleName;
+
+		public string puffleOutfit;
 	}
 }

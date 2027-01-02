@@ -121,6 +121,30 @@ namespace ClubPenguin.Net.Client
 			return new APICall<RenamePuffleOperation>(clubPenguinClient, operation);
 		}
 
+		public APICall<FreePuffleOperation> FreePuffle(string id)
+		{
+			FreePuffleOperation operation = new FreePuffleOperation(id);
+			return new APICall<FreePuffleOperation>(clubPenguinClient, operation);
+		}
+
+		public APICall<GetPuffleRoamingOperation> GetPuffleRoaming()
+		{
+			GetPuffleRoamingOperation operation = new GetPuffleRoamingOperation();
+			return new APICall<GetPuffleRoamingOperation>(clubPenguinClient, operation);
+		}
+
+		public APICall<SetPuffleRoamingOperation> SetPuffleRoaming(bool enabled)
+		{
+			SetPuffleRoamingOperation operation = new SetPuffleRoamingOperation(enabled);
+			return new APICall<SetPuffleRoamingOperation>(clubPenguinClient, operation);
+		}
+
+		public APICall<GetOwnerRoamingPufflesOperation> GetOwnerRoamingPuffles(string ownerName)
+		{
+			GetOwnerRoamingPufflesOperation operation = new GetOwnerRoamingPufflesOperation(ownerName);
+			return new APICall<GetOwnerRoamingPufflesOperation>(clubPenguinClient, operation);
+		}
+
 		public APICall<EquipPuffleOperation> EquipPuffle(string id)
 		{
 			EquipPuffleOperation operation = new EquipPuffleOperation(id);

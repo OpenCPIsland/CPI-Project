@@ -53,6 +53,22 @@ namespace ClubPenguin.Puffles
 
 		private const float ALIGN_TURN_TIME = 0.3f;
 
+		private const float ROAM_SPEED = 1.2f;
+
+		private const float ROAM_ARRIVE_DISTANCE = 0.1f;
+
+		private const float ROAM_WATER_LOOK = 0.35f;
+
+		private const float ROAM_MIN_STEP = 2f;
+
+		private const float ROAM_MAX_STEP = 8f;
+
+		private const float ROAM_MAX_IDLE_HOLD = 20f;
+
+		private const int ROAM_PICK_TRIES = 16;
+
+		private static readonly Vector2 roamWaitRange = new Vector2(4f, 12f);
+
 		private static readonly int movingParam = Animator.StringToHash("Moving");
 
 		private static readonly int hopSpeedParam = Animator.StringToHash("HopSpeed");
@@ -414,6 +430,18 @@ namespace ClubPenguin.Puffles
 
 		private bool isLocal;
 
+		private bool roaming;
+
+		private Vector3 roamHome;
+
+		private float roamRadius;
+
+		private Vector3 roamTarget;
+
+		private float roamWaitTimer;
+
+		private float roamHoldTime;
+
 		private float busyTime;
 
 		private float idleTurnOffset;
@@ -482,7 +510,7 @@ namespace ClubPenguin.Puffles
 		{
 			get
 			{
-				return shown && !isPreview && player != null && animator.gameObject.activeInHierarchy;
+				return shown && !isPreview && (player != null || roaming) && animator.gameObject.activeInHierarchy;
 			}
 		}
 
@@ -531,6 +559,30 @@ namespace ClubPenguin.Puffles
 			playerController = target.GetComponent<CharacterController>();
 			lastPlayerPosition = player.position;
 			placeBehindPlayer();
+		}
+
+		public void Roam(Vector3 home, float radius)
+		{
+			roaming = true;
+			roamHome = home;
+			roamRadius = radius;
+			collisionMask = LayerConstants.GetPlayerLayerCollisionMask();
+			groundMask = LayerMask.GetMask(LayerConstants.TerrainBarrierLayer);
+			resetMotion();
+			Vector3 spot;
+			if (!tryPickRoamSpot(home, 0f, radius, out spot))
+			{
+				spot = home;
+				float ground;
+				if (tryGetGroundHeight(home, fallCheckDistance, out ground))
+				{
+					spot.y = ground;
+				}
+			}
+			transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+			grounded = true;
+			roamWaitTimer = Random.Range(0f, roamWaitRange.y);
+			resetIdleTimer();
 		}
 
 		public string OutfitId
@@ -832,6 +884,11 @@ namespace ClubPenguin.Puffles
 				updatePreviewBlink();
 				return;
 			}
+			if (roaming)
+			{
+				updateRoaming();
+				return;
+			}
 			if (player == null)
 			{
 				return;
@@ -931,6 +988,104 @@ namespace ClubPenguin.Puffles
 			}
 			animator.SetBool(movingParam, jumping || (moving && grounded));
 			animator.SetFloat(hopSpeedParam, Mathf.Clamp(speed / normalHopSpeed, hopSpeedRange.x, hopSpeedRange.y));
+		}
+
+		private void updateRoaming()
+		{
+			if (!moving)
+			{
+				speed = 0f;
+				updateIdleActions();
+				roamWaitTimer -= Time.deltaTime;
+				if (roamWaitTimer <= 0f && grounded)
+				{
+					bool idling = (specialIdle != null && specialIdle.IsPlaying) || !isInState(idleState);
+					if (idling && roamHoldTime < ROAM_MAX_IDLE_HOLD)
+					{
+						roamHoldTime += Time.deltaTime;
+					}
+					else
+					{
+						roamHoldTime = 0f;
+						startRoamMove();
+					}
+				}
+			}
+			else
+			{
+				Vector3 position = transform.position;
+				float distance = flatDistance(position, roamTarget);
+				Vector3 ahead = position + flatOffset(position, roamTarget).normalized * ROAM_WATER_LOOK;
+				if (distance <= ROAM_ARRIVE_DISTANCE || blockedTime > maxBlockedTime || isOverUnsafeWater(ahead))
+				{
+					stopRoamMove();
+				}
+				else if (grounded || jumping)
+				{
+					speed = Mathf.MoveTowards(speed, ROAM_SPEED, acceleration * Time.deltaTime);
+					advance(Mathf.Min(speed * Time.deltaTime, distance));
+				}
+			}
+			updateHeight();
+			if (airTime > maxAirTime)
+			{
+				Roam(roamHome, roamRadius);
+				return;
+			}
+			animator.SetBool(movingParam, jumping || (moving && grounded));
+			animator.SetFloat(hopSpeedParam, Mathf.Clamp(speed / normalHopSpeed, hopSpeedRange.x, hopSpeedRange.y));
+		}
+
+		private void startRoamMove()
+		{
+			Vector3 target;
+			if (!tryPickRoamSpot(transform.position, ROAM_MIN_STEP, ROAM_MAX_STEP, out target))
+			{
+				roamWaitTimer = roamWaitRange.x;
+				return;
+			}
+			roamTarget = target;
+			trail.Clear();
+			trail.Add(target);
+			moving = true;
+			blockedTime = 0f;
+			clearIdleTurn();
+		}
+
+		private void stopRoamMove()
+		{
+			moving = false;
+			speed = 0f;
+			blockedTime = 0f;
+			trail.Clear();
+			roamWaitTimer = Random.Range(roamWaitRange.x, roamWaitRange.y);
+			resetIdleTimer();
+		}
+
+		private bool tryPickRoamSpot(Vector3 center, float minDistance, float maxDistance, out Vector3 spot)
+		{
+			for (int i = 0; i < ROAM_PICK_TRIES; i++)
+			{
+				Vector2 direction = Random.insideUnitCircle.normalized;
+				float distance = Random.Range(minDistance, maxDistance);
+				Vector3 candidate = center + new Vector3(direction.x, 0f, direction.y) * distance;
+				candidate.y = center.y + maxJumpHeight;
+				float ground;
+				if (!tryGetGroundHeight(candidate, maxJumpHeight + groundCheckDown, out ground))
+				{
+					continue;
+				}
+				candidate.y = ground;
+				RaycastHit hit;
+				if (isOverUnsafeWater(candidate) || Physics.CheckSphere(candidate + Vector3.up * (stepHeight + bodyRadius), bodyRadius, collisionMask, QueryTriggerInteraction.Ignore) || castBody(center, flatOffset(center, candidate), out hit))
+				{
+					continue;
+				}
+				spot = candidate;
+				return true;
+			}
+			spot = center;
+			return false;
 		}
 
 		private void followTubePath(float distance)

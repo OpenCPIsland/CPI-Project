@@ -25,9 +25,17 @@ namespace ClubPenguin.Net
 
 		void RenamePuffle(string id, string name);
 
+		void FreePuffle(string id);
+
 		void EquipPuffle(string id);
 
 		void EquipPuffleOutfit(string outfitId);
+
+		void GetPuffleRoaming();
+
+		void SetPuffleRoaming(bool enabled);
+
+		void GetOwnerRoamingPuffles(string ownerName);
 
 		void SetProfile(Profile profile);
 

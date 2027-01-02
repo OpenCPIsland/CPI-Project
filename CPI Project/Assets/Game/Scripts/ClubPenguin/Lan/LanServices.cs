@@ -27,6 +27,8 @@ namespace ClubPenguin.Net.Lan
 
 		public string Layout;
 
+		public string RoamingPuffles;
+
 		public bool Synced;
 
 		public readonly Dictionary<string, string> Friends = new Dictionary<string, string>();
@@ -129,6 +131,8 @@ namespace ClubPenguin.Net.Lan
 
 		private readonly Dictionary<string, string> savedLayouts = new Dictionary<string, string>();
 
+		private readonly Dictionary<string, string> savedRoamingPuffles = new Dictionary<string, string>();
+
 		private readonly Dictionary<string, Dictionary<string, object>> lastEntries = new Dictionary<string, Dictionary<string, object>>();
 
 		private readonly string igloosPath;
@@ -197,6 +201,18 @@ namespace ClubPenguin.Net.Lan
 					}
 				}
 			}
+			Dictionary<string, object> roaming = LanJson.Get(root, "roamingPuffles") as Dictionary<string, object>;
+			if (roaming != null)
+			{
+				foreach (KeyValuePair<string, object> kv in roaming)
+				{
+					string json = kv.Value as string;
+					if (json != null)
+					{
+						savedRoamingPuffles[kv.Key] = json;
+					}
+				}
+			}
 			savedIgloos = text;
 		}
 
@@ -215,6 +231,7 @@ namespace ClubPenguin.Net.Lan
 				}
 				lastEntries.Remove(old);
 				savedLayouts.Remove(old);
+				savedRoamingPuffles.Remove(old);
 			}
 			SaveIgloos();
 		}
@@ -233,6 +250,10 @@ namespace ClubPenguin.Net.Lan
 				foreach (string swid in savedLayouts.Keys.Where((string x) => !live.Contains(x)).ToList())
 				{
 					savedLayouts.Remove(swid);
+				}
+				foreach (string swid in savedRoamingPuffles.Keys.Where((string x) => !live.Contains(x)).ToList())
+				{
+					savedRoamingPuffles.Remove(swid);
 				}
 				SaveIgloos();
 				lastDirectory = "";
@@ -266,9 +287,19 @@ namespace ClubPenguin.Net.Lan
 				}
 				layouts[kv.Key] = kv.Value;
 			}
+			Dictionary<string, object> roaming = new Dictionary<string, object>();
+			foreach (KeyValuePair<string, string> kv in savedRoamingPuffles.OrderBy((KeyValuePair<string, string> x) => x.Key, StringComparer.Ordinal))
+			{
+				if (localSwids.Contains(kv.Key))
+				{
+					continue;
+				}
+				roaming[kv.Key] = kv.Value;
+			}
 			Dictionary<string, object> root = new Dictionary<string, object>();
 			root["players"] = players;
 			root["layouts"] = layouts;
+			root["roamingPuffles"] = roaming;
 			string text = LanJson.Serialize(root);
 			if (text == savedIgloos)
 			{
@@ -476,6 +507,9 @@ namespace ClubPenguin.Net.Lan
 			case "layout":
 				HandleLayout(conn, msg);
 				break;
+			case "roam":
+				HandleRoamingPuffles(conn, msg);
+				break;
 			case "party":
 				HandleParty(conn, msg);
 				break;
@@ -561,6 +595,13 @@ namespace ClubPenguin.Net.Lan
 				if (saved.Key != swid)
 				{
 					conn.Send(Message("layout", "swid", saved.Key, "json", saved.Value));
+				}
+			}
+			foreach (KeyValuePair<string, string> saved in savedRoamingPuffles)
+			{
+				if (saved.Key != swid)
+				{
+					conn.Send(Message("roam", "swid", saved.Key, "json", saved.Value));
 				}
 			}
 			conn.Send(Message("party", "state", partyState));
@@ -657,6 +698,19 @@ namespace ClubPenguin.Net.Lan
 			Broadcast(Message("layout", "swid", conn.Swid, "json", json), conn);
 		}
 
+		private void HandleRoamingPuffles(LanServiceConnection conn, object msg)
+		{
+			string json = Text(msg, "json", MaxLineBytes);
+			if (json == null || json == conn.RoamingPuffles)
+			{
+				return;
+			}
+			conn.RoamingPuffles = json;
+			savedRoamingPuffles[conn.Swid] = json;
+			SaveIgloos();
+			Broadcast(Message("roam", "swid", conn.Swid, "json", json), conn);
+		}
+
 		private void DirectoryTick()
 		{
 			if (!running)
@@ -707,6 +761,9 @@ namespace ClubPenguin.Net.Lan
 				e["visibility"] = c.IglooVisibility;
 				e["daysOld"] = (p != null && p.DaysOld.HasValue) ? (object)p.DaysOld.Value : null;
 				e["mascotXP"] = (p != null && p.MascotXP != null) ? p.MascotXP.ToDictionary((KeyValuePair<string, long> kv) => kv.Key, (KeyValuePair<string, long> kv) => (object)kv.Value) : null;
+				e["puffle"] = (p != null) ? p.PuffleId : null;
+				e["puffleName"] = (p != null) ? p.PuffleName : null;
+				e["puffleOutfit"] = (p != null) ? p.PuffleOutfit : null;
 				Dictionary<string, object> previous;
 				if (lastEntries.TryGetValue(c.Swid, out previous))
 				{
@@ -715,6 +772,16 @@ namespace ClubPenguin.Net.Lan
 						if (e[key] == null && previous.ContainsKey(key))
 						{
 							e[key] = previous[key];
+						}
+					}
+					if (p == null)
+					{
+						foreach (string key in new string[3] { "puffle", "puffleName", "puffleOutfit" })
+						{
+							if (previous.ContainsKey(key))
+							{
+								e[key] = previous[key];
+							}
 						}
 					}
 				}
@@ -746,6 +813,9 @@ namespace ClubPenguin.Net.Lan
 				e["colour"] = b.Colour.HasValue ? (object)b.Colour.Value : null;
 				e["daysOld"] = b.DaysOld.HasValue ? (object)b.DaysOld.Value : null;
 				e["mascotXP"] = (b.MascotXP != null) ? b.MascotXP.ToDictionary((KeyValuePair<string, long> kv) => kv.Key, (KeyValuePair<string, long> kv) => (object)kv.Value) : null;
+				e["puffle"] = b.PuffleId;
+				e["puffleName"] = b.PuffleName;
+				e["puffleOutfit"] = b.PuffleOutfit;
 				botProfiles.Add(e);
 			}
 			return Message("dir", "players", list, "bots", bots, "botProfiles", botProfiles, "departed", departed);

@@ -192,6 +192,8 @@ namespace ClubPenguin.Net.Lan
 
 		private static string sentLayout;
 
+		private static string sentRoamingPuffles;
+
 		private static string sentVisibility;
 
 		private static string sentIglooName;
@@ -308,6 +310,7 @@ namespace ClubPenguin.Net.Lan
 			{
 				nextLayoutCheck = Time.realtimeSinceStartup + LayoutCheckSeconds;
 				SendLayout(database);
+				SendRoamingPuffles(database);
 			}
 			if (Time.realtimeSinceStartup >= nextPartyCheck)
 			{
@@ -326,6 +329,7 @@ namespace ClubPenguin.Net.Lan
 			Link opened = new Link(address, swid);
 			link = opened;
 			sentLayout = null;
+			sentRoamingPuffles = null;
 			sentVisibility = null;
 			sentIglooName = null;
 			nextLayoutCheck = 0f;
@@ -490,6 +494,10 @@ namespace ClubPenguin.Net.Lan
 				LanDirectory.SetLayout(LanJson.Get(msg, "swid") as string, LanJson.Get(msg, "json") as string);
 				SaveIglooCache();
 				break;
+			case "roam":
+				LanDirectory.SetRoamingPuffles(LanJson.Get(msg, "swid") as string, LanJson.Get(msg, "json") as string);
+				SaveIglooCache();
+				break;
 			case "note":
 				HandleNote(LanJson.Get(msg, "kind") as string, LanJson.Get(msg, "json") as string);
 				break;
@@ -610,6 +618,9 @@ namespace ClubPenguin.Net.Lan
 			e.IglooName = LanJson.Get(p, "iglooName") as string;
 			e.IglooInstance = LanJson.Get(p, "iglooInstance") as string;
 			e.Visibility = LanJson.Get(p, "visibility") as string;
+			e.PuffleId = LanJson.Get(p, "puffle") as string;
+			e.PuffleName = LanJson.Get(p, "puffleName") as string;
+			e.PuffleOutfit = LanJson.Get(p, "puffleOutfit") as string;
 			int daysOld;
 			if (LanJson.TryInt(LanJson.Get(p, "daysOld"), out daysOld))
 			{
@@ -704,6 +715,18 @@ namespace ClubPenguin.Net.Lan
 					}
 				}
 			}
+			Dictionary<string, object> roaming = LanJson.Get(root, "roamingPuffles") as Dictionary<string, object>;
+			if (roaming != null)
+			{
+				foreach (KeyValuePair<string, object> kv in roaming)
+				{
+					string json = kv.Value as string;
+					if (kv.Key != swid && json != null)
+					{
+						LanDirectory.SetRoamingPuffles(kv.Key, json);
+					}
+				}
+			}
 		}
 
 		private static void SaveIglooCache()
@@ -735,6 +758,9 @@ namespace ClubPenguin.Net.Lan
 				d["visibility"] = e.Visibility;
 				d["daysOld"] = e.DaysOld.HasValue ? (object)e.DaysOld.Value : null;
 				d["mascotXP"] = (e.MascotXP != null) ? e.MascotXP.ToDictionary((KeyValuePair<string, long> kv) => kv.Key, (KeyValuePair<string, long> kv) => (object)kv.Value) : null;
+				d["puffle"] = e.PuffleId;
+				d["puffleName"] = e.PuffleName;
+				d["puffleOutfit"] = e.PuffleOutfit;
 				players.Add(d);
 			}
 			Dictionary<string, object> layouts = new Dictionary<string, object>();
@@ -745,9 +771,18 @@ namespace ClubPenguin.Net.Lan
 					layouts[kv.Key] = kv.Value;
 				}
 			}
+			Dictionary<string, object> roaming = new Dictionary<string, object>();
+			foreach (KeyValuePair<string, string> kv in LanDirectory.RoamingPuffles().OrderBy((KeyValuePair<string, string> x) => x.Key, StringComparer.Ordinal))
+			{
+				if (!skipped.Contains(kv.Key))
+				{
+					roaming[kv.Key] = kv.Value;
+				}
+			}
 			Dictionary<string, object> root = new Dictionary<string, object>();
 			root["players"] = players;
 			root["layouts"] = layouts;
+			root["roamingPuffles"] = roaming;
 			string text = LanJson.Serialize(root);
 			if (text == savedIglooCache)
 			{
@@ -872,6 +907,9 @@ namespace ClubPenguin.Net.Lan
 				{
 					next.MascotXP = e.MascotXP;
 				}
+				next.PuffleId = e.PuffleId;
+				next.PuffleName = e.PuffleName;
+				next.PuffleOutfit = e.PuffleOutfit;
 				if (e.IglooInstance != null)
 				{
 					next.IglooName = e.IglooName;
@@ -900,7 +938,7 @@ namespace ClubPenguin.Net.Lan
 
 		private static bool SameProfile(LanFriendsData.CachedProfile a, LanFriendsData.CachedProfile b)
 		{
-			if (a.Name != b.Name || a.OutfitJson != b.OutfitJson || a.Colour != b.Colour || a.DaysOld != b.DaysOld || a.IglooName != b.IglooName || a.IglooInstance != b.IglooInstance || a.Visibility != b.Visibility)
+			if (a.Name != b.Name || a.OutfitJson != b.OutfitJson || a.Colour != b.Colour || a.DaysOld != b.DaysOld || a.IglooName != b.IglooName || a.IglooInstance != b.IglooInstance || a.Visibility != b.Visibility || a.PuffleId != b.PuffleId || a.PuffleName != b.PuffleName || a.PuffleOutfit != b.PuffleOutfit)
 			{
 				return false;
 			}
@@ -1180,6 +1218,33 @@ namespace ClubPenguin.Net.Lan
 			m["json"] = json;
 			m["visibility"] = visibility;
 			m["igloo"] = igloo;
+			Write(LanJson.Serialize(m));
+		}
+
+		private static void SendRoamingPuffles(OfflineDatabase database)
+		{
+			if (database == null)
+			{
+				return;
+			}
+			PuffleRoaming roaming = new PuffleRoaming
+			{
+				enabled = database.Read<PuffleRoamingData>().Enabled,
+				puffles = new List<OwnedPuffle>()
+			};
+			if (roaming.enabled)
+			{
+				roaming.puffles.AddRange(database.Read<PuffleInventoryData>().Puffles);
+			}
+			string json = Service.Get<JsonService>().Serialize(roaming);
+			if (json == sentRoamingPuffles)
+			{
+				return;
+			}
+			sentRoamingPuffles = json;
+			Dictionary<string, object> m = new Dictionary<string, object>();
+			m["cmd"] = "roam";
+			m["json"] = json;
 			Write(LanJson.Serialize(m));
 		}
 	}

@@ -32,6 +32,12 @@ namespace ClubPenguin.Net.Offline
 			public string IglooInstance;
 
 			public string Visibility;
+
+			public string PuffleId;
+
+			public string PuffleName;
+
+			public string PuffleOutfit;
 		}
 
 		public List<Entry> Friends;

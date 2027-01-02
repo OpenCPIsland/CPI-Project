@@ -69,6 +69,19 @@ namespace ClubPenguin.Net
 			}
 		}
 
+		public struct PuffleRoamingReceived
+		{
+			public readonly PuffleRoaming Roaming;
+
+			public readonly string OwnerName;
+
+			public PuffleRoamingReceived(PuffleRoaming roaming, string ownerName)
+			{
+				Roaming = roaming;
+				OwnerName = ownerName;
+			}
+		}
+
 		public struct PufflePurchased
 		{
 			public readonly PufflePurchaseResponse Purchase;
