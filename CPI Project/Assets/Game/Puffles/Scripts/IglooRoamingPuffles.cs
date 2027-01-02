@@ -210,7 +210,7 @@ namespace ClubPenguin.Puffles
 				{
 					pet = Instantiate(puffle.Prefab);
 					SceneManager.MoveGameObjectToScene(pet.gameObject, gameObject.scene);
-					pet.Roam(home, SPAWN_RADIUS);
+					pet.Roam(home, SPAWN_RADIUS, owner.IsOwner ? transform : null);
 					pets[owned.id] = pet;
 				}
 				pet.SetName(owned.name, ownerHandle);
