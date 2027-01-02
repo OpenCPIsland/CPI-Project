@@ -519,6 +519,14 @@ namespace ClubPenguin.Puffles
 			}
 		}
 
+		public bool IsRoaming
+		{
+			get
+			{
+				return roaming;
+			}
+		}
+
 		public bool IsNameVisible
 		{
 			get

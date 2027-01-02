@@ -7,5 +7,7 @@ namespace ClubPenguin.Net.Domain
 		public string name;
 
 		public int cost;
+
+		public int maxOwned;
 	}
 }

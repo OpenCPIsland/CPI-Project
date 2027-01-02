@@ -94,6 +94,7 @@ public class mg_PlatformPopup : MonoBehaviour
 		{
 			m_closeSound.Play();
 		}
+		ClassicMiniGames.PlayMenuMusic();
 		if (EventSystem.current != null)
 		{
 			EventSystem.current.SetSelectedGameObject(m_previousSelection);

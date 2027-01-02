@@ -28,8 +28,15 @@ namespace ClubPenguin.UI
 
 		private const string FREE_PROMPT_BODY_TOKEN = "PufflesScreen.FreePromptBody";
 
+		private const string LIMIT_TOKEN = "PufflesScreen.PuffleLimitText";
+
+		private const float DETAILS_MARGIN = 10f;
+
 		[SerializeField]
 		private TextMeshProUGUI coinsText;
+
+		[SerializeField]
+		private TextMeshProUGUI ownedCountText;
 
 		[SerializeField]
 		private CanvasGroup content;
@@ -60,6 +67,9 @@ namespace ClubPenguin.UI
 
 		[SerializeField]
 		private StoreItemConfirmationPlacement detailsPlacement;
+
+		[SerializeField]
+		private RectTransform[] detailsPointers;
 
 		[SerializeField]
 		private GameObject info;
@@ -129,6 +139,8 @@ namespace ClubPenguin.UI
 		private bool requestFailed;
 
 		private bool cancelInputSuppressed;
+
+		private Vector2 placedScrollPosition;
 
 		private int coins;
 
@@ -215,7 +227,7 @@ namespace ClubPenguin.UI
 			}
 			else
 			{
-				Service.Get<INetworkServicesManager>().PlayerStateService.PurchasePuffle(selected.Puffle.Id, puffleName, selected.Puffle.Cost);
+				Service.Get<INetworkServicesManager>().PlayerStateService.PurchasePuffle(selected.Puffle.Id, puffleName, selected.Puffle.Cost, getMaxOwned());
 			}
 		}
 
@@ -235,6 +247,7 @@ namespace ClubPenguin.UI
 			nameInput.onValidateInput = validateNameCharacter;
 			nameInput.onValueChanged.AddListener(onNameChanged);
 			nameInput.onSubmit.AddListener(onNameSubmitted);
+			slotScroll.onValueChanged.AddListener(onSlotScrolled);
 		}
 
 		private void Start()
@@ -284,6 +297,7 @@ namespace ClubPenguin.UI
 		private void OnDestroy()
 		{
 			eventChannel.RemoveAllListeners();
+			slotScroll.onValueChanged.RemoveListener(onSlotScrolled);
 			if (coinsData != null)
 			{
 				coinsData.OnCoinsChanged -= setCoins;
@@ -339,6 +353,7 @@ namespace ClubPenguin.UI
 		private void receive(PuffleInventory received)
 		{
 			inventory = received;
+			setOwnedCount();
 			requestFailed = false;
 			isNaming = false;
 			setBusy(false);
@@ -430,7 +445,7 @@ namespace ClubPenguin.UI
 				return;
 			}
 			OwnedPuffle owned = selected.Owned;
-			bool canAfford = coins >= selected.Puffle.Cost;
+			bool canAfford = coins >= selected.Puffle.Cost && !isAtLimit();
 			string typeName = localizer.GetTokenTranslation(selected.Puffle.NameToken);
 			preview.Show(selected.Puffle, (owned != null) ? owned.outfit : null);
 			nameText.text = ((owned != null) ? owned.name : typeName);
@@ -450,9 +465,65 @@ namespace ClubPenguin.UI
 			renameButton.SetActive(!isNaming && owned != null);
 			freeButton.SetActive(!isNaming && owned != null);
 			Canvas.ForceUpdateCanvases();
+			slotScroll.StopMovement();
 			scrollToSelected();
+			placedScrollPosition = slotScroll.content.anchoredPosition;
 			Canvas.ForceUpdateCanvases();
-			detailsPlacement.PositionConfirmation((RectTransform)selected.transform, (RectTransform)slotScroll.transform);
+			RectTransform scrollRect = (RectTransform)slotScroll.transform;
+			scaleDetailsToFit(scrollRect);
+			detailsPlacement.PositionConfirmation((RectTransform)selected.transform, scrollRect);
+			keepDetailsInside(scrollRect);
+		}
+
+		private void scaleDetailsToFit(RectTransform scrollRect)
+		{
+			details.localScale = Vector3.one;
+			float canvasScale = scrollRect.lossyScale.x;
+			float available = scrollRect.rect.width * canvasScale - 2f * DETAILS_MARGIN * canvasScale;
+			float width = details.rect.width * details.lossyScale.x;
+			if (width > available && width > 0f)
+			{
+				details.localScale = Vector3.one * (available / width);
+			}
+		}
+
+		private void keepDetailsInside(RectTransform scrollRect)
+		{
+			Vector3[] corners = new Vector3[4];
+			scrollRect.GetWorldCorners(corners);
+			float margin = DETAILS_MARGIN * scrollRect.lossyScale.x;
+			float left = corners[0].x + margin;
+			float right = corners[2].x - margin;
+			details.GetWorldCorners(corners);
+			float shift = 0f;
+			if (corners[0].x < left)
+			{
+				shift = left - corners[0].x;
+			}
+			else if (corners[2].x > right)
+			{
+				shift = right - corners[2].x;
+			}
+			if (shift == 0f)
+			{
+				return;
+			}
+			details.position += new Vector3(shift, 0f, 0f);
+			float localShift = shift / details.lossyScale.x;
+			for (int i = 0; i < detailsPointers.Length; i++)
+			{
+				Vector3 pointer = detailsPointers[i].localPosition;
+				pointer.x -= localShift;
+				detailsPointers[i].localPosition = pointer;
+			}
+		}
+
+		private void onSlotScrolled(Vector2 position)
+		{
+			if (selected != null && !isNaming && (slotScroll.content.anchoredPosition - placedScrollPosition).sqrMagnitude > 0.25f)
+			{
+				select(selected);
+			}
 		}
 
 		private void scrollToSelected()
@@ -471,6 +542,10 @@ namespace ClubPenguin.UI
 			{
 				return localizer.GetTokenTranslation(UNAVAILABLE_TOKEN);
 			}
+			if (owned == null && isAtLimit())
+			{
+				return string.Format(localizer.GetTokenTranslation(LIMIT_TOKEN), getMaxOwned());
+			}
 			if (owned == null && !canAfford)
 			{
 				return localizer.GetTokenTranslation(NOT_ENOUGH_COINS_TOKEN);
@@ -480,6 +555,23 @@ namespace ClubPenguin.UI
 				return localizer.GetTokenTranslation(EQUIPPED_TOKEN);
 			}
 			return string.Empty;
+		}
+
+		private int getMaxOwned()
+		{
+			PuffleConfigDefinition config = PuffleConfigDefinition.Instance;
+			return (config != null) ? config.MaxOwnedPuffles : 0;
+		}
+
+		private bool isAtLimit()
+		{
+			int max = getMaxOwned();
+			return max > 0 && inventory != null && inventory.puffles.Count >= max;
+		}
+
+		private void setOwnedCount()
+		{
+			ownedCountText.text = string.Format("{0}/{1}", inventory.puffles.Count, getMaxOwned());
 		}
 
 		private bool isEquipped(OwnedPuffle owned)

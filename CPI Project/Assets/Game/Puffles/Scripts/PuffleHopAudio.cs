@@ -18,9 +18,16 @@ namespace ClubPenguin.Puffles
 		[SerializeField]
 		private Vector2 pitchRange = new Vector2(0.95f, 1.08f);
 
+		private PufflePet pet;
+
+		private void Awake()
+		{
+			pet = GetComponentInParent<PufflePet>();
+		}
+
 		public void HopLanded()
 		{
-			if (hopClips.Length == 0 || !Service.IsSet<AudioController>())
+			if (hopClips.Length == 0 || !Service.IsSet<AudioController>() || (pet != null && pet.IsRoaming))
 			{
 				return;
 			}

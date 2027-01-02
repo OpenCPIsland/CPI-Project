@@ -103,9 +103,9 @@ namespace ClubPenguin.Net
 			aPICall.Execute();
 		}
 
-		public void PurchasePuffle(string puffleId, string name, int cost)
+		public void PurchasePuffle(string puffleId, string name, int cost, int maxOwned)
 		{
-			APICall<PurchasePuffleOperation> aPICall = clubPenguinClient.PlayerApi.PurchasePuffle(puffleId, name, cost);
+			APICall<PurchasePuffleOperation> aPICall = clubPenguinClient.PlayerApi.PurchasePuffle(puffleId, name, cost, maxOwned);
 			aPICall.OnResponse += delegate(PurchasePuffleOperation operation, HttpResponse response)
 			{
 				dispatchPufflePurchased(operation.ResponseBody);

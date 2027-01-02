@@ -111,6 +111,14 @@ namespace ClubPenguin.Classic
 			}
 		}
 
+		public static void PlayMenuMusic()
+		{
+			if (EventManager.Instance != null)
+			{
+				EventManager.Instance.PostEvent("MUS/Town/Arcade/Menu", EventAction.PlaySound);
+			}
+		}
+
 		private static bool OnLeavingScene(SceneTransitionEvents.TransitionStart evt)
 		{
 			Service.Get<EventDispatcher>().RemoveListener<SceneTransitionEvents.TransitionStart>(OnLeavingScene);

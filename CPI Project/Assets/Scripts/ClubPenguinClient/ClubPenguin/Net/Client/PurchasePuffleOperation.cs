@@ -21,13 +21,14 @@ namespace ClubPenguin.Net.Client
 		[HttpResponseJsonBody]
 		public PufflePurchaseResponse ResponseBody;
 
-		public PurchasePuffleOperation(string puffleId, string name, int cost)
+		public PurchasePuffleOperation(string puffleId, string name, int cost, int maxOwned)
 		{
 			RequestBody = new PufflePurchaseRequest
 			{
 				puffleId = puffleId,
 				name = name,
-				cost = cost
+				cost = cost,
+				maxOwned = maxOwned
 			};
 		}
 
@@ -37,7 +38,8 @@ namespace ClubPenguin.Net.Client
 			PlayerAssets assets = offlineDatabase.Read<PlayerAssets>();
 			int cost = Math.Max(0, RequestBody.cost);
 			ResponseBody = new PufflePurchaseResponse();
-			if (assets.Assets.coins >= cost)
+			bool full = RequestBody.maxOwned > 0 && data.Puffles.Count >= RequestBody.maxOwned;
+			if (assets.Assets.coins >= cost && !full)
 			{
 				OwnedPuffle puffle = new OwnedPuffle
 				{

@@ -109,9 +109,9 @@ namespace ClubPenguin.Net.Client
 			return new APICall<GetPuffleInventoryOperation>(clubPenguinClient, operation);
 		}
 
-		public APICall<PurchasePuffleOperation> PurchasePuffle(string puffleId, string name, int cost)
+		public APICall<PurchasePuffleOperation> PurchasePuffle(string puffleId, string name, int cost, int maxOwned)
 		{
-			PurchasePuffleOperation operation = new PurchasePuffleOperation(puffleId, name, cost);
+			PurchasePuffleOperation operation = new PurchasePuffleOperation(puffleId, name, cost, maxOwned);
 			return new APICall<PurchasePuffleOperation>(clubPenguinClient, operation);
 		}
 
