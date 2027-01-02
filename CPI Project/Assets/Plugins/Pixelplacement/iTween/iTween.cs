@@ -6054,10 +6054,17 @@ public partial class iTween : MonoBehaviour
 	/// Stop and destroy all Tweens in current scene.
 	/// </summary>
 	public static void Stop(){
+		ArrayList stopArray = new ArrayList();
+		
 		for (int i = 0; i < tweens.Count; i++) {
 			Hashtable currentTween = tweens[i];
 			GameObject target = (GameObject)currentTween["target"];
-			Stop(target);
+			stopArray.Insert(stopArray.Count,target);
+		}
+		
+		for (int i = 0; i < stopArray.Count; i++) {
+			if ((GameObject)stopArray[i] == null) continue;
+			Stop((GameObject)stopArray[i]);
 		}
 		tweens.Clear();
 	}	
