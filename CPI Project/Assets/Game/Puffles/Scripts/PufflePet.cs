@@ -53,6 +53,10 @@ namespace ClubPenguin.Puffles
 
 		private const float ALIGN_TURN_TIME = 0.3f;
 
+		private const string DANCE_STATE_PREFIX = "Dance";
+
+		private const float DANCE_FOLLOW_SPEED = 0.5f;
+
 		private const float ROAM_SPEED = 1.2f;
 
 		private const float ROAM_ARRIVE_DISTANCE = 0.1f;
@@ -442,7 +446,13 @@ namespace ClubPenguin.Puffles
 
 		private float roamHoldTime;
 
+		private Transform roamViewer;
+
 		private float busyTime;
+
+		private bool dancing;
+
+		private float danceTurnTimer;
 
 		private float idleTurnOffset;
 
@@ -454,6 +464,9 @@ namespace ClubPenguin.Puffles
 
 		[NoAutoStaticsCleanup]
 		private static PufflePet localPet;
+
+		[NoAutoStaticsCleanup]
+		private static readonly List<PufflePet> localRoamingPets = new List<PufflePet>();
 
 		[NoAutoStaticsCleanup]
 		private static readonly List<PufflePet> namedPets = new List<PufflePet>();
@@ -530,7 +543,18 @@ namespace ClubPenguin.Puffles
 
 		public static bool IsLocalPetAt(Vector2 screenPosition)
 		{
-			return localPet != null && localPet.canBeTapped() && localPet.isAt(screenPosition);
+			if (localPet != null && localPet.canBeTapped() && localPet.isAt(screenPosition))
+			{
+				return true;
+			}
+			for (int i = 0; i < localRoamingPets.Count; i++)
+			{
+				if (localRoamingPets[i] != null && localRoamingPets[i].canBeTapped() && localRoamingPets[i].isAt(screenPosition))
+				{
+					return true;
+				}
+			}
+			return false;
 		}
 
 		public void Follow(GameObject target, bool isLocalPlayer)
@@ -561,9 +585,15 @@ namespace ClubPenguin.Puffles
 			placeBehindPlayer();
 		}
 
-		public void Roam(Vector3 home, float radius)
+		public void Roam(Vector3 home, float radius, Transform localOwner)
 		{
 			roaming = true;
+			roamViewer = localOwner;
+			isLocal = localOwner != null;
+			if (isLocal && !localRoamingPets.Contains(this))
+			{
+				localRoamingPets.Add(this);
+			}
 			roamHome = home;
 			roamRadius = radius;
 			collisionMask = LayerConstants.GetPlayerLayerCollisionMask();
@@ -856,6 +886,7 @@ namespace ClubPenguin.Puffles
 		private void OnDestroy()
 		{
 			namedPets.Remove(this);
+			localRoamingPets.Remove(this);
 			if (localPet == this)
 			{
 				localPet = null;
@@ -992,6 +1023,16 @@ namespace ClubPenguin.Puffles
 
 		private void updateRoaming()
 		{
+			if (busyTime > 0f)
+			{
+				updateRoamingBusy();
+				return;
+			}
+			if (canBeTapped() && wasTapped())
+			{
+				startFeeding();
+				return;
+			}
 			if (!moving)
 			{
 				speed = 0f;
@@ -1029,11 +1070,26 @@ namespace ClubPenguin.Puffles
 			updateHeight();
 			if (airTime > maxAirTime)
 			{
-				Roam(roamHome, roamRadius);
+				Roam(roamHome, roamRadius, roamViewer);
 				return;
 			}
 			animator.SetBool(movingParam, jumping || (moving && grounded));
 			animator.SetFloat(hopSpeedParam, Mathf.Clamp(speed / normalHopSpeed, hopSpeedRange.x, hopSpeedRange.y));
+		}
+
+		private void updateRoamingBusy()
+		{
+			busyTime -= Time.deltaTime;
+			updateHeight();
+			animator.SetBool(movingParam, false);
+			if (busyTime <= 0f)
+			{
+				busyTime = 0f;
+				setCameraFocus(false);
+				animator.CrossFadeInFixedTime(idleState, 0.2f);
+				roamWaitTimer = Random.Range(roamWaitRange.x, roamWaitRange.y);
+				resetIdleTimer();
+			}
 		}
 
 		private void startRoamMove()
@@ -1653,7 +1709,7 @@ namespace ClubPenguin.Puffles
 
 		private bool canBeTapped()
 		{
-			return isLocal && shown && !isPreview && player != null && animator.gameObject.activeInHierarchy && !leaping && !inTube && busyTime <= 0f;
+			return isLocal && shown && !isPreview && (player != null || roaming) && animator.gameObject.activeInHierarchy && !leaping && !inTube && busyTime <= 0f;
 		}
 
 		private bool isAt(Vector2 screenPosition)
@@ -1814,7 +1870,7 @@ namespace ClubPenguin.Puffles
 
 		private void setCameraFocus(bool focus)
 		{
-			if (focus == cameraFocused || !isLocal || !Service.IsSet<EventDispatcher>())
+			if (focus == cameraFocused || !isLocal || (player == null && roamViewer == null) || !Service.IsSet<EventDispatcher>())
 			{
 				return;
 			}
@@ -1832,7 +1888,7 @@ namespace ClubPenguin.Puffles
 				addCameraTransition(cameraObject, true, feedCameraInTime);
 				addCameraTransition(cameraObject, false, feedCameraOutTime);
 				cameraObject.AddComponent<FixedPositionGoalPlanner>();
-				cameraObject.AddComponent<FixedOffsetFramer>().Offset = transform.position - player.position + feedCameraLookOffset;
+				cameraObject.AddComponent<FixedOffsetFramer>().Offset = transform.position - (player != null ? player : roamViewer).position + feedCameraLookOffset;
 				feedCamera = cameraObject.AddComponent<CameraController>();
 				Vector3 forward = camera.transform.position - transform.position;
 				forward.y = 0f;
@@ -1957,7 +2013,7 @@ namespace ClubPenguin.Puffles
 			{
 				busyTime = Mathf.Max(busyTime, PROP_REACTION_FADE * 2f);
 			}
-			else if (busyTime <= 0f && canReact())
+			else if (busyTime <= 0f && canReact() && playerSpeed <= DANCE_FOLLOW_SPEED)
 			{
 				react(reaction);
 				propReaction = (busyTime > 0f) ? reaction : null;
@@ -2015,6 +2071,8 @@ namespace ClubPenguin.Puffles
 					return;
 				}
 				beginBusy(reaction.Duration);
+				dancing = reaction.State.StartsWith(DANCE_STATE_PREFIX, System.StringComparison.Ordinal);
+				danceTurnTimer = Random.Range(idleActionDelay.x, idleActionDelay.y);
 				animator.CrossFadeInFixedTime(state, 0.15f);
 				playSound(reaction.Sounds);
 			}
@@ -2229,6 +2287,7 @@ namespace ClubPenguin.Puffles
 		{
 			setPose(Pose.None, false);
 			busyTime = duration;
+			dancing = false;
 			clearIdleTurn();
 			resetMotion();
 			animator.SetBool(movingParam, false);
@@ -2243,19 +2302,55 @@ namespace ClubPenguin.Puffles
 		private void updateBusy()
 		{
 			busyTime -= Time.deltaTime;
-			if (inTube || getTrailDistance() > busyCancelDistance)
+			if (inTube || getTrailDistance() > busyCancelDistance || (dancing && playerSpeed > DANCE_FOLLOW_SPEED))
 			{
 				stopBusy();
 				return;
 			}
 			updateHeight();
+			if (dancing && player != null)
+			{
+				updateDanceTurn();
+			}
 			if (busyTime <= 0f)
 			{
 				busyTime = 0f;
+				dancing = false;
 				setCameraFocus(false);
 				animator.CrossFadeInFixedTime(idleState, 0.2f);
 				resetIdleTimer();
 			}
+		}
+
+		private void updateDanceTurn()
+		{
+			if (idleTurnTimer > 0f)
+			{
+				idleTurnTimer -= Time.deltaTime;
+				if (idleTurnTimer <= 0f)
+				{
+					idleTurnOffset = 0f;
+				}
+			}
+			danceTurnTimer -= Time.deltaTime;
+			if (danceTurnTimer <= 0f)
+			{
+				danceTurnTimer = Random.Range(idleActionDelay.x, idleActionDelay.y);
+				if (idleTurnOffset == 0f && Random.value < idleTurnChance)
+				{
+					idleTurnOffset = Random.Range(idleTurnAngle.x, idleTurnAngle.y) * (Random.value < 0.5f ? -1f : 1f);
+					idleTurnTimer = Random.Range(idleTurnHold.x, idleTurnHold.y);
+				}
+			}
+			Camera camera = Camera.main;
+			Vector3 direction = ((camera != null) ? camera.transform.position : player.position) - transform.position;
+			direction.y = 0f;
+			if (direction.sqrMagnitude < 0.000001f)
+			{
+				return;
+			}
+			Quaternion target = Quaternion.LookRotation(Quaternion.Euler(0f, idleTurnOffset, 0f) * direction);
+			transform.rotation = Quaternion.RotateTowards(transform.rotation, target, idleTurnSpeed * Time.deltaTime);
 		}
 
 		private void stopBusy()
@@ -2265,6 +2360,7 @@ namespace ClubPenguin.Puffles
 				return;
 			}
 			busyTime = 0f;
+			dancing = false;
 			setCameraFocus(false);
 			removeBerry();
 			if (animator.gameObject.activeInHierarchy)
