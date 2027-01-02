@@ -18,7 +18,7 @@ namespace ClubPenguin.Avatar
 			{
 				bakeMaterial.shader = shader;
 			}
-			bakeMaterial.enableInstancing = true;
+			bakeMaterial.enableInstancing = !MixAvatar.GraphicsMemory.IsLow;
 			return bakeMaterial;
 		}
 

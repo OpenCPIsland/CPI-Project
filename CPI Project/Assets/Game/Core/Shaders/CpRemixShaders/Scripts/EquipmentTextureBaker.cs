@@ -41,17 +41,17 @@ namespace CpRemixShaders
 			#if UNITY_ANDROID || UNITY_IOS
             QualitySettings.antiAliasing = 4;
 			#else
-			QualitySettings.antiAliasing = 8;
+			QualitySettings.antiAliasing = GraphicsMemory.IsLow ? 4 : 8;
 			#endif
             if (equipmentBakeMaterial == null)
 			{
 				equipmentBakeMaterial = new Material(EquipmentShaderUtils.GetEquipmentBakeShader());
-				equipmentBakeMaterial.enableInstancing = true;
+				equipmentBakeMaterial.enableInstancing = !GraphicsMemory.IsLow;
 			}
 			if (bodyBakeMaterial == null)
 			{
 				bodyBakeMaterial = new Material(EquipmentShaderUtils.GetBodyBakeShader());
-				bodyBakeMaterial.enableInstancing = true;
+				bodyBakeMaterial.enableInstancing = !GraphicsMemory.IsLow;
 			}
 		}
 
@@ -103,10 +103,10 @@ namespace CpRemixShaders
                 destinationAtlas.antiAliasing = 4;
             }
 			#else
-			QualitySettings.antiAliasing = 8;
+			QualitySettings.antiAliasing = GraphicsMemory.IsLow ? 4 : 8;
 			if (destinationAtlas != null)
 			{
-				destinationAtlas.antiAliasing = 8;
+				destinationAtlas.antiAliasing = GraphicsMemory.IsLow ? 4 : 8;
 			}
 			#endif
             if (!EquipmentShaderUtils.IsEquipmentPreviewShader(equipmentMaterial.shader) && !EquipmentShaderUtils.IsBodyPreviewShader(equipmentMaterial.shader))

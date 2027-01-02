@@ -56,7 +56,7 @@ namespace MixAvatar
 						#if UNITY_ANDROID || UNITY_IOS
                             antiAliasing = 4,
 						#else
-							antiAliasing = 8,
+							antiAliasing = GraphicsMemory.IsLow ? 4 : 8,
 						#endif
                             isPowerOfTwo = true,
                             filterMode = FilterMode.Trilinear,
@@ -123,7 +123,7 @@ namespace MixAvatar
 					array[j] = rect;
 				}
 				Material atlasMaterial = new Material(combineRequest.CombinedMeshShader);
-				atlasMaterial.enableInstancing = true;
+				atlasMaterial.enableInstancing = !GraphicsMemory.IsLow;
 				combineRequest.AtlasData = new CombinedMeshAtlasData(array, atlasMaterial);
 			}
 			catch (Exception ex)

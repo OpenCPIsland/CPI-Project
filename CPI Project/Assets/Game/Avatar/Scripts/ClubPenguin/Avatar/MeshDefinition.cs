@@ -38,7 +38,7 @@ namespace ClubPenguin.Avatar
 		public virtual Material CreateCombinedMaterial(Texture atlas)
 		{
 			Material material = new Material(AvatarService.CombinedMeshShader);
-			material.enableInstancing = true;
+			material.enableInstancing = !MixAvatar.GraphicsMemory.IsLow;
 			material.mainTexture = atlas;
 			return material;
 		}

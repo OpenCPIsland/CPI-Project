@@ -64,7 +64,7 @@ namespace ClubPenguin.Avatar
 				return TexturedMaterialProperties.GetBakeMaterial(AvatarService.BodyBakeShader);
 			}
 			Material material = new Material(AvatarService.BodyPreviewShader);
-			material.enableInstancing = true;
+			material.enableInstancing = !MixAvatar.GraphicsMemory.IsLow;
 			return material;
 		}
 
